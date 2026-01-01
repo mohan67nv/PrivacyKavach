@@ -50,8 +50,9 @@ interface AuditReport {
 export default function CertificatesPage() {
     const [downloading, setDownloading] = useState<string | null>(null)
     const [generating, setGenerating] = useState(false)
-    const [activeTab, setActiveTab] = useState<'badges' | 'audit'>('badges')
+    const [activeTab, setActiveTab] = useState<'badges' | 'certificate' | 'audit'>('badges')
     const [showEmbedModal, setShowEmbedModal] = useState<string | null>(null)
+    const [showCertificateModal, setShowCertificateModal] = useState(false)
 
     // Badge data with conditions
     const badges: Badge[] = [
@@ -196,21 +197,31 @@ export default function CertificatesPage() {
                     <button
                         onClick={() => setActiveTab('badges')}
                         className={`border-b-2 pb-3 text-sm font-medium transition ${activeTab === 'badges'
-                                ? 'border-primary-500 text-primary-400'
-                                : 'border-transparent text-gray-400 hover:text-white'
+                            ? 'border-primary-500 text-primary-400'
+                            : 'border-transparent text-gray-400 hover:text-white'
                             }`}
                     >
                         <Award className="mr-2 inline h-4 w-4" />
                         Trust Badges
                     </button>
                     <button
-                        onClick={() => setActiveTab('audit')}
-                        className={`border-b-2 pb-3 text-sm font-medium transition ${activeTab === 'audit'
-                                ? 'border-primary-500 text-primary-400'
-                                : 'border-transparent text-gray-400 hover:text-white'
+                        onClick={() => setActiveTab('certificate')}
+                        className={`border-b-2 pb-3 text-sm font-medium transition ${activeTab === 'certificate'
+                            ? 'border-primary-500 text-primary-400'
+                            : 'border-transparent text-gray-400 hover:text-white'
                             }`}
                     >
                         <FileText className="mr-2 inline h-4 w-4" />
+                        Official Certificate
+                    </button>
+                    <button
+                        onClick={() => setActiveTab('audit')}
+                        className={`border-b-2 pb-3 text-sm font-medium transition ${activeTab === 'audit'
+                            ? 'border-primary-500 text-primary-400'
+                            : 'border-transparent text-gray-400 hover:text-white'
+                            }`}
+                    >
+                        <FileSpreadsheet className="mr-2 inline h-4 w-4" />
                         Audit Trail
                     </button>
                 </div>
@@ -383,9 +394,151 @@ export default function CertificatesPage() {
                             <div>
                                 <h3 className="font-semibold text-amber-300">Whitelabel WhatsApp Bot</h3>
                                 <p className="mt-1 text-sm text-gray-400">
-                                    With our Whitelabel Bot, customers see your business name (e.g., "Hassan City Hospital")
-                                    instead of "Kavach" - building massive brand trust and professional authority.
+                                    With our Whitelabel Bot, customers see your business name instead of Kavach - building massive brand trust.
                                 </p>
+                            </div>
+                        </div>
+                    </div>
+                </>
+            )}
+
+            {activeTab === 'certificate' && (
+                <>
+                    {/* Certificate Info */}
+                    <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4">
+                        <div className="flex items-start gap-3">
+                            <FileText className="mt-1 h-5 w-5 text-emerald-400" />
+                            <div>
+                                <h3 className="font-semibold text-emerald-300">Official DPDP Compliance Certificate</h3>
+                                <p className="mt-1 text-sm text-gray-400">
+                                    A legally-binding PDF document with your compliance status. Includes QR code for real-time verification.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Certificate Preview */}
+                    <div className="rounded-2xl border border-border bg-surface-light p-8">
+                        <div className="mx-auto max-w-2xl bg-white rounded-lg p-8 text-gray-900">
+                            {/* Header */}
+                            <div className="text-center mb-6 border-b-2 border-primary-500 pb-4">
+                                <div className="flex justify-center mb-3">
+                                    <div className="flex items-center gap-3 rounded-xl bg-[#002366] px-6 py-3">
+                                        <Shield className="h-8 w-8 text-white" />
+                                        <span className="text-2xl font-bold text-white tracking-wide">KAVACH</span>
+                                    </div>
+                                </div>
+                                <h1 className="text-lg font-bold text-[#002366] tracking-wide">
+                                    CERTIFICATE OF DIGITAL PERSONAL DATA PROTECTION COMPLIANCE
+                                </h1>
+                                <p className="mt-2 text-sm text-gray-500">
+                                    Certificate No: <span className="font-mono font-bold">KAV-2026-0042-KA</span> | Issued: Jan 15, 2026
+                                </p>
+                            </div>
+
+                            {/* Content */}
+                            <div className="mb-6">
+                                <p className="text-center text-gray-700 mb-4">This is to certify that:</p>
+                                <div className="text-center mb-4">
+                                    <h2 className="text-xl font-bold text-gray-900">Hassan City Diagnostics</h2>
+                                    <p className="text-sm text-gray-600">GSTIN: 29AABCH1234P1Z5</p>
+                                </div>
+                                <p className="text-center text-sm text-gray-700 leading-relaxed">
+                                    has implemented the <strong>Kavach Privacy Framework</strong> and is recognized as a
+                                    <strong> Compliant Data Fiduciary</strong> under the <strong>DPDP Act 2026</strong>.
+                                </p>
+                            </div>
+
+                            {/* Stats */}
+                            <div className="flex justify-around mb-6 border-t border-b border-gray-200 py-4">
+                                <div className="text-center">
+                                    <p className="text-3xl font-bold text-emerald-500">95%</p>
+                                    <p className="text-xs text-gray-500">Compliance Score</p>
+                                </div>
+                                <div className="text-center">
+                                    <p className="text-sm font-bold text-emerald-600">✓ ACTIVE</p>
+                                    <p className="text-xs text-gray-500">Status</p>
+                                </div>
+                                <div className="text-center">
+                                    <p className="text-sm font-bold text-gray-900">Jan 2027</p>
+                                    <p className="text-xs text-gray-500">Valid Until</p>
+                                </div>
+                            </div>
+
+                            {/* QR and Signature */}
+                            <div className="flex justify-between items-end">
+                                <div className="text-center">
+                                    <div className="inline-flex h-20 w-20 items-center justify-center rounded-lg border-2 border-gray-200 bg-white">
+                                        <QrCode className="h-14 w-14 text-gray-400" />
+                                    </div>
+                                    <p className="mt-1 text-xs text-gray-500">Scan for Live Status</p>
+                                </div>
+                                <div className="text-right">
+                                    <p className="text-lg text-gray-700 italic">Kavach Compliance Officer</p>
+                                    <div className="mt-1 border-t border-gray-300 pt-1">
+                                        <p className="text-xs text-gray-500">Digitally Signed</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Footer */}
+                            <div className="mt-6 pt-4 border-t border-gray-200 text-center">
+                                <p className="text-xs text-gray-400">
+                                    © 2026 Kavach Privacy Technologies Pvt. Ltd. | Patent Pending
+                                </p>
+                            </div>
+                        </div>
+
+                        {/* Actions */}
+                        <div className="mt-6 flex justify-center gap-4">
+                            <button
+                                onClick={() => handleDownload('certificate', 'pdf')}
+                                disabled={downloading === 'certificate-pdf'}
+                                className="flex items-center gap-2 rounded-xl bg-primary-500 px-6 py-3 font-medium text-white transition hover:bg-primary-600 disabled:opacity-50"
+                            >
+                                {downloading === 'certificate-pdf' ? (
+                                    <><RefreshCw className="h-5 w-5 animate-spin" /> Generating PDF...</>
+                                ) : (
+                                    <><Download className="h-5 w-5" /> Download Certificate PDF</>
+                                )}
+                            </button>
+                            <a
+                                href="/verify/demo"
+                                target="_blank"
+                                className="flex items-center gap-2 rounded-xl bg-surface-dark px-6 py-3 font-medium text-gray-400 transition hover:text-white"
+                            >
+                                <ExternalLink className="h-5 w-5" /> View QR Verification Page
+                            </a>
+                        </div>
+                    </div>
+
+                    {/* QR Verification Explanation */}
+                    <div className="rounded-xl border border-border bg-surface-light p-6">
+                        <h3 className="mb-4 text-lg font-semibold flex items-center gap-2">
+                            <QrCode className="h-5 w-5 text-primary-400" />
+                            How QR Verification Works
+                        </h3>
+                        <div className="grid gap-4 md:grid-cols-3">
+                            <div className="flex items-start gap-3">
+                                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary-500/20 text-sm font-bold text-primary-400">1</div>
+                                <div>
+                                    <p className="font-medium">Customer Scans QR</p>
+                                    <p className="text-sm text-gray-400">On your certificate, door sticker, or website</p>
+                                </div>
+                            </div>
+                            <div className="flex items-start gap-3">
+                                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary-500/20 text-sm font-bold text-primary-400">2</div>
+                                <div>
+                                    <p className="font-medium">Real-Time Check</p>
+                                    <p className="text-sm text-gray-400">System verifies staff devices and gallery status</p>
+                                </div>
+                            </div>
+                            <div className="flex items-start gap-3">
+                                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary-500/20 text-sm font-bold text-primary-400">3</div>
+                                <div>
+                                    <p className="font-medium">Live Status Display</p>
+                                    <p className="text-sm text-gray-400">GREEN = Compliant | RED = Issues detected</p>
+                                </div>
                             </div>
                         </div>
                     </div>
