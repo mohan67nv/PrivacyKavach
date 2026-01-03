@@ -20,6 +20,8 @@ import {
     Star,
     Award
 } from 'lucide-react'
+import KavachLogo from '@/components/KavachLogo'
+
 
 export default function HomePage() {
     return (
@@ -27,11 +29,8 @@ export default function HomePage() {
             {/* Navigation */}
             <nav className="border-b border-border/50 bg-surface-dark/80 backdrop-blur-lg sticky top-0 z-50">
                 <div className="mx-auto max-w-7xl px-6 py-4 flex items-center justify-between">
-                    <Link href="/" className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary-500 to-emerald-500">
-                            <Shield className="h-6 w-6 text-white" />
-                        </div>
-                        <span className="text-xl font-bold">Privacy Kavach</span>
+                    <Link href="/" className="flex items-center">
+                        <KavachLogo size="sm" animate={false} />
                     </Link>
 
                     <div className="hidden md:flex items-center gap-8">
@@ -45,12 +44,12 @@ export default function HomePage() {
                         <Link href="/login" className="text-gray-400 hover:text-white transition px-4 py-2">
                             Login
                         </Link>
-                        <Link
-                            href="/register"
+                        <a
+                            href="#pricing"
                             className="rounded-lg bg-primary-500 px-4 py-2 font-medium text-white hover:bg-primary-600 transition"
                         >
                             Get Started
-                        </Link>
+                        </a>
                     </div>
                 </div>
             </nav>
@@ -88,7 +87,7 @@ export default function HomePage() {
                             Get Started Free <ArrowRight className="h-4 w-4" />
                         </Link>
                         <Link
-                            href="#products"
+                            href="/architecture"
                             className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-6 py-3 text-base font-semibold text-white transition hover:border-primary/50"
                         >
                             See How It Works
@@ -158,68 +157,41 @@ export default function HomePage() {
                         <p className="mt-4 text-lg text-gray-400">Multi-layered protection for staff, business, and cloud</p>
                     </div>
 
-                    <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+                    <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-5">
                         <div className="rounded-xl border border-border bg-surface-light p-5">
                             <div className="mb-3 inline-flex rounded-lg bg-emerald-500/20 p-3 text-emerald-400">
                                 <Zap className="h-6 w-6" />
                             </div>
-                            <h3 className="mb-2 font-semibold text-white">C++ Native Engine</h3>
-                            <p className="text-sm text-gray-400">Memory-isolated on-device AI. Scans locally - no images sent to cloud.</p>
+                            <h3 className="mb-2 font-semibold text-white">On-Device AI</h3>
+                            <p className="text-sm text-gray-400">Smart detection runs locally on your staff's phones. Zero data leaves the device.</p>
                         </div>
                         <div className="rounded-xl border border-border bg-surface-light p-5">
                             <div className="mb-3 inline-flex rounded-lg bg-blue-500/20 p-3 text-blue-400">
                                 <Lock className="h-6 w-6" />
                             </div>
-                            <h3 className="mb-2 font-semibold text-white">AES-256 Encryption</h3>
-                            <p className="text-sm text-gray-400">Bank-grade encryption at rest. TLS 1.3 in transit. Military standard.</p>
+                            <h3 className="mb-2 font-semibold text-white">Military-Grade Encryption</h3>
+                            <p className="text-sm text-gray-400">Bank-level security at rest and in transit. Your data is always protected.</p>
+                        </div>
+                        <div className="rounded-xl border border-border bg-surface-light p-5">
+                            <div className="mb-3 inline-flex rounded-lg bg-cyan-500/20 p-3 text-cyan-400">
+                                <Users className="h-6 w-6" />
+                            </div>
+                            <h3 className="mb-2 font-semibold text-white">Privacy by Design</h3>
+                            <p className="text-sm text-gray-400">AI learns without exposing your data. Staff privacy remains protected.</p>
                         </div>
                         <div className="rounded-xl border border-border bg-surface-light p-5">
                             <div className="mb-3 inline-flex rounded-lg bg-amber-500/20 p-3 text-amber-400">
                                 <Building2 className="h-6 w-6" />
                             </div>
-                            <h3 className="mb-2 font-semibold text-white">Sovereign Cloud</h3>
-                            <p className="text-sm text-gray-400">Indian data centers only. Never leaves borders. DPDP 2026 compliant.</p>
+                            <h3 className="mb-2 font-semibold text-white">Indian Sovereign Cloud</h3>
+                            <p className="text-sm text-gray-400">Data stays in India. Never crosses borders. Full DPDP 2026 compliance.</p>
                         </div>
                         <div className="rounded-xl border border-border bg-surface-light p-5">
                             <div className="mb-3 inline-flex rounded-lg bg-purple-500/20 p-3 text-purple-400">
                                 <FileCheck className="h-6 w-6" />
                             </div>
-                            <h3 className="mb-2 font-semibold text-white">Immutable Audit Logs</h3>
-                            <p className="text-sm text-gray-400">WORM database. Every click recorded. Admin cannot delete logs.</p>
-                        </div>
-                    </div>
-
-                    {/* Security Table */}
-                    <div className="mt-12 rounded-xl border border-border bg-surface-light overflow-hidden">
-                        <div className="grid grid-cols-4 gap-4 p-4 border-b border-border text-sm font-medium text-gray-400">
-                            <div>Protection Level</div>
-                            <div>Technology</div>
-                            <div>Standard</div>
-                            <div>Legal Goal</div>
-                        </div>
-                        <div className="grid grid-cols-4 gap-4 p-4 border-b border-border/50">
-                            <div className="font-medium">Mobile App</div>
-                            <div className="text-gray-400">C++ Native + Biometrics</div>
-                            <div className="text-emerald-400">LiteRT AI</div>
-                            <div className="text-primary-400">Prevent Local Leaks</div>
-                        </div>
-                        <div className="grid grid-cols-4 gap-4 p-4 border-b border-border/50">
-                            <div className="font-medium">Cloud Vault</div>
-                            <div className="text-gray-400">AES-256 + Indian Hosting</div>
-                            <div className="text-emerald-400">E2E Networks</div>
-                            <div className="text-primary-400">Data Sovereignty</div>
-                        </div>
-                        <div className="grid grid-cols-4 gap-4 p-4 border-b border-border/50">
-                            <div className="font-medium">CA Dashboard</div>
-                            <div className="text-gray-400">RBAC + Immutable Logs</div>
-                            <div className="text-emerald-400">Zero Trust</div>
-                            <div className="text-primary-400">Accountability</div>
-                        </div>
-                        <div className="grid grid-cols-4 gap-4 p-4">
-                            <div className="font-medium">Customer Bot</div>
-                            <div className="text-gray-400">WhatsApp OTP + Consent</div>
-                            <div className="text-emerald-400">Bilingual</div>
-                            <div className="text-primary-400">Valid Consent</div>
+                            <h3 className="mb-2 font-semibold text-white">Tamper-Proof Audit Trail</h3>
+                            <p className="text-sm text-gray-400">Complete activity logs for regulatory compliance. Cannot be deleted or modified.</p>
                         </div>
                     </div>
                 </div>
@@ -406,34 +378,50 @@ export default function HomePage() {
                             </div>
                             <div>
                                 <h3 className="font-bold text-lg">Enterprise</h3>
-                                <p className="text-sm text-gray-400">Hospitals, NBFCs, Schools</p>
+                                <p className="text-sm text-gray-400">Industry-Specific Plans</p>
                             </div>
                         </div>
 
-                        <div className="mb-6">
-                            <div className="flex items-baseline gap-2">
-                                <span className="text-4xl font-bold">Custom</span>
+                        <div className="space-y-3 mb-6">
+                            <div className="flex justify-between items-center p-2 rounded-lg bg-surface-dark">
+                                <div className="flex items-center gap-2">
+                                    <span>🏥</span>
+                                    <span className="text-sm">Hospitals/Diagnostics</span>
+                                </div>
+                                <span className="text-sm font-bold text-amber-400">₹14,999/mo</span>
                             </div>
-                            <p className="text-sm text-gray-500">Based on company size</p>
-                        </div>
-
-                        <div className="space-y-2 mb-6 text-sm">
-                            <div className="flex justify-between">
-                                <span className="text-gray-400">50-200 staff</span>
-                                <span className="font-medium">₹9,999/mo</span>
+                            <div className="flex justify-between items-center p-2 rounded-lg bg-surface-dark">
+                                <div className="flex items-center gap-2">
+                                    <span>🏦</span>
+                                    <span className="text-sm">NBFCs/Finance</span>
+                                </div>
+                                <span className="text-sm font-bold text-amber-400">₹19,999/mo</span>
                             </div>
-                            <div className="flex justify-between">
-                                <span className="text-gray-400">200-500 staff</span>
-                                <span className="font-medium">₹24,999/mo</span>
+                            <div className="flex justify-between items-center p-2 rounded-lg bg-surface-dark">
+                                <div className="flex items-center gap-2">
+                                    <span>🎓</span>
+                                    <span className="text-sm">Schools/Coaching</span>
+                                </div>
+                                <span className="text-sm font-bold text-amber-400">₹9,999/mo</span>
                             </div>
-                            <div className="flex justify-between">
-                                <span className="text-gray-400">500+ staff</span>
-                                <span className="font-medium">Contact Sales</span>
+                            <div className="flex justify-between items-center p-2 rounded-lg bg-surface-dark">
+                                <div className="flex items-center gap-2">
+                                    <span>🏠</span>
+                                    <span className="text-sm">Real Estate</span>
+                                </div>
+                                <span className="text-sm font-bold text-amber-400">₹12,999/mo</span>
+                            </div>
+                            <div className="flex justify-between items-center p-2 rounded-lg bg-surface-dark">
+                                <div className="flex items-center gap-2">
+                                    <span>💎</span>
+                                    <span className="text-sm">Jewelry</span>
+                                </div>
+                                <span className="text-sm font-bold text-amber-400">₹11,999/mo</span>
                             </div>
                         </div>
 
                         <ul className="space-y-2 mb-6">
-                            {['Department isolation', 'QR onboarding', 'Custom wipe policies', 'Dedicated manager'].map((f) => (
+                            {['Department isolation', 'QR staff onboarding', 'Custom wipe policies', 'Dedicated account manager'].map((f) => (
                                 <li key={f} className="flex items-center gap-2 text-sm">
                                     <CheckCircle className="h-4 w-4 text-amber-400" /> {f}
                                 </li>
@@ -441,10 +429,10 @@ export default function HomePage() {
                         </ul>
 
                         <Link
-                            href="/register?role=enterprise"
+                            href="/register/enterprise"
                             className="block w-full rounded-lg bg-amber-500/20 py-2.5 text-center font-medium text-amber-400 hover:bg-amber-500/30 transition"
                         >
-                            Contact Sales
+                            Get Started
                         </Link>
                     </div>
                 </div>
@@ -535,43 +523,37 @@ export default function HomePage() {
                 <div className="mx-auto max-w-7xl">
                     <div className="grid gap-8 md:grid-cols-4">
                         <div>
-                            <div className="flex items-center gap-3 mb-4">
-                                <div className="relative">
-                                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary-500 to-emerald-500">
-                                        <Shield className="h-6 w-6 text-white" />
-                                    </div>
-                                    <div className="absolute -right-0.5 -bottom-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-amber-500">
-                                        <Lock className="h-2 w-2 text-white" />
-                                    </div>
-                                </div>
-                                <span className="text-lg font-bold">Privacy Kavach</span>
+                            <div className="mb-4">
+                                <KavachLogo size="sm" animate={false} />
                             </div>
                             <p className="text-sm text-gray-400">
                                 India's first DPDP 2026 compliant privacy platform for MSMEs.
                             </p>
                         </div>
                         <div>
-                            <h4 className="font-semibold mb-4">Product</h4>
+                            <h4 className="font-semibold mb-4">Legal & Compliance</h4>
                             <ul className="space-y-2 text-sm text-gray-400">
-                                <li><a href="#products" className="hover:text-white">Mobile App</a></li>
-                                <li><a href="#products" className="hover:text-white">Web Dashboard</a></li>
+                                <li><Link href="/privacy" className="hover:text-white">Privacy Policy</Link></li>
+                                <li><Link href="/terms" className="hover:text-white">Terms of Service</Link></li>
+                                <li><Link href="/grievance" className="hover:text-white">Grievance Redressal</Link></li>
+                                <li><Link href="/rights" className="hover:text-white">Data Principal Rights</Link></li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 className="font-semibold mb-4">Resources</h4>
+                            <ul className="space-y-2 text-sm text-gray-400">
+                                <li><Link href="/trust" className="hover:text-white">Trust Center</Link></li>
+                                <li><Link href="/sla" className="hover:text-white">SLA</Link></li>
+                                <li><a href="#faq" className="hover:text-white">FAQ</a></li>
                                 <li><a href="#pricing" className="hover:text-white">Pricing</a></li>
                             </ul>
                         </div>
                         <div>
                             <h4 className="font-semibold mb-4">Company</h4>
                             <ul className="space-y-2 text-sm text-gray-400">
-                                <li><a href="#about" className="hover:text-white">About Us</a></li>
-                                <li><a href="#faq" className="hover:text-white">FAQ</a></li>
-                                <li><a href="#" className="hover:text-white">Contact</a></li>
-                            </ul>
-                        </div>
-                        <div>
-                            <h4 className="font-semibold mb-4">Legal</h4>
-                            <ul className="space-y-2 text-sm text-gray-400">
-                                <li><a href="#" className="hover:text-white">Privacy Policy</a></li>
-                                <li><a href="#" className="hover:text-white">Terms of Service</a></li>
-                                <li><a href="#" className="hover:text-white">DPDP Compliance</a></li>
+                                <li><Link href="/about" className="hover:text-white">About Kavach</Link></li>
+                                <li><Link href="/impressum" className="hover:text-white">Impressum</Link></li>
+                                <li><Link href="/contact" className="hover:text-white">Contact Us</Link></li>
                             </ul>
                         </div>
                     </div>
