@@ -16,6 +16,7 @@ import {
     Crown,
     Zap
 } from 'lucide-react'
+import KavachLogo from '@/components/KavachLogo'
 
 type Plan = 'basic' | 'premium'
 type Step = 'plan' | 'details' | 'otp' | 'complete'
@@ -99,14 +100,8 @@ function RegisterContent() {
             <div className="w-full max-w-xl space-y-6">
                 {/* Logo */}
                 <div className="text-center">
-                    <Link href="/" className="inline-flex items-center gap-3">
-                        <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-gradient-to-br from-primary-500 to-emerald-500">
-                            <Shield className="h-8 w-8 text-white" />
-                        </div>
-                        <div>
-                            <h1 className="text-2xl font-bold">Privacy Kavach</h1>
-                            <p className="text-xs text-gray-400">DPDP 2026 Compliant</p>
-                        </div>
+                    <Link href="/" className="inline-flex">
+                        <KavachLogo size="md" animate={true} />
                     </Link>
                 </div>
 
@@ -133,8 +128,8 @@ function RegisterContent() {
                             <button
                                 onClick={() => setSelectedPlan('basic')}
                                 className={`rounded-xl border p-5 text-left transition ${selectedPlan === 'basic'
-                                        ? 'border-primary-500 bg-primary-500/5'
-                                        : 'border-border hover:border-primary-500/50'
+                                    ? 'border-primary-500 bg-primary-500/5'
+                                    : 'border-border hover:border-primary-500/50'
                                     }`}
                             >
                                 <div className="flex items-center gap-3 mb-3">
@@ -159,8 +154,8 @@ function RegisterContent() {
                             <button
                                 onClick={() => setSelectedPlan('premium')}
                                 className={`rounded-xl border p-5 text-left transition relative ${selectedPlan === 'premium'
-                                        ? 'border-amber-500 bg-amber-500/5'
-                                        : 'border-border hover:border-amber-500/50'
+                                    ? 'border-amber-500 bg-amber-500/5'
+                                    : 'border-border hover:border-amber-500/50'
                                     }`}
                             >
                                 <div className="absolute -top-2 right-3 rounded-full bg-amber-500 px-2 py-0.5 text-xs font-bold text-black">

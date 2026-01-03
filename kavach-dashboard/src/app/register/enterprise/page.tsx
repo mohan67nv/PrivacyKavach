@@ -13,6 +13,7 @@ import {
     Zap,
     ChevronDown
 } from 'lucide-react'
+import KavachLogo from '@/components/KavachLogo'
 
 interface Industry {
     id: string
@@ -143,11 +144,8 @@ export default function EnterpriseIndustryPage() {
             <div className="mx-auto max-w-4xl space-y-6">
                 {/* Header */}
                 <div className="text-center space-y-4">
-                    <Link href="/" className="inline-flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary-500 to-emerald-500">
-                            <Shield className="h-6 w-6 text-white" />
-                        </div>
-                        <span className="text-xl font-bold">Privacy Kavach</span>
+                    <Link href="/" className="inline-flex">
+                        <KavachLogo size="sm" animate={false} />
                     </Link>
 
                     <div className="block">

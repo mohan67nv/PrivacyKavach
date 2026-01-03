@@ -1,7 +1,8 @@
 'use client'
 
 import Link from 'next/link'
-import { Shield, Building2, User, Globe, Mail, Phone, MapPin } from 'lucide-react'
+import { Building2, User, Globe, Mail, Phone, MapPin } from 'lucide-react'
+import KavachLogo from '@/components/KavachLogo'
 
 export default function ImpressumPage() {
     return (
@@ -9,11 +10,8 @@ export default function ImpressumPage() {
             {/* Header */}
             <nav className="border-b border-border/50 bg-surface-dark/80 backdrop-blur-lg sticky top-0 z-50">
                 <div className="mx-auto max-w-5xl px-6 py-4 flex items-center justify-between">
-                    <Link href="/" className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary-500 to-emerald-500">
-                            <Shield className="h-6 w-6 text-white" />
-                        </div>
-                        <span className="text-xl font-bold">Privacy Kavach</span>
+                    <Link href="/" className="flex items-center">
+                        <KavachLogo size="sm" animate={false} />
                     </Link>
                     <Link href="/" className="text-gray-400 hover:text-white transition">← Back to Home</Link>
                 </div>
