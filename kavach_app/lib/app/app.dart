@@ -14,7 +14,7 @@ class KavachApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'Kavach',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.darkTheme,
+      theme: AppTheme.lightTheme,
       routerConfig: router,
       builder: (context, child) {
         return MediaQuery(

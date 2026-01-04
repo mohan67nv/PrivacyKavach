@@ -1,38 +1,57 @@
 import 'package:flutter/material.dart';
 
-/// App Theme - Dark Mode Focused (Premium Look)
+/// App Theme - Ghost White Light Theme (Enterprise Look)
+/// Kavach V2 - Professional SaaS Design
 class AppTheme {
   AppTheme._();
 
   // ============================================
-  // COLORS
+  // COLORS - GHOST WHITE LIGHT THEME
   // ============================================
-  static const Color primary = Color(0xFF10B981); // Emerald
+  
+  // Primary - Emerald Green (Brand Color)
+  static const Color primary = Color(0xFF10B981);
   static const Color primaryDark = Color(0xFF059669);
   static const Color primaryLight = Color(0xFF34D399);
+  static const Color primarySoft = Color(0xFFECFDF5);
 
-  static const Color secondary = Color(0xFF6366F1); // Indigo
-  static const Color accent = Color(0xFFF59E0B); // Amber
+  // Accent - Violet (Secondary Brand)
+  static const Color accent = Color(0xFF8B5CF6);
+  static const Color accentSoft = Color(0xFFF5F3FF);
 
-  static const Color background = Color(0xFF0A0A0F);
-  static const Color surface = Color(0xFF111118);
-  static const Color surfaceLight = Color(0xFF1A1A24);
-  static const Color surfaceLighter = Color(0xFF252532);
+  // Backgrounds - Ghost White Theme
+  static const Color background = Color(0xFFFAFAFA);    // Ghost White
+  static const Color surface = Color(0xFFFFFFFF);        // Pure White
+  static const Color surfaceSecondary = Color(0xFFF5F5F5);
+  static const Color surfaceTertiary = Color(0xFFF3F4F6);
+  
+  // Backward compatibility aliases
+  static const Color surfaceLight = Color(0xFFF5F5F5);   // Same as surfaceSecondary
+  static const Color surfaceLighter = Color(0xFFF3F4F6); // Same as surfaceTertiary
 
-  static const Color textPrimary = Color(0xFFFFFFFF);
-  static const Color textSecondary = Color(0xFF9CA3AF);
-  static const Color textTertiary = Color(0xFF6B7280);
+  // Text Colors - Dark on Light
+  static const Color textPrimary = Color(0xFF111827);
+  static const Color textSecondary = Color(0xFF6B7280);
+  static const Color textTertiary = Color(0xFF9CA3AF);
+  static const Color textInverse = Color(0xFFFFFFFF);
 
+  // Status Colors
   static const Color error = Color(0xFFEF4444);
+  static const Color errorSoft = Color(0xFFFEF2F2);
   static const Color warning = Color(0xFFF59E0B);
+  static const Color warningSoft = Color(0xFFFFFBEB);
   static const Color success = Color(0xFF22C55E);
+  static const Color successSoft = Color(0xFFF0FDF4);
   static const Color info = Color(0xFF3B82F6);
+  static const Color infoSoft = Color(0xFFEFF6FF);
 
-  static const Color border = Color(0xFF2D2D3A);
-  static const Color divider = Color(0xFF1F1F2A);
+  // Borders & Dividers
+  static const Color border = Color(0xFFE5E7EB);
+  static const Color borderLight = Color(0xFFF3F4F6);
+  static const Color divider = Color(0xFFE5E7EB);
 
   // ============================================
-  // GRADIENTS
+  // GRADIENTS - Light Theme
   // ============================================
   static const LinearGradient primaryGradient = LinearGradient(
     colors: [primary, primaryDark],
@@ -40,23 +59,24 @@ class AppTheme {
     end: Alignment.bottomRight,
   );
 
-  static const LinearGradient cardGradient = LinearGradient(
-    colors: [surfaceLight, surface],
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-  );
-
-  static const LinearGradient glassGradient = LinearGradient(
+  static const LinearGradient heroGradient = LinearGradient(
     colors: [
-      Color(0x1AFFFFFF),
-      Color(0x05FFFFFF),
+      Color(0xFFECFDF5), // Emerald soft
+      Color(0xFFF5F3FF), // Violet soft
+      Color(0xFFEFF6FF), // Blue soft
     ],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
+  static const LinearGradient cardGradient = LinearGradient(
+    colors: [surface, surfaceSecondary],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+
   // ============================================
-  // TEXT STYLES
+  // TEXT STYLES - Dark Text on Light
   // ============================================
   static const TextStyle headlineLarge = TextStyle(
     fontSize: 32,
@@ -115,6 +135,13 @@ class AppTheme {
     letterSpacing: 0.5,
   );
 
+  static const TextStyle labelMedium = TextStyle(
+    fontSize: 12,
+    fontWeight: FontWeight.w500,
+    color: textSecondary,
+    letterSpacing: 0.5,
+  );
+
   // ============================================
   // BORDER RADIUS
   // ============================================
@@ -136,52 +163,52 @@ class AppTheme {
   static const double space2Xl = 48;
 
   // ============================================
-  // SHADOWS
+  // SHADOWS - Subtle for Light Theme
   // ============================================
   static List<BoxShadow> shadowSm = [
     BoxShadow(
-      color: Colors.black.withOpacity(0.1),
+      color: Colors.black.withOpacity(0.04),
       blurRadius: 4,
-      offset: const Offset(0, 2),
+      offset: const Offset(0, 1),
     ),
   ];
 
   static List<BoxShadow> shadowMd = [
     BoxShadow(
-      color: Colors.black.withOpacity(0.15),
+      color: Colors.black.withOpacity(0.06),
       blurRadius: 8,
-      offset: const Offset(0, 4),
+      offset: const Offset(0, 2),
     ),
   ];
 
   static List<BoxShadow> shadowLg = [
     BoxShadow(
-      color: Colors.black.withOpacity(0.2),
+      color: Colors.black.withOpacity(0.08),
       blurRadius: 16,
-      offset: const Offset(0, 8),
+      offset: const Offset(0, 4),
     ),
   ];
 
   static List<BoxShadow> glowPrimary = [
     BoxShadow(
-      color: primary.withOpacity(0.3),
+      color: primary.withOpacity(0.15),
       blurRadius: 12,
       spreadRadius: 0,
     ),
   ];
 
   // ============================================
-  // THEME DATA
+  // THEME DATA - LIGHT THEME
   // ============================================
-  static ThemeData get darkTheme {
+  static ThemeData get lightTheme {
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.dark,
+      brightness: Brightness.light,
       scaffoldBackgroundColor: background,
       primaryColor: primary,
-      colorScheme: const ColorScheme.dark(
+      colorScheme: const ColorScheme.light(
         primary: primary,
-        secondary: secondary,
+        secondary: accent,
         surface: surface,
         background: background,
         error: error,
@@ -204,11 +231,13 @@ class AppTheme {
         labelLarge: labelLarge,
       ),
       appBarTheme: const AppBarTheme(
-        backgroundColor: background,
+        backgroundColor: surface,
         foregroundColor: textPrimary,
         elevation: 0,
         centerTitle: true,
         titleTextStyle: titleLarge,
+        surfaceTintColor: Colors.transparent,
+        shadowColor: Colors.transparent,
       ),
       cardTheme: CardThemeData(
         color: surface,
@@ -217,6 +246,7 @@ class AppTheme {
           borderRadius: BorderRadius.circular(radiusMd),
           side: const BorderSide(color: border, width: 1),
         ),
+        surfaceTintColor: Colors.transparent,
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
@@ -227,7 +257,7 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(radiusMd),
           ),
-          textStyle: labelLarge,
+          textStyle: labelLarge.copyWith(color: Colors.white),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -249,7 +279,7 @@ class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: surfaceLight,
+        fillColor: surface,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radiusMd),
@@ -283,13 +313,38 @@ class AppTheme {
         elevation: 0,
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: surfaceLight,
-        contentTextStyle: bodyMedium.copyWith(color: textPrimary),
+        backgroundColor: textPrimary,
+        contentTextStyle: bodyMedium.copyWith(color: textInverse),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(radiusMd),
         ),
         behavior: SnackBarBehavior.floating,
       ),
+      chipTheme: ChipThemeData(
+        backgroundColor: surfaceSecondary,
+        labelStyle: labelMedium,
+        side: const BorderSide(color: border),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radiusSm),
+        ),
+      ),
+      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+        backgroundColor: primary,
+        foregroundColor: Colors.white,
+        elevation: 2,
+      ),
+      iconTheme: const IconThemeData(
+        color: textSecondary,
+        size: 24,
+      ),
+      listTileTheme: const ListTileThemeData(
+        contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        iconColor: textSecondary,
+        textColor: textPrimary,
+      ),
     );
   }
+
+  // Keep darkTheme for compatibility but redirect to light
+  static ThemeData get darkTheme => lightTheme;
 }

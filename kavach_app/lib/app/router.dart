@@ -10,6 +10,7 @@ import '../features/onboarding/screens/industry_selection_screen.dart';
 import '../features/onboarding/screens/folder_permission_screen.dart';
 import '../features/onboarding/screens/payment_screen.dart';
 import '../features/dashboard/screens/dashboard_router.dart';
+import '../features/shell/app_shell.dart';
 import '../features/vault/screens/vault_explorer_screen.dart';
 import '../features/vault/screens/secure_viewer_screen.dart';
 import '../features/scanner/screens/scanner_status_screen.dart';
@@ -133,7 +134,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) => _buildPage(
           context,
           state,
-          const DashboardRouter(),
+          const AppShell(),
         ),
       ),
       GoRoute(
