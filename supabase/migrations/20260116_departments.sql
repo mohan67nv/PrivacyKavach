@@ -75,7 +75,7 @@ CREATE POLICY departments_tenant_policy ON enterprise_departments
     FOR SELECT
     USING (
         tenant_id IN (
-            SELECT organization_id FROM profiles WHERE id = auth.uid()
+            SELECT tenant_id FROM profiles WHERE id = auth.uid()
         )
     );
 
@@ -85,8 +85,8 @@ CREATE POLICY invite_codes_policy ON department_invite_codes
     USING (
         department_id IN (
             SELECT ed.id FROM enterprise_departments ed
-            JOIN profiles p ON p.organization_id = ed.tenant_id
-            WHERE p.id = auth.uid() AND p.role IN ('enterprise_owner', 'enterprise_admin')
+            JOIN profiles p ON p.tenant_id = ed.tenant_id
+            WHERE p.id = auth.uid() AND p.role IN ('enterprise_owner', 'enterprise_manager')
         )
     );
 
@@ -203,7 +203,7 @@ BEGIN
     -- Update profile with department
     UPDATE profiles SET
         department_id = v_dept.id,
-        organization_id = v_dept.tenant_id,
+        tenant_id = v_dept.tenant_id,
         role = 'enterprise_staff',
         updated_at = now()
     WHERE id = p_user_id;

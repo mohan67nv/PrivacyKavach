@@ -1,0 +1,285 @@
+// Process Web Upload Edge Function
+// Handles file uploads from web upload links
+
+import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+
+const corsHeaders = {
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+}
+
+serve(async (req) => {
+    if (req.method === 'OPTIONS') {
+        return new Response('ok', { headers: corsHeaders })
+    }
+
+    try {
+        const supabase = createClient(
+            Deno.env.get('SUPABASE_URL') ?? '',
+            Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '' // Use service role for public uploads
+        )
+
+        // Parse multipart form data
+        const formData = await req.formData()
+        const linkCode = formData.get('linkCode') as string
+
+        if (!linkCode) {
+            throw new Error('Missing linkCode')
+        }
+
+        // Verify upload link is valid
+        const { data: link, error: linkError } = await supabase
+            .from('upload_links')
+            .select('*')
+            .eq('link_code', linkCode)
+            .single()
+
+        if (linkError || !link) {
+            throw new Error('Invalid upload link')
+        }
+
+        // Check if link is expired
+        if (new Date(link.expires_at) < new Date()) {
+            await supabase
+                .from('upload_links')
+                .update({ status: 'expired' })
+                .eq('id', link.id)
+            throw new Error('Upload link has expired')
+        }
+
+        // Check if max uploads reached
+        if (link.uploads_used >= link.max_uploads) {
+            throw new Error('Maximum uploads reached for this link')
+        }
+
+        // Get client info from request
+        const clientIP = req.headers.get('x-forwarded-for') || 'unknown'
+        const userAgent = req.headers.get('user-agent') || 'unknown'
+
+        // Create consent artifact
+        const consentArtifact = {
+            consent_type: 'web_upload_link',
+            data_principal_phone: link.client_phone,
+            data_principal_name: link.client_name,
+            data_principal_email: link.client_email,
+            data_fiduciary_id: link.created_by,
+            tenant_id: link.tenant_id,
+            purpose_code: link.purpose_code,
+            purpose_description: link.purpose_description || link.consent_text,
+            artifact_json: {
+                ip_address: clientIP,
+                user_agent: userAgent,
+                timestamp: new Date().toISOString(),
+                consent_text_shown: link.consent_text,
+                link_code: linkCode,
+                checkbox_clicked: true,
+                button_text: 'I Agree & Upload',
+            },
+            status: 'active',
+            valid_from: new Date().toISOString(),
+        }
+
+        // Calculate artifact hash
+        const encoder = new TextEncoder()
+        const artifactData = encoder.encode(JSON.stringify(consentArtifact.artifact_json))
+        const hashBuffer = await crypto.subtle.digest('SHA-256', artifactData)
+        const hashArray = Array.from(new Uint8Array(hashBuffer))
+        const artifactHash = hashArray.map(b => b.toString(16).padStart(2, '0')).join('')
+
+        const { data: consent, error: consentError } = await supabase
+            .from('consent_artifacts')
+            .insert({ ...consentArtifact, artifact_hash: artifactHash })
+            .select()
+            .single()
+
+        if (consentError) {
+            console.error('Consent error:', consentError)
+            throw new Error('Failed to create consent record')
+        }
+
+        // Process each uploaded file
+        const uploadedFiles: string[] = []
+        const documentIds: string[] = []
+
+        for (const [key, value] of formData.entries()) {
+            if (key.startsWith('file_') && value instanceof File) {
+                const file = value as File
+
+                // Validate file type
+                const allowedTypes = ['application/pdf', 'image/jpeg', 'image/png', 'image/heic',
+                    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                    'application/vnd.ms-excel', 'text/csv']
+
+                if (!allowedTypes.includes(file.type)) {
+                    console.log(`Skipping unsupported file type: ${file.type}`)
+                    continue
+                }
+
+                // Generate file hash
+                const fileBuffer = await file.arrayBuffer()
+                const fileHashBuffer = await crypto.subtle.digest('SHA-256', fileBuffer)
+                const fileHashArray = Array.from(new Uint8Array(fileHashBuffer))
+                const fileHash = fileHashArray.map(b => b.toString(16).padStart(2, '0')).join('')
+
+                // Generate S3 key
+                const timestamp = Date.now()
+                const sanitizedName = file.name.replace(/[^a-zA-Z0-9.-]/g, '_')
+                const s3Key = `${link.tenant_id}/${link.client_phone}/${timestamp}_${sanitizedName}`
+
+                // Upload to R2/S3 (would use actual encryption here)
+                const { error: uploadError } = await supabase.storage
+                    .from('pii-vault')
+                    .upload(s3Key, fileBuffer, {
+                        contentType: file.type,
+                        upsert: false,
+                    })
+
+                if (uploadError) {
+                    console.error('Upload error:', uploadError)
+                    continue
+                }
+
+                // Detect document type from filename/extension
+                const docType = detectDocumentType(file.name, file.type)
+
+                // Create PII inventory record
+                const { data: piiRecord, error: piiError } = await supabase
+                    .from('pii_inventory')
+                    .insert({
+                        tenant_id: link.tenant_id,
+                        uploaded_by: link.created_by,
+                        document_type: docType,
+                        file_source: 'manual_upload',
+                        original_filename: file.name,
+                        file_size_bytes: file.size,
+                        file_hash_sha256: fileHash,
+                        s3_key: s3Key,
+                        data_principal_phone: link.client_phone,
+                        data_principal_name: link.client_name,
+                        uploaded_via: 'web_upload_link',
+                        upload_link_id: link.id,
+                        consent_artifact_id: consent.id,
+                        consent_status: 'granted',
+                        consent_responded_at: new Date().toISOString(),
+                        is_vaulted: true,
+                    })
+                    .select()
+                    .single()
+
+                if (!piiError && piiRecord) {
+                    uploadedFiles.push(file.name)
+                    documentIds.push(piiRecord.id)
+                }
+            }
+        }
+
+        // Update upload link stats
+        await supabase
+            .from('upload_links')
+            .update({
+                uploads_used: link.uploads_used + uploadedFiles.length,
+                last_used_at: new Date().toISOString(),
+                successful_uploads: (link.successful_uploads || 0) + uploadedFiles.length,
+            })
+            .eq('id', link.id)
+
+        // Update consent artifact with document IDs
+        await supabase
+            .from('consent_artifacts')
+            .update({ document_ids: documentIds })
+            .eq('id', consent.id)
+
+        // Log to audit ledger
+        await logToAuditLedger(supabase, {
+            actorType: 'end_customer',
+            actionType: 'FILE_UPLOAD',
+            tenantId: link.tenant_id,
+            targetPhone: link.client_phone,
+            targetMetadata: {
+                files_uploaded: uploadedFiles.length,
+                link_code: linkCode,
+                consent_id: consent.id,
+            },
+        })
+
+        return new Response(
+            JSON.stringify({
+                success: true,
+                filesUploaded: uploadedFiles.length,
+                files: uploadedFiles,
+                consentId: consent.id,
+            }),
+            { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        )
+    } catch (error) {
+        console.error('Error:', error)
+        return new Response(
+            JSON.stringify({ error: error.message }),
+            { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        )
+    }
+})
+
+/**
+ * Detect document type from filename
+ */
+function detectDocumentType(filename: string, mimeType: string): string {
+    const lower = filename.toLowerCase()
+
+    if (lower.includes('aadhaar') || lower.includes('aadhar')) return 'aadhaar'
+    if (lower.includes('pan')) return 'pan'
+    if (lower.includes('passport')) return 'passport'
+    if (lower.includes('voter') || lower.includes('epic')) return 'voter_id'
+    if (lower.includes('license') || lower.includes('dl')) return 'driving_license'
+    if (lower.includes('bank') || lower.includes('statement')) return 'bank_statement'
+    if (lower.includes('medical') || lower.includes('report')) return 'medical_report'
+    if (lower.includes('gst') || lower.includes('invoice')) return 'other'
+
+    if (mimeType.includes('spreadsheet') || mimeType.includes('excel') || mimeType.includes('csv')) {
+        return 'bulk_pii_list'
+    }
+
+    return 'other'
+}
+
+/**
+ * Log to audit ledger
+ */
+async function logToAuditLedger(supabase: any, params: any) {
+    const { data: lastLog } = await supabase
+        .from('audit_ledger')
+        .select('current_hash')
+        .order('sequence_number', { ascending: false })
+        .limit(1)
+        .single()
+
+    const previousHash = lastLog?.current_hash || 'GENESIS_BLOCK'
+
+    const hashData = JSON.stringify({
+        action_type: params.actionType,
+        timestamp: new Date().toISOString(),
+        previous_hash: previousHash,
+    })
+
+    const encoder = new TextEncoder()
+    const data = encoder.encode(hashData)
+    const hashBuffer = await crypto.subtle.digest('SHA-256', data)
+    const hashArray = Array.from(new Uint8Array(hashBuffer))
+    const currentHash = hashArray.map(b => b.toString(16).padStart(2, '0')).join('')
+
+    await supabase.from('audit_ledger').insert({
+        actor_id: params.actorId || params.tenantId,
+        actor_type: params.actorType,
+        action_type: params.actionType,
+        device_type: 'upload_link',
+        timestamp: new Date().toISOString(),
+        target_type: 'document',
+        target_phone: params.targetPhone,
+        target_metadata: params.targetMetadata,
+        previous_hash: previousHash,
+        current_hash: currentHash,
+        tenant_id: params.tenantId,
+        action_status: 'success',
+    })
+}
