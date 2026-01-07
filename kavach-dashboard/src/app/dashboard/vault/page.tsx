@@ -1,371 +1,489 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import {
-    Lock,
-    Search,
-    Download,
-    Building2,
-    User,
-    Send,
-    Bell,
-    Clock,
-    CheckCircle,
-    XCircle,
-    AlertTriangle,
-    RefreshCw
+    Search, Plus, Download, Filter, ArrowUpDown,
+    Clock, CheckCircle, XCircle, AlertTriangle, 
+    Send, RefreshCw, User
 } from 'lucide-react'
+import { useTheme } from '@/lib/theme-context'
 
-// Document with owner info
+/**
+ * KAVACH VAULT PAGE - Enterprise Theme 2 Style (Table Layout)
+ * With full theme support
+ */
+
 interface VaultDocument {
     id: string
     type: string
-    source: string
-    date: string
-    status: 'pending' | 'granted' | 'declined' | 'revoked'
+    maskedId: string
     owner: {
         name: string
         businessName: string
         phone?: string
     }
-    maskedId: string
+    status: 'pending' | 'granted' | 'declined' | 'revoked'
+    source: string
+    date: string
     lastNotified?: string
 }
 
 export default function VaultPage() {
-    const [searchQuery, setSearchQuery] = useState('')
-    const [filterType, setFilterType] = useState('all')
+    const { colors } = useTheme()
+    const [selectedDocs, setSelectedDocs] = useState<string[]>([])
     const [activeTab, setActiveTab] = useState('all')
     const [notifying, setNotifying] = useState<string | null>(null)
+    const [searchQuery, setSearchQuery] = useState('')
 
-    const filterOptions = [
-        { id: 'all', label: 'All' },
-        { id: 'aadhaar', label: 'Aadhaar' },
-        { id: 'pan', label: 'PAN' },
-        { id: 'passport', label: 'Passport' },
-        { id: 'bank', label: 'Bank' },
-    ]
-
+    // Tab counts
     const tabs = [
-        { id: 'all', label: 'All', count: 128, color: 'text-white' },
-        { id: 'pending', label: 'Pending', count: 12, color: 'text-amber-400' },
-        { id: 'granted', label: 'Consented', count: 110, color: 'text-emerald-400' },
-        { id: 'action', label: 'Action Required', count: 6, color: 'text-red-400' },
+        { id: 'all', label: 'All', count: 128 },
+        { id: 'pending', label: 'Pending', count: 12 },
+        { id: 'granted', label: 'Consented', count: 110 },
+        { id: 'action', label: 'Action Required', count: 6 },
     ]
 
-    // Sample documents with owner info
+    // Real vault documents from Kavach
     const documents: VaultDocument[] = [
         {
-            id: '1',
-            type: 'aadhaar',
-            source: 'WhatsApp',
-            date: 'Jan 15, 2024',
-            status: 'pending',
-            maskedId: 'XXXX XXXX 4567',
-            owner: {
-                name: 'Rajesh Sharma',
-                businessName: 'Sharma Electronics Pvt Ltd',
-                phone: '+91 98765 43210',
-            },
-            lastNotified: 'Never',
+            id: '1', type: 'Aadhaar', maskedId: 'XXXX XXXX 4567', source: 'WhatsApp', date: 'Jan 15, 2026', status: 'pending',
+            owner: { name: 'Rajesh Sharma', businessName: 'Sharma Electronics Pvt Ltd', phone: '+91 98765 43210' },
+            lastNotified: 'Never'
         },
         {
-            id: '2',
-            type: 'pan',
-            source: 'Camera',
-            date: 'Jan 14, 2024',
-            status: 'granted',
-            maskedId: 'XXXXX1234X',
-            owner: {
-                name: 'Priya Patel',
-                businessName: 'Patel Steel Works',
-                phone: '+91 87654 32109',
-            },
+            id: '2', type: 'PAN', maskedId: 'XXXXX1234X', source: 'Camera', date: 'Jan 14, 2026', status: 'granted',
+            owner: { name: 'Priya Patel', businessName: 'Patel Steel Works', phone: '+91 87654 32109' }
         },
         {
-            id: '3',
-            type: 'passport',
-            source: 'Downloads',
-            date: 'Jan 13, 2024',
-            status: 'declined',
-            maskedId: 'X1234567',
-            owner: {
-                name: 'Dr. Vinay Gupta',
-                businessName: 'Gupta Healthcare',
-                phone: '+91 76543 21098',
-            },
-            lastNotified: '2 days ago',
+            id: '3', type: 'Passport', maskedId: 'X1234567', source: 'Downloads', date: 'Jan 13, 2026', status: 'declined',
+            owner: { name: 'Dr. Vinay Gupta', businessName: 'Gupta Healthcare', phone: '+91 76543 21098' },
+            lastNotified: '2 days ago'
         },
         {
-            id: '4',
-            type: 'bank_statement',
-            source: 'WhatsApp',
-            date: 'Jan 12, 2024',
-            status: 'revoked',
-            maskedId: 'HDFC ****9876',
-            owner: {
-                name: 'Amit Kumar',
-                businessName: 'Kumar Traders',
-                phone: '+91 65432 10987',
-            },
-            lastNotified: 'Yesterday',
+            id: '4', type: 'Bank Stmt', maskedId: 'HDFC ****9876', source: 'WhatsApp', date: 'Jan 12, 2026', status: 'revoked',
+            owner: { name: 'Amit Kumar', businessName: 'Kumar Traders', phone: '+91 65432 10987' },
+            lastNotified: 'Yesterday'
         },
         {
-            id: '5',
-            type: 'aadhaar',
-            source: 'Camera',
-            date: 'Jan 11, 2024',
-            status: 'pending',
-            maskedId: 'XXXX XXXX 8901',
-            owner: {
-                name: 'Suresh Reddy',
-                businessName: 'Reddy Textiles',
-                phone: '+91 54321 09876',
-            },
-            lastNotified: '1 hour ago',
+            id: '5', type: 'Aadhaar', maskedId: 'XXXX XXXX 8901', source: 'Camera', date: 'Jan 11, 2026', status: 'pending',
+            owner: { name: 'Suresh Reddy', businessName: 'Reddy Textiles', phone: '+91 54321 09876' },
+            lastNotified: '1 hour ago'
         },
         {
-            id: '6',
-            type: 'pan',
-            source: 'Email',
-            date: 'Jan 10, 2024',
-            status: 'granted',
-            maskedId: 'XXXXX5678Y',
-            owner: {
-                name: 'Meera Krishnan',
-                businessName: 'Krishnan Exports',
-            },
+            id: '6', type: 'PAN', maskedId: 'XXXXX5678Y', source: 'Email', date: 'Jan 10, 2026', status: 'granted',
+            owner: { name: 'Meera Krishnan', businessName: 'Krishnan Exports' }
+        },
+        {
+            id: '7', type: 'Aadhaar', maskedId: 'XXXX XXXX 2345', source: 'WhatsApp', date: 'Jan 09, 2026', status: 'granted',
+            owner: { name: 'Ramesh Singh', businessName: 'Singh Motors' }
+        },
+        {
+            id: '8', type: 'Passport', maskedId: 'Y9876543', source: 'Email', date: 'Jan 08, 2026', status: 'granted',
+            owner: { name: 'Anita Desai', businessName: 'Desai Pharma' }
         },
     ]
 
-    const getDocIcon = (type: string) => {
-        const icons: Record<string, string> = {
-            aadhaar: '🪪',
-            pan: '💳',
-            passport: '📕',
-            bank_statement: '🏦',
+    const getStatusConfig = (status: string) => {
+        switch (status) {
+            case 'granted': return { color: colors.success, bg: `${colors.success}15`, icon: CheckCircle, action: '' }
+            case 'pending': return { color: colors.warning, bg: `${colors.warning}15`, icon: Clock, action: 'Send Reminder' }
+            case 'declined': return { color: colors.error, bg: `${colors.error}15`, icon: XCircle, action: 'Request Re-consent' }
+            case 'revoked': return { color: '#f97316', bg: 'rgba(249,115,22,0.15)', icon: AlertTriangle, action: 'Initiate Deletion' }
+            default: return { color: colors.textMuted, bg: colors.surfaceAlt, icon: Clock, action: '' }
         }
-        return icons[type] || '📄'
     }
 
-    const getDocName = (type: string) => {
-        const names: Record<string, string> = {
-            aadhaar: 'Aadhaar Card',
-            pan: 'PAN Card',
-            passport: 'Passport',
-            bank_statement: 'Bank Statement',
-        }
-        return names[type] || 'Document'
+    const toggleSelect = (id: string) => {
+        setSelectedDocs(prev => prev.includes(id) ? prev.filter(d => d !== id) : [...prev, id])
     }
 
-    const getStatusInfo = (status: string) => {
-        const info: Record<string, { color: string; bgColor: string; icon: React.ReactNode; action: string }> = {
-            pending: {
-                color: 'text-amber-400',
-                bgColor: 'bg-amber-500/10 border-amber-500/30',
-                icon: <Clock className="h-4 w-4" />,
-                action: 'Send Reminder',
-            },
-            granted: {
-                color: 'text-emerald-400',
-                bgColor: 'bg-emerald-500/10 border-emerald-500/30',
-                icon: <CheckCircle className="h-4 w-4" />,
-                action: '',
-            },
-            declined: {
-                color: 'text-red-400',
-                bgColor: 'bg-red-500/10 border-red-500/30',
-                icon: <XCircle className="h-4 w-4" />,
-                action: 'Request Re-consent',
-            },
-            revoked: {
-                color: 'text-orange-400',
-                bgColor: 'bg-orange-500/10 border-orange-500/30',
-                icon: <AlertTriangle className="h-4 w-4" />,
-                action: 'Initiate Deletion',
-            },
-        }
-        return info[status] || info.pending
+    const toggleSelectAll = () => {
+        setSelectedDocs(prev => prev.length === documents.length ? [] : documents.map(d => d.id))
     }
 
-    const handleNotify = async (docId: string, action: string) => {
+    const handleNotify = async (docId: string) => {
         setNotifying(docId)
-        // Simulate API call
         await new Promise(resolve => setTimeout(resolve, 1500))
         setNotifying(null)
-        // TODO: Show success toast
     }
 
-    const filteredDocs = documents.filter((doc) => {
-        const matchesSearch =
-            doc.owner.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            doc.owner.businessName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            doc.maskedId.toLowerCase().includes(searchQuery.toLowerCase())
-        const matchesType = filterType === 'all' || doc.type === filterType
-        const matchesTab =
-            activeTab === 'all' ||
+    // Filter documents based on active tab
+    const filteredDocs = documents.filter(doc => {
+        const matchesTab = activeTab === 'all' ||
             (activeTab === 'pending' && doc.status === 'pending') ||
             (activeTab === 'granted' && doc.status === 'granted') ||
             (activeTab === 'action' && (doc.status === 'declined' || doc.status === 'revoked'))
-        return matchesSearch && matchesType && matchesTab
+        const matchesSearch = !searchQuery || 
+            doc.owner.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            doc.owner.businessName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            doc.maskedId.toLowerCase().includes(searchQuery.toLowerCase())
+        return matchesTab && matchesSearch
     })
 
-    const requiresAction = (status: string) => status === 'pending' || status === 'declined' || status === 'revoked'
-
     return (
-        <div className="space-y-6">
-            {/* Header */}
+        <div className="space-y-4">
+            {/* Page Header */}
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-3xl font-bold">Vault</h1>
-                    <p className="mt-1 text-gray-400">
-                        128 documents • {documents.filter(d => requiresAction(d.status)).length} require action
+                    <h1 style={{ fontSize: 18, fontWeight: 500, color: colors.textPrimary }}>
+                        Document Vault
+                    </h1>
+                    <p style={{ fontSize: 12, color: colors.textMuted, marginTop: 2 }}>
+                        Encrypted PII storage with consent tracking
                     </p>
                 </div>
-                <button className="flex items-center gap-2 rounded-lg bg-surface-light px-4 py-2 text-sm font-medium transition hover:bg-surface-lighter">
-                    <Download className="h-4 w-4" />
-                    Export Report
-                </button>
-            </div>
-
-            {/* Info banner */}
-            <div className="rounded-lg border border-primary-500/30 bg-primary-500/5 p-3">
-                <p className="text-sm text-primary-300">
-                    <strong>Tip:</strong> For pending, declined, or revoked documents, click the action button to notify the data subject via WhatsApp.
-                </p>
-            </div>
-
-            {/* Search and filters */}
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-                <div className="relative flex-1">
-                    <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
-                    <input
-                        type="text"
-                        placeholder="Search by name, business, or document ID..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full rounded-lg border border-border bg-surface-light py-2 pl-10 pr-4 focus:border-primary-500 focus:outline-none"
-                    />
-                </div>
-                <div className="flex gap-2">
-                    {filterOptions.map((option) => (
-                        <button
-                            key={option.id}
-                            onClick={() => setFilterType(option.id)}
-                            className={`rounded-lg px-3 py-2 text-sm font-medium transition ${filterType === option.id
-                                    ? 'bg-primary-500/20 text-primary-400'
-                                    : 'bg-surface-light text-gray-400 hover:bg-surface-lighter'
-                                }`}
-                        >
-                            {option.label}
-                        </button>
-                    ))}
+                <div className="flex items-center gap-2">
+                    <button 
+                        style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 6,
+                            padding: '6px 10px',
+                            borderRadius: 6,
+                            border: `1px solid ${colors.border}`,
+                            backgroundColor: colors.surface,
+                            fontSize: 12,
+                            color: colors.textSecondary,
+                        }}
+                        className="hover:opacity-80 transition-opacity"
+                    >
+                        <Download className="w-3.5 h-3.5" />
+                        Export
+                    </button>
+                    <button 
+                        style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 6,
+                            padding: '6px 10px',
+                            borderRadius: 6,
+                            backgroundColor: colors.accent,
+                            fontSize: 12,
+                            fontWeight: 500,
+                            color: '#fff',
+                        }}
+                        className="hover:opacity-90 transition-opacity"
+                    >
+                        <Plus className="w-3.5 h-3.5" />
+                        Add Document
+                    </button>
                 </div>
             </div>
 
             {/* Tabs */}
-            <div className="border-b border-border">
-                <div className="flex gap-6">
-                    {tabs.map((tab) => (
-                        <button
-                            key={tab.id}
-                            onClick={() => setActiveTab(tab.id)}
-                            className={`border-b-2 pb-3 text-sm font-medium transition ${activeTab === tab.id
-                                    ? `border-primary-500 ${tab.color}`
-                                    : 'border-transparent text-gray-400 hover:text-white'
-                                }`}
+            <div style={{ borderBottom: `1px solid ${colors.border}` }} className="flex items-center gap-1">
+                {tabs.map((tab) => (
+                    <button
+                        key={tab.id}
+                        onClick={() => setActiveTab(tab.id)}
+                        style={{
+                            padding: '8px 12px',
+                            fontSize: 12,
+                            fontWeight: 500,
+                            borderBottom: activeTab === tab.id ? `2px solid ${colors.accent}` : '2px solid transparent',
+                            marginBottom: -1,
+                            color: activeTab === tab.id ? colors.textPrimary : colors.textMuted,
+                            transition: 'all 0.15s',
+                        }}
+                    >
+                        {tab.label}
+                        <span 
+                            style={{
+                                marginLeft: 6,
+                                padding: '2px 6px',
+                                borderRadius: 4,
+                                fontSize: 10,
+                                backgroundColor: activeTab === tab.id ? `${colors.accent}15` : colors.surfaceAlt,
+                                color: activeTab === tab.id ? colors.accent : colors.textMuted,
+                            }}
                         >
-                            {tab.label} <span className="opacity-70">({tab.count})</span>
-                        </button>
-                    ))}
-                </div>
+                            {tab.count}
+                        </span>
+                    </button>
+                ))}
             </div>
 
-            {/* Document Grid - 3 columns */}
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {filteredDocs.map((doc) => {
-                    const statusInfo = getStatusInfo(doc.status)
-                    const needsAction = requiresAction(doc.status)
+            {/* Filters */}
+            <div className="flex items-center gap-2">
+                <div className="relative flex-1 max-w-xs">
+                    <Search 
+                        style={{ color: colors.textMuted }} 
+                        className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5" 
+                    />
+                    <input
+                        type="text"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder="Search documents..."
+                        style={{
+                            width: '100%',
+                            height: 32,
+                            paddingLeft: 32,
+                            paddingRight: 12,
+                            borderRadius: 6,
+                            border: `1px solid ${colors.border}`,
+                            backgroundColor: colors.surface,
+                            fontSize: 12,
+                            color: colors.textPrimary,
+                        }}
+                        className="focus:outline-none placeholder:opacity-50"
+                    />
+                </div>
+                <button 
+                    style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 6,
+                        padding: '0 10px',
+                        height: 32,
+                        borderRadius: 6,
+                        border: `1px solid ${colors.border}`,
+                        backgroundColor: colors.surface,
+                        fontSize: 12,
+                        color: colors.textSecondary,
+                    }}
+                    className="hover:opacity-80 transition-opacity"
+                >
+                    <Filter className="w-3.5 h-3.5" />
+                    Filter
+                </button>
+                <button 
+                    style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 6,
+                        padding: '0 10px',
+                        height: 32,
+                        borderRadius: 6,
+                        border: `1px solid ${colors.border}`,
+                        backgroundColor: colors.surface,
+                        fontSize: 12,
+                        color: colors.textSecondary,
+                    }}
+                    className="hover:opacity-80 transition-opacity"
+                >
+                    <ArrowUpDown className="w-3.5 h-3.5" />
+                    Sort
+                </button>
+            </div>
 
-                    return (
-                        <div
-                            key={doc.id}
-                            className={`rounded-xl border p-4 transition hover:shadow-lg ${statusInfo.bgColor}`}
-                        >
-                            {/* Header */}
-                            <div className="mb-3 flex items-start justify-between">
-                                <div className="flex items-center gap-3">
-                                    <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-black/20 text-2xl">
-                                        {getDocIcon(doc.type)}
-                                    </div>
-                                    <div>
-                                        <p className="font-semibold">{getDocName(doc.type)}</p>
-                                        <p className="text-sm text-gray-500">{doc.maskedId}</p>
-                                    </div>
-                                </div>
-                                <Lock className="h-5 w-5 text-primary-400" />
-                            </div>
-
-                            {/* Owner Info */}
-                            <div className="mb-3 space-y-1 rounded-lg bg-black/20 p-3">
-                                <div className="flex items-center gap-2">
-                                    <User className="h-4 w-4 text-gray-400" />
-                                    <span className="font-medium">{doc.owner.name}</span>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    <Building2 className="h-4 w-4 text-gray-400" />
-                                    <span className="text-sm text-gray-400">{doc.owner.businessName}</span>
-                                </div>
-                            </div>
-
-                            {/* Status */}
-                            <div className="mb-3 flex items-center justify-between">
-                                <div className={`flex items-center gap-2 ${statusInfo.color}`}>
-                                    {statusInfo.icon}
-                                    <span className="text-sm font-medium capitalize">{doc.status}</span>
-                                </div>
-                                <span className="text-xs text-gray-500">{doc.source} • {doc.date}</span>
-                            </div>
-
-                            {/* Action Button */}
-                            {needsAction && statusInfo.action && (
-                                <div className="border-t border-white/10 pt-3">
-                                    <div className="mb-2 flex items-center justify-between text-xs text-gray-500">
-                                        <span>Last notified: {doc.lastNotified || 'Never'}</span>
-                                    </div>
-                                    <button
-                                        onClick={() => handleNotify(doc.id, statusInfo.action)}
-                                        disabled={notifying === doc.id}
-                                        className={`flex w-full items-center justify-center gap-2 rounded-lg py-2 text-sm font-medium transition ${doc.status === 'revoked'
-                                                ? 'bg-red-500 text-white hover:bg-red-600'
-                                                : 'bg-primary-500 text-white hover:bg-primary-600'
-                                            } disabled:opacity-50`}
-                                    >
-                                        {notifying === doc.id ? (
-                                            <>
-                                                <RefreshCw className="h-4 w-4 animate-spin" />
-                                                Sending...
-                                            </>
-                                        ) : (
-                                            <>
-                                                <Send className="h-4 w-4" />
-                                                {statusInfo.action}
-                                            </>
+            {/* Table */}
+            <div 
+                style={{
+                    borderRadius: 8,
+                    border: `1px solid ${colors.border}`,
+                    backgroundColor: colors.surface,
+                    overflow: 'hidden',
+                }}
+            >
+                <table className="w-full">
+                    <thead>
+                        <tr style={{ borderBottom: `1px solid ${colors.border}` }}>
+                            <th style={{ width: 40, padding: '8px 12px' }}>
+                                <input
+                                    type="checkbox"
+                                    checked={selectedDocs.length === documents.length && documents.length > 0}
+                                    onChange={toggleSelectAll}
+                                    style={{
+                                        width: 14,
+                                        height: 14,
+                                        borderRadius: 3,
+                                        cursor: 'pointer',
+                                    }}
+                                />
+                            </th>
+                            <th style={{ padding: '8px 12px', textAlign: 'left', fontSize: 10, fontWeight: 500, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                                Type
+                            </th>
+                            <th style={{ padding: '8px 12px', textAlign: 'left', fontSize: 10, fontWeight: 500, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                                Masked ID
+                            </th>
+                            <th style={{ padding: '8px 12px', textAlign: 'left', fontSize: 10, fontWeight: 500, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                                Owner
+                            </th>
+                            <th style={{ padding: '8px 12px', textAlign: 'left', fontSize: 10, fontWeight: 500, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                                Business
+                            </th>
+                            <th style={{ padding: '8px 12px', textAlign: 'left', fontSize: 10, fontWeight: 500, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                                Status
+                            </th>
+                            <th style={{ padding: '8px 12px', textAlign: 'left', fontSize: 10, fontWeight: 500, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                                Source
+                            </th>
+                            <th style={{ padding: '8px 12px', textAlign: 'left', fontSize: 10, fontWeight: 500, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                                Date
+                            </th>
+                            <th style={{ padding: '8px 12px', textAlign: 'left', fontSize: 10, fontWeight: 500, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                                Action
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {filteredDocs.map((doc, index) => {
+                            const statusConfig = getStatusConfig(doc.status)
+                            const StatusIcon = statusConfig.icon
+                            return (
+                                <tr 
+                                    key={doc.id} 
+                                    style={{ 
+                                        borderBottom: index < filteredDocs.length - 1 ? `1px solid ${colors.border}` : undefined,
+                                        backgroundColor: selectedDocs.includes(doc.id) ? colors.surfaceAlt : 'transparent',
+                                    }}
+                                    className="hover:opacity-90 transition-opacity"
+                                >
+                                    <td style={{ padding: '8px 12px' }}>
+                                        <input
+                                            type="checkbox"
+                                            checked={selectedDocs.includes(doc.id)}
+                                            onChange={() => toggleSelect(doc.id)}
+                                            style={{
+                                                width: 14,
+                                                height: 14,
+                                                borderRadius: 3,
+                                                cursor: 'pointer',
+                                            }}
+                                        />
+                                    </td>
+                                    <td style={{ padding: '8px 12px', fontSize: 12, color: colors.textPrimary }}>
+                                        {doc.type}
+                                    </td>
+                                    <td style={{ padding: '8px 12px' }}>
+                                        <code style={{ fontSize: 11, color: colors.textSecondary, fontFamily: 'monospace' }}>
+                                            {doc.maskedId}
+                                        </code>
+                                    </td>
+                                    <td style={{ padding: '8px 12px' }}>
+                                        <div className="flex items-center gap-2">
+                                            <div 
+                                                style={{
+                                                    width: 20,
+                                                    height: 20,
+                                                    borderRadius: 9999,
+                                                    backgroundColor: colors.surfaceAlt,
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center',
+                                                }}
+                                            >
+                                                <User style={{ color: colors.textMuted }} className="w-3 h-3" />
+                                            </div>
+                                            <span style={{ fontSize: 12, color: colors.textPrimary }}>
+                                                {doc.owner.name}
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td style={{ padding: '8px 12px', fontSize: 12, color: colors.textSecondary }}>
+                                        {doc.owner.businessName}
+                                    </td>
+                                    <td style={{ padding: '8px 12px' }}>
+                                        <span 
+                                            style={{
+                                                display: 'inline-flex',
+                                                alignItems: 'center',
+                                                gap: 4,
+                                                padding: '2px 6px',
+                                                borderRadius: 4,
+                                                fontSize: 10,
+                                                fontWeight: 500,
+                                                backgroundColor: statusConfig.bg,
+                                                color: statusConfig.color,
+                                            }}
+                                        >
+                                            <StatusIcon className="w-3 h-3" />
+                                            {doc.status}
+                                        </span>
+                                    </td>
+                                    <td style={{ padding: '8px 12px', fontSize: 12, color: colors.textMuted }}>
+                                        {doc.source}
+                                    </td>
+                                    <td style={{ padding: '8px 12px', fontSize: 12, color: colors.textMuted }}>
+                                        {doc.date}
+                                    </td>
+                                    <td style={{ padding: '8px 12px' }}>
+                                        {statusConfig.action && (
+                                            <button
+                                                onClick={() => handleNotify(doc.id)}
+                                                disabled={notifying === doc.id}
+                                                style={{
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    gap: 4,
+                                                    padding: '4px 8px',
+                                                    borderRadius: 4,
+                                                    fontSize: 10,
+                                                    fontWeight: 500,
+                                                    backgroundColor: colors.surfaceAlt,
+                                                    color: colors.textSecondary,
+                                                    opacity: notifying === doc.id ? 0.5 : 1,
+                                                }}
+                                                className="hover:opacity-80 transition-opacity disabled:cursor-not-allowed"
+                                            >
+                                                {notifying === doc.id ? (
+                                                    <RefreshCw className="w-3 h-3 animate-spin" />
+                                                ) : (
+                                                    <Send className="w-3 h-3" />
+                                                )}
+                                                {statusConfig.action}
+                                            </button>
                                         )}
-                                    </button>
-                                </div>
-                            )}
-                        </div>
-                    )
-                })}
+                                    </td>
+                                </tr>
+                            )
+                        })}
+                    </tbody>
+                </table>
             </div>
 
-            {filteredDocs.length === 0 && (
-                <div className="py-12 text-center text-gray-400">
-                    <Lock className="mx-auto mb-4 h-12 w-12 opacity-50" />
-                    <p>No documents match your criteria</p>
+            {/* Pagination */}
+            <div className="flex items-center justify-between" style={{ fontSize: 12, color: colors.textMuted }}>
+                <span>Showing 1-{filteredDocs.length} of {tabs[0].count} documents</span>
+                <div className="flex items-center gap-1">
+                    <button 
+                        style={{
+                            padding: '6px 10px',
+                            borderRadius: 4,
+                            border: `1px solid ${colors.border}`,
+                            backgroundColor: colors.surface,
+                            color: colors.textSecondary,
+                        }}
+                        className="hover:opacity-80 transition-opacity"
+                    >
+                        Previous
+                    </button>
+                    <button 
+                        style={{
+                            padding: '6px 10px',
+                            borderRadius: 4,
+                            border: `1px solid ${colors.border}`,
+                            backgroundColor: colors.surface,
+                            color: colors.textSecondary,
+                        }}
+                        className="hover:opacity-80 transition-opacity"
+                    >
+                        Next
+                    </button>
                 </div>
-            )}
+            </div>
+
+            {/* Back to Dashboard Link */}
+            <div className="fixed bottom-4 right-4">
+                <Link 
+                    href="/dashboard/ca"
+                    style={{
+                        padding: '6px 12px',
+                        borderRadius: 6,
+                        fontSize: 12,
+                        fontWeight: 500,
+                        backgroundColor: colors.surfaceAlt,
+                        color: colors.textSecondary,
+                        border: `1px solid ${colors.border}`,
+                    }}
+                    className="hover:opacity-80 transition-opacity"
+                >
+                    ← Back to Dashboard
+                </Link>
+            </div>
         </div>
     )
 }

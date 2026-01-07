@@ -1,9 +1,15 @@
 'use client'
 
-import { useState } from 'react'
-import { Sidebar } from '@/components/layout/sidebar'
-import { MainContent } from '@/components/layout/main-content'
-import { SidebarProvider } from '@/components/layout/sidebar-context'
+import { useState, useRef, useEffect } from 'react'
+import Link from 'next/link'
+import { usePathname, useRouter } from 'next/navigation'
+import { 
+    Shield, LayoutDashboard, Users, FileStack, Settings, Bell, 
+    ChevronDown, LogOut, User, Moon, Sun, Monitor, Palette,
+    Menu, X, ChevronLeft, ChevronRight, Link as LinkIcon,
+    FileCheck, Trash2, BarChart3, Award, Eye, Upload, MessageSquare
+} from 'lucide-react'
+import { useTheme, type Theme } from '@/lib/theme-context'
 
 // Role types - matches V2 spec
 type UserRole = 'ca' | 'staff' | 'business_owner' | 'solo'
@@ -13,48 +19,728 @@ export default function PortalLayout({
 }: {
     children: React.ReactNode
 }) {
-    // TODO: Get user role from Supabase auth context
-    // For demo purposes, we show a role switcher
+    const { theme, setTheme, colors } = useTheme()
+    const pathname = usePathname()
+    const router = useRouter()
+    
+    // Sidebar state
+    const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+    
+    // Profile dropdown state
+    const [profileOpen, setProfileOpen] = useState(false)
+    const profileRef = useRef<HTMLDivElement>(null)
+    
+    // Demo role switcher - persisted in localStorage
     const [userRole, setUserRole] = useState<UserRole>('ca')
-
-    const roleNames: Record<UserRole, { name: string; label: string; color: string }> = {
-        ca: { name: 'Anil Sharma, CA', label: 'CA Partner', color: 'bg-emerald-100 text-emerald-700' },
-        staff: { name: 'Priya Patel', label: 'Staff Member', color: 'bg-blue-100 text-blue-700' },
-        business_owner: { name: 'Rajesh Kumar', label: 'Business Owner', color: 'bg-violet-100 text-violet-700' },
-        solo: { name: 'Amit Singh', label: 'Solo Owner', color: 'bg-amber-100 text-amber-700' },
+    
+    // Load saved role from localStorage
+    useEffect(() => {
+        if (typeof window !== 'undefined') {
+            const savedRole = localStorage.getItem('kavach-demo-role') as UserRole | null
+            if (savedRole && ['ca', 'staff', 'business_owner', 'solo'].includes(savedRole)) {
+                setUserRole(savedRole)
+            }
+        }
+    }, [])
+    
+    // Save role when it changes
+    const handleRoleChange = (newRole: UserRole) => {
+        setUserRole(newRole)
+        if (typeof window !== 'undefined') {
+            localStorage.setItem('kavach-demo-role', newRole)
+        }
+        // Navigate to the role's default dashboard
+        const roleDefaultPaths: Record<UserRole, string> = {
+            ca: '/dashboard/ca',
+            staff: '/dashboard/staff',
+            business_owner: '/dashboard/owner',
+            solo: '/dashboard/solo',
+        }
+        router.push(roleDefaultPaths[newRole])
+        setProfileOpen(false)
     }
+    
+    // Close profile dropdown on outside click
+    useEffect(() => {
+        function handleClickOutside(event: MouseEvent) {
+            if (profileRef.current && !profileRef.current.contains(event.target as Node)) {
+                setProfileOpen(false)
+            }
+        }
+        // Use mousedown with a small delay to allow button click to register
+        document.addEventListener('mousedown', handleClickOutside)
+        return () => document.removeEventListener('mousedown', handleClickOutside)
+    }, [])
+
+    const roleNames: Record<UserRole, { name: string; label: string; email: string }> = {
+        ca: { name: 'Anil Sharma', label: 'CA Partner', email: 'anil.sharma@kavach.in' },
+        staff: { name: 'Priya Patel', label: 'Staff Member', email: 'priya.patel@kavach.in' },
+        business_owner: { name: 'Rajesh Kumar', label: 'Business Owner', email: 'rajesh@business.in' },
+        solo: { name: 'Amit Singh', label: 'Solo Owner', email: 'amit@solo.in' },
+    }
+    
+    const currentUser = roleNames[userRole]
+    const navigation = getNavigationForRole(userRole)
+
+    const themeOptions: { value: Theme; label: string; icon: React.ReactNode }[] = [
+        { value: 'dark', label: 'Dark', icon: <Moon className="h-3.5 w-3.5" /> },
+        { value: 'light', label: 'Light', icon: <Sun className="h-3.5 w-3.5" /> },
+        { value: 'ghost', label: 'Ghost White', icon: <Palette className="h-3.5 w-3.5" /> },
+        { value: 'system', label: 'System', icon: <Monitor className="h-3.5 w-3.5" /> },
+    ]
+
+    const sidebarWidth = sidebarCollapsed ? 60 : 220
 
     return (
-        <SidebarProvider>
-            <div className="min-h-screen bg-surface-light">
-                {/* Demo Role Switcher - Remove in production */}
-                <div className="fixed right-4 top-4 z-50 rounded-xl border border-gray-200 bg-white p-3 shadow-card">
-                    <div className="mb-2 flex items-center gap-2">
-                        <span className="text-xs font-medium text-gray-500">Demo Mode</span>
-                        <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${roleNames[userRole].color}`}>
-                            {roleNames[userRole].label}
-                        </span>
-                    </div>
-                    <select
-                        value={userRole}
-                        onChange={(e) => setUserRole(e.target.value as UserRole)}
-                        className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none transition-all"
-                    >
-                        <option value="ca">CA Partner</option>
-                        <option value="staff">Staff Member</option>
-                        <option value="business_owner">Business Owner</option>
-                        <option value="solo">Solo Owner</option>
-                    </select>
+        <div style={{ backgroundColor: colors.bg, minHeight: '100vh' }}>
+            {/* Fixed Sidebar */}
+            <aside
+                style={{
+                    width: sidebarWidth,
+                    backgroundColor: colors.surface,
+                    borderRight: `1px solid ${colors.border}`,
+                    position: 'fixed',
+                    top: 0,
+                    left: 0,
+                    bottom: 0,
+                    zIndex: 40,
+                    transition: 'width 0.2s ease',
+                }}
+                className={`hidden lg:flex flex-col`}
+            >
+                {/* Logo */}
+                <div 
+                    style={{ 
+                        borderBottom: `1px solid ${colors.border}`,
+                        height: 45,
+                    }}
+                    className={`flex items-center ${sidebarCollapsed ? 'justify-center px-2' : 'px-4 gap-2.5'}`}
+                >
+                    <Shield style={{ color: colors.accent }} className="h-5 w-5 flex-shrink-0" />
+                    {!sidebarCollapsed && (
+                        <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.1 }}>
+                            <span style={{ color: colors.textPrimary, fontSize: 14, fontWeight: 600 }}>
+                                Kavach
+                            </span>
+                            <span style={{ color: colors.textMuted, fontSize: 9, letterSpacing: 0.5 }}>
+                                PORTAL
+                            </span>
+                        </div>
+                    )}
                 </div>
 
-                <Sidebar
-                    userRole={userRole}
-                    userName={roleNames[userRole].name}
+                {/* Collapse toggle */}
+                <button
+                    onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+                    style={{
+                        position: 'absolute',
+                        right: -12,
+                        top: 56,
+                        backgroundColor: colors.surface,
+                        border: `1px solid ${colors.border}`,
+                        borderRadius: 9999,
+                        padding: 4,
+                        color: colors.textSecondary,
+                    }}
+                    className="hover:opacity-80 transition-opacity"
+                >
+                    {sidebarCollapsed ? 
+                        <ChevronRight className="h-3.5 w-3.5" /> : 
+                        <ChevronLeft className="h-3.5 w-3.5" />
+                    }
+                </button>
+
+                {/* Navigation */}
+                <nav className="flex-1 py-3 px-2 space-y-0.5 overflow-y-auto">
+                    {navigation.map((item) => {
+                        const isActive = pathname === item.href || pathname.startsWith(item.href + '/')
+                        return (
+                            <Link
+                                key={item.href}
+                                href={item.href}
+                                title={sidebarCollapsed ? item.label : undefined}
+                                style={{
+                                    backgroundColor: isActive ? colors.surfaceAlt : 'transparent',
+                                    color: isActive ? colors.textPrimary : colors.textSecondary,
+                                    borderRadius: 6,
+                                    padding: sidebarCollapsed ? '8px' : '8px 10px',
+                                    fontSize: 13,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: 10,
+                                    justifyContent: sidebarCollapsed ? 'center' : 'flex-start',
+                                }}
+                                className="hover:opacity-80 transition-opacity relative"
+                            >
+                                <item.icon 
+                                    style={{ color: isActive ? colors.accent : colors.textMuted }} 
+                                    className="h-4 w-4 flex-shrink-0" 
+                                />
+                                {!sidebarCollapsed && <span>{item.label}</span>}
+                                {item.badge && !sidebarCollapsed && (
+                                    <span 
+                                        style={{ 
+                                            backgroundColor: colors.accent, 
+                                            color: '#fff',
+                                            fontSize: 10,
+                                            padding: '2px 6px',
+                                            borderRadius: 9999,
+                                            marginLeft: 'auto',
+                                        }}
+                                    >
+                                        {item.badge}
+                                    </span>
+                                )}
+                                {item.badge && sidebarCollapsed && (
+                                    <span 
+                                        style={{ 
+                                            backgroundColor: colors.accent, 
+                                            color: '#fff',
+                                            fontSize: 9,
+                                            width: 16,
+                                            height: 16,
+                                            borderRadius: 9999,
+                                            position: 'absolute',
+                                            top: 2,
+                                            right: 2,
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                        }}
+                                    >
+                                        {item.badge}
+                                    </span>
+                                )}
+                            </Link>
+                        )
+                    })}
+                </nav>
+
+                {/* Role indicator at bottom */}
+                {!sidebarCollapsed && (
+                    <div 
+                        style={{ 
+                            borderTop: `1px solid ${colors.border}`,
+                            padding: 12,
+                        }}
+                    >
+                        <div 
+                            style={{ 
+                                backgroundColor: colors.surfaceAlt,
+                                borderRadius: 6,
+                                padding: '8px 10px',
+                            }}
+                        >
+                            <span style={{ fontSize: 10, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                                Role
+                            </span>
+                            <p style={{ fontSize: 12, color: colors.textPrimary, marginTop: 2 }}>
+                                {currentUser.label}
+                            </p>
+                        </div>
+                    </div>
+                )}
+            </aside>
+
+            {/* Mobile menu button */}
+            <button
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                style={{
+                    position: 'fixed',
+                    left: 16,
+                    top: 10,
+                    zIndex: 50,
+                    backgroundColor: colors.surface,
+                    border: `1px solid ${colors.border}`,
+                    borderRadius: 6,
+                    padding: 8,
+                }}
+                className="lg:hidden"
+            >
+                {mobileMenuOpen ? 
+                    <X style={{ color: colors.textPrimary }} className="h-5 w-5" /> : 
+                    <Menu style={{ color: colors.textPrimary }} className="h-5 w-5" />
+                }
+            </button>
+
+            {/* Mobile sidebar overlay */}
+            {mobileMenuOpen && (
+                <div 
+                    className="fixed inset-0 z-30 lg:hidden" 
+                    style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}
+                    onClick={() => setMobileMenuOpen(false)}
                 />
-                <MainContent>
+            )}
+
+            {/* Mobile sidebar */}
+            <aside
+                style={{
+                    width: 280,
+                    backgroundColor: colors.surface,
+                    position: 'fixed',
+                    top: 0,
+                    left: 0,
+                    bottom: 0,
+                    zIndex: 40,
+                    transform: mobileMenuOpen ? 'translateX(0)' : 'translateX(-100%)',
+                    transition: 'transform 0.2s ease',
+                }}
+                className="lg:hidden flex flex-col"
+            >
+                {/* Mobile Logo */}
+                <div 
+                    style={{ 
+                        borderBottom: `1px solid ${colors.border}`,
+                        height: 56,
+                    }}
+                    className="flex items-center px-4 gap-2.5"
+                >
+                    <Shield style={{ color: colors.accent }} className="h-6 w-6" />
+                    <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.1 }}>
+                        <span style={{ color: colors.textPrimary, fontSize: 16, fontWeight: 600 }}>
+                            Kavach
+                        </span>
+                        <span style={{ color: colors.textMuted, fontSize: 10, letterSpacing: 0.5 }}>
+                            PORTAL
+                        </span>
+                    </div>
+                </div>
+
+                {/* Mobile Navigation */}
+                <nav className="flex-1 py-3 px-2 space-y-1 overflow-y-auto">
+                    {navigation.map((item) => {
+                        const isActive = pathname === item.href || pathname.startsWith(item.href + '/')
+                        return (
+                            <Link
+                                key={item.href}
+                                href={item.href}
+                                onClick={() => setMobileMenuOpen(false)}
+                                style={{
+                                    backgroundColor: isActive ? colors.surfaceAlt : 'transparent',
+                                    color: isActive ? colors.textPrimary : colors.textSecondary,
+                                    borderRadius: 8,
+                                    padding: '10px 12px',
+                                    fontSize: 14,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: 12,
+                                }}
+                                className="hover:opacity-80"
+                            >
+                                <item.icon 
+                                    style={{ color: isActive ? colors.accent : colors.textMuted }} 
+                                    className="h-5 w-5" 
+                                />
+                                <span>{item.label}</span>
+                            </Link>
+                        )
+                    })}
+                </nav>
+            </aside>
+
+            {/* Main content area */}
+            <div 
+                style={{ 
+                    marginLeft: sidebarWidth,
+                    transition: 'margin-left 0.2s ease',
+                }}
+                className="hidden lg:block"
+            >
+                {/* Sticky Top Bar */}
+                <header
+                    style={{
+                        height: 45,
+                        backgroundColor: colors.surface,
+                        borderBottom: `1px solid ${colors.border}`,
+                        position: 'sticky',
+                        top: 0,
+                        zIndex: 30,
+                        overflow: 'visible',
+                    }}
+                    className="flex items-center justify-between px-4"
+                >
+                    {/* Left: Breadcrumb / Title */}
+                    <div className="flex items-center gap-2">
+                        <span style={{ fontSize: 13, color: colors.textMuted }}>Dashboard</span>
+                        <span style={{ color: colors.textMuted }}>/</span>
+                        <span style={{ fontSize: 13, color: colors.textPrimary }}>
+                            {getPageTitle(pathname)}
+                        </span>
+                    </div>
+
+                    {/* Right: Actions */}
+                    <div className="flex items-center gap-3">
+                        {/* Notifications */}
+                        <button
+                            style={{
+                                backgroundColor: colors.surfaceAlt,
+                                border: `1px solid ${colors.border}`,
+                                borderRadius: 6,
+                                padding: 6,
+                            }}
+                            className="hover:opacity-80 relative"
+                        >
+                            <Bell style={{ color: colors.textSecondary }} className="h-4 w-4" />
+                            <span 
+                                style={{ 
+                                    position: 'absolute',
+                                    top: 2,
+                                    right: 2,
+                                    width: 6,
+                                    height: 6,
+                                    backgroundColor: colors.error,
+                                    borderRadius: 9999,
+                                }}
+                            />
+                        </button>
+
+                        {/* Profile Dropdown */}
+                        <div ref={profileRef} style={{ position: 'relative' }}>
+                            <button
+                                type="button"
+                                onMouseDown={(e) => {
+                                    e.nativeEvent.stopImmediatePropagation()
+                                    setProfileOpen(prev => !prev)
+                                }}
+                                style={{
+                                    backgroundColor: colors.surfaceAlt,
+                                    border: `1px solid ${colors.border}`,
+                                    borderRadius: 6,
+                                    padding: '4px 8px',
+                                    cursor: 'pointer',
+                                }}
+                                className="flex items-center gap-2 hover:opacity-80 transition-opacity"
+                            >
+                                <div 
+                                    style={{ 
+                                        width: 24,
+                                        height: 24,
+                                        borderRadius: 9999,
+                                        backgroundColor: colors.accent,
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        color: '#fff',
+                                        fontSize: 10,
+                                        fontWeight: 600,
+                                    }}
+                                >
+                                    {currentUser.name.split(' ').map(n => n[0]).join('')}
+                                </div>
+                                <span style={{ fontSize: 12, color: colors.textPrimary }}>
+                                    {currentUser.name}
+                                </span>
+                                <ChevronDown 
+                                    style={{ color: colors.textMuted }} 
+                                    className={`h-3.5 w-3.5 transition-transform ${profileOpen ? 'rotate-180' : ''}`}
+                                />
+                            </button>
+
+                            {/* Profile Dropdown Menu */}
+                            {profileOpen && (
+                                <div
+                                    onMouseDown={(e) => e.nativeEvent.stopImmediatePropagation()}
+                                    style={{
+                                        position: 'absolute',
+                                        right: 0,
+                                        top: '100%',
+                                        marginTop: 8,
+                                        width: 280,
+                                        backgroundColor: colors.surface,
+                                        border: `1px solid ${colors.border}`,
+                                        borderRadius: 8,
+                                        boxShadow: '0 10px 40px rgba(0,0,0,0.3)',
+                                        overflow: 'hidden',
+                                        zIndex: 9999,
+                                    }}
+                                >
+                                    {/* User info */}
+                                    <div style={{ padding: 12, borderBottom: `1px solid ${colors.border}` }}>
+                                        <p style={{ fontSize: 13, fontWeight: 500, color: colors.textPrimary }}>
+                                            {currentUser.name}
+                                        </p>
+                                        <p style={{ fontSize: 11, color: colors.textMuted, marginTop: 2 }}>
+                                            {currentUser.email}
+                                        </p>
+                                    </div>
+
+                                    {/* Theme section */}
+                                    <div style={{ padding: 8, borderBottom: `1px solid ${colors.border}` }}>
+                                        <p style={{ fontSize: 10, color: colors.textMuted, padding: '4px 8px', textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                                            Appearance
+                                        </p>
+                                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4, marginTop: 4 }}>
+                                            {themeOptions.map((opt) => (
+                                                <button
+                                                    key={opt.value}
+                                                    onClick={() => setTheme(opt.value)}
+                                                    className="hover:opacity-80 transition-all"
+                                                    style={{
+                                                        backgroundColor: theme === opt.value ? `${colors.accent}15` : 'transparent',
+                                                        border: theme === opt.value ? `2px solid ${colors.accent}` : `1px solid ${colors.border}`,
+                                                        borderRadius: 6,
+                                                        padding: '8px 10px',
+                                                        fontSize: 11,
+                                                        color: theme === opt.value ? colors.accent : colors.textSecondary,
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                        gap: 6,
+                                                        cursor: 'pointer',
+                                                    }}
+                                                >
+                                                    {opt.icon}
+                                                    {opt.label}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    {/* Demo Role Switcher */}
+                                    <div style={{ padding: 8, borderBottom: `1px solid ${colors.border}` }}>
+                                        <p style={{ fontSize: 10, color: colors.textMuted, padding: '4px 8px', textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                                            Switch Role (Demo)
+                                        </p>
+                                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4, marginTop: 4 }}>
+                                            {(['ca', 'staff', 'business_owner', 'solo'] as UserRole[]).map((role) => (
+                                                <button
+                                                    key={role}
+                                                    onClick={() => handleRoleChange(role)}
+                                                    className="hover:opacity-80 transition-all"
+                                                    style={{
+                                                        backgroundColor: userRole === role ? `${colors.accent}15` : 'transparent',
+                                                        border: userRole === role ? `2px solid ${colors.accent}` : `1px solid ${colors.border}`,
+                                                        borderRadius: 6,
+                                                        padding: '8px 10px',
+                                                        fontSize: 11,
+                                                        color: userRole === role ? colors.accent : colors.textSecondary,
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                        gap: 6,
+                                                        cursor: 'pointer',
+                                                    }}
+                                                >
+                                                    {roleNames[role].label}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    {/* Actions */}
+                                    <div style={{ padding: 8 }}>
+                                        <button
+                                            onClick={() => {
+                                                router.push('/dashboard/profile')
+                                                setProfileOpen(false)
+                                            }}
+                                            className="hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                                            style={{
+                                                width: '100%',
+                                                padding: '8px 10px',
+                                                borderRadius: 6,
+                                                fontSize: 12,
+                                                color: colors.textSecondary,
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                gap: 8,
+                                                cursor: 'pointer',
+                                                backgroundColor: 'transparent',
+                                                border: 'none',
+                                                textAlign: 'left',
+                                            }}
+                                        >
+                                            <User className="h-3.5 w-3.5" />
+                                            My Profile
+                                        </button>
+                                        <button
+                                            onClick={() => {
+                                                router.push('/dashboard/settings')
+                                                setProfileOpen(false)
+                                            }}
+                                            className="hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                                            style={{
+                                                width: '100%',
+                                                padding: '8px 10px',
+                                                borderRadius: 6,
+                                                fontSize: 12,
+                                                color: colors.textSecondary,
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                gap: 8,
+                                                cursor: 'pointer',
+                                                backgroundColor: 'transparent',
+                                                border: 'none',
+                                                textAlign: 'left',
+                                            }}
+                                        >
+                                            <Settings className="h-3.5 w-3.5" />
+                                            Settings
+                                        </button>
+                                        <div style={{ height: 1, backgroundColor: colors.border, margin: '4px 0' }} />
+                                        <button
+                                            onClick={() => {
+                                                /* TODO: Sign out */
+                                                router.push('/login')
+                                            }}
+                                            className="hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                                            style={{
+                                                width: '100%',
+                                                padding: '8px 10px',
+                                                borderRadius: 6,
+                                                fontSize: 12,
+                                                color: colors.error,
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                gap: 8,
+                                                cursor: 'pointer',
+                                                backgroundColor: 'transparent',
+                                                border: 'none',
+                                                outline: 'none',
+                                                textAlign: 'left',
+                                            }}
+                                        >
+                                            <LogOut className="h-3.5 w-3.5" />
+                                            Sign Out
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </header>
+
+                {/* Page content */}
+                <main style={{ padding: 24 }}>
                     {children}
-                </MainContent>
+                </main>
             </div>
-        </SidebarProvider>
+
+            {/* Mobile content (no sidebar margin) */}
+            <div className="lg:hidden">
+                {/* Mobile Header */}
+                <header
+                    style={{
+                        height: 56,
+                        backgroundColor: colors.surface,
+                        borderBottom: `1px solid ${colors.border}`,
+                        position: 'sticky',
+                        top: 0,
+                        zIndex: 20,
+                    }}
+                    className="flex items-center justify-end px-4"
+                >
+                    {/* Profile Dropdown for Mobile */}
+                    <div ref={profileRef} className="relative">
+                        <button
+                            onClick={() => setProfileOpen(!profileOpen)}
+                            style={{
+                                backgroundColor: colors.surfaceAlt,
+                                border: `1px solid ${colors.border}`,
+                                borderRadius: 6,
+                                padding: '6px 10px',
+                            }}
+                            className="flex items-center gap-2"
+                        >
+                            <div 
+                                style={{ 
+                                    width: 28,
+                                    height: 28,
+                                    borderRadius: 9999,
+                                    backgroundColor: colors.accent,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    color: '#fff',
+                                    fontSize: 11,
+                                    fontWeight: 600,
+                                }}
+                            >
+                                {currentUser.name.split(' ').map(n => n[0]).join('')}
+                            </div>
+                            <ChevronDown style={{ color: colors.textMuted }} className="h-4 w-4" />
+                        </button>
+                    </div>
+                </header>
+
+                {/* Mobile Page content */}
+                <main style={{ padding: 16 }}>
+                    {children}
+                </main>
+            </div>
+        </div>
     )
+}
+
+// Get navigation based on role
+function getNavigationForRole(role: UserRole) {
+    if (role === 'ca') {
+        return [
+            { href: '/dashboard/ca', label: 'Overview', icon: LayoutDashboard },
+            { href: '/dashboard/ca/clients', label: 'Clients', icon: Users },
+            { href: '/dashboard/team', label: 'Team', icon: Users },
+            { href: '/dashboard/ca/upload-links', label: 'Upload Links', icon: LinkIcon },
+            { href: '/dashboard/vault', label: 'Vault', icon: FileStack },
+            { href: '/dashboard/ca/consent', label: 'Consent', icon: FileCheck },
+            { href: '/dashboard/ca/erasure', label: 'Erasure', icon: Trash2 },
+            { href: '/dashboard/ca/analytics', label: 'Analytics', icon: BarChart3 },
+            { href: '/dashboard/certificates', label: 'Certificates', icon: Award },
+            { href: '/dashboard/alerts', label: 'Alerts', icon: Bell, badge: '3' },
+            { href: '/dashboard/settings', label: 'Settings', icon: Settings },
+        ]
+    }
+    if (role === 'staff') {
+        return [
+            { href: '/dashboard/staff', label: 'Overview', icon: LayoutDashboard },
+            { href: '/dashboard/vault', label: 'Vault', icon: FileStack },
+            { href: '/dashboard/certificates', label: 'Certificates', icon: Award },
+            { href: '/dashboard/alerts', label: 'Alerts', icon: Bell },
+            { href: '/dashboard/settings', label: 'Settings', icon: Settings },
+        ]
+    }
+    if (role === 'business_owner') {
+        return [
+            { href: '/dashboard/owner', label: 'Overview', icon: LayoutDashboard },
+            { href: '/dashboard/vault', label: 'Vault', icon: FileStack },
+            { href: '/dashboard/owner/ca-access', label: 'CA Access', icon: Eye },
+            { href: '/dashboard/owner/consent', label: 'Consent', icon: FileCheck },
+            { href: '/dashboard/owner/erasure', label: 'Erasure', icon: Trash2 },
+            { href: '/dashboard/certificates', label: 'Certificates', icon: Award },
+            { href: '/dashboard/alerts', label: 'Alerts', icon: Bell },
+            { href: '/dashboard/settings', label: 'Settings', icon: Settings },
+        ]
+    }
+    // solo
+    return [
+        { href: '/dashboard/solo', label: 'Overview', icon: LayoutDashboard },
+        { href: '/dashboard/vault', label: 'Vault', icon: FileStack },
+        { href: '/dashboard/certificates', label: 'Certificates', icon: Award },
+        { href: '/dashboard/alerts', label: 'Alerts', icon: Bell },
+        { href: '/dashboard/settings', label: 'Settings', icon: Settings },
+    ]
+}
+
+// Get page title from pathname
+function getPageTitle(pathname: string): string {
+    const segments = pathname.split('/').filter(Boolean)
+    const lastSegment = segments[segments.length - 1]
+    
+    const titles: Record<string, string> = {
+        ca: 'CA Partner Dashboard',
+        staff: 'Staff Dashboard',
+        owner: 'Business Owner Dashboard',
+        solo: 'Solo Owner Dashboard',
+        vault: 'Document Vault',
+        certificates: 'Certificates',
+        settings: 'Settings',
+        alerts: 'Alerts',
+        team: 'Team Management',
+        clients: 'Client Management',
+        consent: 'Consent Management',
+        erasure: 'Erasure Requests',
+        analytics: 'Analytics',
+        profile: 'Profile',
+        'ca-access': 'CA Access Logs',
+    }
+    
+    return titles[lastSegment] || 'Dashboard'
 }

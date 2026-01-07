@@ -3,31 +3,34 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
-    ArrowLeft,
     Search,
     Building2,
     Users,
     Phone,
     Mail,
     Eye,
-    EyeOff,
-    Edit,
     Trash2,
     Send,
-    CheckCircle,
     Clock,
     XCircle,
     Bell,
     Lock,
     Unlock,
     RefreshCw,
-    MoreVertical,
     Plus,
-    Download,
-    Filter
+    Grid3X3,
+    List,
+    ArrowUpDown,
+    Smartphone,
+    MessageSquare
 } from 'lucide-react'
+import { useTheme } from '@/lib/theme-context'
 
-// Client with permission status
+/**
+ * KAVACH CLIENT MANAGEMENT PAGE
+ * With Grid/Table view toggle and full theme support
+ */
+
 interface ClientWithPermission {
     id: string
     businessName: string
@@ -41,22 +44,25 @@ interface ClientWithPermission {
     permissionRequestedAt?: string
     permissionGrantedAt?: string
     lastActive?: string
-    // Visible only when permission granted
+    hasKavachApp?: boolean
     complianceScore?: number
     totalDocuments?: number
     pendingConsents?: number
 }
 
+type ViewMode = 'grid' | 'table'
+type FilterStatus = 'all' | 'granted' | 'pending' | 'not_requested'
+
 export default function ClientManagementPage() {
     const router = useRouter()
+    const { colors } = useTheme()
     const [searchQuery, setSearchQuery] = useState('')
-    const [filterStatus, setFilterStatus] = useState<'all' | 'granted' | 'pending' | 'not_requested'>('all')
-    const [selectedClient, setSelectedClient] = useState<string | null>(null)
+    const [filterStatus, setFilterStatus] = useState<FilterStatus>('all')
+    const [viewMode, setViewMode] = useState<ViewMode>('grid')
     const [showDeleteModal, setShowDeleteModal] = useState<string | null>(null)
-    const [showEditModal, setShowEditModal] = useState<ClientWithPermission | null>(null)
     const [sendingRequest, setSendingRequest] = useState<string | null>(null)
 
-    // Sample clients data with permission status
+    // Sample clients data
     const [clients, setClients] = useState<ClientWithPermission[]>([
         {
             id: '1',
@@ -70,6 +76,7 @@ export default function ClientManagementPage() {
             permissionStatus: 'granted',
             permissionGrantedAt: '2024-01-15',
             lastActive: '2 hours ago',
+            hasKavachApp: true,
             complianceScore: 92,
             totalDocuments: 156,
             pendingConsents: 3,
@@ -86,6 +93,7 @@ export default function ClientManagementPage() {
             permissionStatus: 'pending',
             permissionRequestedAt: '2024-01-18',
             lastActive: '1 day ago',
+            hasKavachApp: true,
         },
         {
             id: '3',
@@ -99,6 +107,7 @@ export default function ClientManagementPage() {
             permissionStatus: 'granted',
             permissionGrantedAt: '2024-01-10',
             lastActive: '5 mins ago',
+            hasKavachApp: true,
             complianceScore: 95,
             totalDocuments: 234,
             pendingConsents: 1,
@@ -113,6 +122,7 @@ export default function ClientManagementPage() {
             email: 'amit@kumartraders.in',
             status: 'pending',
             permissionStatus: 'not_requested',
+            hasKavachApp: false,
         },
         {
             id: '5',
@@ -126,56 +136,35 @@ export default function ClientManagementPage() {
             permissionStatus: 'revoked',
             permissionRequestedAt: '2024-01-05',
             lastActive: '1 week ago',
+            hasKavachApp: true,
         },
     ])
 
-    const getPermissionBadge = (status: string) => {
+    const getPermissionConfig = (status: string) => {
         switch (status) {
             case 'granted':
-                return (
-                    <span className="flex items-center gap-1 rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-400">
-                        <Unlock className="h-3 w-3" />
-                        Access Granted
-                    </span>
-                )
+                return { color: colors.success, bg: `${colors.success}15`, icon: Unlock, label: 'Access Granted' }
             case 'pending':
-                return (
-                    <span className="flex items-center gap-1 rounded-full bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-400">
-                        <Clock className="h-3 w-3" />
-                        Awaiting Permission
-                    </span>
-                )
+                return { color: colors.warning, bg: `${colors.warning}15`, icon: Clock, label: 'Awaiting Permission' }
             case 'revoked':
-                return (
-                    <span className="flex items-center gap-1 rounded-full bg-red-500/10 px-3 py-1 text-xs font-medium text-red-400">
-                        <XCircle className="h-3 w-3" />
-                        Permission Revoked
-                    </span>
-                )
+                return { color: colors.error, bg: `${colors.error}15`, icon: XCircle, label: 'Permission Revoked' }
             default:
-                return (
-                    <span className="flex items-center gap-1 rounded-full bg-gray-500/10 px-3 py-1 text-xs font-medium text-gray-400">
-                        <Lock className="h-3 w-3" />
-                        Not Requested
-                    </span>
-                )
+                return { color: colors.textMuted, bg: colors.surfaceAlt, icon: Lock, label: 'Not Requested' }
         }
     }
 
-    const handleSendPermissionRequest = async (clientId: string) => {
-        setSendingRequest(clientId)
+    const handleSendPermissionRequest = async (client: ClientWithPermission) => {
+        setSendingRequest(client.id)
         await new Promise((r) => setTimeout(r, 1500))
 
-        // Update client permission status
         setClients((prev) =>
             prev.map((c) =>
-                c.id === clientId
+                c.id === client.id
                     ? { ...c, permissionStatus: 'pending', permissionRequestedAt: new Date().toISOString().split('T')[0] }
                     : c
             )
         )
         setSendingRequest(null)
-        // TODO: Show success toast
     }
 
     const handleDeleteClient = (clientId: string) => {
@@ -201,308 +190,704 @@ export default function ClientManagementPage() {
     }
 
     return (
-        <div className="space-y-6">
-            {/* Header */}
-            <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                    <button
-                        onClick={() => router.push('/dashboard/ca')}
-                        className="rounded-lg p-2 text-gray-400 hover:bg-surface-light hover:text-white"
-                    >
-                        <ArrowLeft className="h-5 w-5" />
-                    </button>
-                    <div>
-                        <h1 className="text-3xl font-bold">Client Management</h1>
-                        <p className="mt-1 text-gray-400">
-                            Manage clients, request data access permissions, and view compliance data
-                        </p>
-                    </div>
-                </div>
-                <button
-                    onClick={() => router.push('/dashboard/ca/invite')}
-                    className="flex items-center gap-2 rounded-xl bg-primary-500 px-4 py-2 font-medium text-white transition hover:bg-primary-600"
-                >
-                    <Plus className="h-5 w-5" />
-                    Add Client
-                </button>
-            </div>
-
-            {/* Permission Workflow Explanation */}
-            <div className="rounded-xl border border-primary-500/30 bg-primary-500/5 p-4">
-                <h3 className="mb-2 font-semibold text-primary-300">How Permission Works</h3>
-                <p className="text-sm text-gray-400">
-                    1. Add a client → 2. Send permission request via WhatsApp → 3. Client grants/denies access →
-                    4. Once granted, you can view their compliance data (metadata only, not document content)
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+            {/* Permission Workflow */}
+            <div
+                style={{
+                    backgroundColor: `${colors.accent}10`,
+                    border: `1px solid ${colors.accent}30`,
+                    borderRadius: 8,
+                    padding: 16,
+                }}
+            >
+                <h3 style={{ fontSize: 14, fontWeight: 600, color: colors.accent, marginBottom: 8 }}>
+                    How Permission Works
+                </h3>
+                <p style={{ fontSize: 13, color: colors.textSecondary, lineHeight: 1.6 }}>
+                    1. Add a client → 2. Send permission request via{' '}
+                    <span style={{ color: colors.accent }}>Kavach App</span> (push notification) → 
+                    3. For non-Kavach users: <span style={{ color: colors.textPrimary }}>WhatsApp/SMS</span> → 
+                    4. Client grants/denies access → 5. Once granted, view their compliance data (metadata only, not document content)
                 </p>
             </div>
 
-            {/* Stats */}
-            <div className="grid gap-4 md:grid-cols-4">
-                <button
-                    onClick={() => setFilterStatus('all')}
-                    className={`bento-card text-left transition ${filterStatus === 'all' ? 'ring-2 ring-primary-500' : ''}`}
-                >
-                    <div className="text-gray-400">Total Clients</div>
-                    <div className="text-3xl font-bold">{stats.total}</div>
-                </button>
-                <button
-                    onClick={() => setFilterStatus('granted')}
-                    className={`bento-card text-left transition ${filterStatus === 'granted' ? 'ring-2 ring-emerald-500' : ''}`}
-                >
-                    <div className="text-gray-400">Access Granted</div>
-                    <div className="text-3xl font-bold text-emerald-400">{stats.granted}</div>
-                </button>
-                <button
-                    onClick={() => setFilterStatus('pending')}
-                    className={`bento-card text-left transition ${filterStatus === 'pending' ? 'ring-2 ring-amber-500' : ''}`}
-                >
-                    <div className="text-gray-400">Awaiting Permission</div>
-                    <div className="text-3xl font-bold text-amber-400">{stats.pending}</div>
-                </button>
-                <button
-                    onClick={() => setFilterStatus('not_requested')}
-                    className={`bento-card text-left transition ${filterStatus === 'not_requested' ? 'ring-2 ring-gray-500' : ''}`}
-                >
-                    <div className="text-gray-400">Not Requested</div>
-                    <div className="text-3xl font-bold text-gray-400">{stats.notRequested}</div>
-                </button>
-            </div>
-
-            {/* Search */}
-            <div className="relative">
-                <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
-                <input
-                    type="text"
-                    placeholder="Search by business name, owner, or GSTIN..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full rounded-lg border border-border bg-surface-light py-3 pl-10 pr-4 focus:border-primary-500 focus:outline-none"
-                />
-            </div>
-
-            {/* Client List */}
-            <div className="space-y-4">
-                {filteredClients.map((client) => (
+            {/* Stats Cards */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
+                {[
+                    { key: 'all', label: 'Total Clients', value: stats.total, color: colors.textPrimary },
+                    { key: 'granted', label: 'Access Granted', value: stats.granted, color: colors.success },
+                    { key: 'pending', label: 'Awaiting Permission', value: stats.pending, color: colors.warning },
+                    { key: 'not_requested', label: 'Not Requested', value: stats.notRequested, color: colors.textMuted },
+                ].map((stat) => (
                     <div
-                        key={client.id}
-                        className={`rounded-xl border p-5 transition ${client.permissionStatus === 'granted'
-                                ? 'border-emerald-500/30 bg-emerald-500/5'
-                                : client.permissionStatus === 'pending'
-                                    ? 'border-amber-500/30 bg-amber-500/5'
-                                    : client.permissionStatus === 'revoked'
-                                        ? 'border-red-500/30 bg-red-500/5'
-                                        : 'border-border bg-surface-light'
-                            }`}
+                        key={stat.key}
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => setFilterStatus(stat.key as FilterStatus)}
+                        onKeyDown={(e) => e.key === 'Enter' && setFilterStatus(stat.key as FilterStatus)}
+                        style={{
+                            backgroundColor: colors.surface,
+                            border: `1px solid ${filterStatus === stat.key ? colors.accent : colors.border}`,
+                            borderRadius: 8,
+                            padding: 16,
+                            cursor: 'pointer',
+                            transition: 'all 0.15s ease',
+                        }}
                     >
-                        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                            {/* Client Info */}
-                            <div className="flex items-start gap-4">
-                                <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-primary-500/10 text-lg font-bold text-primary-400">
-                                    {client.businessName.charAt(0)}
+                        <p style={{ fontSize: 12, color: colors.textSecondary, marginBottom: 4 }}>{stat.label}</p>
+                        <p style={{ fontSize: 28, fontWeight: 700, color: stat.color }}>{stat.value}</p>
+                    </div>
+                ))}
+            </div>
+
+            {/* Search & View Toggle */}
+            <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+                <div style={{ flex: 1, position: 'relative' }}>
+                    <Search
+                        style={{
+                            position: 'absolute',
+                            left: 12,
+                            top: '50%',
+                            transform: 'translateY(-50%)',
+                            color: colors.textMuted,
+                            width: 18,
+                            height: 18,
+                        }}
+                    />
+                    <input
+                        type="text"
+                        placeholder="Search by business name, owner, or GSTIN..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        style={{
+                            width: '100%',
+                            backgroundColor: colors.surface,
+                            border: `1px solid ${colors.border}`,
+                            borderRadius: 8,
+                            padding: '12px 12px 12px 44px',
+                            fontSize: 13,
+                            color: colors.textPrimary,
+                            outline: 'none',
+                        }}
+                    />
+                </div>
+
+                {/* View Toggle */}
+                <div
+                    style={{
+                        display: 'flex',
+                        backgroundColor: colors.surface,
+                        border: `1px solid ${colors.border}`,
+                        borderRadius: 8,
+                        padding: 4,
+                    }}
+                >
+                    <div
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => setViewMode('grid')}
+                        onKeyDown={(e) => e.key === 'Enter' && setViewMode('grid')}
+                        style={{
+                            padding: '8px 12px',
+                            borderRadius: 6,
+                            backgroundColor: viewMode === 'grid' ? colors.surfaceAlt : 'transparent',
+                            color: viewMode === 'grid' ? colors.textPrimary : colors.textMuted,
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 6,
+                            fontSize: 12,
+                        }}
+                    >
+                        <Grid3X3 style={{ width: 14, height: 14 }} />
+                        Grid
+                    </div>
+                    <div
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => setViewMode('table')}
+                        onKeyDown={(e) => e.key === 'Enter' && setViewMode('table')}
+                        style={{
+                            padding: '8px 12px',
+                            borderRadius: 6,
+                            backgroundColor: viewMode === 'table' ? colors.surfaceAlt : 'transparent',
+                            color: viewMode === 'table' ? colors.textPrimary : colors.textMuted,
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 6,
+                            fontSize: 12,
+                        }}
+                    >
+                        <List style={{ width: 14, height: 14 }} />
+                        Table
+                    </div>
+                </div>
+
+                {/* Add Client Button */}
+                <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => router.push('/dashboard/ca/invite')}
+                    onKeyDown={(e) => e.key === 'Enter' && router.push('/dashboard/ca/invite')}
+                    style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 8,
+                        backgroundColor: colors.accent,
+                        color: '#fff',
+                        padding: '10px 16px',
+                        borderRadius: 8,
+                        fontSize: 13,
+                        fontWeight: 500,
+                        cursor: 'pointer',
+                    }}
+                >
+                    <Plus style={{ width: 16, height: 16 }} />
+                    Add Client
+                </div>
+            </div>
+
+            {/* Grid View */}
+            {viewMode === 'grid' && (
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
+                    {filteredClients.map((client) => {
+                        const permConfig = getPermissionConfig(client.permissionStatus)
+                        const PermIcon = permConfig.icon
+
+                        return (
+                            <div
+                                key={client.id}
+                                style={{
+                                    backgroundColor: colors.surface,
+                                    border: `1px solid ${colors.border}`,
+                                    borderRadius: 12,
+                                    padding: 20,
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    gap: 16,
+                                }}
+                            >
+                                {/* Header */}
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                                    <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+                                        <div
+                                            style={{
+                                                width: 48,
+                                                height: 48,
+                                                borderRadius: 10,
+                                                backgroundColor: `${colors.accent}15`,
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                                fontSize: 18,
+                                                fontWeight: 700,
+                                                color: colors.accent,
+                                            }}
+                                        >
+                                            {client.businessName.charAt(0)}
+                                        </div>
+                                        <div>
+                                            <h3 style={{ fontSize: 14, fontWeight: 600, color: colors.textPrimary }}>
+                                                {client.businessName}
+                                            </h3>
+                                            <p style={{ fontSize: 11, color: colors.textMuted }}>{client.industry}</p>
+                                        </div>
+                                    </div>
+                                    <span
+                                        style={{
+                                            backgroundColor: permConfig.bg,
+                                            color: permConfig.color,
+                                            fontSize: 10,
+                                            padding: '4px 8px',
+                                            borderRadius: 12,
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            gap: 4,
+                                        }}
+                                    >
+                                        <PermIcon style={{ width: 10, height: 10 }} />
+                                        {permConfig.label}
+                                    </span>
                                 </div>
-                                <div>
-                                    <h3 className="text-lg font-semibold">{client.businessName}</h3>
-                                    <p className="text-sm text-gray-400">{client.gstin} • {client.industry}</p>
-                                    <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
-                                        <span className="flex items-center gap-1 text-gray-400">
-                                            <Users className="h-4 w-4" />
-                                            {client.ownerName}
-                                        </span>
-                                        <span className="flex items-center gap-1 text-gray-400">
-                                            <Phone className="h-4 w-4" />
-                                            {client.phone}
-                                        </span>
-                                        <span className="flex items-center gap-1 text-gray-400">
-                                            <Mail className="h-4 w-4" />
-                                            {client.email}
+
+                                {/* Client Details */}
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                                    <p style={{ fontSize: 11, color: colors.textMuted }}>{client.gstin}</p>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: colors.textSecondary }}>
+                                        <Users style={{ width: 12, height: 12 }} />
+                                        {client.ownerName}
+                                    </div>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: colors.textSecondary }}>
+                                        <Phone style={{ width: 12, height: 12 }} />
+                                        {client.phone}
+                                    </div>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: colors.textSecondary }}>
+                                        <Mail style={{ width: 12, height: 12 }} />
+                                        {client.email}
+                                    </div>
+                                    {/* Kavach App indicator */}
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11 }}>
+                                        <Smartphone style={{ width: 12, height: 12, color: client.hasKavachApp ? colors.success : colors.textMuted }} />
+                                        <span style={{ color: client.hasKavachApp ? colors.success : colors.textMuted }}>
+                                            {client.hasKavachApp ? 'Kavach App User' : 'Non-Kavach User'}
                                         </span>
                                     </div>
                                 </div>
-                            </div>
 
-                            {/* Permission Status & Actions */}
-                            <div className="flex flex-col items-end gap-3">
-                                {getPermissionBadge(client.permissionStatus)}
-
-                                {/* Data visible only when permission granted */}
+                                {/* Compliance Stats - Only for granted */}
                                 {client.permissionStatus === 'granted' && (
-                                    <div className="flex items-center gap-4 text-sm">
-                                        <div className="text-center">
-                                            <span className="text-2xl font-bold text-emerald-400">{client.complianceScore}%</span>
-                                            <p className="text-xs text-gray-500">Compliance</p>
+                                    <div
+                                        style={{
+                                            display: 'grid',
+                                            gridTemplateColumns: 'repeat(3, 1fr)',
+                                            gap: 8,
+                                            padding: 12,
+                                            backgroundColor: colors.surfaceAlt,
+                                            borderRadius: 8,
+                                        }}
+                                    >
+                                        <div style={{ textAlign: 'center' }}>
+                                            <p style={{ fontSize: 18, fontWeight: 700, color: colors.success }}>{client.complianceScore}%</p>
+                                            <p style={{ fontSize: 9, color: colors.textMuted }}>Compliance</p>
                                         </div>
-                                        <div className="text-center">
-                                            <span className="text-2xl font-bold">{client.totalDocuments}</span>
-                                            <p className="text-xs text-gray-500">Documents</p>
+                                        <div style={{ textAlign: 'center' }}>
+                                            <p style={{ fontSize: 18, fontWeight: 700, color: colors.textPrimary }}>{client.totalDocuments}</p>
+                                            <p style={{ fontSize: 9, color: colors.textMuted }}>Documents</p>
                                         </div>
-                                        <div className="text-center">
-                                            <span className="text-2xl font-bold text-amber-400">{client.pendingConsents}</span>
-                                            <p className="text-xs text-gray-500">Pending</p>
+                                        <div style={{ textAlign: 'center' }}>
+                                            <p style={{ fontSize: 18, fontWeight: 700, color: colors.warning }}>{client.pendingConsents}</p>
+                                            <p style={{ fontSize: 9, color: colors.textMuted }}>Pending</p>
                                         </div>
                                     </div>
                                 )}
 
                                 {/* Actions */}
-                                <div className="flex gap-2">
+                                <div style={{ display: 'flex', gap: 8, marginTop: 'auto' }}>
+                                    {client.permissionStatus === 'granted' && (
+                                        <div
+                                            role="button"
+                                            tabIndex={0}
+                                            onClick={() => router.push(`/dashboard/ca/clients/${client.id}`)}
+                                            onKeyDown={(e) => e.key === 'Enter' && router.push(`/dashboard/ca/clients/${client.id}`)}
+                                            style={{
+                                                flex: 1,
+                                                padding: '10px 12px',
+                                                backgroundColor: colors.accent,
+                                                color: '#fff',
+                                                borderRadius: 8,
+                                                fontSize: 12,
+                                                fontWeight: 500,
+                                                cursor: 'pointer',
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                                gap: 6,
+                                            }}
+                                        >
+                                            <Eye style={{ width: 14, height: 14 }} />
+                                            View Data
+                                        </div>
+                                    )}
                                     {client.permissionStatus === 'not_requested' && (
-                                        <button
-                                            onClick={() => handleSendPermissionRequest(client.id)}
-                                            disabled={sendingRequest === client.id}
-                                            className="flex items-center gap-2 rounded-lg bg-primary-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-primary-600 disabled:opacity-50"
+                                        <div
+                                            role="button"
+                                            tabIndex={0}
+                                            onClick={() => handleSendPermissionRequest(client)}
+                                            onKeyDown={(e) => e.key === 'Enter' && handleSendPermissionRequest(client)}
+                                            style={{
+                                                flex: 1,
+                                                padding: '10px 12px',
+                                                backgroundColor: colors.accent,
+                                                color: '#fff',
+                                                borderRadius: 8,
+                                                fontSize: 12,
+                                                fontWeight: 500,
+                                                cursor: 'pointer',
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                                gap: 6,
+                                                opacity: sendingRequest === client.id ? 0.7 : 1,
+                                            }}
                                         >
                                             {sendingRequest === client.id ? (
-                                                <RefreshCw className="h-4 w-4 animate-spin" />
+                                                <RefreshCw style={{ width: 14, height: 14, animation: 'spin 1s linear infinite' }} />
+                                            ) : client.hasKavachApp ? (
+                                                <Smartphone style={{ width: 14, height: 14 }} />
                                             ) : (
-                                                <Send className="h-4 w-4" />
+                                                <MessageSquare style={{ width: 14, height: 14 }} />
                                             )}
-                                            Request Permission
-                                        </button>
+                                            {client.hasKavachApp ? 'Request via App' : 'Request via WhatsApp'}
+                                        </div>
                                     )}
                                     {client.permissionStatus === 'pending' && (
-                                        <button
-                                            onClick={() => handleSendPermissionRequest(client.id)}
-                                            disabled={sendingRequest === client.id}
-                                            className="flex items-center gap-2 rounded-lg bg-amber-500/10 px-4 py-2 text-sm font-medium text-amber-400 transition hover:bg-amber-500/20"
+                                        <div
+                                            role="button"
+                                            tabIndex={0}
+                                            onClick={() => handleSendPermissionRequest(client)}
+                                            onKeyDown={(e) => e.key === 'Enter' && handleSendPermissionRequest(client)}
+                                            style={{
+                                                flex: 1,
+                                                padding: '10px 12px',
+                                                backgroundColor: `${colors.warning}15`,
+                                                color: colors.warning,
+                                                borderRadius: 8,
+                                                fontSize: 12,
+                                                fontWeight: 500,
+                                                cursor: 'pointer',
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                                gap: 6,
+                                            }}
                                         >
-                                            {sendingRequest === client.id ? (
-                                                <RefreshCw className="h-4 w-4 animate-spin" />
-                                            ) : (
-                                                <Bell className="h-4 w-4" />
-                                            )}
+                                            <Bell style={{ width: 14, height: 14 }} />
                                             Send Reminder
-                                        </button>
+                                        </div>
                                     )}
                                     {client.permissionStatus === 'revoked' && (
-                                        <button
-                                            onClick={() => handleSendPermissionRequest(client.id)}
-                                            disabled={sendingRequest === client.id}
-                                            className="flex items-center gap-2 rounded-lg bg-red-500/10 px-4 py-2 text-sm font-medium text-red-400 transition hover:bg-red-500/20"
+                                        <div
+                                            role="button"
+                                            tabIndex={0}
+                                            onClick={() => handleSendPermissionRequest(client)}
+                                            onKeyDown={(e) => e.key === 'Enter' && handleSendPermissionRequest(client)}
+                                            style={{
+                                                flex: 1,
+                                                padding: '10px 12px',
+                                                backgroundColor: `${colors.error}15`,
+                                                color: colors.error,
+                                                borderRadius: 8,
+                                                fontSize: 12,
+                                                fontWeight: 500,
+                                                cursor: 'pointer',
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                                gap: 6,
+                                            }}
                                         >
-                                            {sendingRequest === client.id ? (
-                                                <RefreshCw className="h-4 w-4 animate-spin" />
-                                            ) : (
-                                                <Send className="h-4 w-4" />
-                                            )}
-                                            Re-request Access
-                                        </button>
+                                            <Send style={{ width: 14, height: 14 }} />
+                                            Re-request
+                                        </div>
                                     )}
-                                    {client.permissionStatus === 'granted' && (
-                                        <button
-                                            onClick={() => router.push(`/dashboard/ca/clients/${client.id}`)}
-                                            className="flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-600"
-                                        >
-                                            <Eye className="h-4 w-4" />
-                                            View Data
-                                        </button>
-                                    )}
-                                    <button
-                                        onClick={() => setShowEditModal(client)}
-                                        className="rounded-lg bg-surface-lighter p-2 text-gray-400 transition hover:text-white"
-                                    >
-                                        <Edit className="h-4 w-4" />
-                                    </button>
-                                    <button
+                                    <div
+                                        role="button"
+                                        tabIndex={0}
                                         onClick={() => setShowDeleteModal(client.id)}
-                                        className="rounded-lg bg-surface-lighter p-2 text-gray-400 transition hover:bg-red-500/10 hover:text-red-400"
+                                        onKeyDown={(e) => e.key === 'Enter' && setShowDeleteModal(client.id)}
+                                        style={{
+                                            padding: '10px 12px',
+                                            backgroundColor: colors.surfaceAlt,
+                                            color: colors.textSecondary,
+                                            borderRadius: 8,
+                                            cursor: 'pointer',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                        }}
                                     >
-                                        <Trash2 className="h-4 w-4" />
-                                    </button>
+                                        <Trash2 style={{ width: 14, height: 14 }} />
+                                    </div>
                                 </div>
                             </div>
+                        )
+                    })}
+                </div>
+            )}
+
+            {/* Table View */}
+            {viewMode === 'table' && (
+                <div
+                    style={{
+                        backgroundColor: colors.surface,
+                        border: `1px solid ${colors.border}`,
+                        borderRadius: 12,
+                        overflow: 'hidden',
+                    }}
+                >
+                    <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                        <thead>
+                            <tr style={{ backgroundColor: colors.surfaceAlt }}>
+                                <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: 11, color: colors.textMuted, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                                        Business <ArrowUpDown style={{ width: 12, height: 12 }} />
+                                    </div>
+                                </th>
+                                <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: 11, color: colors.textMuted, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5 }}>Owner</th>
+                                <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: 11, color: colors.textMuted, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5 }}>Contact</th>
+                                <th style={{ padding: '12px 16px', textAlign: 'center', fontSize: 11, color: colors.textMuted, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5 }}>Status</th>
+                                <th style={{ padding: '12px 16px', textAlign: 'center', fontSize: 11, color: colors.textMuted, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5 }}>Compliance</th>
+                                <th style={{ padding: '12px 16px', textAlign: 'right', fontSize: 11, color: colors.textMuted, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5 }}>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {filteredClients.map((client, idx) => {
+                                const permConfig = getPermissionConfig(client.permissionStatus)
+                                const PermIcon = permConfig.icon
+
+                                return (
+                                    <tr
+                                        key={client.id}
+                                        style={{
+                                            borderTop: idx > 0 ? `1px solid ${colors.border}` : 'none',
+                                        }}
+                                    >
+                                        <td style={{ padding: '16px' }}>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                                                <div
+                                                    style={{
+                                                        width: 40,
+                                                        height: 40,
+                                                        borderRadius: 8,
+                                                        backgroundColor: `${colors.accent}15`,
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                        justifyContent: 'center',
+                                                        fontSize: 14,
+                                                        fontWeight: 700,
+                                                        color: colors.accent,
+                                                    }}
+                                                >
+                                                    {client.businessName.charAt(0)}
+                                                </div>
+                                                <div>
+                                                    <p style={{ fontSize: 13, fontWeight: 500, color: colors.textPrimary }}>{client.businessName}</p>
+                                                    <p style={{ fontSize: 11, color: colors.textMuted }}>{client.gstin}</p>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td style={{ padding: '16px' }}>
+                                            <p style={{ fontSize: 13, color: colors.textPrimary }}>{client.ownerName}</p>
+                                            <p style={{ fontSize: 11, color: colors.textMuted }}>{client.industry}</p>
+                                        </td>
+                                        <td style={{ padding: '16px' }}>
+                                            <p style={{ fontSize: 12, color: colors.textSecondary }}>{client.phone}</p>
+                                            <p style={{ fontSize: 11, color: colors.textMuted }}>{client.email}</p>
+                                        </td>
+                                        <td style={{ padding: '16px', textAlign: 'center' }}>
+                                            <span
+                                                style={{
+                                                    backgroundColor: permConfig.bg,
+                                                    color: permConfig.color,
+                                                    fontSize: 11,
+                                                    padding: '4px 10px',
+                                                    borderRadius: 12,
+                                                    display: 'inline-flex',
+                                                    alignItems: 'center',
+                                                    gap: 4,
+                                                }}
+                                            >
+                                                <PermIcon style={{ width: 12, height: 12 }} />
+                                                {permConfig.label}
+                                            </span>
+                                        </td>
+                                        <td style={{ padding: '16px', textAlign: 'center' }}>
+                                            {client.permissionStatus === 'granted' ? (
+                                                <span style={{ fontSize: 16, fontWeight: 700, color: colors.success }}>
+                                                    {client.complianceScore}%
+                                                </span>
+                                            ) : (
+                                                <span style={{ fontSize: 12, color: colors.textMuted }}>—</span>
+                                            )}
+                                        </td>
+                                        <td style={{ padding: '16px' }}>
+                                            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+                                                {client.permissionStatus === 'granted' && (
+                                                    <div
+                                                        role="button"
+                                                        tabIndex={0}
+                                                        onClick={() => router.push(`/dashboard/ca/clients/${client.id}`)}
+                                                        onKeyDown={(e) => e.key === 'Enter' && router.push(`/dashboard/ca/clients/${client.id}`)}
+                                                        style={{
+                                                            padding: '8px 12px',
+                                                            backgroundColor: colors.accent,
+                                                            color: '#fff',
+                                                            borderRadius: 6,
+                                                            fontSize: 11,
+                                                            fontWeight: 500,
+                                                            cursor: 'pointer',
+                                                            display: 'flex',
+                                                            alignItems: 'center',
+                                                            gap: 4,
+                                                        }}
+                                                    >
+                                                        <Eye style={{ width: 12, height: 12 }} />
+                                                        View
+                                                    </div>
+                                                )}
+                                                {client.permissionStatus === 'not_requested' && (
+                                                    <div
+                                                        role="button"
+                                                        tabIndex={0}
+                                                        onClick={() => handleSendPermissionRequest(client)}
+                                                        onKeyDown={(e) => e.key === 'Enter' && handleSendPermissionRequest(client)}
+                                                        style={{
+                                                            padding: '8px 12px',
+                                                            backgroundColor: colors.accent,
+                                                            color: '#fff',
+                                                            borderRadius: 6,
+                                                            fontSize: 11,
+                                                            fontWeight: 500,
+                                                            cursor: 'pointer',
+                                                            display: 'flex',
+                                                            alignItems: 'center',
+                                                            gap: 4,
+                                                        }}
+                                                    >
+                                                        {client.hasKavachApp ? (
+                                                            <Smartphone style={{ width: 12, height: 12 }} />
+                                                        ) : (
+                                                            <MessageSquare style={{ width: 12, height: 12 }} />
+                                                        )}
+                                                        Request
+                                                    </div>
+                                                )}
+                                                {client.permissionStatus === 'pending' && (
+                                                    <div
+                                                        role="button"
+                                                        tabIndex={0}
+                                                        onClick={() => handleSendPermissionRequest(client)}
+                                                        onKeyDown={(e) => e.key === 'Enter' && handleSendPermissionRequest(client)}
+                                                        style={{
+                                                            padding: '8px 12px',
+                                                            backgroundColor: `${colors.warning}15`,
+                                                            color: colors.warning,
+                                                            borderRadius: 6,
+                                                            fontSize: 11,
+                                                            fontWeight: 500,
+                                                            cursor: 'pointer',
+                                                            display: 'flex',
+                                                            alignItems: 'center',
+                                                            gap: 4,
+                                                        }}
+                                                    >
+                                                        <Bell style={{ width: 12, height: 12 }} />
+                                                        Remind
+                                                    </div>
+                                                )}
+                                                <div
+                                                    role="button"
+                                                    tabIndex={0}
+                                                    onClick={() => setShowDeleteModal(client.id)}
+                                                    onKeyDown={(e) => e.key === 'Enter' && setShowDeleteModal(client.id)}
+                                                    style={{
+                                                        padding: 8,
+                                                        backgroundColor: colors.surfaceAlt,
+                                                        color: colors.textSecondary,
+                                                        borderRadius: 6,
+                                                        cursor: 'pointer',
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                    }}
+                                                >
+                                                    <Trash2 style={{ width: 14, height: 14 }} />
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                )
+                            })}
+                        </tbody>
+                    </table>
+
+                    {filteredClients.length === 0 && (
+                        <div style={{ padding: 48, textAlign: 'center' }}>
+                            <Building2 style={{ width: 48, height: 48, color: colors.textMuted, margin: '0 auto 16px' }} />
+                            <p style={{ color: colors.textSecondary }}>No clients match your search</p>
                         </div>
-                    </div>
-                ))}
+                    )}
+                </div>
+            )}
 
-                {filteredClients.length === 0 && (
-                    <div className="py-12 text-center text-gray-400">
-                        <Building2 className="mx-auto mb-4 h-12 w-12 opacity-50" />
-                        <p>No clients match your search</p>
-                    </div>
-                )}
-            </div>
+            {/* Empty state for grid */}
+            {viewMode === 'grid' && filteredClients.length === 0 && (
+                <div style={{ padding: 48, textAlign: 'center', backgroundColor: colors.surface, borderRadius: 12, border: `1px solid ${colors.border}` }}>
+                    <Building2 style={{ width: 48, height: 48, color: colors.textMuted, margin: '0 auto 16px' }} />
+                    <p style={{ color: colors.textSecondary }}>No clients match your search</p>
+                </div>
+            )}
 
-            {/* Delete Confirmation Modal */}
+            {/* Delete Modal */}
             {showDeleteModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-                    <div className="w-full max-w-md rounded-2xl bg-surface-light p-6">
-                        <h2 className="mb-2 text-xl font-bold text-white">Remove Client?</h2>
-                        <p className="mb-6 text-gray-400">
+                <div
+                    style={{
+                        position: 'fixed',
+                        inset: 0,
+                        backgroundColor: 'rgba(0,0,0,0.5)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        zIndex: 100,
+                    }}
+                >
+                    <div
+                        style={{
+                            backgroundColor: colors.surface,
+                            border: `1px solid ${colors.border}`,
+                            borderRadius: 16,
+                            padding: 24,
+                            maxWidth: 400,
+                            width: '100%',
+                        }}
+                    >
+                        <h2 style={{ fontSize: 18, fontWeight: 600, color: colors.textPrimary, marginBottom: 8 }}>
+                            Remove Client?
+                        </h2>
+                        <p style={{ fontSize: 13, color: colors.textSecondary, marginBottom: 24, lineHeight: 1.6 }}>
                             This will remove the client from your list. They will need to be re-invited to be added again.
                         </p>
-                        <div className="flex gap-3">
-                            <button
+                        <div style={{ display: 'flex', gap: 12 }}>
+                            <div
+                                role="button"
+                                tabIndex={0}
                                 onClick={() => setShowDeleteModal(null)}
-                                className="flex-1 rounded-lg bg-surface-lighter py-2 font-medium text-gray-400 transition hover:text-white"
+                                onKeyDown={(e) => e.key === 'Enter' && setShowDeleteModal(null)}
+                                style={{
+                                    flex: 1,
+                                    padding: '12px 16px',
+                                    backgroundColor: colors.surfaceAlt,
+                                    color: colors.textSecondary,
+                                    borderRadius: 8,
+                                    fontSize: 13,
+                                    fontWeight: 500,
+                                    cursor: 'pointer',
+                                    textAlign: 'center',
+                                }}
                             >
                                 Cancel
-                            </button>
-                            <button
+                            </div>
+                            <div
+                                role="button"
+                                tabIndex={0}
                                 onClick={() => handleDeleteClient(showDeleteModal)}
-                                className="flex-1 rounded-lg bg-red-500 py-2 font-medium text-white transition hover:bg-red-600"
+                                onKeyDown={(e) => e.key === 'Enter' && handleDeleteClient(showDeleteModal)}
+                                style={{
+                                    flex: 1,
+                                    padding: '12px 16px',
+                                    backgroundColor: colors.error,
+                                    color: '#fff',
+                                    borderRadius: 8,
+                                    fontSize: 13,
+                                    fontWeight: 500,
+                                    cursor: 'pointer',
+                                    textAlign: 'center',
+                                }}
                             >
                                 Remove Client
-                            </button>
+                            </div>
                         </div>
                     </div>
                 </div>
             )}
 
-            {/* Edit Modal */}
-            {showEditModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-                    <div className="w-full max-w-md rounded-2xl bg-surface-light p-6">
-                        <h2 className="mb-4 text-xl font-bold text-white">Edit Client</h2>
-                        <div className="space-y-4">
-                            <div>
-                                <label className="mb-1 block text-sm text-gray-400">Business Name</label>
-                                <input
-                                    type="text"
-                                    defaultValue={showEditModal.businessName}
-                                    className="w-full rounded-lg border border-border bg-surface-dark px-4 py-2 focus:border-primary-500 focus:outline-none"
-                                />
-                            </div>
-                            <div>
-                                <label className="mb-1 block text-sm text-gray-400">Owner Name</label>
-                                <input
-                                    type="text"
-                                    defaultValue={showEditModal.ownerName}
-                                    className="w-full rounded-lg border border-border bg-surface-dark px-4 py-2 focus:border-primary-500 focus:outline-none"
-                                />
-                            </div>
-                            <div>
-                                <label className="mb-1 block text-sm text-gray-400">Phone</label>
-                                <input
-                                    type="tel"
-                                    defaultValue={showEditModal.phone}
-                                    className="w-full rounded-lg border border-border bg-surface-dark px-4 py-2 focus:border-primary-500 focus:outline-none"
-                                />
-                            </div>
-                            <div>
-                                <label className="mb-1 block text-sm text-gray-400">Email</label>
-                                <input
-                                    type="email"
-                                    defaultValue={showEditModal.email}
-                                    className="w-full rounded-lg border border-border bg-surface-dark px-4 py-2 focus:border-primary-500 focus:outline-none"
-                                />
-                            </div>
-                        </div>
-                        <div className="mt-6 flex gap-3">
-                            <button
-                                onClick={() => setShowEditModal(null)}
-                                className="flex-1 rounded-lg bg-surface-lighter py-2 font-medium text-gray-400 transition hover:text-white"
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                onClick={() => setShowEditModal(null)}
-                                className="flex-1 rounded-lg bg-primary-500 py-2 font-medium text-white transition hover:bg-primary-600"
-                            >
-                                Save Changes
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
+            {/* CSS for spin animation */}
+            <style jsx global>{`
+                @keyframes spin {
+                    from { transform: rotate(0deg); }
+                    to { transform: rotate(360deg); }
+                }
+            `}</style>
         </div>
     )
 }

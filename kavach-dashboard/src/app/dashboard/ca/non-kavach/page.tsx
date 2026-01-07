@@ -13,8 +13,8 @@ import {
     AlertCircle,
     MoreVertical,
     FileText,
-    Trash2
 } from 'lucide-react'
+import { useTheme } from '@/lib/theme-context'
 
 interface NonKavachClient {
     id: string
@@ -32,18 +32,12 @@ interface NonKavachClient {
     purpose: string
 }
 
-/**
- * Non-Kavach Clients Page
- * 
- * For managing clients who don't have the Kavach app installed.
- * CA can generate upload links for them to upload documents via web.
- */
 export default function NonKavachClientsPage() {
+    const { colors } = useTheme()
     const [searchQuery, setSearchQuery] = useState('')
     const [showCreateModal, setShowCreateModal] = useState(false)
     const [copiedLink, setCopiedLink] = useState<string | null>(null)
 
-    // Mock data
     const clients: NonKavachClient[] = [
         {
             id: '1',
@@ -102,60 +96,83 @@ export default function NonKavachClientsPage() {
         client.phone.includes(searchQuery)
     )
 
+    const getStatusStyle = (status: 'active' | 'expired' | 'completed') => {
+        switch (status) {
+            case 'active': return { bg: `${colors.success}15`, text: colors.success }
+            case 'completed': return { bg: `${colors.info}15`, text: colors.info }
+            case 'expired': return { bg: `${colors.error}15`, text: colors.error }
+        }
+    }
+
     return (
-        <div className="p-6">
+        <div className="space-y-5">
             {/* Header */}
-            <div className="mb-8 flex items-center justify-between">
+            <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-2xl font-bold text-white">Non-Kavach Clients</h1>
-                    <p className="text-gray-400">
+                    <h1 style={{ color: colors.textPrimary, fontSize: 22, fontWeight: 700 }}>Non-Kavach Clients</h1>
+                    <p style={{ color: colors.textSecondary, fontSize: 13, marginTop: 4 }}>
                         Manage clients who upload via web links instead of the app
                     </p>
                 </div>
                 <button
                     onClick={() => setShowCreateModal(true)}
-                    className="flex items-center gap-2 rounded-lg bg-primary-500 px-4 py-2 font-medium text-white hover:bg-primary-600"
+                    style={{
+                        backgroundColor: `${colors.accent}15`,
+                        border: `2px solid ${colors.accent}`,
+                        borderRadius: 8,
+                        padding: '10px 16px',
+                        fontSize: 13,
+                        color: colors.accent,
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 8,
+                    }}
+                    className="hover:opacity-80 transition-opacity"
                 >
-                    <Plus className="h-5 w-5" />
+                    <Plus className="h-4 w-4" />
                     Generate Upload Link
                 </button>
             </div>
 
             {/* Stats */}
-            <div className="mb-8 grid gap-4 sm:grid-cols-3">
-                <StatCard
-                    icon={<Users className="h-6 w-6" />}
-                    value="12"
-                    label="Non-App Clients"
-                    color="blue"
-                />
-                <StatCard
-                    icon={<Link2 className="h-6 w-6" />}
-                    value="8"
-                    label="Active Links"
-                    color="green"
-                />
-                <StatCard
-                    icon={<FileText className="h-6 w-6" />}
-                    value="47"
-                    label="Documents Uploaded"
-                    color="purple"
-                />
+            <div className="grid gap-4 sm:grid-cols-3">
+                <StatCard colors={colors} icon={<Users className="h-5 w-5" />} value="12" label="Non-App Clients" />
+                <StatCard colors={colors} icon={<Link2 className="h-5 w-5" />} value="8" label="Active Links" color={colors.success} />
+                <StatCard colors={colors} icon={<FileText className="h-5 w-5" />} value="47" label="Documents Uploaded" color={colors.info} />
             </div>
 
             {/* Search */}
-            <div className="mb-6 flex items-center gap-4">
+            <div className="flex items-center gap-4">
                 <div className="relative flex-1">
-                    <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
+                    <Search style={{ color: colors.textMuted }} className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2" />
                     <input
                         type="text"
                         placeholder="Search clients..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full rounded-lg border border-border bg-surface-light py-2 pl-10 pr-4 text-white placeholder-gray-500 focus:border-primary-500 focus:outline-none"
+                        style={{
+                            width: '100%',
+                            backgroundColor: colors.surface,
+                            border: `1px solid ${colors.border}`,
+                            borderRadius: 8,
+                            padding: '10px 12px 10px 38px',
+                            color: colors.textPrimary,
+                            fontSize: 13,
+                        }}
+                        className="focus:outline-none"
                     />
                 </div>
-                <select className="rounded-lg border border-border bg-surface-light px-4 py-2 text-white">
+                <select
+                    style={{
+                        backgroundColor: colors.surface,
+                        border: `1px solid ${colors.border}`,
+                        borderRadius: 8,
+                        padding: '10px 14px',
+                        color: colors.textPrimary,
+                        fontSize: 13,
+                    }}
+                    className="focus:outline-none"
+                >
                     <option>All Status</option>
                     <option>Active</option>
                     <option>Completed</option>
@@ -165,99 +182,155 @@ export default function NonKavachClientsPage() {
 
             {/* Client List */}
             <div className="space-y-4">
-                {filteredClients.map((client) => (
-                    <div
-                        key={client.id}
-                        className="rounded-xl border border-border bg-surface-light p-6"
-                    >
-                        <div className="flex items-start justify-between">
-                            <div className="flex-1">
-                                <div className="flex items-center gap-3">
-                                    <h3 className="text-lg font-semibold text-white">
-                                        {client.name}
-                                    </h3>
-                                    <StatusBadge status={client.status} />
+                {filteredClients.map((client) => {
+                    const statusStyle = getStatusStyle(client.status)
+                    return (
+                        <div
+                            key={client.id}
+                            style={{
+                                backgroundColor: colors.surface,
+                                border: `1px solid ${colors.border}`,
+                                borderRadius: 10,
+                                padding: 20,
+                            }}
+                        >
+                            <div className="flex items-start justify-between">
+                                <div className="flex-1">
+                                    <div className="flex items-center gap-3">
+                                        <h3 style={{ color: colors.textPrimary, fontSize: 16, fontWeight: 600 }}>
+                                            {client.name}
+                                        </h3>
+                                        <span style={{
+                                            backgroundColor: statusStyle.bg,
+                                            color: statusStyle.text,
+                                            padding: '4px 10px',
+                                            borderRadius: 12,
+                                            fontSize: 11,
+                                            fontWeight: 500,
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            gap: 4,
+                                        }}>
+                                            {client.status === 'active' && <div style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: colors.success }} />}
+                                            {client.status === 'completed' && <CheckCircle className="h-3 w-3" />}
+                                            {client.status === 'expired' && <AlertCircle className="h-3 w-3" />}
+                                            {client.status.charAt(0).toUpperCase() + client.status.slice(1)}
+                                        </span>
+                                    </div>
+                                    <p style={{ color: colors.textSecondary, fontSize: 12, marginTop: 4 }}>{client.purpose}</p>
                                 </div>
-                                <p className="text-sm text-gray-400">{client.purpose}</p>
+                                <button style={{ color: colors.textMuted, padding: 4 }} className="hover:opacity-70">
+                                    <MoreVertical className="h-5 w-5" />
+                                </button>
                             </div>
-                            <button className="rounded p-1 hover:bg-surface-dark">
-                                <MoreVertical className="h-5 w-5 text-gray-400" />
-                            </button>
-                        </div>
 
-                        <div className="mt-4 grid gap-4 sm:grid-cols-4">
-                            <div>
-                                <span className="text-xs text-gray-500">Phone</span>
-                                <p className="text-sm text-white">{client.phone}</p>
+                            <div className="mt-4 grid gap-4 sm:grid-cols-4">
+                                <div>
+                                    <span style={{ color: colors.textMuted, fontSize: 10 }}>Phone</span>
+                                    <p style={{ color: colors.textPrimary, fontSize: 13 }}>{client.phone}</p>
+                                </div>
+                                <div>
+                                    <span style={{ color: colors.textMuted, fontSize: 10 }}>Email</span>
+                                    <p style={{ color: colors.textPrimary, fontSize: 13 }}>{client.email}</p>
+                                </div>
+                                <div>
+                                    <span style={{ color: colors.textMuted, fontSize: 10 }}>Documents</span>
+                                    <p style={{ color: colors.textPrimary, fontSize: 13 }}>
+                                        {client.documentsUploaded} / {client.maxUploads}
+                                    </p>
+                                </div>
+                                <div>
+                                    <span style={{ color: colors.textMuted, fontSize: 10 }}>Last Activity</span>
+                                    <p style={{ color: colors.textPrimary, fontSize: 13 }}>{client.lastActivity}</p>
+                                </div>
                             </div>
-                            <div>
-                                <span className="text-xs text-gray-500">Email</span>
-                                <p className="text-sm text-white">{client.email}</p>
-                            </div>
-                            <div>
-                                <span className="text-xs text-gray-500">Documents</span>
-                                <p className="text-sm text-white">
-                                    {client.documentsUploaded} / {client.maxUploads}
-                                </p>
-                            </div>
-                            <div>
-                                <span className="text-xs text-gray-500">Last Activity</span>
-                                <p className="text-sm text-white">{client.lastActivity}</p>
-                            </div>
-                        </div>
 
-                        {/* Upload Link Section */}
-                        <div className="mt-4 rounded-lg bg-surface-dark p-3">
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-2 text-sm text-gray-400">
-                                    <Link2 className="h-4 w-4" />
-                                    <span className="font-mono">{client.linkCode}</span>
+                            {/* Upload Link Section */}
+                            <div style={{
+                                marginTop: 16,
+                                backgroundColor: colors.surfaceAlt,
+                                borderRadius: 8,
+                                padding: 12,
+                            }}>
+                                <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-2" style={{ color: colors.textSecondary, fontSize: 12 }}>
+                                        <Link2 className="h-4 w-4" />
+                                        <span style={{ fontFamily: 'monospace' }}>{client.linkCode}</span>
+                                    </div>
+                                    <div className="flex gap-2">
+                                        <button
+                                            onClick={() => handleCopyLink(client.uploadLink, client.id)}
+                                            style={{
+                                                backgroundColor: colors.surface,
+                                                border: `1px solid ${colors.border}`,
+                                                borderRadius: 6,
+                                                padding: '6px 12px',
+                                                fontSize: 12,
+                                                color: colors.textPrimary,
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                gap: 4,
+                                            }}
+                                            className="hover:opacity-80"
+                                        >
+                                            {copiedLink === client.id ? (
+                                                <>
+                                                    <CheckCircle className="h-4 w-4" style={{ color: colors.success }} />
+                                                    Copied!
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <Copy className="h-4 w-4" />
+                                                    Copy Link
+                                                </>
+                                            )}
+                                        </button>
+                                        <a
+                                            href={client.uploadLink}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            style={{
+                                                backgroundColor: colors.surface,
+                                                border: `1px solid ${colors.border}`,
+                                                borderRadius: 6,
+                                                padding: '6px 12px',
+                                                fontSize: 12,
+                                                color: colors.textPrimary,
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                gap: 4,
+                                            }}
+                                            className="hover:opacity-80"
+                                        >
+                                            <ExternalLink className="h-4 w-4" />
+                                            Open
+                                        </a>
+                                    </div>
                                 </div>
-                                <div className="flex gap-2">
-                                    <button
-                                        onClick={() => handleCopyLink(client.uploadLink, client.id)}
-                                        className="flex items-center gap-1 rounded bg-surface-light px-3 py-1 text-sm text-white hover:bg-border"
-                                    >
-                                        {copiedLink === client.id ? (
-                                            <>
-                                                <CheckCircle className="h-4 w-4 text-green-500" />
-                                                Copied!
-                                            </>
-                                        ) : (
-                                            <>
-                                                <Copy className="h-4 w-4" />
-                                                Copy Link
-                                            </>
-                                        )}
-                                    </button>
-                                    <a
-                                        href={client.uploadLink}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="flex items-center gap-1 rounded bg-surface-light px-3 py-1 text-sm text-white hover:bg-border"
-                                    >
-                                        <ExternalLink className="h-4 w-4" />
-                                        Open
-                                    </a>
-                                </div>
+                                {client.status === 'active' && (
+                                    <div className="mt-2 flex items-center gap-1" style={{ color: colors.textMuted, fontSize: 11 }}>
+                                        <Clock className="h-3 w-3" />
+                                        Expires: {client.expiresAt}
+                                    </div>
+                                )}
                             </div>
-                            {client.status === 'active' && (
-                                <div className="mt-2 flex items-center gap-1 text-xs text-gray-500">
-                                    <Clock className="h-3 w-3" />
-                                    Expires: {client.expiresAt}
-                                </div>
-                            )}
                         </div>
-                    </div>
-                ))}
+                    )
+                })}
             </div>
 
             {/* Empty State */}
             {filteredClients.length === 0 && (
-                <div className="rounded-xl border border-border bg-surface-light py-16 text-center">
-                    <Users className="mx-auto h-12 w-12 text-gray-500" />
-                    <h3 className="mt-4 text-lg font-medium text-white">No clients found</h3>
-                    <p className="text-gray-400">
+                <div style={{
+                    backgroundColor: colors.surface,
+                    border: `1px solid ${colors.border}`,
+                    borderRadius: 10,
+                    padding: 64,
+                    textAlign: 'center',
+                }}>
+                    <Users style={{ color: colors.textMuted }} className="mx-auto h-12 w-12" />
+                    <h3 style={{ color: colors.textPrimary, fontSize: 16, fontWeight: 500, marginTop: 16 }}>No clients found</h3>
+                    <p style={{ color: colors.textSecondary, fontSize: 13 }}>
                         Generate an upload link for clients without the Kavach app
                     </p>
                 </div>
@@ -266,51 +339,27 @@ export default function NonKavachClientsPage() {
     )
 }
 
-function StatCard({
-    icon,
-    value,
-    label,
-    color
-}: {
-    icon: React.ReactNode
-    value: string
-    label: string
-    color: 'blue' | 'green' | 'purple'
-}) {
-    const colors = {
-        blue: 'bg-blue-500/10 text-blue-500',
-        green: 'bg-green-500/10 text-green-500',
-        purple: 'bg-purple-500/10 text-purple-500',
-    }
-
+function StatCard({ colors, icon, value, label, color }: { colors: any; icon: React.ReactNode; value: string; label: string; color?: string }) {
+    const iconColor = color || colors.accent
     return (
-        <div className="rounded-xl border border-border bg-surface-light p-4">
-            <div className={`mb-2 inline-flex rounded-lg p-2 ${colors[color]}`}>
+        <div style={{
+            backgroundColor: colors.surface,
+            border: `1px solid ${colors.border}`,
+            borderRadius: 10,
+            padding: 16,
+        }}>
+            <div style={{
+                display: 'inline-flex',
+                backgroundColor: `${iconColor}15`,
+                borderRadius: 8,
+                padding: 10,
+                color: iconColor,
+                marginBottom: 10,
+            }}>
                 {icon}
             </div>
-            <div className="text-2xl font-bold text-white">{value}</div>
-            <div className="text-sm text-gray-400">{label}</div>
+            <p style={{ color: colors.textPrimary, fontSize: 22, fontWeight: 700 }}>{value}</p>
+            <p style={{ color: colors.textMuted, fontSize: 12 }}>{label}</p>
         </div>
-    )
-}
-
-function StatusBadge({ status }: { status: 'active' | 'expired' | 'completed' }) {
-    const styles = {
-        active: 'bg-green-500/10 text-green-500',
-        completed: 'bg-blue-500/10 text-blue-500',
-        expired: 'bg-red-500/10 text-red-500',
-    }
-
-    const icons = {
-        active: <div className="h-2 w-2 animate-pulse rounded-full bg-green-500" />,
-        completed: <CheckCircle className="h-3 w-3" />,
-        expired: <AlertCircle className="h-3 w-3" />,
-    }
-
-    return (
-        <span className={`flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium ${styles[status]}`}>
-            {icons[status]}
-            {status.charAt(0).toUpperCase() + status.slice(1)}
-        </span>
     )
 }
