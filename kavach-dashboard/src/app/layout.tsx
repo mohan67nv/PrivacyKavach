@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import './globals.css'
 import { Providers } from './providers'
+import { ConsentManager } from '@/components/consent-manager'
+import { NewsletterPopup } from '@/components/newsletter-popup'
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -27,6 +29,8 @@ export default function RootLayout({
             <body className={`${inter.className} antialiased`}>
                 <Providers>
                     {children}
+                    <ConsentManager />
+                    <NewsletterPopup />
                 </Providers>
             </body>
         </html>
