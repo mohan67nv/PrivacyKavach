@@ -150,6 +150,26 @@ export default function ProductPage() {
                         </p>
                     </div>
 
+                    {/* Architecture Diagram */}
+                    <div className="mb-24 -mt-10 animate-fade-in-up">
+                        <div
+                            className="relative rounded-2xl overflow-hidden shadow-2xl"
+                            style={{
+                                border: `1px solid ${colors.border}`,
+                                backgroundColor: isDark ? '#00000040' : '#ffffff40',
+                                backdropFilter: 'blur(8px)'
+                            }}
+                        >
+                            <img
+                                src="/architecture-diagram.svg"
+                                alt="Privacy Kavach Architecture"
+                                className="w-full h-auto"
+                                width={1200}
+                                height={600}
+                            />
+                        </div>
+                    </div>
+
                     {/* Feature Grid - Two Columns Layout */}
                     <div className="grid gap-20">
                         {features.map((feature, i) => (
