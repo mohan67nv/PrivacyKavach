@@ -184,6 +184,7 @@ function getNavigationForRole(role: string) {
             { href: '/dashboard/vault', label: 'Vault', icon: FileStack },
             { href: '/dashboard/team', label: 'Team', icon: Users },
             { href: '/dashboard/departments', label: 'Departments', icon: Building2 },
+            { href: '/dashboard/pricing', label: 'Plans & Pricing', icon: Shield },
             { href: '/dashboard/certificates', label: 'Certificates', icon: Shield },
             { href: '/dashboard/alerts', label: 'Alerts', icon: Bell, badge: '3' },
             { href: '/dashboard/settings', label: 'Settings', icon: Settings },
