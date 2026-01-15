@@ -3,7 +3,8 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Shield, Phone, ArrowRight, Lock, CheckCircle } from 'lucide-react'
+import { Phone, ArrowRight, CheckCircle } from 'lucide-react'
+import KavachLogo from '@/components/KavachLogo'
 
 export default function LoginPage() {
     const router = useRouter()
@@ -51,19 +52,8 @@ export default function LoginPage() {
             <div className="w-full max-w-md space-y-8">
                 {/* Logo */}
                 <div className="text-center">
-                    <Link href="/" className="inline-flex items-center gap-3">
-                        <div className="relative">
-                            <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-gradient-to-br from-primary-500 to-emerald-500">
-                                <Shield className="h-8 w-8 text-white" />
-                            </div>
-                            <div className="absolute -right-1 -bottom-1 flex h-6 w-6 items-center justify-center rounded-full bg-amber-500">
-                                <Lock className="h-3 w-3 text-white" />
-                            </div>
-                        </div>
-                        <div>
-                            <h1 className="text-2xl font-bold">Privacy Kavach</h1>
-                            <p className="text-xs text-gray-400">DPDP 2026 Compliant</p>
-                        </div>
+                    <Link href="/" className="inline-flex">
+                        <KavachLogo size="md" animate={true} />
                     </Link>
                 </div>
 
