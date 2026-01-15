@@ -175,13 +175,60 @@ Kavach ensures compliance with:
 
 ---
 
-## 🔒 Security
+## 🔒 Security Architecture
 
-- All PII processing happens **on-device**
-- Only **encrypted files** are uploaded to cloud
-- **Per-tenant encryption keys** stored in secure enclave
-- **Hash-chain audit logs** for tamper detection
-- **Row-Level Security** in database
+Kavach implements a **multi-layered security model** to protect staff (on-device), business (dashboard), and data (cloud).
+
+### 1. On-Device Security (C++ Native Engine)
+
+| Feature | Technology | Purpose |
+|---------|------------|---------|
+| **Native C++ Memory Isolation** | Android NDK + inotify | Scans run in secure, isolated memory space |
+| **On-Device AI** | LiteRT (TensorFlow Lite) | Documents classified locally - no images sent to cloud |
+| **Biometric Binding** | Fingerprint/FaceID | Every sensitive action requires fresh biometric scan |
+| **Secure Enclave Storage** | HSM-backed storage | Temp data stored in hardware security module |
+
+### 2. Network & Cloud Security
+
+| Feature | Technology | Standard |
+|---------|------------|----------|
+| **Encryption at Rest** | AES-256 | Bank/Military grade |
+| **Encryption in Transit** | TLS 1.3 | Impossible to intercept on public WiFi |
+| **Sovereign Hosting** | E2E Networks / Hetzner India | Data never leaves Indian borders |
+| **Cryptographic Salting** | Per-tenant unique salts | One vault breach doesn't affect others |
+
+### 3. Dashboard & CA Oversight (Zero Trust)
+
+| Feature | Implementation | Goal |
+|---------|----------------|------|
+| **RBAC** | Role-Based Access Control | CAs see scores, not raw photos without time-bound approval |
+| **Immutable Logs** | WORM Database | Every click recorded, even admin cannot delete |
+| **Session Pinning** | 15-min timeout | Prevents unauthorized access in shared offices |
+| **IP Whitelisting** | Enterprise-only | Restrict to office WiFi only |
+
+### 4. Regulatory Safeguards
+
+| Feature | Implementation | Purpose |
+|---------|----------------|---------|
+| **WhatsApp Consent Artifacts** | Tamper-proof OTP | Valid consent receipt for every scan |
+| **Point-in-Time Recovery** | PITR backups | Restore to any second in time |
+| **Automated DPO Reporting** | Breach flagging | Auto-prepares report for Data Protection Officer |
+
+### 5. Federated Learning (Privacy by Design)
+
+- AI model trains **on-device only**
+- Only **model gradients** (not data) are shared
+- Your photos **never leave your phone**
+- Differential privacy applied to all updates
+
+### Security Summary Table
+
+| Protection Level | Technology | Legal Goal |
+|------------------|------------|------------|
+| **Mobile App** | C++ Native + Biometrics | Prevent Local Leaks |
+| **Cloud Vault** | AES-256 + Indian Hosting | Data Sovereignty |
+| **CA Dashboard** | RBAC + Immutable Logs | Accountability |
+| **Customer Bot** | WhatsApp OTP + Consent | Valid Consent |
 
 ---
 

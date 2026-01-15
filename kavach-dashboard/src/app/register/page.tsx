@@ -1,37 +1,32 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import {
     Shield,
     Phone,
     ArrowRight,
-    Lock,
     CheckCircle,
     Building2,
-    Users,
     Briefcase,
     User,
-    ArrowLeft
+    ArrowLeft,
+    Star,
+    Crown,
+    Zap
 } from 'lucide-react'
 
-type Role = 'solo_owner' | 'ca_partner' | 'enterprise_owner'
-type Step = 'role' | 'details' | 'otp' | 'complete'
+type Plan = 'basic' | 'premium'
+type Step = 'plan' | 'details' | 'otp' | 'complete'
 
-interface RoleOption {
-    id: Role
-    title: string
-    description: string
-    icon: React.ReactNode
-    color: string
-    price: string
-}
-
-export default function RegisterPage() {
+function RegisterContent() {
     const router = useRouter()
-    const [step, setStep] = useState<Step>('role')
-    const [selectedRole, setSelectedRole] = useState<Role | null>(null)
+    const searchParams = useSearchParams()
+    const role = searchParams.get('role') || 'solo'
+
+    const [step, setStep] = useState<Step>('plan')
+    const [selectedPlan, setSelectedPlan] = useState<Plan>('basic')
     const [phone, setPhone] = useState('')
     const [businessName, setBusinessName] = useState('')
     const [gstin, setGstin] = useState('')
@@ -39,35 +34,38 @@ export default function RegisterPage() {
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState('')
 
-    const roles: RoleOption[] = [
-        {
-            id: 'solo_owner',
-            title: 'Solo Business Owner',
-            description: 'Small shops, clinics, freelancers with 1-10 staff',
-            icon: <User className="h-8 w-8" />,
-            color: 'from-emerald-500 to-teal-500',
-            price: 'Starting ₹499/mo',
-        },
-        {
-            id: 'ca_partner',
-            title: 'CA Partner',
-            description: 'Manage multiple business clients from one dashboard',
-            icon: <Briefcase className="h-8 w-8" />,
-            color: 'from-blue-500 to-cyan-500',
-            price: '₹499/client',
-        },
-        {
-            id: 'enterprise_owner',
-            title: 'Enterprise',
-            description: 'Hospitals, NBFCs, Schools with 50+ staff',
-            icon: <Building2 className="h-8 w-8" />,
-            color: 'from-amber-500 to-orange-500',
-            price: 'Custom Pricing',
-        },
-    ]
+    const getRoleTitle = () => {
+        if (role === 'ca') return 'CA Partner'
+        if (role === 'enterprise') return 'Enterprise'
+        return 'Solo Business Owner'
+    }
 
-    const handleRoleContinue = () => {
-        if (selectedRole) setStep('details')
+    const getBasicPrice = () => {
+        if (role === 'ca') return '₹499/client/mo'
+        if (role === 'enterprise') return '₹9,999/mo'
+        return '₹499/mo'
+    }
+
+    const getPremiumPrice = () => {
+        if (role === 'ca') return '₹999/client/mo'
+        if (role === 'enterprise') return 'Custom'
+        return '₹999/mo'
+    }
+
+    const basicFeatures = role === 'ca'
+        ? ['Fleet dashboard', 'Compliance scores', 'Consent logs', 'Audit reports', 'Partner badge', 'Email support']
+        : role === 'enterprise'
+            ? ['50+ staff devices', 'Department isolation', 'QR onboarding', 'Daily wipe', 'Standard badge', 'Email support']
+            : ['Gallery scanner', '100 doc vault', 'Daily wipe', 'Up to 3 staff', 'Standard badge', 'Email support']
+
+    const premiumFeatures = role === 'ca'
+        ? ['Everything in Basic', 'Real-time alerts', 'Doc access rights', 'CA Verified Gold Badge', 'WhatsApp support', 'Priority onboarding']
+        : role === 'enterprise'
+            ? ['Everything in Basic', 'Unlimited staff', 'Custom wipe policies', 'Real-time alerts', 'Gold badge', 'Dedicated manager']
+            : ['Everything in Basic', 'Unlimited vault', 'Hourly wipe', 'Up to 10 staff', 'Gold badge', 'WhatsApp support']
+
+    const handlePlanContinue = () => {
+        setStep('details')
     }
 
     const handleDetailsContinue = async (e: React.FormEvent) => {
@@ -78,10 +76,7 @@ export default function RegisterPage() {
         }
         setError('')
         setLoading(true)
-
-        // Simulate OTP send
         await new Promise(r => setTimeout(r, 1500))
-
         setLoading(false)
         setStep('otp')
     }
@@ -94,22 +89,9 @@ export default function RegisterPage() {
         }
         setError('')
         setLoading(true)
-
-        // Simulate registration
         await new Promise(r => setTimeout(r, 2000))
-
         setLoading(false)
         setStep('complete')
-    }
-
-    const getStepNumber = () => {
-        switch (step) {
-            case 'role': return 1
-            case 'details': return 2
-            case 'otp': return 3
-            case 'complete': return 4
-            default: return 1
-        }
     }
 
     return (
@@ -118,13 +100,8 @@ export default function RegisterPage() {
                 {/* Logo */}
                 <div className="text-center">
                     <Link href="/" className="inline-flex items-center gap-3">
-                        <div className="relative">
-                            <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-gradient-to-br from-primary-500 to-emerald-500">
-                                <Shield className="h-8 w-8 text-white" />
-                            </div>
-                            <div className="absolute -right-1 -bottom-1 flex h-6 w-6 items-center justify-center rounded-full bg-amber-500">
-                                <Lock className="h-3 w-3 text-white" />
-                            </div>
+                        <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-gradient-to-br from-primary-500 to-emerald-500">
+                            <Shield className="h-8 w-8 text-white" />
                         </div>
                         <div>
                             <h1 className="text-2xl font-bold">Privacy Kavach</h1>
@@ -133,99 +110,128 @@ export default function RegisterPage() {
                     </Link>
                 </div>
 
-                {/* Progress Steps */}
-                {step !== 'complete' && (
-                    <div className="flex items-center justify-center gap-2">
-                        {[1, 2, 3].map((s) => (
-                            <div key={s} className="flex items-center gap-2">
-                                <div className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold ${getStepNumber() >= s
-                                        ? 'bg-primary-500 text-white'
-                                        : 'bg-surface-light text-gray-500'
-                                    }`}>
-                                    {getStepNumber() > s ? <CheckCircle className="h-4 w-4" /> : s}
-                                </div>
-                                {s < 3 && (
-                                    <div className={`h-1 w-8 rounded ${getStepNumber() > s ? 'bg-primary-500' : 'bg-surface-light'
-                                        }`} />
-                                )}
-                            </div>
-                        ))}
-                    </div>
-                )}
+                {/* Role Badge */}
+                <div className="text-center">
+                    <span className="inline-flex items-center gap-2 rounded-full bg-primary-500/20 px-4 py-1 text-sm text-primary-400">
+                        {role === 'solo' && <User className="h-4 w-4" />}
+                        {role === 'ca' && <Briefcase className="h-4 w-4" />}
+                        {role === 'enterprise' && <Building2 className="h-4 w-4" />}
+                        {getRoleTitle()}
+                    </span>
+                </div>
 
-                {/* Step 1: Role Selection */}
-                {step === 'role' && (
+                {/* Step 1: Plan Selection */}
+                {step === 'plan' && (
                     <div className="rounded-2xl border border-border bg-surface-light p-6 space-y-6">
                         <div className="text-center">
-                            <h2 className="text-xl font-bold">Choose Your Account Type</h2>
-                            <p className="text-gray-400">Select the option that best describes you</p>
+                            <h2 className="text-xl font-bold">Choose Your Plan</h2>
+                            <p className="text-gray-400">Select Basic or Premium</p>
                         </div>
 
-                        <div className="space-y-3">
-                            {roles.map((role) => (
-                                <button
-                                    key={role.id}
-                                    onClick={() => setSelectedRole(role.id)}
-                                    className={`flex w-full items-center gap-4 rounded-xl border p-4 text-left transition ${selectedRole === role.id
-                                            ? 'border-primary-500 bg-primary-500/5'
-                                            : 'border-border hover:border-primary-500/50'
-                                        }`}
-                                >
-                                    <div className={`rounded-xl bg-gradient-to-br ${role.color} p-3 text-white`}>
-                                        {role.icon}
+                        <div className="grid gap-4 md:grid-cols-2">
+                            {/* Basic Plan */}
+                            <button
+                                onClick={() => setSelectedPlan('basic')}
+                                className={`rounded-xl border p-5 text-left transition ${selectedPlan === 'basic'
+                                        ? 'border-primary-500 bg-primary-500/5'
+                                        : 'border-border hover:border-primary-500/50'
+                                    }`}
+                            >
+                                <div className="flex items-center gap-3 mb-3">
+                                    <div className="rounded-lg bg-gray-500/20 p-2">
+                                        <Shield className="h-5 w-5 text-gray-400" />
                                     </div>
-                                    <div className="flex-1">
-                                        <h3 className="font-semibold">{role.title}</h3>
-                                        <p className="text-sm text-gray-400">{role.description}</p>
+                                    <div>
+                                        <h3 className="font-bold">Basic</h3>
+                                        <p className="text-lg font-bold text-primary-400">{getBasicPrice()}</p>
                                     </div>
-                                    <div className="text-right">
-                                        <p className="text-sm font-medium text-primary-400">{role.price}</p>
+                                </div>
+                                <ul className="space-y-2">
+                                    {basicFeatures.slice(0, 4).map((f) => (
+                                        <li key={f} className="flex items-center gap-2 text-sm text-gray-300">
+                                            <CheckCircle className="h-3 w-3 text-gray-400" /> {f}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </button>
+
+                            {/* Premium Plan */}
+                            <button
+                                onClick={() => setSelectedPlan('premium')}
+                                className={`rounded-xl border p-5 text-left transition relative ${selectedPlan === 'premium'
+                                        ? 'border-amber-500 bg-amber-500/5'
+                                        : 'border-border hover:border-amber-500/50'
+                                    }`}
+                            >
+                                <div className="absolute -top-2 right-3 rounded-full bg-amber-500 px-2 py-0.5 text-xs font-bold text-black">
+                                    RECOMMENDED
+                                </div>
+                                <div className="flex items-center gap-3 mb-3">
+                                    <div className="rounded-lg bg-amber-500/20 p-2">
+                                        <Crown className="h-5 w-5 text-amber-400" />
                                     </div>
-                                </button>
-                            ))}
+                                    <div>
+                                        <h3 className="font-bold">Premium</h3>
+                                        <p className="text-lg font-bold text-amber-400">{getPremiumPrice()}</p>
+                                    </div>
+                                </div>
+                                <ul className="space-y-2">
+                                    {premiumFeatures.slice(0, 4).map((f) => (
+                                        <li key={f} className="flex items-center gap-2 text-sm text-gray-300">
+                                            <Zap className="h-3 w-3 text-amber-400" /> {f}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </button>
                         </div>
 
                         <button
-                            onClick={handleRoleContinue}
-                            disabled={!selectedRole}
-                            className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary-500 py-3 font-semibold text-white transition hover:bg-primary-600 disabled:opacity-50"
+                            onClick={handlePlanContinue}
+                            className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary-500 py-3 font-semibold text-white transition hover:bg-primary-600"
                         >
-                            Continue <ArrowRight className="h-4 w-4" />
+                            Continue with {selectedPlan === 'premium' ? 'Premium' : 'Basic'} <ArrowRight className="h-4 w-4" />
                         </button>
+
+                        <p className="text-center text-sm text-gray-500">
+                            <Link href="/#pricing" className="text-primary-400 hover:underline">← Back to pricing</Link>
+                        </p>
                     </div>
                 )}
 
                 {/* Step 2: Business Details */}
                 {step === 'details' && (
                     <div className="rounded-2xl border border-border bg-surface-light p-6 space-y-6">
-                        <button
-                            onClick={() => setStep('role')}
-                            className="flex items-center gap-2 text-gray-400 hover:text-white"
-                        >
-                            <ArrowLeft className="h-4 w-4" /> Change Account Type
+                        <button onClick={() => setStep('plan')} className="flex items-center gap-2 text-gray-400 hover:text-white">
+                            <ArrowLeft className="h-4 w-4" /> Change Plan
                         </button>
 
                         <div className="text-center">
+                            <div className="inline-flex items-center gap-2 mb-2">
+                                {selectedPlan === 'premium' ? (
+                                    <Crown className="h-5 w-5 text-amber-400" />
+                                ) : (
+                                    <Shield className="h-5 w-5 text-gray-400" />
+                                )}
+                                <span className={`font-bold ${selectedPlan === 'premium' ? 'text-amber-400' : 'text-gray-400'}`}>
+                                    {selectedPlan === 'premium' ? 'Premium' : 'Basic'} Plan
+                                </span>
+                            </div>
                             <h2 className="text-xl font-bold">Business Details</h2>
-                            <p className="text-gray-400">Tell us about your business</p>
                         </div>
 
                         <form onSubmit={handleDetailsContinue} className="space-y-4">
                             <div>
                                 <label className="mb-2 block text-sm text-gray-400">
-                                    {selectedRole === 'ca_partner' ? 'CA Firm Name *' : 'Business Name *'}
+                                    {role === 'ca' ? 'CA Firm Name *' : 'Business Name *'}
                                 </label>
-                                <div className="relative">
-                                    <Building2 className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
-                                    <input
-                                        type="text"
-                                        value={businessName}
-                                        onChange={(e) => setBusinessName(e.target.value)}
-                                        placeholder={selectedRole === 'ca_partner' ? 'e.g., Sharma & Associates' : 'e.g., Hassan City Diagnostics'}
-                                        className="w-full rounded-xl border border-border bg-surface-dark py-3 pl-10 pr-4 focus:border-primary-500 focus:outline-none"
-                                        required
-                                    />
-                                </div>
+                                <input
+                                    type="text"
+                                    value={businessName}
+                                    onChange={(e) => setBusinessName(e.target.value)}
+                                    placeholder={role === 'ca' ? 'e.g., Sharma & Associates' : 'e.g., Hassan City Diagnostics'}
+                                    className="w-full rounded-xl border border-border bg-surface-dark px-4 py-3 focus:border-primary-500 focus:outline-none"
+                                    required
+                                />
                             </div>
 
                             <div>
@@ -244,14 +250,13 @@ export default function RegisterPage() {
                                 <label className="mb-2 block text-sm text-gray-400">WhatsApp Number *</label>
                                 <div className="flex">
                                     <div className="flex items-center gap-2 rounded-l-xl border border-r-0 border-border bg-surface-dark px-4 text-gray-400">
-                                        <span>🇮🇳</span>
-                                        <span>+91</span>
+                                        <span>🇮🇳</span><span>+91</span>
                                     </div>
                                     <input
                                         type="tel"
                                         value={phone}
                                         onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
-                                        placeholder="10 digit mobile number"
+                                        placeholder="10 digit number"
                                         className="flex-1 rounded-r-xl border border-border bg-surface-dark px-4 py-3 focus:border-primary-500 focus:outline-none"
                                         required
                                     />
@@ -271,32 +276,27 @@ export default function RegisterPage() {
                     </div>
                 )}
 
-                {/* Step 3: OTP Verification */}
+                {/* Step 3: OTP */}
                 {step === 'otp' && (
                     <div className="rounded-2xl border border-border bg-surface-light p-6 space-y-6">
-                        <button
-                            onClick={() => setStep('details')}
-                            className="flex items-center gap-2 text-gray-400 hover:text-white"
-                        >
+                        <button onClick={() => setStep('details')} className="flex items-center gap-2 text-gray-400 hover:text-white">
                             <ArrowLeft className="h-4 w-4" /> Change Details
                         </button>
 
                         <div className="text-center">
-                            <h2 className="text-xl font-bold">Verify Phone Number</h2>
+                            <h2 className="text-xl font-bold">Verify Phone</h2>
                             <p className="text-gray-400">Enter OTP sent to +91 {phone}</p>
                         </div>
 
                         <form onSubmit={handleVerifyOTP} className="space-y-4">
-                            <div>
-                                <input
-                                    type="text"
-                                    value={otp}
-                                    onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                                    placeholder="• • • • • •"
-                                    className="w-full rounded-xl border border-border bg-surface-dark px-4 py-4 text-center text-2xl tracking-[0.5em] focus:border-primary-500 focus:outline-none"
-                                    autoFocus
-                                />
-                            </div>
+                            <input
+                                type="text"
+                                value={otp}
+                                onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                                placeholder="• • • • • •"
+                                className="w-full rounded-xl border border-border bg-surface-dark px-4 py-4 text-center text-2xl tracking-[0.5em] focus:border-primary-500 focus:outline-none"
+                                autoFocus
+                            />
 
                             {error && <p className="text-sm text-red-400">{error}</p>}
 
@@ -305,9 +305,7 @@ export default function RegisterPage() {
                                 disabled={loading || otp.length !== 6}
                                 className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary-500 py-3 font-semibold text-white transition hover:bg-primary-600 disabled:opacity-50"
                             >
-                                {loading ? 'Creating Account...' : <>
-                                    <CheckCircle className="h-4 w-4" /> Verify & Create Account
-                                </>}
+                                {loading ? 'Creating Account...' : <><CheckCircle className="h-4 w-4" /> Verify & Create Account</>}
                             </button>
                         </form>
                     </div>
@@ -321,17 +319,13 @@ export default function RegisterPage() {
                         </div>
                         <div>
                             <h2 className="text-2xl font-bold">Welcome to Kavach!</h2>
-                            <p className="mt-2 text-gray-400">
-                                Your account has been created successfully.
-                            </p>
+                            <p className="mt-2 text-gray-400">Your account has been created.</p>
                         </div>
                         <div className="rounded-xl bg-surface-light p-4">
                             <p className="text-sm text-gray-400">Registered as</p>
                             <p className="font-bold text-lg">{businessName}</p>
-                            <p className="text-primary-400">
-                                {selectedRole === 'solo_owner' && 'Solo Business Owner'}
-                                {selectedRole === 'ca_partner' && 'CA Partner'}
-                                {selectedRole === 'enterprise_owner' && 'Enterprise'}
+                            <p className={selectedPlan === 'premium' ? 'text-amber-400' : 'text-primary-400'}>
+                                {getRoleTitle()} • {selectedPlan === 'premium' ? 'Premium' : 'Basic'}
                             </p>
                         </div>
                         <button
@@ -346,18 +340,20 @@ export default function RegisterPage() {
                 {/* Login Link */}
                 {step !== 'complete' && (
                     <p className="text-center text-gray-400">
-                        Already have an account?{' '}
-                        <Link href="/login" className="text-primary-400 hover:underline">
-                            Login
-                        </Link>
+                        Already have an account? <Link href="/login" className="text-primary-400 hover:underline">Login</Link>
                     </p>
                 )}
 
-                {/* Footer */}
-                <p className="text-center text-xs text-gray-500">
-                    © 2026 Kavach Privacy Technologies Pvt. Ltd.
-                </p>
+                <p className="text-center text-xs text-gray-500">© 2026 Kavach Privacy Technologies Pvt. Ltd.</p>
             </div>
         </div>
+    )
+}
+
+export default function RegisterPage() {
+    return (
+        <Suspense fallback={<div className="min-h-screen bg-surface-dark flex items-center justify-center">Loading...</div>}>
+            <RegisterContent />
+        </Suspense>
     )
 }
