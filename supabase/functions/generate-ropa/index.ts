@@ -1,0 +1,152 @@
+// Generate ROPA (Record of Processing Activities) PDF report
+
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+serve(async (req) => {
+    try {
+        const supabase = createClient(
+            Deno.env.get("SUPABASE_URL")!,
+            Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+        );
+
+        const { tenant_id, report_type = "full" } = await req.json();
+
+        if (!tenant_id) {
+            return new Response(
+                JSON.stringify({ error: "Missing tenant_id" }),
+                { status: 400, headers: { "Content-Type": "application/json" } }
+            );
+        }
+
+        // Get tenant info
+        const { data: tenant, error: tenantError } = await supabase
+            .from("tenants")
+            .select("*")
+            .eq("id", tenant_id)
+            .single();
+
+        if (tenantError || !tenant) {
+            return new Response(
+                JSON.stringify({ error: "Tenant not found" }),
+                { status: 404, headers: { "Content-Type": "application/json" } }
+            );
+        }
+
+        // Get PII inventory summary
+        const { data: piiSummary } = await supabase
+            .from("pii_inventory")
+            .select("document_type, consent_status")
+            .eq("tenant_id", tenant_id)
+            .is("deleted_at", null);
+
+        // Get consent logs summary
+        const { data: consentLogs } = await supabase
+            .from("consent_logs")
+            .select("action, created_at")
+            .eq("tenant_id", tenant_id)
+            .order("created_at", { ascending: false })
+            .limit(100);
+
+        // Calculate statistics
+        const stats = {
+            total_documents: piiSummary?.length || 0,
+            by_type: {} as Record<string, number>,
+            by_consent: {} as Record<string, number>,
+        };
+
+        piiSummary?.forEach((item: any) => {
+            stats.by_type[item.document_type] =
+                (stats.by_type[item.document_type] || 0) + 1;
+            stats.by_consent[item.consent_status] =
+                (stats.by_consent[item.consent_status] || 0) + 1;
+        });
+
+        // Generate ROPA data structure
+        const ropaData = {
+            generated_at: new Date().toISOString(),
+            tenant: {
+                name: tenant.business_name,
+                gstin: tenant.gstin,
+                industry: tenant.industry,
+                contact: {
+                    email: tenant.primary_email,
+                    phone: tenant.primary_phone,
+                    address: {
+                        city: tenant.city,
+                        state: tenant.state,
+                        pincode: tenant.pincode,
+                    },
+                },
+            },
+            compliance: {
+                score: tenant.compliance_score,
+                total_vaulted: tenant.total_pii_vaulted,
+                total_consents: tenant.total_consents_collected,
+            },
+            processing_activities: [
+                {
+                    category: "Customer Identity Documents",
+                    purpose: "KYC Compliance and Service Delivery",
+                    legal_basis: "Consent (DPDP Act Section 6)",
+                    data_types: Object.keys(stats.by_type),
+                    retention_period: "1 year or until consent withdrawal",
+                    security_measures: [
+                        "ChaCha20-Poly1305 encryption at rest",
+                        "TLS 1.3 encryption in transit",
+                        "Role-based access control",
+                        "Immutable audit logs",
+                    ],
+                },
+            ],
+            data_inventory: stats,
+            recent_consent_activities: consentLogs?.slice(0, 10) || [],
+            dpdp_compliance: {
+                data_principal_rights: [
+                    "Right to confirmation and access",
+                    "Right to correction and erasure",
+                    "Right to grievance redressal",
+                ],
+                data_fiduciary_duties: [
+                    "Maintaining data accuracy",
+                    "Implementing security safeguards",
+                    "Notifying data breaches",
+                    "Obtaining explicit consent",
+                ],
+            },
+        };
+
+        // Store report in compliance_reports table
+        const { data: report, error: reportError } = await supabase
+            .from("compliance_reports")
+            .insert({
+                tenant_id,
+                report_type: "ropa",
+                report_data: ropaData,
+            })
+            .select()
+            .single();
+
+        if (reportError) {
+            console.error("Failed to store report:", reportError);
+        }
+
+        // Generate PDF URL (would use a PDF library in production)
+        // For now, return JSON data that frontend can render
+        return new Response(
+            JSON.stringify({
+                success: true,
+                report_id: report?.id,
+                data: ropaData,
+                // pdf_url would be set here after PDF generation
+            }),
+            { headers: { "Content-Type": "application/json" } }
+        );
+    } catch (error) {
+        console.error("ROPA generation error:", error);
+        return new Response(JSON.stringify({ error: String(error) }), {
+            status: 500,
+            headers: { "Content-Type": "application/json" },
+        });
+    }
+});

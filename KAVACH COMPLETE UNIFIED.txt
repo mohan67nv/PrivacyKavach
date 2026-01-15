@@ -1,0 +1,954 @@
+================================================================================
+KAVACH - COMPLETE UNIFIED PROJECT DIRECTORY STRUCTURE
+================================================================================
+
+kavach/
+│
+├── README.md                                    # Project overview
+├── .gitignore
+├── .env.example                                 # Environment variables template
+│
+│
+│   ══════════════════════════════════════════════════════════════════════════
+│   MOBILE APP (Flutter + C++ Native)
+│   ══════════════════════════════════════════════════════════════════════════
+│
+├── kavach_app/
+│   │
+│   ├── pubspec.yaml                             # Flutter dependencies
+│   │
+│   │   ┌─────────────────────────────────────────────────────────────────────┐
+│   │   │ ANDROID NATIVE (C++ Scanner - THE CORE!)                            │
+│   │   └─────────────────────────────────────────────────────────────────────┘
+│   │
+│   ├── android/
+│   │   ├── app/
+│   │   │   ├── build.gradle                     # NDK configuration
+│   │   │   ├── proguard-rules.pro
+│   │   │   └── src/
+│   │   │       └── main/
+│   │   │           │
+│   │   │           │   ╔═══════════════════════════════════════════════════╗
+│   │   │           │   ║ C++ NATIVE SCANNER (UNKILLABLE CORE)              ║
+│   │   │           │   ║ This survives Android Doze & battery optimization ║
+│   │   │           │   ╚═══════════════════════════════════════════════════╝
+│   │   │           │
+│   │   │           ├── cpp/
+│   │   │           │   ├── CMakeLists.txt       # CMake build config
+│   │   │           │   │
+│   │   │           │   ├── native_scanner.cpp   # ⭐ MAIN SCANNER (~400 lines)
+│   │   │           │   │   │                    # - inotify folder watcher
+│   │   │           │   │   │                    # - WhatsApp/Camera/Downloads monitoring
+│   │   │           │   │   │                    # - PIIPatternMatcher class
+│   │   │           │   │   │                    # - FileTypeDetector class
+│   │   │           │   │   │                    # - KavachScanner class
+│   │   │           │   │   └── Monitors:
+│   │   │           │   │       ├── WhatsApp Images (CRITICAL)
+│   │   │           │   │       ├── WhatsApp Documents (CRITICAL)
+│   │   │           │   │       ├── WhatsApp Business (CRITICAL)
+│   │   │           │   │       ├── Camera/DCIM (HIGH)
+│   │   │           │   │       ├── Screenshots (HIGH)
+│   │   │           │   │       ├── Downloads (HIGH)
+│   │   │           │   │       └── Personal Gallery (MEDIUM - USER TOGGLE)
+│   │   │           │   │
+│   │   │           │   ├── pdf_extractor.cpp    # PDF text extraction
+│   │   │           │   │   └── Uses: PDFium or simple BT/ET parsing
+│   │   │           │   │
+│   │   │           │   ├── excel_scanner.cpp    # CSV/Excel column scanning
+│   │   │           │   │   └── Detects: PII column headers + data patterns
+│   │   │           │   │
+│   │   │           │   ├── crypto_engine.cpp    # ChaCha20-Poly1305 encryption
+│   │   │           │   │   └── Uses: libsodium
+│   │   │           │   │
+│   │   │           │   └── jni_bridge.cpp       # JNI interface to Flutter
+│   │   │           │       └── Exports:
+│   │   │           │           ├── initialize()
+│   │   │           │           ├── startWatching()
+│   │   │           │           ├── stopWatching()
+│   │   │           │           ├── setGalleryScanEnabled()
+│   │   │           │           └── getStats()
+│   │   │           │
+│   │   │           ├── kotlin/
+│   │   │           │   └── com/kavach/app/
+│   │   │           │       ├── MainActivity.kt
+│   │   │           │       ├── NativeBridge.kt  # JNI wrapper class
+│   │   │           │       └── ScannerService.kt # Foreground service
+│   │   │           │
+│   │   │           ├── res/
+│   │   │           │   └── ...                  # Android resources
+│   │   │           │
+│   │   │           └── AndroidManifest.xml      # Permissions & services
+│   │   │
+│   │   ├── build.gradle                         # Project-level gradle
+│   │   └── settings.gradle
+│   │
+│   │   ┌─────────────────────────────────────────────────────────────────────┐
+│   │   │ iOS NATIVE (Swift equivalent)                                       │
+│   │   └─────────────────────────────────────────────────────────────────────┘
+│   │
+│   ├── ios/
+│   │   ├── Runner/
+│   │   │   ├── NativeScanner/
+│   │   │   │   ├── NativeScanner.swift          # Swift folder watcher
+│   │   │   │   ├── PIIPatternMatcher.swift
+│   │   │   │   └── CryptoEngine.swift
+│   │   │   ├── AppDelegate.swift
+│   │   │   └── Info.plist
+│   │   ├── Podfile
+│   │   └── Runner.xcworkspace/
+│   │
+│   │   ┌─────────────────────────────────────────────────────────────────────┐
+│   │   │ FLUTTER DART CODE                                                   │
+│   │   └─────────────────────────────────────────────────────────────────────┘
+│   │
+│   ├── lib/
+│   │   │
+│   │   ├── main.dart                            # App entry point
+│   │   │
+│   │   ├── app/
+│   │   │   ├── app.dart                         # MaterialApp setup
+│   │   │   ├── router.dart                      # GoRouter with role guards
+│   │   │   └── providers.dart                   # Riverpod ProviderScope
+│   │   │
+│   │   │   ┌─────────────────────────────────────────────────────────────────┐
+│   │   │   │ CORE - Services, Models, Native Bridge                          │
+│   │   │   └─────────────────────────────────────────────────────────────────┘
+│   │   │
+│   │   ├── core/
+│   │   │   │
+│   │   │   ├── constants/
+│   │   │   │   ├── app_constants.dart           # App-wide constants
+│   │   │   │   ├── industry_config.dart         # 13 industry configurations
+│   │   │   │   │   └── Industries:
+│   │   │   │   │       ├── diagnostic_lab (threshold: 0.85)
+│   │   │   │   │       ├── hospital (0.85)
+│   │   │   │   │       ├── visa_agent (0.90)
+│   │   │   │   │       ├── real_estate (0.80)
+│   │   │   │   │       ├── jewelry (0.80)
+│   │   │   │   │       ├── nbfc (0.85)
+│   │   │   │   │       ├── coaching_center (0.75)
+│   │   │   │   │       ├── ca_firm (0.80)
+│   │   │   │   │       ├── marriage_bureau (0.80)
+│   │   │   │   │       ├── school (0.85)
+│   │   │   │   │       ├── finance_company (0.85)
+│   │   │   │   │       ├── automotive (0.80)
+│   │   │   │   │       └── ecommerce (0.75)
+│   │   │   │   │
+│   │   │   │   └── pii_patterns.dart            # Regex for Indian IDs
+│   │   │   │       └── Patterns:
+│   │   │   │           ├── Aadhaar (12 digits, starts 2-9)
+│   │   │   │           ├── PAN (5 letters + 4 digits + 1 letter)
+│   │   │   │           ├── Passport (1 letter + 7 digits)
+│   │   │   │           ├── Voter ID (3 letters + 7 digits)
+│   │   │   │           ├── Mobile (10 digits, starts 6-9)
+│   │   │   │           ├── Email
+│   │   │   │           └── IFSC (4 letters + 0 + 6 alphanumeric)
+│   │   │   │
+│   │   │   ├── native/
+│   │   │   │   ├── native_scanner.dart          # MethodChannel to C++
+│   │   │   │   │   └── Methods:
+│   │   │   │   │       ├── initialize()
+│   │   │   │   │       ├── start()
+│   │   │   │   │       ├── stop()
+│   │   │   │   │       ├── setGalleryScanEnabled()
+│   │   │   │   │       └── getStats()
+│   │   │   │   │
+│   │   │   │   └── detection_result.dart        # NativeDetectionResult model
+│   │   │   │
+│   │   │   ├── services/
+│   │   │   │   ├── supabase_service.dart        # Supabase client wrapper
+│   │   │   │   ├── r2_storage_service.dart      # Cloudflare R2 uploads
+│   │   │   │   ├── encryption_service.dart      # ChaCha20-Poly1305 wrapper
+│   │   │   │   │   └── Methods:
+│   │   │   │   │       ├── generateTenantKey()
+│   │   │   │   │       ├── encryptFile()
+│   │   │   │   │       ├── decryptToMemory()
+│   │   │   │   │       └── secureWipe()
+│   │   │   │   │
+│   │   │   │   ├── vault_service.dart           # ⭐ Main workflow
+│   │   │   │   │   └── processDetection():
+│   │   │   │   │       1. Read file
+│   │   │   │   │       2. AI classification (if image)
+│   │   │   │   │       3. Encrypt locally
+│   │   │   │   │       4. Check duplicates
+│   │   │   │   │       5. Upload to R2
+│   │   │   │   │       6. Create inventory record
+│   │   │   │   │       7. Create consent log
+│   │   │   │   │       8. Delete local file
+│   │   │   │   │       9. Trigger WhatsApp bot
+│   │   │   │   │       10. Update tenant stats
+│   │   │   │   │
+│   │   │   │   ├── biometric_service.dart       # FaceID/Fingerprint
+│   │   │   │   ├── whatsapp_service.dart        # Bot triggers
+│   │   │   │   └── pii_detector_service.dart    # LiteRT/TFLite wrapper
+│   │   │   │       └── detectPII(): Image → PIIType + confidence
+│   │   │   │
+│   │   │   ├── models/
+│   │   │   │   ├── tenant.dart                  # Tenant model (Freezed)
+│   │   │   │   ├── profile.dart                 # User profile model
+│   │   │   │   ├── pii_document.dart            # PII inventory item
+│   │   │   │   ├── consent_log.dart             # Consent log entry
+│   │   │   │   └── anomaly_event.dart           # Security anomaly
+│   │   │   │
+│   │   │   └── utils/
+│   │   │       ├── sha256_helper.dart           # Hashing utilities
+│   │   │       ├── permission_handler.dart      # Storage permissions
+│   │   │       └── secure_wipe.dart             # Memory wiping
+│   │   │
+│   │   │   ┌─────────────────────────────────────────────────────────────────┐
+│   │   │   │ FEATURES - Screen modules by feature                            │
+│   │   │   └─────────────────────────────────────────────────────────────────┘
+│   │   │
+│   │   ├── features/
+│   │   │   │
+│   │   │   ├── auth/
+│   │   │   │   ├── screens/
+│   │   │   │   │   ├── phone_login_screen.dart
+│   │   │   │   │   ├── otp_verification_screen.dart
+│   │   │   │   │   └── gstin_verification_screen.dart
+│   │   │   │   └── providers/
+│   │   │   │       └── auth_provider.dart
+│   │   │   │
+│   │   │   ├── onboarding/
+│   │   │   │   ├── screens/
+│   │   │   │   │   ├── onboarding_type_screen.dart  # Self/CA-Led/Enterprise
+│   │   │   │   │   ├── industry_selection_screen.dart
+│   │   │   │   │   ├── folder_permission_screen.dart
+│   │   │   │   │   ├── ca_link_screen.dart          # If CA-led
+│   │   │   │   │   ├── staff_invite_screen.dart     # If Enterprise
+│   │   │   │   │   └── payment_screen.dart          # Razorpay
+│   │   │   │   └── providers/
+│   │   │   │       └── onboarding_provider.dart
+│   │   │   │
+│   │   │   ├── dashboard/
+│   │   │   │   ├── screens/
+│   │   │   │   │   ├── dashboard_router.dart        # ⭐ Routes by role
+│   │   │   │   │   │   └── Routes to:
+│   │   │   │   │   │       ├── OwnerDashboardScreen (owner/admin)
+│   │   │   │   │   │       ├── ManagerDashboardScreen (manager)
+│   │   │   │   │   │       ├── StaffDashboardScreen (staff)
+│   │   │   │   │   │       └── CAMobileSummaryScreen (ca_partner)
+│   │   │   │   │   │
+│   │   │   │   │   ├── owner_dashboard_screen.dart  # Full Bento Grid UI
+│   │   │   │   │   │   └── Cards:
+│   │   │   │   │   │       ├── Compliance Meter (large)
+│   │   │   │   │   │       ├── Encryption Heartbeat
+│   │   │   │   │   │       ├── PII Inventory Count
+│   │   │   │   │   │       ├── Active Alerts
+│   │   │   │   │   │       ├── Team Status (Enterprise)
+│   │   │   │   │   │       └── CA Link Status
+│   │   │   │   │   │
+│   │   │   │   │   ├── manager_dashboard_screen.dart # Department view
+│   │   │   │   │   ├── staff_dashboard_screen.dart   # Simple blind vault
+│   │   │   │   │   └── ca_mobile_summary_screen.dart # Quick stats
+│   │   │   │   │
+│   │   │   │   ├── widgets/
+│   │   │   │   │   ├── compliance_meter_widget.dart
+│   │   │   │   │   ├── encryption_heartbeat_widget.dart
+│   │   │   │   │   ├── tool_alerts_card.dart        # Scanner status
+│   │   │   │   │   ├── quick_settings_card.dart     # Gallery toggle
+│   │   │   │   │   └── data_inventory_card.dart
+│   │   │   │   │
+│   │   │   │   └── providers/
+│   │   │   │       ├── dashboard_provider.dart
+│   │   │   │       └── compliance_score_provider.dart
+│   │   │   │
+│   │   │   ├── vault/
+│   │   │   │   ├── screens/
+│   │   │   │   │   ├── vault_explorer_screen.dart
+│   │   │   │   │   ├── secure_viewer_screen.dart    # ⭐ RAM-only decryption
+│   │   │   │   │   │   └── Features:
+│   │   │   │   │   │       ├── FLAG_SECURE (anti-screenshot)
+│   │   │   │   │   │       ├── Biometric required
+│   │   │   │   │   │       ├── Auto-wipe on background
+│   │   │   │   │   │       └── 5-minute auto-close
+│   │   │   │   │   │
+│   │   │   │   │   └── document_detail_screen.dart
+│   │   │   │   └── providers/
+│   │   │   │       └── vault_provider.dart
+│   │   │   │
+│   │   │   ├── scanner/
+│   │   │   │   ├── screens/
+│   │   │   │   │   └── scanner_status_screen.dart
+│   │   │   │   ├── widgets/
+│   │   │   │   │   └── folder_toggle_widget.dart    # Gallery scan toggle
+│   │   │   │   └── providers/
+│   │   │   │       └── scanner_provider.dart
+│   │   │   │
+│   │   │   ├── alerts/
+│   │   │   │   ├── screens/
+│   │   │   │   │   ├── alert_hub_screen.dart
+│   │   │   │   │   └── anomaly_detail_screen.dart
+│   │   │   │   └── providers/
+│   │   │   │       └── alerts_provider.dart
+│   │   │   │
+│   │   │   ├── team/                                # Enterprise only
+│   │   │   │   ├── screens/
+│   │   │   │   │   ├── team_management_screen.dart
+│   │   │   │   │   └── staff_risk_screen.dart
+│   │   │   │   └── providers/
+│   │   │   │       └── team_provider.dart
+│   │   │   │
+│   │   │   ├── settings/
+│   │   │   │   └── screens/
+│   │   │   │       ├── settings_screen.dart
+│   │   │   │       ├── ca_link_settings_screen.dart
+│   │   │   │       ├── subscription_screen.dart
+│   │   │   │       └── scanner_settings_screen.dart
+│   │   │   │
+│   │   │   └── certificates/
+│   │   │       ├── screens/
+│   │   │       │   ├── badge_screen.dart
+│   │   │       │   └── certificate_viewer_screen.dart
+│   │   │       └── providers/
+│   │   │           └── certificate_provider.dart
+│   │   │
+│   │   │   ┌─────────────────────────────────────────────────────────────────┐
+│   │   │   │ SHARED WIDGETS                                                  │
+│   │   │   └─────────────────────────────────────────────────────────────────┘
+│   │   │
+│   │   └── widgets/
+│   │       ├── bento_grid.dart
+│   │       ├── bento_card.dart
+│   │       ├── compliance_ring.dart
+│   │       ├── secure_image_viewer.dart
+│   │       ├── kavach_bottom_nav.dart
+│   │       └── role_switcher.dart               # For multi-role users
+│   │
+│   │   ┌─────────────────────────────────────────────────────────────────────┐
+│   │   │ ASSETS                                                              │
+│   │   └─────────────────────────────────────────────────────────────────────┘
+│   │
+│   ├── assets/
+│   │   ├── models/
+│   │   │   └── pii_detector.tflite              # LiteRT model (< 10MB)
+│   │   ├── fonts/
+│   │   │   └── ...
+│   │   └── images/
+│   │       ├── kavach_logo.png
+│   │       └── ...
+│   │
+│   └── test/
+│       └── ...                                  # Unit & widget tests
+│
+│
+│   ══════════════════════════════════════════════════════════════════════════
+│   WEB DASHBOARD (Next.js)
+│   ══════════════════════════════════════════════════════════════════════════
+│
+├── kavach-dashboard/
+│   │
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── next.config.js
+│   ├── tailwind.config.js
+│   ├── tsconfig.json
+│   ├── vercel.json                              # Vercel deployment config
+│   │
+│   │   ┌─────────────────────────────────────────────────────────────────────┐
+│   │   │ NEXT.JS APP ROUTER                                                  │
+│   │   └─────────────────────────────────────────────────────────────────────┘
+│   │
+│   ├── app/
+│   │   ├── layout.tsx                           # Root layout with providers
+│   │   ├── page.tsx                             # Landing/Marketing page
+│   │   ├── globals.css
+│   │   │
+│   │   ├── (auth)/                              # Auth group
+│   │   │   ├── login/
+│   │   │   │   └── page.tsx                     # Phone OTP login
+│   │   │   ├── verify/
+│   │   │   │   └── page.tsx                     # OTP verification
+│   │   │   └── callback/
+│   │   │       └── page.tsx                     # Auth callback
+│   │   │
+│   │   ├── (dashboard)/                         # Dashboard group
+│   │   │   ├── layout.tsx                       # Dashboard shell
+│   │   │   ├── page.tsx                         # Role-based router
+│   │   │   │
+│   │   │   │   ╔═══════════════════════════════════════════════════════════╗
+│   │   │   │   ║ CA VIEW - Multi-client management                         ║
+│   │   │   │   ╚═══════════════════════════════════════════════════════════╝
+│   │   │   │
+│   │   │   ├── ca/
+│   │   │   │   ├── page.tsx                     # Multi-client overview
+│   │   │   │   │   └── Components:
+│   │   │   │   │       ├── Risk Heatmap by Industry
+│   │   │   │   │       ├── Compliance Distribution
+│   │   │   │   │       └── Client Health Table
+│   │   │   │   │
+│   │   │   │   ├── clients/
+│   │   │   │   │   ├── page.tsx                 # Client list
+│   │   │   │   │   ├── invite/
+│   │   │   │   │   │   └── page.tsx             # Invite new client
+│   │   │   │   │   └── [clientId]/
+│   │   │   │   │       ├── page.tsx             # Client detail
+│   │   │   │   │       ├── compliance/
+│   │   │   │   │       │   └── page.tsx         # Compliance deep dive
+│   │   │   │   │       ├── audit/
+│   │   │   │   │       │   └── page.tsx         # Audit requests
+│   │   │   │   │       └── reports/
+│   │   │   │   │           └── page.tsx         # Generate reports
+│   │   │   │   │
+│   │   │   │   ├── reports/
+│   │   │   │   │   ├── page.tsx                 # Cross-client reports
+│   │   │   │   │   ├── ropa/
+│   │   │   │   │   │   └── page.tsx
+│   │   │   │   │   └── breach/
+│   │   │   │   │       └── page.tsx
+│   │   │   │   │
+│   │   │   │   ├── commissions/
+│   │   │   │   │   └── page.tsx                 # Commission tracking
+│   │   │   │   │
+│   │   │   │   └── settings/
+│   │   │   │       └── page.tsx
+│   │   │   │
+│   │   │   │   ╔═══════════════════════════════════════════════════════════╗
+│   │   │   │   ║ ENTERPRISE VIEW - Staff & department management           ║
+│   │   │   │   ╚═══════════════════════════════════════════════════════════╝
+│   │   │   │
+│   │   │   ├── enterprise/
+│   │   │   │   ├── page.tsx                     # Enterprise overview
+│   │   │   │   │   └── Components:
+│   │   │   │   │       ├── Staff Anomaly Map
+│   │   │   │   │       ├── Department Breakdown
+│   │   │   │   │       └── Security Timeline
+│   │   │   │   │
+│   │   │   │   ├── team/
+│   │   │   │   │   ├── page.tsx                 # Staff management
+│   │   │   │   │   ├── invite/
+│   │   │   │   │   │   └── page.tsx             # Invite staff
+│   │   │   │   │   └── [staffId]/
+│   │   │   │   │       └── page.tsx             # Staff detail
+│   │   │   │   │
+│   │   │   │   ├── departments/
+│   │   │   │   │   └── page.tsx                 # Department breakdown
+│   │   │   │   │
+│   │   │   │   ├── vault/
+│   │   │   │   │   ├── page.tsx                 # Document inventory
+│   │   │   │   │   └── [documentId]/
+│   │   │   │   │       └── page.tsx             # Secure viewer
+│   │   │   │   │
+│   │   │   │   ├── anomalies/
+│   │   │   │   │   ├── page.tsx                 # Security events
+│   │   │   │   │   └── [eventId]/
+│   │   │   │   │       └── page.tsx
+│   │   │   │   │
+│   │   │   │   ├── reports/
+│   │   │   │   │   └── page.tsx
+│   │   │   │   │
+│   │   │   │   └── settings/
+│   │   │   │       └── page.tsx
+│   │   │   │
+│   │   │   │   ╔═══════════════════════════════════════════════════════════╗
+│   │   │   │   ║ SOLO VIEW - Simple compliance dashboard                   ║
+│   │   │   │   ╚═══════════════════════════════════════════════════════════╝
+│   │   │   │
+│   │   │   ├── solo/
+│   │   │   │   ├── page.tsx                     # Simple dashboard
+│   │   │   │   │   └── Components:
+│   │   │   │   │       ├── Compliance Pulse
+│   │   │   │   │       ├── Quick Stats
+│   │   │   │   │       └── Simple Vault List
+│   │   │   │   │
+│   │   │   │   ├── vault/
+│   │   │   │   │   └── page.tsx
+│   │   │   │   │
+│   │   │   │   ├── compliance/
+│   │   │   │   │   └── page.tsx
+│   │   │   │   │
+│   │   │   │   ├── certificates/
+│   │   │   │   │   └── page.tsx                 # Compliance badges
+│   │   │   │   │
+│   │   │   │   └── settings/
+│   │   │   │       └── page.tsx
+│   │   │   │
+│   │   │   └── shared/                          # Shared routes
+│   │   │       ├── profile/
+│   │   │       │   └── page.tsx
+│   │   │       └── support/
+│   │   │           └── page.tsx
+│   │   │
+│   │   └── api/
+│   │       ├── auth/
+│   │       │   └── callback/
+│   │       │       └── route.ts
+│   │       └── webhooks/
+│   │           └── whatsapp/
+│   │               └── route.ts
+│   │
+│   │   ┌─────────────────────────────────────────────────────────────────────┐
+│   │   │ COMPONENTS                                                          │
+│   │   └─────────────────────────────────────────────────────────────────────┘
+│   │
+│   ├── components/
+│   │   │
+│   │   ├── layout/
+│   │   │   ├── dashboard-shell.tsx              # Main wrapper
+│   │   │   ├── sidebar.tsx                      # Role-aware sidebar
+│   │   │   ├── header.tsx                       # Top bar
+│   │   │   ├── role-switcher.tsx                # Switch between roles
+│   │   │   └── mobile-nav.tsx
+│   │   │
+│   │   ├── ca/                                  # CA-specific
+│   │   │   ├── client-health-table.tsx
+│   │   │   ├── risk-heatmap.tsx
+│   │   │   ├── compliance-distribution.tsx
+│   │   │   ├── industry-breakdown.tsx
+│   │   │   ├── audit-request-modal.tsx          # ⭐ Biometric approval
+│   │   │   ├── client-invite-form.tsx
+│   │   │   └── commission-tracker.tsx
+│   │   │
+│   │   ├── enterprise/                          # Enterprise-specific
+│   │   │   ├── staff-anomaly-map.tsx
+│   │   │   ├── department-breakdown.tsx
+│   │   │   ├── staff-risk-card.tsx
+│   │   │   ├── security-timeline.tsx
+│   │   │   ├── bulk-invite-modal.tsx
+│   │   │   └── vault-explorer.tsx
+│   │   │
+│   │   ├── solo/                                # Solo-specific
+│   │   │   ├── compliance-pulse.tsx
+│   │   │   ├── quick-stats.tsx
+│   │   │   └── simple-vault-list.tsx
+│   │   │
+│   │   ├── shared/                              # Shared
+│   │   │   ├── compliance-meter.tsx
+│   │   │   ├── compliance-ring.tsx
+│   │   │   ├── bento-grid.tsx
+│   │   │   ├── bento-card.tsx
+│   │   │   ├── stat-card.tsx
+│   │   │   ├── data-table.tsx
+│   │   │   ├── secure-viewer.tsx
+│   │   │   ├── consent-log-viewer.tsx
+│   │   │   └── loading-skeleton.tsx
+│   │   │
+│   │   └── ui/                                  # shadcn/ui
+│   │       ├── button.tsx
+│   │       ├── card.tsx
+│   │       ├── dialog.tsx
+│   │       ├── dropdown-menu.tsx
+│   │       ├── input.tsx
+│   │       ├── select.tsx
+│   │       ├── table.tsx
+│   │       ├── tabs.tsx
+│   │       ├── toast.tsx
+│   │       └── badge.tsx
+│   │
+│   │   ┌─────────────────────────────────────────────────────────────────────┐
+│   │   │ LIB - Utilities & Hooks                                             │
+│   │   └─────────────────────────────────────────────────────────────────────┘
+│   │
+│   ├── lib/
+│   │   ├── supabase/
+│   │   │   ├── client.ts                        # Browser client
+│   │   │   ├── server.ts                        # Server client
+│   │   │   ├── middleware.ts                    # Auth middleware
+│   │   │   ├── provider.tsx                     # React provider
+│   │   │   └── types.ts                         # Generated types
+│   │   │
+│   │   ├── hooks/
+│   │   │   ├── use-user.ts
+│   │   │   ├── use-tenant.ts
+│   │   │   ├── use-realtime.ts
+│   │   │   └── use-role.ts
+│   │   │
+│   │   ├── utils/
+│   │   │   ├── cn.ts                            # className helper
+│   │   │   ├── format.ts                        # Date/number formatting
+│   │   │   └── constants.ts
+│   │   │
+│   │   └── api/
+│   │       └── client.ts                        # API client wrapper
+│   │
+│   ├── styles/
+│   │   └── globals.css
+│   │
+│   ├── public/
+│   │   ├── images/
+│   │   └── icons/
+│   │
+│   └── middleware.ts                            # Auth middleware
+│
+│
+│   ══════════════════════════════════════════════════════════════════════════
+│   FEDERATED LEARNING SERVER (PyTorch + Flower)
+│   ══════════════════════════════════════════════════════════════════════════
+│
+├── fl-server/
+│   │
+│   ├── requirements.txt                         # Python dependencies
+│   ├── Dockerfile
+│   ├── docker-compose.yml
+│   │
+│   ├── server/
+│   │   ├── __init__.py
+│   │   ├── main.py                              # ⭐ Flower server entry
+│   │   │   └── KavachFLServer class:
+│   │   │       ├── get_initial_parameters()
+│   │   │       ├── create_strategy() → FedProx
+│   │   │       ├── get_fit_config()
+│   │   │       ├── server_side_evaluation()
+│   │   │       └── start()
+│   │   │
+│   │   ├── strategy.py                          # FedProx configuration
+│   │   ├── config.py                            # Server config
+│   │   └── utils.py                             # Helper functions
+│   │
+│   ├── models/
+│   │   ├── __init__.py
+│   │   ├── pii_classifier.py                    # ⭐ PyTorch model
+│   │   │   └── PIIClassifier (MobileNetV3-Small):
+│   │   │       ├── 8 classes
+│   │   │       ├── forward()
+│   │   │       ├── get_features()
+│   │   │       ├── load_checkpoint()
+│   │   │       └── save_checkpoint()
+│   │   │
+│   │   ├── converter.py                         # ⭐ PyTorch → TFLite
+│   │   │   └── convert_to_tflite():
+│   │   │       1. PyTorch → ONNX
+│   │   │       2. ONNX → TensorFlow
+│   │   │       3. TensorFlow → TFLite
+│   │   │       4. Quantization (float16)
+│   │   │
+│   │   └── checkpoints/                         # Saved models
+│   │       ├── model_round_1_acc_0.85.pt
+│   │       ├── model_round_10_acc_0.91.pt
+│   │       └── pii_detector_v10.tflite
+│   │
+│   ├── validation/
+│   │   ├── __init__.py
+│   │   ├── validator.py                         # Model evaluation
+│   │   └── golden_dataset/                      # Test images
+│   │       ├── aadhaar/
+│   │       ├── pan/
+│   │       ├── passport/
+│   │       └── not_pii/
+│   │
+│   └── api/
+│       ├── __init__.py
+│       ├── main.py                              # FastAPI server
+│       ├── routes.py                            # API endpoints
+│       └── webhooks.py                          # Model update notifications
+│
+│
+│   ══════════════════════════════════════════════════════════════════════════
+│   SUPABASE (Database + Edge Functions)
+│   ══════════════════════════════════════════════════════════════════════════
+│
+├── supabase/
+│   │
+│   │   ┌─────────────────────────────────────────────────────────────────────┐
+│   │   │ DATABASE MIGRATIONS                                                 │
+│   │   └─────────────────────────────────────────────────────────────────────┘
+│   │
+│   ├── migrations/
+│   │   ├── 001_initial_schema.sql               # ⭐ Core tables
+│   │   │   └── Tables:
+│   │   │       ├── tenants
+│   │   │       ├── profiles
+│   │   │       ├── ca_partnerships
+│   │   │       ├── pii_inventory
+│   │   │       ├── consent_logs
+│   │   │       ├── audit_access_requests
+│   │   │       ├── anomaly_events
+│   │   │       ├── compliance_reports
+│   │   │       └── scanner_stats
+│   │   │
+│   │   ├── 002_rls_policies.sql                 # Row Level Security
+│   │   │   └── Policies:
+│   │   │       ├── Users view own tenant
+│   │   │       ├── CAs view partner tenants
+│   │   │       ├── Owners see all PII
+│   │   │       ├── Staff see own uploads only
+│   │   │       └── etc.
+│   │   │
+│   │   ├── 003_functions.sql                    # Database functions
+│   │   │   └── Functions:
+│   │   │       ├── calculate_compliance_score()
+│   │   │       ├── generate_consent_log_hash()
+│   │   │       ├── increment_vault_count()
+│   │   │       └── increment_consent_count()
+│   │   │
+│   │   └── 004_views.sql                        # Database views
+│   │       └── Views:
+│   │           ├── ca_client_overview
+│   │           ├── enterprise_staff_activity
+│   │           └── industry_compliance_benchmarks
+│   │
+│   │   ┌─────────────────────────────────────────────────────────────────────┐
+│   │   │ EDGE FUNCTIONS (Deno)                                               │
+│   │   └─────────────────────────────────────────────────────────────────────┘
+│   │
+│   └── functions/
+│       │
+│       ├── trigger-consent-bot/
+│       │   └── index.ts                         # ⭐ WhatsApp consent trigger
+│       │       └── Sends multilingual messages:
+│       │           ├── Hindi
+│       │           ├── English
+│       │           ├── Kannada
+│       │           ├── Tamil
+│       │           ├── Telugu
+│       │           ├── Marathi
+│       │           ├── Bengali
+│       │           └── Gujarati
+│       │
+│       ├── whatsapp-webhook/
+│       │   └── index.ts                         # ⭐ Handle consent responses
+│       │       └── Handles:
+│       │           ├── AGREE (1) → Grant consent
+│       │           ├── DETAILS (2) → Show data info
+│       │           └── DELETE (3) → Erasure request
+│       │
+│       ├── generate-ropa/
+│       │   └── index.ts                         # ⭐ ROPA PDF generator
+│       │       └── Generates PDF with:
+│       │           ├── Business details
+│       │           ├── Processing summary
+│       │           ├── Consent status
+│       │           ├── Security events
+│       │           └── Certification
+│       │
+│       ├── process-erasure/
+│       │   └── index.ts                         # Handle data deletion
+│       │       └── Steps:
+│       │           1. Delete from R2
+│       │           2. Update inventory
+│       │           3. Create erasure log
+│       │           4. Send certificate
+│       │
+│       └── notify-audit-request/
+│           └── index.ts                         # Push notification
+│               └── Sends FCM to business owner
+│
+│
+│   ══════════════════════════════════════════════════════════════════════════
+│   CI/CD & CONFIGURATION
+│   ══════════════════════════════════════════════════════════════════════════
+│
+├── .github/
+│   └── workflows/
+│       └── deploy.yml                           # ⭐ CI/CD pipeline
+│           └── Jobs:
+│               ├── test-mobile (Flutter)
+│               ├── test-web (Next.js)
+│               ├── test-fl-server (Python)
+│               ├── deploy-web (Vercel)
+│               ├── deploy-fl-server (E2E Networks)
+│               └── deploy-functions (Supabase)
+│
+├── .env.example
+│   └── Variables:
+│       ├── SUPABASE_URL
+│       ├── SUPABASE_ANON_KEY
+│       ├── SUPABASE_SERVICE_ROLE_KEY
+│       ├── R2_ENDPOINT
+│       ├── R2_ACCESS_KEY
+│       ├── R2_SECRET_KEY
+│       ├── R2_BUCKET
+│       ├── GUPSHUP_API_KEY
+│       ├── WHATSAPP_BUSINESS_NUMBER
+│       ├── HASH_SALT
+│       └── WEBHOOK_VERIFY_TOKEN
+│
+└── README.md
+    └── Sections:
+        ├── Overview
+        ├── Architecture
+        ├── Setup Instructions
+        ├── Mobile App
+        ├── Web Dashboard
+        ├── FL Server
+        ├── Database Schema
+        └── Deployment
+
+
+================================================================================
+FILE COUNT SUMMARY
+================================================================================
+
+Component                  | Files | Lines (approx)
+---------------------------|-------|---------------
+Flutter App (Dart)         |  ~60  |  ~8,000
+C++ Native Scanner         |   5   |  ~1,500
+iOS Native (Swift)         |   3   |  ~500
+Next.js Dashboard          |  ~50  |  ~6,000
+FL Server (Python)         |  ~10  |  ~1,500
+Supabase Functions         |   5   |  ~1,000
+Database Migrations        |   4   |  ~500
+CI/CD & Config             |   5   |  ~200
+---------------------------|-------|---------------
+TOTAL                      | ~142  | ~19,200
+
+
+================================================================================
+KEY FILES TO IMPLEMENT FIRST
+================================================================================
+
+1. C++ Native Scanner: kavach_app/android/app/src/main/cpp/native_scanner.cpp
+2. Database Schema: supabase/migrations/001_initial_schema.sql
+3. Vault Service: kavach_app/lib/core/services/vault_service.dart
+4. Dashboard Router: kavach_app/lib/features/dashboard/screens/dashboard_router.dart
+5. WhatsApp Webhook: supabase/functions/whatsapp-webhook/index.ts
+6. FL Server: fl-server/server/main.py
+7. Web Dashboard Router: kavach-dashboard/app/(dashboard)/page.tsx
+
+================================================================================
+KAVACH MASTER PROMPTS - SUMMARY & KEY CHANGES
+================================================================================
+
+## DOCUMENTS CREATED
+
+1. **KAVACH_MASTER_PROMPT_1_COMPLETE.md** - Core Infrastructure
+   - Mobile App (Flutter + C++)
+   - Database Schema (Supabase)
+   - Backend Services
+   - Encryption & Security
+
+2. **KAVACH_MASTER_PROMPT_2_COMPLETE.md** - Web & Integrations
+   - Unified Web Dashboard (Next.js)
+   - Federated Learning Server
+   - WhatsApp Bot Integration
+   - Compliance Reports
+
+================================================================================
+KEY ARCHITECTURAL CHANGES FROM ORIGINAL
+================================================================================
+
+## 1. ONE APP + ONE DASHBOARD ARCHITECTURE ✅
+
+**Before:** Separate apps for CA, Enterprise, Solo
+**After:** Single Flutter app with role-based UI routing
+
+```dart
+// Dashboard routes by role
+switch (profile.role) {
+  case 'enterprise_owner': return OwnerDashboardScreen();
+  case 'enterprise_staff': return StaffDashboardScreen();
+  case 'enterprise_manager': return ManagerDashboardScreen();
+  case 'ca_partner': return CAMobileSummaryScreen();
+  case 'solo_owner': return SoloDashboardScreen();
+}
+```
+
+**Web Dashboard:** Single Next.js app with context switching
+- `/ca/*` routes for CA view
+- `/enterprise/*` routes for Enterprise view
+- `/solo/*` routes for Solo view
+- Role Switcher component for users with multiple roles
+
+## 2. FULL-SPECTRUM C++ SCANNER ✅
+
+**Monitored Sources (by priority):**
+
+| Priority | Source | File Types |
+|----------|--------|------------|
+| CRITICAL | WhatsApp Images/Docs | jpg, png, pdf, xlsx |
+| CRITICAL | WhatsApp Business | jpg, png, pdf, xlsx |
+| HIGH | Camera/DCIM | jpg, png, heic |
+| HIGH | Screenshots | png |
+| HIGH | Downloads | pdf, xlsx, csv |
+| MEDIUM | Personal Gallery | jpg, png (USER TOGGLE) |
+
+**File Handlers:**
+- **Images** → Queue for LiteRT AI classification
+- **PDFs** → Extract text → Regex PII patterns (Aadhaar, PAN, etc.)
+- **Excel/CSV** → Scan column headers → Pattern match data rows
+
+## 3. DATABASE SCHEMA UPDATES ✅
+
+**New Tables/Fields:**
+- `scanner_stats` - Per-device daily scanning statistics
+- `gallery_scan_enabled` on `tenants` - User toggle for personal gallery
+- `detected_column` on `pii_inventory` - For Excel/CSV bulk PII detection
+- `pii_count` on `pii_inventory` - Number of PII records in bulk files
+
+**RLS Policies:**
+- `enterprise_staff` can ONLY see their own uploads
+- `enterprise_owner/manager` see all tenant documents
+- `ca_partner` sees ONLY analytics (aggregated views, no raw PII)
+
+## 4. CONSENT FLOW - NOT STEALING DATA ✅
+
+The system is designed to PROTECT user's own data, not steal it:
+
+1. **On-device processing** - No PII sent to server for scanning
+2. **WhatsApp bot asks first** - "Should I secure this? [Yes/No]"
+3. **Owner biometric required** - Only owner can decrypt and view
+4. **Audit trail** - Every access logged with hash chain integrity
+
+## 5. ROLE-BASED UI VIEWS ✅
+
+**Owner Dashboard (Bento Grid):**
+- Compliance Meter (large)
+- Encryption Heartbeat
+- PII Inventory Count
+- Active Alerts
+- Team Status (Enterprise only)
+- CA Link Status
+
+**Staff Dashboard (Limited):**
+- Simple upload status
+- Their own uploads only
+- No access to vault viewer
+
+**Manager Dashboard:**
+- Department-level view
+- Team anomaly overview
+- No raw PII access
+
+**CA Mobile Summary:**
+- Quick client stats
+- Link to web dashboard
+
+================================================================================
+TECH STACK SUMMARY
+================================================================================
+
+| Component | Technology |
+|-----------|------------|
+| Mobile App | Flutter 3.x + Dart |
+| Native Scanner | C++ with Android NDK (inotify) |
+| AI Detection | LiteRT (TensorFlow Lite) |
+| State Management | Riverpod 2.0 |
+| Encryption | ChaCha20-Poly1305 (libsodium) |
+| Database | Supabase (PostgreSQL 15+) |
+| Auth | Supabase Auth (Phone OTP + Passkeys) |
+| Cloud Storage | Cloudflare R2 |
+| Web Dashboard | Next.js 15 + Tailwind + shadcn/ui |
+| FL Server | PyTorch + Flower (FedProx) |
+| WhatsApp Bot | Gupshup / Meta Cloud API |
+| CI/CD | GitHub Actions |
+| Hosting | Vercel (web) + E2E Networks (FL) |
+
+================================================================================
+TEST CRITERIA
+================================================================================
+
+**Mobile App:**
+- [ ] Scanner detects new WhatsApp files within 500ms
+- [ ] PDF text extraction finds Aadhaar/PAN patterns
+- [ ] Excel scanner detects PII column headers
+- [ ] Encryption completes before upload
+- [ ] Local deletion only after successful vault
+- [ ] Biometric required for vault viewing
+- [ ] App survives Android background killing
+
+**Web Dashboard:**
+- [ ] Correct view rendered based on user role
+- [ ] Role switcher works for multi-role users
+- [ ] CA cannot view raw PII documents
+- [ ] Staff can only see their own uploads
+- [ ] Real-time updates when data changes
+
+**FL Server:**
+- [ ] Aggregates from 10+ clients per round
+- [ ] TFLite model < 10MB after quantization
+- [ ] Model accuracy improves over rounds
+
+**Integrations:**
+- [ ] WhatsApp consent flow < 30 seconds
+- [ ] ROPA PDF is DPDP Act compliant
+- [ ] Audit trail has hash chain integrity

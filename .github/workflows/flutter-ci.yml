@@ -1,0 +1,123 @@
+name: Flutter Tests
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'kavach_app/**'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'kavach_app/**'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: kavach_app
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.16.0'
+          channel: 'stable'
+          cache: true
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Run analyzer
+        run: flutter analyze --fatal-infos
+
+      - name: Run unit tests
+        run: flutter test --coverage
+
+      - name: Check coverage
+        run: |
+          if [ -f coverage/lcov.info ]; then
+            echo "Coverage report generated"
+            # Install lcov for coverage parsing
+            sudo apt-get update && sudo apt-get install -y lcov
+            lcov --summary coverage/lcov.info
+          fi
+
+      - name: Upload coverage to Codecov
+        if: github.event_name == 'push'
+        uses: codecov/codecov-action@v3
+        with:
+          file: kavach_app/coverage/lcov.info
+          flags: flutter
+          name: kavach-flutter
+
+  integration-test:
+    runs-on: ubuntu-latest
+    needs: test
+    defaults:
+      run:
+        working-directory: kavach_app
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.16.0'
+          channel: 'stable'
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      # Integration tests would run on device/emulator
+      # For CI, we run driver tests if available
+      - name: Check for integration tests
+        run: |
+          if [ -d "integration_test" ]; then
+            echo "Integration tests directory found"
+            # flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart
+          else
+            echo "No integration tests found, skipping"
+          fi
+
+  build:
+    runs-on: ubuntu-latest
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    defaults:
+      run:
+        working-directory: kavach_app
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.16.0'
+          channel: 'stable'
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Build APK
+        run: flutter build apk --release
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-apk
+          path: kavach_app/build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 14

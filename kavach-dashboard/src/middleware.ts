@@ -1,0 +1,112 @@
+import { NextResponse } from 'next/server'
+import type { NextRequest } from 'next/server'
+import { createServerClient } from '@supabase/ssr'
+
+// Routes that require specific roles
+const roleProtectedRoutes: Record<string, string[]> = {
+    '/dashboard/ca': ['ca_partner'],
+    '/dashboard/ca/clients': ['ca_partner'],
+    '/dashboard/team': ['enterprise_owner'],
+    '/dashboard/invite-ca': ['enterprise_owner'],
+}
+
+// Routes that require authentication
+const authRequiredRoutes = ['/dashboard', '/dashboard/vault', '/dashboard/alerts', '/dashboard/settings']
+
+// Routes accessible without auth
+const publicRoutes = ['/', '/auth/login', '/auth/verify', '/auth/callback']
+
+export async function middleware(request: NextRequest) {
+    const { pathname } = request.nextUrl
+
+    // Skip public routes
+    if (publicRoutes.some(route => pathname === route || pathname.startsWith('/api/'))) {
+        return NextResponse.next()
+    }
+
+    // Check for Supabase credentials - skip auth in development without credentials
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+
+    if (!supabaseUrl || !supabaseAnonKey) {
+        console.warn('Supabase credentials not configured - allowing route for UI development')
+        return NextResponse.next()
+    }
+
+    // Create Supabase client
+    const response = NextResponse.next()
+
+    const supabase = createServerClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+        {
+            cookies: {
+                getAll() {
+                    return request.cookies.getAll()
+                },
+                setAll(cookiesToSet) {
+                    cookiesToSet.forEach(({ name, value, options }) => {
+                        response.cookies.set(name, value, options)
+                    })
+                },
+            },
+        }
+    )
+
+    // Get session
+    const { data: { session } } = await supabase.auth.getSession()
+
+    // Check if route requires auth
+    const requiresAuth = authRequiredRoutes.some(route =>
+        pathname === route || pathname.startsWith(route + '/')
+    )
+
+    if (requiresAuth && !session) {
+        // Redirect to login
+        const loginUrl = new URL('/auth/login', request.url)
+        loginUrl.searchParams.set('redirect', pathname)
+        return NextResponse.redirect(loginUrl)
+    }
+
+    // Check role-based access
+    if (session) {
+        // Get user profile with role
+        const { data: profile } = await supabase
+            .from('profiles')
+            .select('role')
+            .eq('id', session.user.id)
+            .single()
+
+        const userRole = profile?.role
+
+        // Check if route requires specific role
+        for (const [route, allowedRoles] of Object.entries(roleProtectedRoutes)) {
+            if (pathname.startsWith(route) && !allowedRoles.includes(userRole)) {
+                // Redirect to main dashboard if not authorized
+                return NextResponse.redirect(new URL('/dashboard', request.url))
+            }
+        }
+
+        // Solo owners should not access web dashboard at all
+        if (userRole === 'solo_owner' && pathname.startsWith('/dashboard')) {
+            // Redirect to mobile-only notice or landing
+            return NextResponse.redirect(new URL('/mobile-only', request.url))
+        }
+
+        // Staff cannot access admin routes
+        if (userRole === 'enterprise_staff') {
+            const staffBlockedRoutes = ['/dashboard/team', '/dashboard/settings/billing', '/dashboard/invite-ca']
+            if (staffBlockedRoutes.some(route => pathname.startsWith(route))) {
+                return NextResponse.redirect(new URL('/dashboard', request.url))
+            }
+        }
+    }
+
+    return response
+}
+
+export const config = {
+    matcher: [
+        '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    ],
+}
