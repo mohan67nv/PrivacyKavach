@@ -16,13 +16,13 @@ void main() async {
     DeviceOrientation.portraitDown,
   ]);
 
-  // Set system UI overlay style
+  // Set system UI overlay style - Light Theme
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.light,
-      systemNavigationBarColor: Color(0xFF0A0A0F),
-      systemNavigationBarIconBrightness: Brightness.light,
+      statusBarIconBrightness: Brightness.dark,  // Dark icons on light background
+      systemNavigationBarColor: Color(0xFFFAFAFA),  // Ghost white
+      systemNavigationBarIconBrightness: Brightness.dark,
     ),
   );
 

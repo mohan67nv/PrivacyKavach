@@ -1,326 +1,276 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import {
-    Shield,
-    FileText,
-    Clock,
     Eye,
-    Download,
-    Trash2,
-    TrendingUp,
-    AlertCircle,
+    FileStack,
+    Users,
+    Upload,
+    Shield,
+    Clock,
+    AlertTriangle,
     CheckCircle,
-    Calendar,
-    User
+    TrendingUp,
+    MessageSquare
 } from 'lucide-react'
 
-interface CAAccessLog {
-    id: string
-    documentName: string
-    accessedAt: string
-    caName: string
-    purpose: string
-    action: 'VIEW' | 'DOWNLOAD'
-}
-
-/**
- * Owner Dashboard Page
- * 
- * For business owners to see transparency features:
- * - When CA accessed their data
- * - Request data deletion
- * - View compliance score
- */
 export default function OwnerDashboardPage() {
-    const [showDeletionModal, setShowDeletionModal] = useState(false)
+    const router = useRouter()
 
-    // Mock data
-    const ownerData = {
-        complianceScore: 92,
-        scoreTrend: 5,
-        caName: 'CA Priya Sharma',
-        caFirmName: 'Sharma & Associates',
-        totalDocuments: 24,
-        consentedDocuments: 22,
-        pendingConsent: 2,
-    }
-
-    const accessLogs: CAAccessLog[] = [
-        {
-            id: '1',
-            documentName: 'GST_Return_Q3.pdf',
-            accessedAt: '2024-01-15 10:30 AM',
-            caName: 'CA Priya Sharma',
-            purpose: 'GST Filing',
-            action: 'VIEW',
-        },
-        {
-            id: '2',
-            documentName: 'Aadhaar_Rahul.jpg',
-            accessedAt: '2024-01-14 02:15 PM',
-            caName: 'CA Priya Sharma',
-            purpose: 'Income Tax',
-            action: 'DOWNLOAD',
-        },
-        {
-            id: '3',
-            documentName: 'Bank_Statement_Dec.pdf',
-            accessedAt: '2024-01-13 11:00 AM',
-            caName: 'CA Priya Sharma',
-            purpose: 'Audit',
-            action: 'VIEW',
-        },
-        {
-            id: '4',
-            documentName: 'PAN_Card.pdf',
-            accessedAt: '2024-01-10 04:45 PM',
-            caName: 'CA Priya Sharma',
-            purpose: 'TDS Return',
-            action: 'VIEW',
-        },
+    // Sample CA access logs - KEY FEATURE: Transparency for business owners
+    const caAccessLogs = [
+        { id: '1', caName: 'Anil Sharma, CA', action: 'Viewed', document: 'PAN_card.pdf', timestamp: '2 hours ago' },
+        { id: '2', caName: 'Anil Sharma, CA', action: 'Downloaded', document: 'GST_returns_Q3.pdf', timestamp: '1 day ago' },
+        { id: '3', caName: 'Priya Verma (Staff)', action: 'Viewed', document: 'Aadhaar_verification.jpg', timestamp: '2 days ago' },
+        { id: '4', caName: 'Anil Sharma, CA', action: 'Generated Report', document: 'ROPA_Report_2026.pdf', timestamp: '3 days ago' },
     ]
 
-    const handleDeletionRequest = () => {
-        setShowDeletionModal(true)
-    }
+    // Sample vault summary
+    const vaultSummary = [
+        { type: 'Aadhaar Cards', count: 45, icon: '🆔' },
+        { type: 'PAN Cards', count: 38, icon: '💳' },
+        { type: 'Bank Statements', count: 23, icon: '🏦' },
+        { type: 'Other Documents', count: 15, icon: '📄' },
+    ]
 
-    const submitDeletionRequest = () => {
-        // API call
-        alert('Deletion request submitted! Your CA will respond within 30 days.')
-        setShowDeletionModal(false)
+    const stats = {
+        totalDocuments: 121,
+        pendingConsents: 5,
+        customers: 89,
+        complianceScore: 88
     }
 
     return (
-        <div className="p-6">
+        <div className="space-y-8">
             {/* Header */}
-            <div className="mb-8">
-                <h1 className="text-2xl font-bold text-white">My Compliance Dashboard</h1>
-                <p className="text-gray-400">
-                    Transparency view of how your data is being managed
-                </p>
-            </div>
-
-            {/* Compliance Score */}
-            <div className="mb-8 rounded-2xl bg-gradient-to-r from-green-600 to-green-700 p-8">
-                <div className="grid items-center gap-8 md:grid-cols-2">
-                    <div>
-                        <p className="text-green-100">Your Compliance Score</p>
-                        <div className="mt-2 flex items-end gap-3">
-                            <span className="text-6xl font-bold text-white">
-                                {ownerData.complianceScore}%
-                            </span>
-                            <span className="mb-2 flex items-center gap-1 text-green-100">
-                                <TrendingUp className="h-5 w-5" />
-                                +{ownerData.scoreTrend}% this month
-                            </span>
-                        </div>
-                        <p className="mt-4 text-green-100">
-                            Your data is well protected and DPDP 2026 compliant
-                        </p>
-                    </div>
-                    <div className="flex justify-center">
-                        <div className="relative h-32 w-32">
-                            <svg className="h-32 w-32 -rotate-90">
-                                <circle
-                                    cx="64"
-                                    cy="64"
-                                    r="56"
-                                    stroke="rgba(255,255,255,0.2)"
-                                    strokeWidth="12"
-                                    fill="none"
-                                />
-                                <circle
-                                    cx="64"
-                                    cy="64"
-                                    r="56"
-                                    stroke="white"
-                                    strokeWidth="12"
-                                    fill="none"
-                                    strokeLinecap="round"
-                                    strokeDasharray={351.86}
-                                    strokeDashoffset={351.86 * (1 - ownerData.complianceScore / 100)}
-                                />
-                            </svg>
-                            <div className="absolute inset-0 flex items-center justify-center">
-                                <Shield className="h-12 w-12 text-white" />
-                            </div>
-                        </div>
-                    </div>
+            <div className="flex items-center justify-between">
+                <div>
+                    <h1 className="text-3xl font-bold text-gray-900">Business Owner Dashboard</h1>
+                    <p className="mt-1 text-gray-500">
+                        Monitor your DPDP compliance and CA partner access
+                    </p>
                 </div>
-            </div>
-
-            {/* Stats */}
-            <div className="mb-8 grid gap-4 sm:grid-cols-3">
-                <StatCard
-                    icon={<FileText className="h-6 w-6" />}
-                    value={ownerData.totalDocuments.toString()}
-                    label="Total Documents"
-                    color="blue"
-                />
-                <StatCard
-                    icon={<CheckCircle className="h-6 w-6" />}
-                    value={ownerData.consentedDocuments.toString()}
-                    label="Consented"
-                    color="green"
-                />
-                <StatCard
-                    icon={<Clock className="h-6 w-6" />}
-                    value={ownerData.pendingConsent.toString()}
-                    label="Pending Consent"
-                    color="amber"
-                />
-            </div>
-
-            {/* My CA */}
-            <div className="mb-8 rounded-xl border border-border bg-surface-light p-6">
-                <h2 className="mb-4 text-lg font-semibold text-white">My CA</h2>
-                <div className="flex items-center gap-4">
-                    <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary-500/10 text-2xl text-primary-500">
-                        {ownerData.caName.charAt(0)}
-                    </div>
-                    <div>
-                        <div className="font-semibold text-white">{ownerData.caName}</div>
-                        <div className="text-gray-400">{ownerData.caFirmName}</div>
-                    </div>
-                </div>
-            </div>
-
-            {/* CA Access Log - Transparency Feature */}
-            <div className="mb-8 rounded-xl border border-border bg-surface-light p-6">
-                <div className="mb-4 flex items-center justify-between">
-                    <h2 className="text-lg font-semibold text-white">CA Access Log</h2>
-                    <span className="rounded-full bg-primary-500/10 px-3 py-1 text-xs text-primary-400">
-                        Transparency
-                    </span>
-                </div>
-                <p className="mb-4 text-sm text-gray-400">
-                    See when and why your CA accessed your documents
-                </p>
-
-                <div className="space-y-3">
-                    {accessLogs.map((log) => (
-                        <div
-                            key={log.id}
-                            className="flex items-center justify-between rounded-lg bg-surface-dark p-4"
-                        >
-                            <div className="flex items-center gap-4">
-                                <div className={`rounded-lg p-2 ${log.action === 'DOWNLOAD'
-                                        ? 'bg-amber-500/10 text-amber-400'
-                                        : 'bg-blue-500/10 text-blue-400'
-                                    }`}>
-                                    {log.action === 'DOWNLOAD' ? (
-                                        <Download className="h-5 w-5" />
-                                    ) : (
-                                        <Eye className="h-5 w-5" />
-                                    )}
-                                </div>
-                                <div>
-                                    <div className="font-medium text-white">{log.documentName}</div>
-                                    <div className="text-sm text-gray-400">
-                                        {log.purpose} • {log.caName}
-                                    </div>
-                                </div>
-                            </div>
-                            <div className="text-right">
-                                <div className={`text-xs font-medium ${log.action === 'DOWNLOAD' ? 'text-amber-400' : 'text-blue-400'
-                                    }`}>
-                                    {log.action}
-                                </div>
-                                <div className="text-xs text-gray-500">{log.accessedAt}</div>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-
-                <button className="mt-4 w-full rounded-lg bg-surface-dark py-2 text-sm text-gray-400 hover:text-white">
-                    View Full Access History
+                <button
+                    onClick={() => router.push('/dashboard/owner/upload')}
+                    className="flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 font-medium text-white transition hover:bg-emerald-600 shadow-sm"
+                >
+                    <Upload className="h-5 w-5" />
+                    Upload to CA
                 </button>
             </div>
 
-            {/* Data Deletion Request */}
-            <div className="rounded-xl border border-red-500/20 bg-red-500/5 p-6">
-                <div className="flex items-start gap-4">
-                    <div className="rounded-lg bg-red-500/10 p-3">
-                        <Trash2 className="h-6 w-6 text-red-400" />
+            {/* Overview Stats */}
+            <div className="grid gap-6 md:grid-cols-4">
+                <StatCard
+                    icon={<FileStack className="h-5 w-5" />}
+                    iconBg="bg-emerald-100"
+                    iconColor="text-emerald-600"
+                    value={stats.totalDocuments}
+                    label="Documents in Vault"
+                />
+                <StatCard
+                    icon={<Clock className="h-5 w-5" />}
+                    iconBg="bg-amber-100"
+                    iconColor="text-amber-600"
+                    value={stats.pendingConsents}
+                    label="Pending Consents"
+                />
+                <StatCard
+                    icon={<Users className="h-5 w-5" />}
+                    iconBg="bg-blue-100"
+                    iconColor="text-blue-600"
+                    value={stats.customers}
+                    label="Your Customers"
+                />
+                <StatCard
+                    icon={<TrendingUp className="h-5 w-5" />}
+                    iconBg="bg-violet-100"
+                    iconColor="text-violet-600"
+                    value={`${stats.complianceScore}%`}
+                    label="Compliance Score"
+                />
+            </div>
+
+            {/* CA Access Logs - KEY TRANSPARENCY FEATURE */}
+            <div className="rounded-xl border border-violet-200 bg-gradient-to-r from-violet-50 to-white shadow-sm">
+                <div className="flex items-center justify-between border-b border-violet-100 px-6 py-4">
+                    <div className="flex items-center gap-3">
+                        <div className="rounded-lg bg-violet-100 p-2">
+                            <Eye className="h-5 w-5 text-violet-600" />
+                        </div>
+                        <div>
+                            <h2 className="text-lg font-semibold text-gray-900">CA Access Logs</h2>
+                            <p className="text-sm text-gray-500">See when your CA partner accessed your data</p>
+                        </div>
                     </div>
-                    <div className="flex-1">
-                        <h2 className="text-lg font-semibold text-white">Request Data Deletion</h2>
-                        <p className="mt-1 text-sm text-gray-400">
-                            Under DPDP Act 2023, you have the right to request deletion of your personal data.
-                            Your CA is required to respond within 30 days.
-                        </p>
+                    <button
+                        onClick={() => router.push('/dashboard/owner/ca-access')}
+                        className="text-sm font-medium text-violet-600 hover:text-violet-700"
+                    >
+                        View Full History →
+                    </button>
+                </div>
+                <div className="divide-y divide-gray-100">
+                    {caAccessLogs.map((log) => (
+                        <div key={log.id} className="flex items-center justify-between px-6 py-4 hover:bg-violet-50/50 transition">
+                            <div className="flex items-center gap-4">
+                                <div className={`rounded-full p-2 ${log.action === 'Downloaded'
+                                        ? 'bg-amber-100'
+                                        : log.action === 'Generated Report'
+                                            ? 'bg-blue-100'
+                                            : 'bg-gray-100'
+                                    }`}>
+                                    <Eye className={`h-4 w-4 ${log.action === 'Downloaded'
+                                            ? 'text-amber-600'
+                                            : log.action === 'Generated Report'
+                                                ? 'text-blue-600'
+                                                : 'text-gray-600'
+                                        }`} />
+                                </div>
+                                <div>
+                                    <p className="font-medium text-gray-900">
+                                        <span className="text-violet-700">{log.caName}</span> {log.action.toLowerCase()}
+                                    </p>
+                                    <p className="text-sm text-gray-500">{log.document}</p>
+                                </div>
+                            </div>
+                            <span className="text-sm text-gray-400">{log.timestamp}</span>
+                        </div>
+                    ))}
+                </div>
+                <div className="border-t border-violet-100 bg-violet-50/50 px-6 py-3 rounded-b-xl">
+                    <p className="text-sm text-violet-700">
+                        ℹ️ All access by your CA partner is logged for transparency and compliance.
+                    </p>
+                </div>
+            </div>
+
+            {/* Two Column Layout */}
+            <div className="grid gap-6 lg:grid-cols-2">
+                {/* Vault Summary */}
+                <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
+                    <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4">
+                        <h2 className="text-lg font-semibold text-gray-900">Vault Summary</h2>
                         <button
-                            onClick={handleDeletionRequest}
-                            className="mt-4 rounded-lg bg-red-500 px-4 py-2 font-medium text-white hover:bg-red-600"
+                            onClick={() => router.push('/dashboard/vault')}
+                            className="text-sm font-medium text-emerald-600 hover:text-emerald-700"
                         >
-                            Request Deletion
+                            Open Vault →
+                        </button>
+                    </div>
+                    <div className="p-6">
+                        <div className="space-y-4">
+                            {vaultSummary.map((item) => (
+                                <div key={item.type} className="flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <span className="text-2xl">{item.icon}</span>
+                                        <span className="text-gray-700">{item.type}</span>
+                                    </div>
+                                    <span className="font-semibold text-gray-900">{item.count}</span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+
+                {/* Quick Actions */}
+                <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
+                    <div className="border-b border-gray-100 px-6 py-4">
+                        <h2 className="text-lg font-semibold text-gray-900">Quick Actions</h2>
+                    </div>
+                    <div className="p-4 space-y-3">
+                        <button
+                            onClick={() => router.push('/dashboard/owner/upload')}
+                            className="flex w-full items-center gap-4 rounded-lg border border-gray-200 p-4 text-left transition hover:bg-gray-50"
+                        >
+                            <Upload className="h-5 w-5 text-emerald-600" />
+                            <div>
+                                <p className="font-medium text-gray-900">Upload Document to CA</p>
+                                <p className="text-sm text-gray-500">Share documents with your CA partner</p>
+                            </div>
+                        </button>
+                        <button
+                            onClick={() => router.push('/dashboard/owner/customers')}
+                            className="flex w-full items-center gap-4 rounded-lg border border-gray-200 p-4 text-left transition hover:bg-gray-50"
+                        >
+                            <Users className="h-5 w-5 text-blue-600" />
+                            <div>
+                                <p className="font-medium text-gray-900">Manage Customers</p>
+                                <p className="text-sm text-gray-500">View your customer PII inventory</p>
+                            </div>
+                        </button>
+                        <button
+                            onClick={() => router.push('/dashboard/owner/messages')}
+                            className="flex w-full items-center gap-4 rounded-lg border border-gray-200 p-4 text-left transition hover:bg-gray-50"
+                        >
+                            <MessageSquare className="h-5 w-5 text-violet-600" />
+                            <div>
+                                <p className="font-medium text-gray-900">Message CA</p>
+                                <p className="text-sm text-gray-500">Send a message to your CA partner</p>
+                            </div>
+                        </button>
+                        <button
+                            onClick={() => router.push('/dashboard/certificates')}
+                            className="flex w-full items-center gap-4 rounded-lg border border-gray-200 p-4 text-left transition hover:bg-gray-50"
+                        >
+                            <Shield className="h-5 w-5 text-amber-600" />
+                            <div>
+                                <p className="font-medium text-gray-900">Compliance Certificates</p>
+                                <p className="text-sm text-gray-500">Download your compliance badges</p>
+                            </div>
                         </button>
                     </div>
                 </div>
             </div>
 
-            {/* Deletion Modal */}
-            {showDeletionModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm">
-                    <div className="w-full max-w-md rounded-xl bg-surface-light p-6">
-                        <h2 className="text-xl font-bold text-white">Confirm Deletion Request</h2>
-                        <p className="mt-2 text-gray-400">
-                            This will submit a request to {ownerData.caFirmName} to delete all your personal data.
-                            They are legally required to respond within 30 days.
-                        </p>
-
-                        <div className="mt-4 rounded-lg bg-amber-500/10 p-4 text-sm text-amber-300">
-                            <AlertCircle className="mb-2 h-5 w-5" />
-                            <strong>Note:</strong> Some documents may be retained if required by law
-                            (e.g., tax records for 7 years).
+            {/* Your CA Partner */}
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-6">
+                <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-4">
+                        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-xl font-bold text-emerald-600">
+                            AS
                         </div>
-
-                        <div className="mt-6 flex gap-3">
-                            <button
-                                onClick={() => setShowDeletionModal(false)}
-                                className="flex-1 rounded-lg bg-surface-dark py-2 text-gray-400 hover:text-white"
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                onClick={submitDeletionRequest}
-                                className="flex-1 rounded-lg bg-red-500 py-2 font-medium text-white hover:bg-red-600"
-                            >
-                                Submit Request
-                            </button>
+                        <div>
+                            <h3 className="font-semibold text-gray-900">Anil Sharma, CA</h3>
+                            <p className="text-sm text-gray-600">Your DPDP Compliance Partner</p>
+                            <p className="text-sm text-emerald-600">License: ICAI-123456</p>
                         </div>
                     </div>
+                    <div className="flex gap-2">
+                        <button className="rounded-lg bg-white px-4 py-2 font-medium text-gray-700 shadow-sm hover:bg-gray-50">
+                            View Profile
+                        </button>
+                        <button className="rounded-lg bg-emerald-500 px-4 py-2 font-medium text-white hover:bg-emerald-600">
+                            Contact
+                        </button>
+                    </div>
                 </div>
-            )}
+            </div>
         </div>
     )
 }
 
 function StatCard({
     icon,
+    iconBg,
+    iconColor,
     value,
     label,
-    color
 }: {
     icon: React.ReactNode
-    value: string
+    iconBg: string
+    iconColor: string
+    value: number | string
     label: string
-    color: 'blue' | 'green' | 'amber'
 }) {
-    const colors = {
-        blue: 'bg-blue-500/10 text-blue-500',
-        green: 'bg-green-500/10 text-green-500',
-        amber: 'bg-amber-500/10 text-amber-500',
-    }
-
     return (
-        <div className="rounded-xl border border-border bg-surface-light p-4">
-            <div className={`mb-2 inline-flex rounded-lg p-2 ${colors[color]}`}>
-                {icon}
+        <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
+            <div className={`mb-3 inline-flex rounded-lg p-2.5 ${iconBg}`}>
+                <span className={iconColor}>{icon}</span>
             </div>
-            <div className="text-2xl font-bold text-white">{value}</div>
-            <div className="text-sm text-gray-400">{label}</div>
+            <p className="text-2xl font-bold text-gray-900">{value}</p>
+            <p className="mt-1 text-sm text-gray-500">{label}</p>
         </div>
     )
 }

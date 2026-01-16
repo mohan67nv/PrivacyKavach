@@ -4,83 +4,127 @@
 
 @layer base {
   :root {
-    --background: 0 0% 4%;
-    --foreground: 0 0% 98%;
-    --card: 0 0% 7%;
-    --card-foreground: 0 0% 98%;
-    --popover: 0 0% 4%;
-    --popover-foreground: 0 0% 98%;
+    /* ============================================
+       KAVACH PORTAL - GHOST WHITE LIGHT THEME
+       Enterprise-grade professional design
+       ============================================ */
+
+    /* Backgrounds */
+    --background: 0 0% 98%;
+    /* #FAFAFA Ghost White */
+    --foreground: 220 13% 9%;
+    /* #111827 Dark Gray */
+
+    /* Cards & Surfaces */
+    --card: 0 0% 100%;
+    /* #FFFFFF Pure White */
+    --card-foreground: 220 13% 9%;
+
+    /* Popovers & Dropdowns */
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 13% 9%;
+
+    /* Primary - Emerald Green (Brand) */
     --primary: 160 84% 39%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 0 0% 14%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 14%;
-    --muted-foreground: 0 0% 64%;
-    --accent: 0 0% 14%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62% 30%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 14%;
-    --input: 0 0% 14%;
+    /* #10B981 */
+    --primary-foreground: 0 0% 100%;
+
+    /* Secondary - Light Gray */
+    --secondary: 220 14% 96%;
+    /* #F5F5F5 */
+    --secondary-foreground: 220 13% 9%;
+
+    /* Muted - Subtle Gray */
+    --muted: 220 14% 96%;
+    --muted-foreground: 220 9% 46%;
+    /* #6B7280 */
+
+    /* Accent - Violet */
+    --accent: 263 70% 50%;
+    /* #8B5CF6 */
+    --accent-foreground: 0 0% 100%;
+
+    /* Destructive - Red */
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    /* Borders & Inputs */
+    --border: 220 13% 91%;
+    /* #E5E7EB */
+    --input: 220 13% 91%;
     --ring: 160 84% 39%;
+
+    /* Border Radius */
     --radius: 0.75rem;
+
+    /* Status Colors */
+    --success: 142 76% 36%;
+    /* #22C55E */
+    --warning: 38 92% 50%;
+    /* #F59E0B */
+    --error: 0 84% 60%;
+    /* #EF4444 */
+    --info: 217 91% 60%;
+    /* #3B82F6 */
   }
 }
 
 @layer base {
   * {
-    @apply border-border;
+    border-color: hsl(var(--border));
   }
 
   body {
-    @apply bg-surface-dark text-white;
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
     font-feature-settings: "rlig" 1, "calt" 1;
   }
 }
 
-/* Custom scrollbar */
+/* Custom scrollbar - Light theme */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #111118;
+  background: #F5F5F5;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #2d2d3a;
+  background: #D1D5DB;
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3d3d4a;
+  background: #9CA3AF;
 }
 
-/* Glass effect utility */
+/* Glass effect utility - Light version */
 .glass {
   background: linear-gradient(135deg,
-      rgba(255, 255, 255, 0.1) 0%,
-      rgba(255, 255, 255, 0.05) 100%);
+      rgba(255, 255, 255, 0.9) 0%,
+      rgba(255, 255, 255, 0.7) 100%);
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(229, 231, 235, 0.8);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
 }
 
-/* Gradient text */
+/* Gradient text - Emerald to Violet */
 .gradient-text {
-  background: linear-gradient(135deg, #10b981 0%, #6366f1 100%);
+  background: linear-gradient(135deg, #10B981 0%, #8B5CF6 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
-/* Glow effects */
+/* Glow effects - Subtle for light theme */
 .glow-primary {
-  box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+  box-shadow: 0 0 20px rgba(16, 185, 129, 0.15);
 }
 
 .glow-accent {
-  box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
+  box-shadow: 0 0 20px rgba(139, 92, 246, 0.15);
 }
 
 /* Pulse animation for scanner status */
@@ -93,8 +137,8 @@
   }
 
   50% {
-    opacity: 0.7;
-    transform: scale(1.05);
+    opacity: 0.8;
+    transform: scale(1.02);
   }
 }
 
@@ -102,16 +146,40 @@
   animation: scanner-pulse 2s ease-in-out infinite;
 }
 
-/* Bento grid styles */
+/* Bento grid styles - Light theme */
 .bento-card {
-  @apply rounded-xl border bg-surface-light p-6 transition-all duration-300;
-  border-color: rgba(45, 45, 58, 0.5);
+  @apply rounded-xl border bg-white p-6 transition-all duration-300;
+  border-color: rgba(229, 231, 235, 1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 }
 
 .bento-card:hover {
   @apply shadow-lg;
-  border-color: rgba(16, 185, 129, 0.3);
-  box-shadow: 0 0 30px rgba(16, 185, 129, 0.1);
+  border-color: rgba(16, 185, 129, 0.4);
+  box-shadow: 0 10px 25px rgba(16, 185, 129, 0.08);
+}
+
+/* Enterprise card style */
+.enterprise-card {
+  @apply rounded-xl bg-white border border-gray-200 p-6;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.enterprise-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* Sidebar styles */
+.sidebar-item {
+  @apply flex items-center gap-3 px-4 py-2.5 rounded-lg text-gray-600 transition-all;
+}
+
+.sidebar-item:hover {
+  @apply bg-gray-100 text-gray-900;
+}
+
+.sidebar-item.active {
+  @apply bg-emerald-50 text-emerald-700 font-medium;
 }
 
 /* Animation keyframes */
@@ -155,6 +223,18 @@
   }
 }
 
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 /* Animation utilities */
 .animate-blob {
   animation: blob 8s ease-in-out infinite;
@@ -168,6 +248,10 @@
   animation: fadeInUp 0.6s ease-out forwards;
 }
 
+.animate-slide-in {
+  animation: slideIn 0.3s ease-out forwards;
+}
+
 /* Animation delays */
 .animation-delay-1000 {
   animation-delay: 1000ms;
@@ -179,4 +263,52 @@
 
 .animation-delay-4000 {
   animation-delay: 4000ms;
+}
+
+/* Status badges */
+.badge-success {
+  @apply bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full text-xs font-medium;
+}
+
+.badge-warning {
+  @apply bg-amber-100 text-amber-700 px-2.5 py-1 rounded-full text-xs font-medium;
+}
+
+.badge-error {
+  @apply bg-red-100 text-red-700 px-2.5 py-1 rounded-full text-xs font-medium;
+}
+
+.badge-info {
+  @apply bg-blue-100 text-blue-700 px-2.5 py-1 rounded-full text-xs font-medium;
+}
+
+/* Table styles */
+.table-header {
+  @apply bg-gray-50 text-gray-600 text-xs font-semibold uppercase tracking-wider;
+}
+
+.table-row {
+  @apply border-b border-gray-100 hover:bg-gray-50 transition-colors;
+}
+
+/* Button variants */
+.btn-primary {
+  @apply bg-emerald-500 hover:bg-emerald-600 text-white font-medium px-4 py-2 rounded-lg transition-all;
+}
+
+.btn-secondary {
+  @apply bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium px-4 py-2 rounded-lg transition-all;
+}
+
+.btn-outline {
+  @apply border border-gray-300 hover:border-gray-400 text-gray-700 font-medium px-4 py-2 rounded-lg transition-all;
+}
+
+/* Input styles */
+.input-field {
+  @apply w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all;
+}
+
+.input-label {
+  @apply block text-sm font-medium text-gray-700 mb-1.5;
 }
