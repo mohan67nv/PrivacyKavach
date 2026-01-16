@@ -110,7 +110,7 @@ CREATE TYPE severity_level AS ENUM ('low', 'medium', 'high', 'critical');
 
 -- TENANTS TABLE (Businesses)
 CREATE TABLE tenants (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     gstin VARCHAR(15) UNIQUE,
     business_name VARCHAR(255) NOT NULL,
     industry industry_type NOT NULL,
@@ -193,7 +193,7 @@ CREATE TABLE profiles (
 
 -- CA PARTNERSHIPS TABLE (Links CAs to their clients)
 CREATE TABLE ca_partnerships (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     ca_profile_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
     client_tenant_id UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
     
@@ -214,7 +214,7 @@ CREATE TABLE ca_partnerships (
 
 -- PII INVENTORY TABLE (Metadata only - NO raw PII stored here!)
 CREATE TABLE pii_inventory (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
     uploaded_by UUID NOT NULL REFERENCES profiles(id),
     
@@ -262,7 +262,7 @@ CREATE TABLE pii_inventory (
 
 -- CONSENT LOGS TABLE (Immutable audit trail with hash chain)
 CREATE TABLE consent_logs (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL REFERENCES tenants(id),
     pii_inventory_id UUID REFERENCES pii_inventory(id),
     
@@ -306,7 +306,7 @@ CREATE TABLE consent_logs (
 
 -- AUDIT ACCESS REQUESTS TABLE (CA requesting to view documents)
 CREATE TABLE audit_access_requests (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     ca_profile_id UUID NOT NULL REFERENCES profiles(id),
     tenant_id UUID NOT NULL REFERENCES tenants(id),
     pii_inventory_id UUID REFERENCES pii_inventory(id),
@@ -332,7 +332,7 @@ CREATE TABLE audit_access_requests (
 
 -- ANOMALY EVENTS TABLE (Security incidents)
 CREATE TABLE anomaly_events (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
     profile_id UUID REFERENCES profiles(id),
     
@@ -359,7 +359,7 @@ CREATE TABLE anomaly_events (
 
 -- COMPLIANCE REPORTS TABLE (Generated reports)
 CREATE TABLE compliance_reports (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL REFERENCES tenants(id),
     
     -- Report Type
@@ -387,7 +387,7 @@ CREATE TABLE compliance_reports (
 
 -- SCANNER STATS TABLE (Per-device daily statistics)
 CREATE TABLE scanner_stats (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL REFERENCES tenants(id),
     profile_id UUID NOT NULL REFERENCES profiles(id),
     device_id VARCHAR(255) NOT NULL,

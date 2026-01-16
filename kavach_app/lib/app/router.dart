@@ -26,19 +26,20 @@ final routerProvider = Provider<GoRouter>((ref) {
     debugLogDiagnostics: true,
     initialLocation: '/',
     redirect: (context, state) {
-      final isLoggedIn = authState.valueOrNull != null;
-      final isAuthRoute = state.matchedLocation.startsWith('/auth');
-      final isOnboarding = state.matchedLocation.startsWith('/onboarding');
+      // TEMPORARY BYPASS FOR TESTING
+      // final isLoggedIn = authState.valueOrNull != null;
+      // final isAuthRoute = state.matchedLocation.startsWith('/auth');
+      // final isOnboarding = state.matchedLocation.startsWith('/onboarding');
 
-      // If not logged in and not on auth route, redirect to login
-      if (!isLoggedIn && !isAuthRoute) {
-        return '/auth/login';
-      }
+      // // If not logged in and not on auth route, redirect to login
+      // if (!isLoggedIn && !isAuthRoute) {
+      //   return '/auth/login';
+      // }
 
-      // If logged in and on auth route, redirect to dashboard
-      if (isLoggedIn && isAuthRoute) {
-        return '/dashboard';
-      }
+      // // If logged in and on auth route, redirect to dashboard
+      // if (isLoggedIn && isAuthRoute) {
+      //   return '/dashboard';
+      // }
 
       return null;
     },

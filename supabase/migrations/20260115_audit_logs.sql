@@ -93,7 +93,7 @@ CREATE POLICY audit_logs_tenant_isolation ON audit_logs
     FOR SELECT
     USING (
         tenant_id IN (
-            SELECT organization_id FROM profiles WHERE id = auth.uid()
+            SELECT tenant_id FROM profiles WHERE id = auth.uid()
         )
         OR actor_id = auth.uid()
     );
@@ -171,11 +171,17 @@ BEGIN
     FROM profiles 
     WHERE id = auth.uid();
     
-    -- Get client info and owner
-    SELECT name, owner_id 
-    INTO v_client_name, v_owner_id
+    -- Get client info
+    SELECT business_name 
+    INTO v_client_name
     FROM tenants 
     WHERE id = p_client_id;
+    
+    -- Get owner (enterprise_owner of the tenant)
+    SELECT id INTO v_owner_id
+    FROM profiles
+    WHERE tenant_id = p_client_id AND role = 'enterprise_owner'
+    LIMIT 1;
     
     -- Create request
     INSERT INTO access_requests (

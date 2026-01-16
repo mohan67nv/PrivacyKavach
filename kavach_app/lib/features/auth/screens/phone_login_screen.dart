@@ -170,6 +170,21 @@ class _PhoneLoginScreenState extends ConsumerState<PhoneLoginScreen> {
                           ),
                   ),
                 ),
+
+                const SizedBox(height: 16),
+                
+                // Bypass Button (Temporary)
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: TextButton(
+                    onPressed: () => context.go('/dashboard'),
+                    child: Text(
+                      'Bypass Login (Dev Mode)',
+                      style: AppTheme.labelLarge.copyWith(color: AppTheme.primary),
+                    ),
+                  ),
+                ),
                 
                 const SizedBox(height: 32),
                 

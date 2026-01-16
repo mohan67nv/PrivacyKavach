@@ -198,6 +198,81 @@ public:
         return results;
     }
     
+    /**
+     * V2 FEATURE: Extract all phone numbers from text
+     * Returns normalized +91XXXXXXXXXX format for document-to-customer mapping
+     */
+    static std::vector<std::string> extractPhoneNumbers(const std::string& text) {
+        std::vector<std::string> phones;
+        
+        // Pattern for Indian mobile numbers (with or without +91/91 prefix)
+        static const std::regex FULL_PHONE_PATTERN(
+            R"((?:\+91|91)?[\s-]?[6-9][0-9]{9})"
+        );
+        
+        auto begin = std::sregex_iterator(text.begin(), text.end(), FULL_PHONE_PATTERN);
+        auto end = std::sregex_iterator();
+        
+        for (auto it = begin; it != end; ++it) {
+            std::string match = it->str();
+            std::string normalized = normalizePhoneNumber(match);
+            if (!normalized.empty()) {
+                // Avoid duplicates
+                if (std::find(phones.begin(), phones.end(), normalized) == phones.end()) {
+                    phones.push_back(normalized);
+                }
+            }
+        }
+        
+        return phones;
+    }
+    
+    /**
+     * Normalize phone number to +91XXXXXXXXXX format
+     */
+    static std::string normalizePhoneNumber(const std::string& phone) {
+        std::string digits;
+        
+        // Extract only digits
+        for (char c : phone) {
+            if (std::isdigit(c)) {
+                digits += c;
+            }
+        }
+        
+        // Handle different formats
+        if (digits.length() == 10 && digits[0] >= '6') {
+            // 10 digit number starting with 6-9
+            return "+91" + digits;
+        } else if (digits.length() == 12 && digits.substr(0, 2) == "91") {
+            // 91XXXXXXXXXX format
+            return "+" + digits;
+        } else if (digits.length() == 11 && digits[0] == '0') {
+            // 0XXXXXXXXXX format (landline or mobile with 0 prefix)
+            return "+91" + digits.substr(1);
+        }
+        
+        // Not a valid Indian phone number
+        return "";
+    }
+    
+    /**
+     * Extract phone from WhatsApp notification/filename
+     * WhatsApp often includes sender phone in filename or notification
+     */
+    static std::string extractPhoneFromWhatsAppPath(const std::string& path) {
+        // Check for phone number in path like "IMG-20260115-WA0001_+919876543210.jpg"
+        static const std::regex WA_PHONE_PATTERN(R"([+]?91[6-9][0-9]{9})");
+        
+        std::smatch match;
+        if (std::regex_search(path, match, WA_PHONE_PATTERN)) {
+            return normalizePhoneNumber(match.str());
+        }
+        
+        return "";
+    }
+
+    
     static bool isPIIColumnHeader(const std::string& header) {
         std::string lower = header;
         std::transform(lower.begin(), lower.end(), lower.begin(), ::tolower);

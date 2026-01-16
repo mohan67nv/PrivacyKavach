@@ -210,7 +210,7 @@ class AppTheme {
         centerTitle: true,
         titleTextStyle: titleLarge,
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: surface,
         elevation: 0,
         shape: RoundedRectangleBorder(
