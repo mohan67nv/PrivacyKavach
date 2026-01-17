@@ -3,9 +3,9 @@
 import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { 
-    ArrowRight, CheckCircle, Sun, Moon, Monitor, Ghost, Smartphone, 
-    Shield, RefreshCw, MessageCircle, Lock, Eye, Database, 
+import {
+    ArrowRight, CheckCircle, Sun, Moon, Monitor, Ghost, Smartphone,
+    Shield, RefreshCw, MessageCircle, Lock, Eye, Database,
     FileCheck, Users, Zap, ShieldCheck, AlertTriangle, ArrowLeft
 } from 'lucide-react'
 import KavachLogo from '@/components/KavachLogo'
@@ -30,15 +30,15 @@ const securityFeatures = [
 ]
 
 const problemSolutions = [
-    { 
+    {
         problem: 'Data breaches cost Indian businesses ₹17.9 Cr average',
         solution: 'Zero-knowledge encryption protects your data'
     },
-    { 
+    {
         problem: 'DPDP 2026 non-compliance fines up to ₹250 Cr',
         solution: 'Built-in compliance automation & audit trails'
     },
-    { 
+    {
         problem: 'Manual consent management is error-prone',
         solution: 'AI-powered consent bot handles requests 24/7'
     },
@@ -256,13 +256,13 @@ export default function LoginPage() {
                             Phone Number
                         </label>
                         <div className="flex">
-                            <div 
+                            <div
                                 className="flex items-center gap-2 rounded-l-xl px-4 py-3"
-                                style={{ 
-                                    backgroundColor: colors.surfaceAlt, 
+                                style={{
+                                    backgroundColor: colors.surfaceAlt,
                                     border: `1px solid ${colors.border}`,
                                     borderRight: 'none',
-                                    color: colors.textSecondary 
+                                    color: colors.textSecondary
                                 }}
                             >
                                 <span>🇮🇳</span>
@@ -274,10 +274,10 @@ export default function LoginPage() {
                                 onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
                                 placeholder="Enter 10-digit number"
                                 className="flex-1 rounded-r-xl px-4 py-3 focus:outline-none transition-colors"
-                                style={{ 
-                                    backgroundColor: colors.surfaceAlt, 
+                                style={{
+                                    backgroundColor: colors.surfaceAlt,
                                     border: `1px solid ${colors.border}`,
-                                    color: colors.textPrimary 
+                                    color: colors.textPrimary
                                 }}
                                 autoFocus
                             />
@@ -315,10 +315,10 @@ export default function LoginPage() {
                             onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
                             placeholder="• • • • • •"
                             className="w-full rounded-xl px-4 py-3 text-center text-2xl tracking-[0.5em] focus:outline-none transition-colors"
-                            style={{ 
-                                backgroundColor: colors.surfaceAlt, 
+                            style={{
+                                backgroundColor: colors.surfaceAlt,
                                 border: `1px solid ${colors.border}`,
-                                color: colors.textPrimary 
+                                color: colors.textPrimary
                             }}
                             autoFocus
                         />
@@ -356,25 +356,24 @@ export default function LoginPage() {
                 <div className="space-y-6">
                     {/* Device Animation */}
                     <div className="flex flex-col items-center">
-                        <div 
+                        <div
                             className="relative w-24 h-40 rounded-2xl flex items-center justify-center mb-4"
-                            style={{ 
+                            style={{
                                 backgroundColor: colors.surfaceAlt,
-                                border: `2px solid ${
-                                    pushAuth?.status === 'approved' ? colors.success : 
+                                border: `2px solid ${pushAuth?.status === 'approved' ? colors.success :
                                     pushAuth?.status === 'denied' ? colors.error : colors.accent
-                                }`,
+                                    }`,
                             }}
                         >
-                            <Smartphone 
+                            <Smartphone
                                 className="w-12 h-12"
-                                style={{ 
-                                    color: pushAuth?.status === 'approved' ? colors.success : 
-                                           pushAuth?.status === 'denied' ? colors.error : colors.accent 
+                                style={{
+                                    color: pushAuth?.status === 'approved' ? colors.success :
+                                        pushAuth?.status === 'denied' ? colors.error : colors.accent
                                 }}
                             />
                             {pushAuth?.status === 'pending' && (
-                                <div 
+                                <div
                                     className="absolute -top-1 -right-1 w-4 h-4 rounded-full animate-pulse"
                                     style={{ backgroundColor: colors.accent }}
                                 />
@@ -440,7 +439,7 @@ export default function LoginPage() {
                     )}
 
                     {/* Security Info */}
-                    <div 
+                    <div
                         className="flex items-start gap-3 p-3 rounded-lg"
                         style={{ backgroundColor: colors.surfaceAlt }}
                     >
@@ -472,7 +471,7 @@ export default function LoginPage() {
                         <button
                             onClick={() => router.push('/dashboard')}
                             className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold transition-all duration-200"
-                            style={{ 
+                            style={{
                                 backgroundColor: 'transparent',
                                 border: `1px solid ${colors.border}`,
                                 color: colors.textSecondary,
@@ -502,38 +501,38 @@ export default function LoginPage() {
     }
 
     return (
-        <div 
+        <div
             className="min-h-screen flex transition-colors duration-300"
             style={{ backgroundColor: colors.bg }}
         >
             {/* Left Side - Product Info & Security Features */}
-            <div 
+            <div
                 className="hidden lg:flex lg:w-1/2 xl:w-3/5 flex-col justify-between p-12 relative overflow-hidden"
-                style={{ 
+                style={{
                     background: `linear-gradient(135deg, ${colors.accent}15 0%, ${colors.bg} 50%, ${colors.success}10 100%)`,
                 }}
             >
                 {/* Animated Background Elements */}
                 <div className="absolute inset-0 overflow-hidden pointer-events-none">
                     {/* Floating Icons - smaller subtle elements */}
-                    <div 
+                    <div
                         className="absolute bottom-32 right-20 opacity-10 animate-pulse"
                         style={{ animationDuration: '4s', animationDelay: '1s' }}
                     >
                         <Lock className="w-16 h-16" style={{ color: colors.success }} />
                     </div>
-                    <div 
+                    <div
                         className="absolute top-1/3 right-1/4 opacity-10 animate-pulse"
                         style={{ animationDuration: '5s', animationDelay: '2s' }}
                     >
                         <Database className="w-14 h-14" style={{ color: colors.accent }} />
                     </div>
-                    
+
                     {/* Connecting Lines Animation */}
                     <svg className="absolute inset-0 w-full h-full opacity-5">
                         <defs>
                             <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-                                <path d="M 40 0 L 0 0 0 40" fill="none" stroke={colors.accent} strokeWidth="0.5"/>
+                                <path d="M 40 0 L 0 0 0 40" fill="none" stroke={colors.accent} strokeWidth="0.5" />
                             </pattern>
                         </defs>
                         <rect width="100%" height="100%" fill="url(#grid)" />
@@ -545,8 +544,8 @@ export default function LoginPage() {
                     <Link href="/" className="inline-flex mb-8">
                         <KavachLogo size="lg" animate={true} />
                     </Link>
-                    
-                    <h1 
+
+                    <h1
                         className="text-2xl xl:text-3xl font-bold mb-3 leading-tight"
                         style={{ color: colors.textPrimary }}
                     >
@@ -554,8 +553,8 @@ export default function LoginPage() {
                         <span style={{ color: colors.accent }}>DPDP 2026</span> Ready<br />
                         Privacy Platform
                     </h1>
-                    
-                    <p 
+
+                    <p
                         className="text-base mb-6 max-w-md"
                         style={{ color: colors.textSecondary }}
                     >
@@ -565,10 +564,10 @@ export default function LoginPage() {
                     {/* Security Features */}
                     <div className="grid grid-cols-2 gap-4 mb-8">
                         {securityFeatures.map((feature, index) => (
-                            <div 
+                            <div
                                 key={index}
                                 className="flex items-center gap-3 p-3 rounded-lg transition-all duration-500"
-                                style={{ 
+                                style={{
                                     backgroundColor: `${colors.surface}80`,
                                     border: `1px solid ${colors.border}`,
                                     animation: `fadeInUp 0.5s ease-out ${feature.delay}s both`
@@ -585,15 +584,15 @@ export default function LoginPage() {
 
                 {/* Problem/Solution Carousel */}
                 <div className="relative z-10">
-                    <div 
+                    <div
                         className="p-6 rounded-xl transition-all duration-500"
-                        style={{ 
+                        style={{
                             backgroundColor: `${colors.surface}90`,
                             border: `1px solid ${colors.border}`,
                         }}
                     >
                         <div className="flex items-start gap-4 mb-4">
-                            <div 
+                            <div
                                 className="p-2 rounded-lg flex-shrink-0"
                                 style={{ backgroundColor: `${colors.error}20` }}
                             >
@@ -608,9 +607,9 @@ export default function LoginPage() {
                                 </p>
                             </div>
                         </div>
-                        
+
                         <div className="flex items-start gap-4">
-                            <div 
+                            <div
                                 className="p-2 rounded-lg flex-shrink-0"
                                 style={{ backgroundColor: `${colors.success}20` }}
                             >
@@ -633,7 +632,7 @@ export default function LoginPage() {
                                     key={index}
                                     onClick={() => setActiveProblem(index)}
                                     className="w-2 h-2 rounded-full transition-all duration-300"
-                                    style={{ 
+                                    style={{
                                         backgroundColor: index === activeProblem ? colors.accent : colors.border,
                                         transform: index === activeProblem ? 'scale(1.3)' : 'scale(1)'
                                     }}
@@ -664,7 +663,7 @@ export default function LoginPage() {
             <div className="w-full lg:w-1/2 xl:w-2/5 flex flex-col justify-center items-center p-8 relative overflow-hidden">
                 {/* Animated Shield Background */}
                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-0">
-                    <div 
+                    <div
                         className="opacity-[0.02]"
                         style={{ animationDuration: '4s' }}
                     >
@@ -674,10 +673,10 @@ export default function LoginPage() {
                 <div className="w-full max-w-md space-y-8">
                     {/* Back to Home & Theme Switcher */}
                     <div className="flex justify-between items-center">
-                        <Link 
+                        <Link
                             href="/"
                             className="flex items-center gap-2 px-3 py-2 rounded-lg transition-all duration-200"
-                            style={{ 
+                            style={{
                                 color: colors.textSecondary,
                                 border: `1px solid ${colors.border}`,
                             }}
@@ -712,28 +711,28 @@ export default function LoginPage() {
                     </div>
 
                     {/* Login Card */}
-                    <div 
+                    <div
                         className="rounded-2xl p-8 transition-colors duration-300"
-                        style={{ 
-                            backgroundColor: colors.surface, 
-                            border: `1px solid ${colors.border}` 
+                        style={{
+                            backgroundColor: colors.surface,
+                            border: `1px solid ${colors.border}`
                         }}
                     >
-                        <h2 
+                        <h2
                             className="text-xl font-bold text-center mb-2"
                             style={{ color: colors.textPrimary }}
                         >
                             Welcome Back
                         </h2>
-                        <p 
+                        <p
                             className="text-center mb-6"
                             style={{ color: colors.textSecondary }}
                         >
                             {step === 'phone'
                                 ? 'Enter your phone number to continue'
                                 : step === 'otp'
-                                ? `Enter OTP sent to +91 ${phone}`
-                                : 'Approve login on your Kavach app'}
+                                    ? `Enter OTP sent to +91 ${phone}`
+                                    : 'Approve login on your Kavach app'}
                         </p>
 
                         {renderStepContent()}
@@ -742,8 +741,8 @@ export default function LoginPage() {
                     {/* Register Link */}
                     <p className="text-center" style={{ color: colors.textSecondary }}>
                         Don&apos;t have an account?{' '}
-                        <Link 
-                            href="/register" 
+                        <Link
+                            href="/register"
                             className="hover:underline transition-colors"
                             style={{ color: colors.accent }}
                         >
@@ -752,7 +751,7 @@ export default function LoginPage() {
                     </p>
 
                     {/* Footer */}
-                    <p 
+                    <p
                         className="text-center text-xs"
                         style={{ color: colors.textMuted }}
                     >

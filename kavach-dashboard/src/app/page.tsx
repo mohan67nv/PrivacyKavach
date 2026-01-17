@@ -1,919 +1,1053 @@
 'use client'
 
-import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import {
-    ArrowRight,
-    Shield,
-    Lock,
-    FileCheck,
-    Users,
-    Building2,
-    Briefcase,
-    User,
-    CheckCircle,
-    ChevronDown,
-    Phone,
-    Mail,
-    MessageCircle,
-    Smartphone,
-    Monitor,
-    Zap,
-    Clock,
-    Star,
-    Award,
-    Key,
-    Fingerprint,
-    Eye,
-    Database,
-    Globe,
-    ChevronRight,
-    Play,
-    Timer,
-    Cpu,
-    Menu,
-    X
+  Shield,
+  ArrowRight,
+  CheckCircle,
+  Cpu,
+  Lock,
+  Users,
+  Server,
+  FileCheck,
+  Bot,
+  Smartphone,
+  Monitor,
+  ChevronRight,
+  ExternalLink,
+  Zap,
+  Globe,
+  Database,
+  Key,
+  Bell,
+  Layers,
+  GitBranch,
+  Terminal,
+  Github,
+  Twitter,
+  Linkedin,
+  Play,
+  AlertTriangle,
+  Building,
+  GraduationCap,
+  Code,
+  FileText,
+  Heart
 } from 'lucide-react'
+import { useTheme } from '@/lib/theme-context'
+import { ThemeSwitcher } from '@/components/ThemeSwitcher'
+import KavachLogo from '@/components/KavachLogo'
 
-export default function HomePage() {
-    const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+export default function HomeDesign2() {
+  const { colors, isDark } = useTheme()
 
-    return (
-        <main className="min-h-screen bg-gradient-to-b from-[#E8ECF0] to-[#D8DEE4] text-slate-800 antialiased">
-            {/* Animated gradient blob background - silver/ghost tones */}
-            <div className="fixed inset-0 -z-10 overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-b from-[#F0F3F6] to-[#E0E5EA]" />
-                <div
-                    className="absolute top-[-10%] right-[-5%] w-[600px] h-[600px] rounded-full opacity-30 blur-3xl animate-blob"
-                    style={{ background: 'radial-gradient(circle, #B8C5D0 0%, transparent 70%)' }}
-                />
-                <div
-                    className="absolute bottom-[-10%] left-[-5%] w-[500px] h-[500px] rounded-full opacity-30 blur-3xl animate-blob animation-delay-2000"
-                    style={{ background: 'radial-gradient(circle, #A0B0C0 0%, transparent 70%)' }}
-                />
-                <div
-                    className="absolute top-[40%] left-[50%] w-[400px] h-[400px] rounded-full opacity-20 blur-3xl animate-blob animation-delay-4000"
-                    style={{ background: 'radial-gradient(circle, #90A5B5 0%, transparent 70%)' }}
-                />
+  return (
+    <main
+      className="min-h-screen"
+      style={{ backgroundColor: colors.bg }}
+    >
+      {/* Grid Background - Supabase Style */}
+      <div
+        className="fixed inset-0 pointer-events-none"
+        style={{
+          backgroundImage: `
+                        linear-gradient(${colors.border}40 1px, transparent 1px),
+                        linear-gradient(90deg, ${colors.border}40 1px, transparent 1px)
+                    `,
+          backgroundSize: '24px 24px',
+          maskImage: 'radial-gradient(ellipse 80% 50% at 50% 0%, black, transparent)',
+          WebkitMaskImage: 'radial-gradient(ellipse 80% 50% at 50% 0%, black, transparent)',
+        }}
+      />
+
+      {/* Navigation */}
+      <nav
+        className="sticky top-0 z-50 h-14 px-4 border-b backdrop-blur-xl"
+        style={{
+          backgroundColor: `${colors.bg}e6`,
+          borderColor: colors.border
+        }}
+      >
+        <div className="mx-auto max-w-[1400px] h-full flex items-center justify-between">
+          <div className="flex items-center gap-8">
+            {/* Logo */}
+            <Link href="/" className="flex items-center gap-2">
+              <KavachLogo size="sm" />
+            </Link>
+
+            {/* Nav Links */}
+            <div className="hidden md:flex items-center gap-1">
+              {['Product', 'Developers', 'Pricing', 'Docs', 'Blog'].map((item) => (
+                <Link
+                  key={item}
+                  href={`/${item.toLowerCase()}`}
+                  className="px-3 py-1.5 rounded-md text-[13px] transition-colors"
+                  style={{ color: colors.textSecondary }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.color = colors.textPrimary
+                    e.currentTarget.style.backgroundColor = colors.surfaceAlt
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.color = colors.textSecondary
+                    e.currentTarget.style.backgroundColor = 'transparent'
+                  }}
+                >
+                  {item}
+                </Link>
+              ))}
             </div>
-            {/* Navigation */}
-            <nav className="sticky top-0 z-50 border-b border-slate-300/50 bg-[#E8ECF0]/80 backdrop-blur-xl">
-                <div className="mx-auto max-w-7xl px-6 py-4 flex items-center justify-between">
-                    {/* Logo - Custom for light background */}
-                    <Link href="/" className="flex items-center gap-3">
-                        <div className="relative">
-                            <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 blur-lg opacity-40" />
-                            <div className="relative w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-md">
-                                <Shield className="h-5 w-5 text-white" strokeWidth={2.5} />
-                            </div>
-                        </div>
-                        <div>
-                            <span className="text-lg font-bold text-slate-800">Privacy Kavach</span>
-                        </div>
-                    </Link>
+          </div>
 
-                    <div className="hidden md:flex items-center gap-8">
-                        <a href="#about" className="text-slate-600 hover:text-slate-900 transition">About</a>
-                        <a href="#products" className="text-slate-600 hover:text-slate-900 transition">Products</a>
-                        <a href="#pricing" className="text-slate-600 hover:text-slate-900 transition">Pricing</a>
-                        <a href="#faq" className="text-slate-600 hover:text-slate-900 transition">FAQ</a>
-                    </div>
 
-                    <div className="flex items-center gap-3">
-                        <Link href="/login" className="text-slate-600 hover:text-slate-900 transition px-4 py-2">
-                            Login
-                        </Link>
-                        <Link
-                            href="/register"
-                            className="rounded-lg bg-gradient-to-r from-[#1C2938] to-[#2D4356] px-4 py-2 font-medium text-white hover:opacity-90 transition shadow-lg"
-                        >
-                            Get Started
-                        </Link>
-                        <button
-                            className="md:hidden p-2"
-                            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                        >
-                            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-                        </button>
-                    </div>
-                </div>
-            </nav>
-
-            {/* Hero Section - 2 Column Layout */}
-            <section className="relative pt-24 pb-16 px-6 overflow-hidden">
-                <div className="mx-auto max-w-7xl w-full">
-                    <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-                        {/* Left - Content */}
-                        <div className="space-y-8">
-                            {/* Headline */}
-                            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1] animate-fade-in-up">
-                                <span className="text-slate-800">Data protection</span>
-                                <br />
-                                <span className="bg-gradient-to-r from-[#1C2938] via-cyan-700 to-[#2D4356] bg-clip-text text-transparent">
-                                    for Indian businesses
-                                </span>
-                            </h1>
-
-                            {/* Subheadline */}
-                            <p className="text-lg text-slate-600 max-w-lg leading-relaxed">
-                                Stop customer document leaks from staff phones. Get DPDP 2026 compliant
-                                with military-grade security built for MSMEs.
-                            </p>
-
-                            {/* CTAs */}
-                            <div className="flex flex-wrap items-center gap-4">
-                                <Link
-                                    href="/register"
-                                    className="group flex items-center justify-center gap-2 px-8 py-4 rounded-xl bg-gradient-to-r from-[#1C2938] to-[#2D4356] font-semibold text-white hover:opacity-90 transition shadow-lg shadow-slate-500/25"
-                                >
-                                    Start free trial
-                                    <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition" />
-                                </Link>
-                                <Link
-                                    href="/architecture"
-                                    className="group flex items-center justify-center gap-3 px-6 py-4 rounded-xl bg-white/60 border border-slate-300 font-semibold text-slate-700 hover:bg-white/80 transition shadow-sm"
-                                >
-                                    <div className="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center">
-                                        <Play className="h-3 w-3 text-slate-700 ml-0.5" />
-                                    </div>
-                                    See How It Works
-                                </Link>
-                            </div>
-
-                            {/* Social Proof */}
-                            <div className="flex flex-wrap items-center gap-6 pt-4 text-sm text-slate-500">
-                                <div className="flex items-center gap-2">
-                                    <div className="flex -space-x-2">
-                                        {[...Array(4)].map((_, i) => (
-                                            <div key={i} className="w-7 h-7 rounded-full bg-gradient-to-br from-[#1C2938] to-cyan-700 border-2 border-[#E8ECF0]" />
-                                        ))}
-                                    </div>
-                                    <span>7.5 Lakh+ businesses</span>
-                                </div>
-                                <div className="flex items-center gap-1">
-                                    <div className="flex">
-                                        {[...Array(5)].map((_, i) => (
-                                            <Star key={i} className="h-4 w-4 text-amber-400 fill-amber-400" />
-                                        ))}
-                                    </div>
-                                    <span className="ml-1">4.9/5</span>
-                                </div>
-                                <div className="flex items-center gap-1">
-                                    <Award className="h-4 w-4 text-emerald-500" />
-                                    <span>DPDP Certified</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Right - Product Visualization Bento Card */}
-                        <div className="relative animate-fade-in-up animation-delay-400">
-                            {/* Main Bento Card */}
-                            <div className="relative rounded-3xl border border-slate-300 bg-gradient-to-b from-white/90 to-slate-100/90 backdrop-blur p-8 shadow-2xl shadow-slate-300/50">
-                                {/* Glow Effect */}
-                                <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-cyan-500/10 to-purple-500/10 blur-xl" />
-
-                                <div className="relative">
-                                    {/* POWERFUL Shield with Multiple Layers */}
-                                    <div className="relative mx-auto w-36 h-36 mb-8">
-                                        {/* Outer pulsing glow */}
-                                        <div className="absolute inset-0 rounded-full bg-gradient-to-br from-cyan-500/40 to-teal-500/40 blur-3xl animate-pulse" />
-
-                                        {/* Outer ring */}
-                                        <div className="absolute inset-0 rounded-full border-4 border-cyan-400/30 animate-[spin_20s_linear_infinite]" />
-
-                                        {/* Middle ring */}
-                                        <div className="absolute inset-3 rounded-full border-2 border-teal-400/40 animate-[spin_15s_linear_infinite_reverse]" />
-
-                                        {/* Inner glowing core */}
-                                        <div className="absolute inset-6 rounded-2xl bg-gradient-to-br from-[#1C2938] via-cyan-800 to-[#2D4356] shadow-2xl shadow-cyan-500/30">
-                                            {/* Shield with Lock inside */}
-                                            <div className="w-full h-full flex items-center justify-center relative">
-                                                <Shield className="h-12 w-12 text-cyan-400 absolute" strokeWidth={1.5} />
-                                                <Lock className="h-5 w-5 text-white absolute mt-1" strokeWidth={2.5} />
-                                            </div>
-                                        </div>
-
-                                        {/* Corner accents */}
-                                        <div className="absolute top-0 right-0 w-4 h-4 bg-cyan-400 rounded-full animate-ping" />
-                                        <div className="absolute bottom-0 left-0 w-3 h-3 bg-teal-400 rounded-full animate-ping animation-delay-1000" />
-                                    </div>
-
-                                    {/* Security Features Grid */}
-                                    <div className="grid grid-cols-3 gap-3 mb-6">
-                                        {[
-                                            { icon: Lock, label: 'AES-256', color: 'text-cyan-600 bg-cyan-100' },
-                                            { icon: Fingerprint, label: 'Biometric', color: 'text-purple-600 bg-purple-100' },
-                                            { icon: Globe, label: 'India Only', color: 'text-teal-600 bg-teal-100' },
-                                        ].map((item, i) => (
-                                            <div key={i} className="flex flex-col items-center gap-2 p-4 rounded-2xl bg-white/80 border border-slate-200 shadow-sm hover:shadow-md transition">
-                                                <div className={`w-10 h-10 rounded-xl ${item.color} flex items-center justify-center`}>
-                                                    <item.icon className="h-5 w-5" />
-                                                </div>
-                                                <span className="text-[11px] font-medium text-slate-600">{item.label}</span>
-                                            </div>
-                                        ))}
-                                    </div>
-
-                                    {/* Status Indicator */}
-                                    <div className="flex items-center justify-center gap-2 text-sm text-emerald-600 py-3 rounded-xl bg-emerald-50 border border-emerald-200">
-                                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                                        <span className="font-medium">All systems secure</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Floating Badge - DPDP Compliant */}
-                            <div className="absolute -top-4 -right-4 p-4 rounded-2xl bg-white border border-slate-200 shadow-xl animate-float hidden lg:block">
-                                <div className="flex items-center gap-3">
-                                    <div className="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center">
-                                        <CheckCircle className="h-5 w-5 text-white" />
-                                    </div>
-                                    <div>
-                                        <div className="text-[11px] font-medium text-slate-500">DPDP 2026</div>
-                                        <div className="text-sm font-bold text-emerald-600">Compliant</div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Floating Badge - Zero Knowledge */}
-                            <div className="absolute -bottom-4 -left-4 p-4 rounded-2xl bg-white border border-slate-200 shadow-xl animate-float animation-delay-1000 hidden lg:block">
-                                <div className="flex items-center gap-3">
-                                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1C2938] to-cyan-700 flex items-center justify-center">
-                                        <Key className="h-5 w-5 text-cyan-400" />
-                                    </div>
-                                    <div>
-                                        <div className="text-[11px] font-medium text-slate-500">Zero-Knowledge</div>
-                                        <div className="text-sm font-bold text-slate-800">Encryption</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            {/* Dashboard Preview Section - Animated */}
-            <section className="py-16 px-6">
-                <div className="mx-auto max-w-6xl">
-                    <div className="text-center mb-10">
-                        <p className="text-xs font-medium text-cyan-600 uppercase tracking-widest mb-2">LIVE DASHBOARD</p>
-                        <h2 className="text-2xl sm:text-3xl font-bold text-slate-800">See Your Compliance in Real-Time</h2>
-                    </div>
-
-                    <div className="relative">
-                        {/* Dashboard Card */}
-                        <div className="rounded-2xl border border-slate-200 bg-white/80 backdrop-blur overflow-hidden shadow-2xl shadow-slate-300/40 hover:shadow-slate-400/50 transition-shadow duration-500">
-                            {/* Browser chrome */}
-                            <div className="flex items-center gap-2 px-4 py-3 border-b border-slate-200 bg-slate-50">
-                                <div className="flex gap-1.5">
-                                    <div className="w-3 h-3 rounded-full bg-red-400 hover:bg-red-500 transition" />
-                                    <div className="w-3 h-3 rounded-full bg-amber-400 hover:bg-amber-500 transition" />
-                                    <div className="w-3 h-3 rounded-full bg-emerald-400 hover:bg-emerald-500 transition" />
-                                </div>
-                                <div className="flex-1 flex justify-center">
-                                    <div className="px-4 py-1.5 rounded-lg bg-white border border-slate-200 text-xs text-slate-500 shadow-sm">
-                                        <span className="text-emerald-500">🔒</span> dashboard.kavachprivacy.com
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Dashboard content */}
-                            <div className="p-6 sm:p-8 bg-gradient-to-b from-slate-50 to-white">
-                                <div className="grid sm:grid-cols-4 gap-4">
-                                    {[
-                                        { label: 'Documents Secured', value: '24,847', change: '+12%', icon: FileCheck, color: 'text-cyan-600 bg-cyan-50 border-cyan-200' },
-                                        { label: 'Auto Wiped', value: '8,291', change: '+8%', icon: Timer, color: 'text-emerald-600 bg-emerald-50 border-emerald-200' },
-                                        { label: 'Staff Protected', value: '156', change: '+3', icon: Users, color: 'text-purple-600 bg-purple-50 border-purple-200' },
-                                        { label: 'Compliance Score', value: '98%', change: '+5%', icon: Award, color: 'text-amber-600 bg-amber-50 border-amber-200' },
-                                    ].map((stat, i) => (
-                                        <div key={i} className={`p-5 rounded-xl border ${stat.color.split(' ')[2]} bg-white shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 group`}>
-                                            <div className="flex items-center justify-between mb-4">
-                                                <div className={`w-10 h-10 rounded-xl ${stat.color.split(' ').slice(0, 2).join(' ')} flex items-center justify-center group-hover:scale-110 transition`}>
-                                                    <stat.icon className="h-5 w-5" />
-                                                </div>
-                                                <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">{stat.change}</span>
-                                            </div>
-                                            <div className="text-3xl font-bold text-slate-800 mb-1">{stat.value}</div>
-                                            <div className="text-sm text-slate-500">{stat.label}</div>
-                                        </div>
-                                    ))}
-                                </div>
-
-                                {/* Activity Graph */}
-                                <div className="mt-6 p-6 rounded-xl bg-slate-50 border border-slate-100">
-                                    <div className="flex items-center justify-between mb-4">
-                                        <span className="text-sm font-semibold text-slate-700">Weekly Activity</span>
-                                        <span className="text-xs text-emerald-600 font-medium">↑ 23% from last week</span>
-                                    </div>
-                                    <div className="flex items-end gap-2 h-20">
-                                        {[40, 65, 45, 80, 55, 90, 70].map((height, i) => (
-                                            <div key={i} className="flex-1 group">
-                                                <div
-                                                    className="bg-gradient-to-t from-cyan-500 to-teal-400 rounded-t-sm group-hover:from-cyan-600 group-hover:to-teal-500 transition-all duration-300"
-                                                    style={{ height: `${height}%` }}
-                                                />
-                                            </div>
-                                        ))}
-                                    </div>
-                                    <div className="flex justify-between mt-2 text-[10px] text-slate-400">
-                                        {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => (
-                                            <span key={day}>{day}</span>
-                                        ))}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Floating badges */}
-                        <div className="absolute -left-4 top-1/4 p-3 rounded-2xl bg-white border border-slate-200 shadow-lg animate-float hidden lg:block">
-                            <div className="flex items-center gap-2">
-                                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#1C2938] to-[#2D4356] flex items-center justify-center">
-                                    <Fingerprint className="h-4 w-4 text-cyan-400" />
-                                </div>
-                                <div className="pr-2">
-                                    <div className="text-[10px] text-slate-500">Biometric</div>
-                                    <div className="text-xs font-semibold text-slate-800">Protected</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="absolute -right-4 top-1/3 p-3 rounded-2xl bg-white border border-slate-200 shadow-lg animate-float animation-delay-1000 hidden lg:block">
-                            <div className="flex items-center gap-2">
-                                <div className="w-8 h-8 rounded-lg bg-emerald-500 flex items-center justify-center">
-                                    <CheckCircle className="h-4 w-4 text-white" />
-                                </div>
-                                <div className="pr-2">
-                                    <div className="text-[10px] text-slate-500">DPDP 2026</div>
-                                    <div className="text-xs font-semibold text-emerald-600">Compliant</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            {/* About Section */}
-            <section id="about" className="mx-auto max-w-7xl px-6 py-24 lg:px-8">
-                <div className="grid gap-12 lg:grid-cols-2 items-center">
-                    <div>
-                        <h2 className="text-3xl font-bold text-slate-800 sm:text-4xl">
-                            Why Privacy Kavach?
-                        </h2>
-                        <p className="mt-4 text-lg text-slate-600">
-                            Under the <strong className="text-slate-800">DPDP Act 2026</strong>, businesses that collect customer IDs
-                            (Aadhaar, PAN, Medical Reports) face fines up to ₹250 Crore if data is leaked
-                            from staff phones.
-                        </p>
-                        <p className="mt-4 text-lg text-slate-600">
-                            <strong className="text-cyan-700">Kavach</strong> is your legal shield. Our C++ native scanner
-                            automatically detects, encrypts, and vaults sensitive documents - removing them
-                            from staff galleries instantly.
-                        </p>
-                        <div className="mt-8 grid grid-cols-2 gap-4">
-                            <div className="rounded-xl border border-slate-200 bg-white/80 p-4 shadow-sm">
-                                <p className="text-3xl font-bold text-cyan-700">7.5 Cr+</p>
-                                <p className="text-sm text-slate-500">MSMEs at Risk in India</p>
-                            </div>
-                            <div className="rounded-xl border border-slate-200 bg-white/80 p-4 shadow-sm">
-                                <p className="text-3xl font-bold text-emerald-600">₹250 Cr</p>
-                                <p className="text-sm text-slate-500">Maximum Penalty per Breach</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                        <FeatureCard
-                            icon={<Shield className="h-6 w-6" />}
-                            title="Auto-Detection"
-                            description="AI-powered scanner monitors gallery for PII documents"
-                        />
-                        <FeatureCard
-                            icon={<Lock className="h-6 w-6" />}
-                            title="Military Encryption"
-                            description="ChaCha20-Poly1305 encryption on device"
-                        />
-                        <FeatureCard
-                            icon={<FileCheck className="h-6 w-6" />}
-                            title="Consent Management"
-                            description="WhatsApp bot collects consent in 22 languages"
-                        />
-                        <FeatureCard
-                            icon={<Users className="h-6 w-6" />}
-                            title="Blind Vault"
-                            description="Staff privacy protected from admin oversight"
-                        />
-                    </div>
-                </div>
-            </section>
-
-            {/* Security Section */}
-            <section id="security" className="bg-white/40 px-6 py-24 lg:px-8">
-                <div className="mx-auto max-w-7xl">
-                    <div className="text-center mb-12">
-                        <h2 className="text-3xl font-bold text-slate-800 sm:text-4xl">Enterprise-Grade Security</h2>
-                        <p className="mt-4 text-lg text-slate-500">Multi-layered protection for staff, business, and cloud</p>
-                    </div>
-
-                    <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-5">
-                        <div className="rounded-xl border border-slate-200 bg-white/80 p-5 shadow-sm hover:shadow-md transition">
-                            <div className="mb-3 inline-flex rounded-lg bg-emerald-100 p-3 text-emerald-600">
-                                <Zap className="h-6 w-6" />
-                            </div>
-                            <h3 className="mb-2 font-semibold text-slate-800">On-Device AI</h3>
-                            <p className="text-sm text-slate-500">Smart detection runs locally on your staff's phones. Zero data leaves the device.</p>
-                        </div>
-                        <div className="rounded-xl border border-slate-200 bg-white/80 p-5 shadow-sm hover:shadow-md transition">
-                            <div className="mb-3 inline-flex rounded-lg bg-blue-100 p-3 text-blue-600">
-                                <Lock className="h-6 w-6" />
-                            </div>
-                            <h3 className="mb-2 font-semibold text-slate-800">Military-Grade Encryption</h3>
-                            <p className="text-sm text-slate-500">Bank-level security at rest and in transit. Your data is always protected.</p>
-                        </div>
-                        <div className="rounded-xl border border-slate-200 bg-white/80 p-5 shadow-sm hover:shadow-md transition">
-                            <div className="mb-3 inline-flex rounded-lg bg-cyan-100 p-3 text-cyan-600">
-                                <Users className="h-6 w-6" />
-                            </div>
-                            <h3 className="mb-2 font-semibold text-slate-800">Privacy by Design</h3>
-                            <p className="text-sm text-slate-500">AI learns without exposing your data. Staff privacy remains protected.</p>
-                        </div>
-                        <div className="rounded-xl border border-slate-200 bg-white/80 p-5 shadow-sm hover:shadow-md transition">
-                            <div className="mb-3 inline-flex rounded-lg bg-amber-100 p-3 text-amber-600">
-                                <Building2 className="h-6 w-6" />
-                            </div>
-                            <h3 className="mb-2 font-semibold text-slate-800">Indian Sovereign Cloud</h3>
-                            <p className="text-sm text-slate-500">Data stays in India. Never crosses borders. Full DPDP 2026 compliance.</p>
-                        </div>
-                        <div className="rounded-xl border border-slate-200 bg-white/80 p-5 shadow-sm hover:shadow-md transition">
-                            <div className="mb-3 inline-flex rounded-lg bg-purple-100 p-3 text-purple-600">
-                                <FileCheck className="h-6 w-6" />
-                            </div>
-                            <h3 className="mb-2 font-semibold text-slate-800">Tamper-Proof Audit Trail</h3>
-                            <p className="text-sm text-slate-500">Complete activity logs for regulatory compliance. Cannot be deleted or modified.</p>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            {/* Products Section */}
-            <section id="products" className="px-6 py-24 lg:px-8">
-                <div className="mx-auto max-w-7xl">
-                    <div className="text-center mb-16">
-                        <h2 className="text-3xl font-bold text-slate-800 sm:text-4xl">Two Products, One Solution</h2>
-                        <p className="mt-4 text-lg text-slate-500">Mobile app for staff, Web dashboard for management</p>
-                    </div>
-
-                    <div className="grid gap-8 lg:grid-cols-2">
-                        {/* Mobile App */}
-                        <div className="rounded-2xl border border-slate-200 bg-white/80 backdrop-blur p-8 shadow-sm hover:shadow-lg transition">
-                            <div className="flex items-center gap-4 mb-6">
-                                <div className="w-14 h-14 rounded-xl bg-emerald-100 flex items-center justify-center">
-                                    <Smartphone className="h-7 w-7 text-emerald-600" />
-                                </div>
-                                <div>
-                                    <h3 className="text-xl font-bold text-slate-800">Kavach Mobile App</h3>
-                                    <p className="text-slate-500">For Staff Devices</p>
-                                </div>
-                            </div>
-                            <ul className="space-y-3 mb-6">
-                                {[
-                                    'C++ native gallery scanner (zero battery drain)',
-                                    'Auto-detect Aadhaar, PAN, Medical Reports',
-                                    'Instant vault & wipe from gallery',
-                                    'WhatsApp consent collection',
-                                    'Works offline - syncs when online',
-                                ].map((feature) => (
-                                    <li key={feature} className="flex items-start gap-2 text-slate-600">
-                                        <CheckCircle className="h-5 w-5 mt-0.5 text-emerald-500 shrink-0" />
-                                        {feature}
-                                    </li>
-                                ))}
-                            </ul>
-                            <div className="flex gap-3">
-                                <button className="flex-1 rounded-lg bg-slate-100 py-3 text-center font-medium text-slate-700 hover:bg-slate-200 transition">
-                                    📱 iOS App
-                                </button>
-                                <button className="flex-1 rounded-lg bg-slate-100 py-3 text-center font-medium text-slate-700 hover:bg-slate-200 transition">
-                                    🤖 Android App
-                                </button>
-                            </div>
-                        </div>
-
-                        {/* Web Dashboard */}
-                        <div className="rounded-2xl border border-slate-200 bg-white/80 backdrop-blur p-8 shadow-sm hover:shadow-lg transition">
-                            <div className="flex items-center gap-4 mb-6">
-                                <div className="w-14 h-14 rounded-xl bg-cyan-100 flex items-center justify-center">
-                                    <Monitor className="h-7 w-7 text-cyan-600" />
-                                </div>
-                                <div>
-                                    <h3 className="text-xl font-bold text-slate-800">Kavach Dashboard</h3>
-                                    <p className="text-slate-500">For Owners, CAs, Enterprise</p>
-                                </div>
-                            </div>
-                            <ul className="space-y-3 mb-6">
-                                {[
-                                    'Fleet view of all staff compliance',
-                                    'Real-time privacy health monitoring',
-                                    'One-click government audit reports',
-                                    'Team & department management',
-                                    'CA partner portal for multi-client view',
-                                ].map((feature) => (
-                                    <li key={feature} className="flex items-start gap-2 text-slate-600">
-                                        <CheckCircle className="h-5 w-5 mt-0.5 text-cyan-500 shrink-0" />
-                                        {feature}
-                                    </li>
-                                ))}
-                            </ul>
-                            <Link
-                                href="/register"
-                                className="flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#1C2938] to-[#2D4356] py-3 font-medium text-white hover:opacity-90 transition shadow-lg"
-                            >
-                                Access Dashboard <ArrowRight className="h-4 w-4" />
-                            </Link>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            {/* Pricing Section */}
-            <section id="pricing" className="mx-auto max-w-7xl px-6 py-24 lg:px-8">
-                <div className="text-center mb-16">
-                    <h2 className="text-3xl font-bold text-slate-800 sm:text-4xl">Simple, Transparent Pricing</h2>
-                    <p className="mt-4 text-lg text-slate-500">Choose the plan that fits your business</p>
-                </div>
-
-                <div className="grid gap-6 lg:grid-cols-3">
-                    {/* Solo Owner */}
-                    <div className="rounded-2xl border border-slate-200 bg-white/80 backdrop-blur p-6 shadow-sm hover:shadow-md transition">
-                        <div className="flex items-center gap-3 mb-4">
-                            <div className="rounded-lg bg-emerald-100 p-2">
-                                <User className="h-6 w-6 text-emerald-600" />
-                            </div>
-                            <div>
-                                <h3 className="font-bold text-lg text-slate-800">Solo Owner</h3>
-                                <p className="text-sm text-slate-500">Shops, Clinics, Freelancers</p>
-                            </div>
-                        </div>
-
-                        <div className="mb-6">
-                            <div className="flex items-baseline gap-2">
-                                <span className="text-4xl font-bold text-slate-800">₹499</span>
-                                <span className="text-slate-500">/month</span>
-                            </div>
-                            <p className="text-sm text-slate-500">Up to 3 staff devices</p>
-                        </div>
-
-                        <ul className="space-y-2 mb-6">
-                            {['Gallery scanner', '100 doc vault', 'Daily wipe', 'Email support', 'Standard badge'].map((f) => (
-                                <li key={f} className="flex items-center gap-2 text-sm text-slate-600">
-                                    <CheckCircle className="h-4 w-4 text-emerald-500" /> {f}
-                                </li>
-                            ))}
-                        </ul>
-
-                        <div className="border-t border-slate-200 pt-4 mb-4">
-                            <p className="text-sm text-amber-600 font-medium">Premium ₹999/mo</p>
-                            <p className="text-xs text-slate-500">10 staff, Hourly wipe, WhatsApp support, Gold badge</p>
-                        </div>
-
-                        <Link
-                            href="/register?role=solo"
-                            className="block w-full rounded-lg bg-emerald-100 py-2.5 text-center font-medium text-emerald-700 hover:bg-emerald-200 transition"
-                        >
-                            Start Free Trial
-                        </Link>
-                    </div>
-
-                    {/* CA Partner */}
-                    <div className="rounded-2xl border-2 border-cyan-500 bg-gradient-to-b from-cyan-50 to-white p-6 relative shadow-lg">
-                        <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-gradient-to-r from-cyan-600 to-teal-600 px-4 py-1 text-xs font-medium text-white shadow-md">
-                            Most Popular
-                        </div>
-                        <div className="flex items-center gap-3 mb-4">
-                            <div className="rounded-lg bg-cyan-100 p-2">
-                                <Briefcase className="h-6 w-6 text-cyan-600" />
-                            </div>
-                            <div>
-                                <h3 className="font-bold text-lg text-slate-800">CA Partner</h3>
-                                <p className="text-sm text-slate-500">Manage Multiple Clients</p>
-                            </div>
-                        </div>
-
-                        <div className="mb-6">
-                            <div className="flex items-baseline gap-2">
-                                <span className="text-4xl font-bold text-slate-800">₹499</span>
-                                <span className="text-slate-500">/client/month</span>
-                            </div>
-                            <p className="text-sm text-slate-500">Unlimited clients</p>
-                        </div>
-
-                        <ul className="space-y-2 mb-6">
-                            {['Fleet dashboard', 'Compliance scores', 'Consent logs', 'Audit reports', 'Partner badge'].map((f) => (
-                                <li key={f} className="flex items-center gap-2 text-sm text-slate-600">
-                                    <CheckCircle className="h-4 w-4 text-cyan-500" /> {f}
-                                </li>
-                            ))}
-                        </ul>
-
-                        <div className="border-t border-cyan-200 pt-4 mb-4">
-                            <p className="text-sm text-amber-600 font-medium">Premium ₹999/client</p>
-                            <p className="text-xs text-slate-500">Real-time alerts, Doc access, CA Verified Gold Badge</p>
-                        </div>
-
-                        <Link
-                            href="/register?role=ca"
-                            className="block w-full rounded-lg bg-gradient-to-r from-cyan-600 to-teal-600 py-2.5 text-center font-medium text-white hover:opacity-90 transition shadow-md"
-                        >
-                            Become a Partner
-                        </Link>
-                    </div>
-
-                    {/* Enterprise */}
-                    <div className="rounded-2xl border border-slate-200 bg-white/80 backdrop-blur p-6 shadow-sm hover:shadow-md transition">
-                        <div className="flex items-center gap-3 mb-4">
-                            <div className="rounded-lg bg-amber-100 p-2">
-                                <Building2 className="h-6 w-6 text-amber-600" />
-                            </div>
-                            <div>
-                                <h3 className="font-bold text-lg text-slate-800">Enterprise</h3>
-                                <p className="text-sm text-slate-500">Industry-Specific Plans</p>
-                            </div>
-                        </div>
-
-                        <div className="space-y-3 mb-6">
-                            <div className="flex justify-between items-center p-2 rounded-lg bg-slate-50 border border-slate-100">
-                                <div className="flex items-center gap-2">
-                                    <span>🏥</span>
-                                    <span className="text-sm text-slate-600">Hospitals/Diagnostics</span>
-                                </div>
-                                <span className="text-sm font-bold text-amber-600">₹14,999/mo</span>
-                            </div>
-                            <div className="flex justify-between items-center p-2 rounded-lg bg-slate-50 border border-slate-100">
-                                <div className="flex items-center gap-2">
-                                    <span>🏦</span>
-                                    <span className="text-sm text-slate-600">NBFCs/Finance</span>
-                                </div>
-                                <span className="text-sm font-bold text-amber-600">₹19,999/mo</span>
-                            </div>
-                            <div className="flex justify-between items-center p-2 rounded-lg bg-slate-50 border border-slate-100">
-                                <div className="flex items-center gap-2">
-                                    <span>🎓</span>
-                                    <span className="text-sm text-slate-600">Schools/Coaching</span>
-                                </div>
-                                <span className="text-sm font-bold text-amber-600">₹9,999/mo</span>
-                            </div>
-                            <div className="flex justify-between items-center p-2 rounded-lg bg-slate-50 border border-slate-100">
-                                <div className="flex items-center gap-2">
-                                    <span>🏠</span>
-                                    <span className="text-sm text-slate-600">Real Estate</span>
-                                </div>
-                                <span className="text-sm font-bold text-amber-600">₹12,999/mo</span>
-                            </div>
-                            <div className="flex justify-between items-center p-2 rounded-lg bg-slate-50 border border-slate-100">
-                                <div className="flex items-center gap-2">
-                                    <span>💎</span>
-                                    <span className="text-sm text-slate-600">Jewelry</span>
-                                </div>
-                                <span className="text-sm font-bold text-amber-600">₹11,999/mo</span>
-                            </div>
-                        </div>
-
-                        <ul className="space-y-2 mb-6">
-                            {['Department isolation', 'QR staff onboarding', 'Custom wipe policies', 'Dedicated account manager'].map((f) => (
-                                <li key={f} className="flex items-center gap-2 text-sm text-slate-600">
-                                    <CheckCircle className="h-4 w-4 text-amber-500" /> {f}
-                                </li>
-                            ))}
-                        </ul>
-
-                        <Link
-                            href="/register/enterprise"
-                            className="block w-full rounded-lg bg-amber-100 py-2.5 text-center font-medium text-amber-700 hover:bg-amber-200 transition"
-                        >
-                            Get Started
-                        </Link>
-                    </div>
-                </div>
-            </section>
-
-            {/* FAQ Section */}
-            <section id="faq" className="bg-white/40 px-6 py-24 lg:px-8">
-                <div className="mx-auto max-w-4xl">
-                    <div className="text-center mb-16">
-                        <h2 className="text-3xl font-bold text-slate-800 sm:text-4xl">Frequently Asked Questions</h2>
-                        <p className="mt-4 text-lg text-slate-500">Everything you need to know about Kavach</p>
-                    </div>
-
-                    <div className="space-y-4">
-                        <FAQItem
-                            question="Why should I pay for Kavach when WhatsApp is free?"
-                            answer="WhatsApp is a communication tool; Kavach is a Legal Shield. In 2026, the DPDP Act makes you responsible for any customer data (Aadhaar, reports) on your staff's phones. Kavach automates compliance, saving you from fines of up to ₹250 Crore."
-                            category="Business Owner"
-                        />
-                        <FAQItem
-                            question="Will I lose access to my customer's documents?"
-                            answer="No. Kavach moves the documents from a staff member's risky 'Phone Gallery' to your Secure Business Vault. You have more control and better organization than ever before."
-                            category="Business Owner"
-                        />
-                        <FAQItem
-                            question="Can I manage all my clients from one place?"
-                            answer="Yes. The CA Web Command Center gives you a 'Fleet View.' You can monitor the privacy health of 100+ clients (Hospitals, Jewellers, etc.) without having to visit their offices."
-                            category="CA Partner"
-                        />
-                        <FAQItem
-                            question="Is Kavach spying on my personal photos and WhatsApp chats?"
-                            answer="Absolutely not. Kavach uses 'Secure Enclave' technology that creates a digital wall on your phone. The AI is specifically trained to only detect Work Documents (Aadhaar, Medical Reports). It ignores your selfies, family photos, and private messages."
-                            category="Employee"
-                        />
-                        <FAQItem
-                            question="Will this app drain my battery or slow down my phone?"
-                            answer="No. Kavach uses Native C++ code—the most efficient tech available in 2026. It runs silently in the background and uses less battery than a standard weather app."
-                            category="Employee"
-                        />
-                        <FAQItem
-                            question="Where is the data stored?"
-                            answer="Kavach is a 'Sovereign First' platform. All data is stored on Indian Cloud Nodes and never leaves Indian borders, complying with 2026 Data Residency rules."
-                            category="Government"
-                        />
-                    </div>
-                </div>
-            </section>
-
-            {/* Industries - All 13 */}
-            <section className="py-16 px-6 border-y border-slate-300/50">
-                <div className="mx-auto max-w-6xl">
-                    <p className="text-center text-xs font-medium text-slate-500 uppercase tracking-widest mb-8">
-                        Built for 13+ Industries
-                    </p>
-                    <div className="flex flex-wrap justify-center items-center gap-3">
-                        {industries.map((industry) => (
-                            <span key={industry.name} className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/70 border border-slate-200 text-sm text-slate-600 hover:shadow-md transition">
-                                <span>{industry.icon}</span>
-                                {industry.name}
-                            </span>
-                        ))}
-                    </div>
-                </div>
-            </section>
-
-            {/* Partners Count Section */}
-            <section className="py-12 px-6">
-                <div className="mx-auto max-w-4xl">
-                    <div className="grid grid-cols-3 gap-4">
-                        <div className="p-6 rounded-2xl bg-white/70 border border-slate-200 text-center shadow-sm hover:shadow-md transition">
-                            <div className="w-12 h-12 mx-auto mb-4 rounded-xl bg-emerald-100 flex items-center justify-center">
-                                <User className="h-6 w-6 text-emerald-600" />
-                            </div>
-                            <div className="text-3xl font-bold text-slate-800 mb-1">7.5L+</div>
-                            <div className="text-sm text-slate-500">Self Businesses</div>
-                        </div>
-                        <div className="p-6 rounded-2xl bg-white/70 border border-slate-200 text-center shadow-sm hover:shadow-md transition">
-                            <div className="w-12 h-12 mx-auto mb-4 rounded-xl bg-cyan-100 flex items-center justify-center">
-                                <Briefcase className="h-6 w-6 text-cyan-600" />
-                            </div>
-                            <div className="text-3xl font-bold text-slate-800 mb-1">1,200+</div>
-                            <div className="text-sm text-slate-500">CA Partners</div>
-                        </div>
-                        <div className="p-6 rounded-2xl bg-white/70 border border-slate-200 text-center shadow-sm hover:shadow-md transition">
-                            <div className="w-12 h-12 mx-auto mb-4 rounded-xl bg-amber-100 flex items-center justify-center">
-                                <Building2 className="h-6 w-6 text-amber-600" />
-                            </div>
-                            <div className="text-3xl font-bold text-slate-800 mb-1">850+</div>
-                            <div className="text-sm text-slate-500">Enterprise</div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            {/* CTA Section */}
-            <section className="mx-auto max-w-7xl px-6 py-16 lg:px-8">
-                <div className="rounded-2xl bg-gradient-to-r from-[#1C2938] to-[#2D4356] p-12 text-center shadow-2xl">
-                    <h2 className="text-3xl font-bold text-white sm:text-4xl">
-                        Ready to Protect Your Business?
-                    </h2>
-                    <p className="mt-4 text-lg text-cyan-100/80">
-                        Start your free trial today. No credit card required.
-                    </p>
-                    <Link
-                        href="/register"
-                        className="mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-8 py-4 text-lg font-semibold text-[#1C2938] transition hover:bg-slate-100 shadow-lg"
-                    >
-                        Get Started Free <ArrowRight className="h-5 w-5" />
-                    </Link>
-                </div>
-            </section>
-
-            {/* Footer */}
-            <footer className="border-t border-slate-200 bg-white/60 backdrop-blur px-6 py-12">
-                <div className="mx-auto max-w-7xl">
-                    <div className="grid gap-8 md:grid-cols-4">
-                        <div>
-                            <div className="flex items-center gap-3 mb-4">
-                                <div className="relative">
-                                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-md">
-                                        <Shield className="h-5 w-5 text-white" strokeWidth={2.5} />
-                                    </div>
-                                </div>
-                                <span className="text-lg font-bold text-slate-800">Privacy Kavach</span>
-                            </div>
-                            <p className="text-sm text-slate-500">
-                                India's first DPDP 2026 compliant privacy platform for MSMEs.
-                            </p>
-                        </div>
-                        <div>
-                            <h4 className="font-semibold text-slate-800 mb-4">Legal & Compliance</h4>
-                            <ul className="space-y-2 text-sm text-slate-500">
-                                <li><Link href="/privacy" className="hover:text-slate-800">Privacy Policy</Link></li>
-                                <li><Link href="/terms" className="hover:text-slate-800">Terms of Service</Link></li>
-                                <li><Link href="/grievance" className="hover:text-slate-800">Grievance Redressal</Link></li>
-                                <li><Link href="/rights" className="hover:text-slate-800">Data Principal Rights</Link></li>
-                            </ul>
-                        </div>
-                        <div>
-                            <h4 className="font-semibold text-slate-800 mb-4">Resources</h4>
-                            <ul className="space-y-2 text-sm text-slate-500">
-                                <li><Link href="/trust" className="hover:text-slate-800">Trust Center</Link></li>
-                                <li><Link href="/sla" className="hover:text-slate-800">SLA</Link></li>
-                                <li><a href="#faq" className="hover:text-slate-800">FAQ</a></li>
-                                <li><a href="#pricing" className="hover:text-slate-800">Pricing</a></li>
-                            </ul>
-                        </div>
-                        <div>
-                            <h4 className="font-semibold text-slate-800 mb-4">Company</h4>
-                            <ul className="space-y-2 text-sm text-slate-500">
-                                <li><Link href="/about" className="hover:text-slate-800">About Kavach</Link></li>
-                                <li><Link href="/impressum" className="hover:text-slate-800">Impressum</Link></li>
-                                <li><Link href="/contact" className="hover:text-slate-800">Contact Us</Link></li>
-                            </ul>
-                        </div>
-                    </div>
-                    <div className="mt-12 pt-8 border-t border-slate-200 text-center text-sm text-slate-500">
-                        <p>© 2026 Kavach Privacy Technologies Pvt. Ltd. All Rights Reserved. | Kavach™ is a registered trademark. | Patent Pending</p>
-                        <p className="mt-2">Made with ❤️ for 7.5 Crore Indian MSMEs</p>
-                    </div>
-                </div>
-            </footer>
-        </main>
-    )
-}
-
-function FeatureCard({
-    icon,
-    title,
-    description,
-}: {
-    icon: React.ReactNode
-    title: string
-    description: string
-}) {
-    return (
-        <div className="rounded-xl border border-slate-200 bg-white/80 p-5 shadow-sm hover:shadow-md transition">
-            <div className="mb-3 inline-flex rounded-lg bg-cyan-100 p-3 text-cyan-600">
-                {icon}
-            </div>
-            <h3 className="mb-2 font-semibold text-slate-800">{title}</h3>
-            <p className="text-sm text-slate-500">{description}</p>
+          <div className="flex items-center gap-3">
+            <ThemeSwitcher />
+            <Link
+              href="/login"
+              className="px-3 py-1.5 text-[13px] rounded-md transition-colors"
+              style={{ color: colors.textSecondary }}
+            >
+              Sign in
+            </Link>
+            <Link
+              href="/register"
+              className="px-3 py-1.5 text-[13px] font-medium rounded-md transition-all"
+              style={{
+                backgroundColor: colors.accent,
+                color: colors.bg
+              }}
+            >
+              Start your project
+            </Link>
+          </div>
         </div>
-    )
-}
+      </nav>
 
-function FAQItem({
-    question,
-    answer,
-    category,
-}: {
-    question: string
-    answer: string
-    category: string
-}) {
-    return (
-        <details className="group rounded-xl border border-slate-200 bg-white/80 shadow-sm">
-            <summary className="flex cursor-pointer items-center justify-between p-5">
-                <div className="flex items-center gap-3">
-                    <span className="rounded-full bg-cyan-100 px-2 py-1 text-xs text-cyan-700 font-medium">
-                        {category}
-                    </span>
-                    <span className="font-medium text-slate-800">{question}</span>
+      {/* Hero Section - Two Column */}
+      <section className="relative pt-16 pb-12 px-4">
+        <div className="mx-auto max-w-[1200px]">
+          <div className="grid lg:grid-cols-2 gap-8 items-center">
+            {/* Left - Text Content */}
+            <div>
+              {/* Announcement Pill */}
+              <Link
+                href="#"
+                className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[12px] mb-6 transition-colors"
+                style={{
+                  backgroundColor: colors.surfaceAlt,
+                  border: `1px solid ${colors.border}`,
+                  color: colors.textSecondary
+                }}
+              >
+                <span
+                  className="px-1.5 py-0.5 rounded text-[10px] font-medium"
+                  style={{ backgroundColor: colors.accent, color: colors.bg }}
+                >
+                  NEW
+                </span>
+                DPDP 2026 Compliance Ready
+                <ChevronRight className="w-3 h-3" />
+              </Link>
+
+              {/* Main Headline */}
+              <h1
+                className="text-4xl sm:text-5xl font-semibold tracking-tight mb-4"
+                style={{ color: colors.textPrimary }}
+              >
+                Privacy compliance
+                <br />
+                <span style={{ color: colors.accent }}>before the ₹250Cr fine</span>
+              </h1>
+
+              {/* Fine Warning */}
+              <div
+                className="flex items-center gap-2 mb-4 px-3 py-2 rounded-md w-fit"
+                style={{
+                  backgroundColor: isDark ? 'rgba(239, 68, 68, 0.1)' : 'rgba(239, 68, 68, 0.05)',
+                  border: '1px solid rgba(239, 68, 68, 0.3)'
+                }}
+              >
+                <AlertTriangle className="w-4 h-4 text-red-500" />
+                <span className="text-[12px] text-red-500 font-medium">
+                  DPDP Act 2023: Up to ₹250 crore penalty for non-compliance
+                </span>
+              </div>
+
+              <p
+                className="text-[15px] leading-relaxed mb-8 max-w-[500px]"
+                style={{ color: colors.textSecondary }}
+              >
+                India's first end-to-end privacy platform. On-device PII detection,
+                encrypted vaults, automated consent, and audit-ready compliance—all before your next government inspection.
+              </p>
+
+              {/* CTA Buttons */}
+              <div className="flex items-center gap-3 mb-8">
+                <Link
+                  href="/register"
+                  className="flex items-center gap-2 px-5 py-2.5 rounded-md text-[14px] font-medium transition-all hover:opacity-90"
+                  style={{ backgroundColor: colors.accent, color: colors.bg }}
+                >
+                  Start your project
+                </Link>
+                <Link
+                  href="/docs"
+                  className="flex items-center gap-2 px-5 py-2.5 rounded-md text-[14px] transition-colors"
+                  style={{
+                    border: `1px solid ${colors.border}`,
+                    color: colors.textSecondary
+                  }}
+                >
+                  <Play className="w-4 h-4" />
+                  Watch demo
+                </Link>
+              </div>
+
+              {/* Trust Badges */}
+              <div className="flex items-center gap-4">
+                <div className="flex items-center gap-2">
+                  <Shield className="w-4 h-4" style={{ color: colors.accent }} />
+                  <span className="text-[12px]" style={{ color: colors.textMuted }}>DPDP Compliant</span>
                 </div>
-                <ChevronDown className="h-5 w-5 text-slate-400 transition group-open:rotate-180" />
-            </summary>
-            <div className="border-t border-slate-200 px-5 py-4 text-slate-600">
-                {answer}
+                <div className="flex items-center gap-2">
+                  <Lock className="w-4 h-4" style={{ color: colors.accent }} />
+                  <span className="text-[12px]" style={{ color: colors.textMuted }}>Bank-Grade Security</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Server className="w-4 h-4" style={{ color: colors.accent }} />
+                  <span className="text-[12px]" style={{ color: colors.textMuted }}>Indian Cloud</span>
+                </div>
+              </div>
             </div>
-        </details>
-    )
-}
 
-const industries = [
-    { icon: '🧪', name: 'Diagnostic Labs' },
-    { icon: '🏥', name: 'Hospitals' },
-    { icon: '📋', name: 'CA Firms' },
-    { icon: '✈️', name: 'Visa Agents' },
-    { icon: '🏠', name: 'Real Estate' },
-    { icon: '💎', name: 'Jewelry' },
-    { icon: '🏦', name: 'NBFCs' },
-    { icon: '📚', name: 'Coaching Centers' },
-    { icon: '🎓', name: 'Schools' },
-    { icon: '💒', name: 'Marriage Bureaus' },
-    { icon: '🛒', name: 'E-commerce' },
-    { icon: '🚗', name: 'Automotive' },
-    { icon: '💰', name: 'Finance' },
-]
+            {/* Right - Mobile App Preview */}
+            <div className="relative flex justify-center lg:justify-end">
+              {/* Phone Frame - Compact */}
+              <div
+                className="relative w-[260px] h-[480px] rounded-[36px] p-2"
+                style={{
+                  backgroundColor: isDark ? '#1a1a1a' : '#2a2a2a',
+                  boxShadow: '0 25px 60px -15px rgba(0,0,0,0.4)'
+                }}
+              >
+                {/* Screen */}
+                <div
+                  className="w-full h-full rounded-[28px] overflow-hidden"
+                  style={{ backgroundColor: colors.bg }}
+                >
+                  {/* Status Bar */}
+                  <div
+                    className="flex items-center justify-between px-5 py-2"
+                    style={{ backgroundColor: colors.surface }}
+                  >
+                    <span className="text-[10px] font-medium" style={{ color: colors.textMuted }}>9:41</span>
+                    <div className="flex items-center gap-1">
+                      <div className="w-4 h-2 rounded-sm" style={{ backgroundColor: colors.accent }} />
+                    </div>
+                  </div>
+
+                  {/* App Content */}
+                  <div className="px-4 py-3">
+                    {/* App Header */}
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="flex items-center gap-2">
+                        <div
+                          className="w-7 h-7 rounded-lg flex items-center justify-center"
+                          style={{ backgroundColor: colors.accent }}
+                        >
+                          <Shield className="w-3.5 h-3.5 text-white" />
+                        </div>
+                        <span className="text-[13px] font-semibold" style={{ color: colors.textPrimary }}>Kavach</span>
+                      </div>
+                      <span className="text-[9px] px-2 py-0.5 rounded-full" style={{ backgroundColor: `${colors.accent}20`, color: colors.accent }}>Protected</span>
+                    </div>
+
+                    {/* Compliance Score - Main Focus */}
+                    <div
+                      className="rounded-xl p-4 mb-3 text-center"
+                      style={{ backgroundColor: colors.surface, border: `1px solid ${colors.border}` }}
+                    >
+                      {/* Encrypted Badge inside */}
+                      <div className="flex justify-center mb-2">
+                        <span
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px]"
+                          style={{ backgroundColor: `${colors.success}15`, color: colors.success }}
+                        >
+                          <Lock className="w-2.5 h-2.5" />
+                          Encrypted
+                        </span>
+                      </div>
+                      <div className="relative w-20 h-20 mx-auto mb-2">
+                        <svg className="w-20 h-20 -rotate-90">
+                          <circle cx="40" cy="40" r="34" fill="none" stroke={colors.surfaceAlt} strokeWidth="6" />
+                          <circle cx="40" cy="40" r="34" fill="none" stroke={colors.accent} strokeWidth="6" strokeDasharray="214" strokeDashoffset="21" strokeLinecap="round" />
+                        </svg>
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <span className="text-xl font-bold" style={{ color: colors.textPrimary }}>94%</span>
+                        </div>
+                      </div>
+                      <p className="text-[11px] font-medium" style={{ color: colors.textPrimary }}>Compliance Score</p>
+                      <p className="text-[9px]" style={{ color: colors.textMuted }}>DPDP 2026 Ready</p>
+                    </div>
+
+                    {/* Quick Stats Row */}
+                    <div className="grid grid-cols-2 gap-2 mb-3">
+                      <div
+                        className="rounded-lg p-3"
+                        style={{ backgroundColor: colors.surface, border: `1px solid ${colors.border}` }}
+                      >
+                        <div className="flex items-center gap-2 mb-1">
+                          <FileCheck className="w-3.5 h-3.5" style={{ color: colors.accent }} />
+                          <span className="text-[10px]" style={{ color: colors.textMuted }}>Consents</span>
+                        </div>
+                        <span className="text-[15px] font-bold" style={{ color: colors.textPrimary }}>1,247</span>
+                      </div>
+                      <div
+                        className="rounded-lg p-3"
+                        style={{ backgroundColor: colors.surface, border: `1px solid ${colors.border}` }}
+                      >
+                        <div className="flex items-center gap-2 mb-1">
+                          <Database className="w-3.5 h-3.5" style={{ color: '#8b5cf6' }} />
+                          <span className="text-[10px]" style={{ color: colors.textMuted }}>Audit Logs</span>
+                        </div>
+                        <span className="text-[15px] font-bold" style={{ color: colors.textPrimary }}>3,892</span>
+                      </div>
+                    </div>
+
+                    {/* Recent Activity */}
+                    <div
+                      className="rounded-lg p-3"
+                      style={{ backgroundColor: colors.surface, border: `1px solid ${colors.border}` }}
+                    >
+                      <p className="text-[10px] mb-2" style={{ color: colors.textMuted }}>Recent Activity</p>
+                      <div className="space-y-2">
+                        {[
+                          { text: 'Consent collected', time: '2m' },
+                          { text: 'Document vaulted', time: '5m' },
+                        ].map((item, i) => (
+                          <div key={i} className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: colors.accent }} />
+                              <span className="text-[10px]" style={{ color: colors.textSecondary }}>{item.text}</span>
+                            </div>
+                            <span className="text-[9px]" style={{ color: colors.textMuted }}>{item.time}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Notch */}
+                <div
+                  className="absolute top-2 left-1/2 -translate-x-1/2 w-20 h-5 rounded-full"
+                  style={{ backgroundColor: isDark ? '#1a1a1a' : '#2a2a2a' }}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Trusted By Industries - Moved Above Dashboard */}
+      <section className="py-8 px-4">
+        <div className="mx-auto max-w-[1200px]">
+          <div className="flex flex-wrap justify-center items-center gap-2">
+            <span className="text-[11px] mr-4" style={{ color: colors.textMuted }}>TRUSTED BY</span>
+            {['Hospitals', 'CA Firms', 'NBFCs', 'Schools', 'Real Estate', 'Diagnostics', 'Jewellers', 'Coaching', 'Visa Agents'].map((ind) => (
+              <span
+                key={ind}
+                className="px-2.5 py-1 rounded text-[11px]"
+                style={{ backgroundColor: colors.surfaceAlt, color: colors.textSecondary }}
+              >
+                {ind}
+              </span>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Dashboard Preview - Supabase Style */}
+      <section className="px-4 pb-20">
+        <div className="mx-auto max-w-[1200px]">
+          <div
+            className="relative rounded-lg overflow-hidden"
+            style={{
+              border: `1px solid ${colors.border}`,
+              boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)'
+            }}
+          >
+            {/* Browser Chrome */}
+            <div
+              className="flex items-center gap-2 px-4 py-3 border-b"
+              style={{ backgroundColor: colors.surface, borderColor: colors.border }}
+            >
+              <div className="flex gap-1.5">
+                <div className="w-3 h-3 rounded-full" style={{ backgroundColor: '#ff5f57' }} />
+                <div className="w-3 h-3 rounded-full" style={{ backgroundColor: '#febc2e' }} />
+                <div className="w-3 h-3 rounded-full" style={{ backgroundColor: '#28c840' }} />
+              </div>
+              <div
+                className="flex-1 mx-8 px-3 py-1 rounded text-[11px] text-center"
+                style={{ backgroundColor: colors.surfaceAlt, color: colors.textMuted }}
+              >
+                kavach.app/dashboard
+              </div>
+            </div>
+
+            {/* Dashboard Content */}
+            <div
+              className="p-6 min-h-[400px]"
+              style={{ backgroundColor: colors.bg }}
+            >
+              {/* Top Stats */}
+              <div className="grid grid-cols-4 gap-4 mb-6">
+                {[
+                  { label: 'Total Scanned', value: '12,847', change: '+12%', icon: Cpu },
+                  { label: 'Vaulted', value: '3,421', change: '+8%', icon: Lock },
+                  { label: 'Consents', value: '8,932', change: '+15%', icon: FileCheck },
+                  { label: 'Compliance', value: '94%', change: '+2%', icon: Shield },
+                ].map((stat, i) => (
+                  <div
+                    key={i}
+                    className="p-4 rounded-lg"
+                    style={{
+                      backgroundColor: colors.surface,
+                      border: `1px solid ${colors.border}`
+                    }}
+                  >
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-[11px]" style={{ color: colors.textMuted }}>
+                        {stat.label}
+                      </span>
+                      <stat.icon className="w-4 h-4" style={{ color: colors.accent }} />
+                    </div>
+                    <div className="flex items-baseline gap-2">
+                      <span
+                        className="text-xl font-semibold"
+                        style={{ color: colors.textPrimary }}
+                      >
+                        {stat.value}
+                      </span>
+                      <span
+                        className="text-[11px]"
+                        style={{ color: colors.success }}
+                      >
+                        {stat.change}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Activity Table Placeholder */}
+              <div
+                className="rounded-lg p-4"
+                style={{
+                  backgroundColor: colors.surface,
+                  border: `1px solid ${colors.border}`
+                }}
+              >
+                <div className="flex items-center justify-between mb-4">
+                  <span className="text-[13px] font-medium" style={{ color: colors.textPrimary }}>
+                    Recent Activity
+                  </span>
+                  <span className="text-[11px]" style={{ color: colors.accent }}>View all</span>
+                </div>
+                <div className="space-y-3">
+                  {[
+                    { action: 'PII detected & vaulted', file: 'aadhaar_scan.jpg', time: '2 min ago' },
+                    { action: 'Consent collected', file: 'Rahul Sharma', time: '5 min ago' },
+                    { action: 'Auto-wipe completed', file: '12 files', time: '1 hour ago' },
+                  ].map((item, i) => (
+                    <div
+                      key={i}
+                      className="flex items-center justify-between py-2 border-b last:border-0"
+                      style={{ borderColor: colors.border }}
+                    >
+                      <div className="flex items-center gap-3">
+                        <div
+                          className="w-8 h-8 rounded-md flex items-center justify-center"
+                          style={{ backgroundColor: `${colors.accent}20` }}
+                        >
+                          <CheckCircle className="w-4 h-4" style={{ color: colors.accent }} />
+                        </div>
+                        <div>
+                          <p className="text-[12px]" style={{ color: colors.textPrimary }}>{item.action}</p>
+                          <p className="text-[11px]" style={{ color: colors.textMuted }}>{item.file}</p>
+                        </div>
+                      </div>
+                      <span className="text-[11px]" style={{ color: colors.textMuted }}>{item.time}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Features - Product Modules Grid */}
+      <section id="product" className="py-20 px-4">
+        <div className="mx-auto max-w-[1200px]">
+          <div className="text-center mb-12">
+            <p className="text-[12px] font-medium mb-2" style={{ color: colors.accent }}>
+              PRODUCT
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-semibold mb-3" style={{ color: colors.textPrimary }}>
+              Everything you need for DPDP compliance
+            </h2>
+            <p className="text-[14px]" style={{ color: colors.textSecondary }}>
+              Use one or all. Best of breed products. Integrated as a platform.
+            </p>
+          </div>
+
+          {/* Main Feature Cards - Supabase Style */}
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {[
+              {
+                icon: Cpu,
+                title: 'On-Device AI Scanner',
+                desc: 'C++ native scanner runs locally on device. Detects Aadhaar, PAN, medical reports with zero data leaving the device.',
+                color: colors.accent,
+                link: '/docs/scanner'
+              },
+              {
+                icon: Lock,
+                title: 'Encrypted Vault',
+                desc: 'ChaCha20-Poly1305 encryption at rest and transit. Bank-level security for sensitive documents.',
+                color: '#60a5fa',
+                link: '/docs/vault'
+              },
+              {
+                icon: FileCheck,
+                title: 'Consent Management',
+                desc: 'WhatsApp-based consent collection in 22 Indian languages. DPDP compliant artifacts.',
+                color: '#f59e0b',
+                link: '/docs/consent'
+              },
+              {
+                icon: Bell,
+                title: 'Push Auth',
+                desc: 'Passwordless authentication with push notifications. Secure and frictionless login.',
+                color: '#ec4899',
+                link: '/docs/auth'
+              },
+              {
+                icon: Database,
+                title: 'Audit Ledger',
+                desc: 'Tamper-proof immutable logs for regulatory compliance. Cannot be deleted or modified.',
+                color: '#8b5cf6',
+                link: '/docs/audit'
+              },
+              {
+                icon: Server,
+                title: 'Indian Sovereign Cloud',
+                desc: 'Data residency in India. Never crosses borders. Full DPDP and RBI compliance.',
+                color: '#06b6d4',
+                link: '/docs/cloud'
+              },
+            ].map((feature, i) => (
+              <Link
+                key={i}
+                href={feature.link}
+                className="group p-6 rounded-lg transition-all"
+                style={{
+                  backgroundColor: colors.surface,
+                  border: `1px solid ${colors.border}`
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.borderColor = colors.borderHover
+                  e.currentTarget.style.transform = 'translateY(-2px)'
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.borderColor = colors.border
+                  e.currentTarget.style.transform = 'translateY(0)'
+                }}
+              >
+                <div
+                  className="w-10 h-10 rounded-lg flex items-center justify-center mb-4"
+                  style={{ backgroundColor: `${feature.color}20` }}
+                >
+                  <feature.icon className="w-5 h-5" style={{ color: feature.color }} />
+                </div>
+                <h3 className="text-[14px] font-medium mb-2" style={{ color: colors.textPrimary }}>
+                  {feature.title}
+                </h3>
+                <p className="text-[13px] leading-relaxed mb-3" style={{ color: colors.textSecondary }}>
+                  {feature.desc}
+                </p>
+                <span
+                  className="inline-flex items-center gap-1 text-[12px] opacity-0 group-hover:opacity-100 transition-opacity"
+                  style={{ color: feature.color }}
+                >
+                  Learn more <ArrowRight className="w-3 h-3" />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+
+      {/* Products - Mobile + Dashboard */}
+      <section className="py-20 px-4" style={{ backgroundColor: colors.surfaceAlt }}>
+        <div className="mx-auto max-w-[1200px]">
+          <div className="text-center mb-12">
+            <p className="text-[12px] font-medium mb-2" style={{ color: colors.accent }}>
+              SOLUTIONS
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-semibold mb-3" style={{ color: colors.textPrimary }}>
+              Two products, one platform
+            </h2>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-6">
+            {/* Mobile App */}
+            <div
+              className="p-6 rounded-lg"
+              style={{
+                backgroundColor: colors.surface,
+                border: `1px solid ${colors.border}`
+              }}
+            >
+              <div className="flex items-center gap-3 mb-5">
+                <div
+                  className="w-12 h-12 rounded-lg flex items-center justify-center"
+                  style={{ backgroundColor: `${colors.accent}20` }}
+                >
+                  <Smartphone className="w-6 h-6" style={{ color: colors.accent }} />
+                </div>
+                <div>
+                  <h3 className="text-[15px] font-medium" style={{ color: colors.textPrimary }}>
+                    Kavach Mobile
+                  </h3>
+                  <p className="text-[12px]" style={{ color: colors.textMuted }}>
+                    For staff devices
+                  </p>
+                </div>
+              </div>
+              <ul className="space-y-3 mb-6">
+                {[
+                  'C++ native gallery scanner',
+                  'Auto-detect Aadhaar, PAN, Medical Reports',
+                  'Instant vault & wipe from gallery',
+                  'Offline-first, syncs when online',
+                ].map((f, i) => (
+                  <li
+                    key={i}
+                    className="flex items-center gap-2 text-[13px]"
+                    style={{ color: colors.textSecondary }}
+                  >
+                    <CheckCircle className="w-4 h-4" style={{ color: colors.accent }} />
+                    {f}
+                  </li>
+                ))}
+              </ul>
+              <div className="flex gap-2">
+                <button
+                  className="flex-1 py-2.5 rounded-md text-[12px] font-medium transition-colors"
+                  style={{
+                    border: `1px solid ${colors.border}`,
+                    color: colors.textSecondary,
+                    backgroundColor: 'transparent'
+                  }}
+                >
+                  Download iOS
+                </button>
+                <button
+                  className="flex-1 py-2.5 rounded-md text-[12px] font-medium transition-colors"
+                  style={{
+                    border: `1px solid ${colors.border}`,
+                    color: colors.textSecondary,
+                    backgroundColor: 'transparent'
+                  }}
+                >
+                  Download Android
+                </button>
+              </div>
+            </div>
+
+            {/* Dashboard */}
+            <div
+              className="p-6 rounded-lg"
+              style={{
+                backgroundColor: colors.surface,
+                border: `1px solid ${colors.border}`
+              }}
+            >
+              <div className="flex items-center gap-3 mb-5">
+                <div
+                  className="w-12 h-12 rounded-lg flex items-center justify-center"
+                  style={{ backgroundColor: '#06b6d420' }}
+                >
+                  <Monitor className="w-6 h-6" style={{ color: '#06b6d4' }} />
+                </div>
+                <div>
+                  <h3 className="text-[15px] font-medium" style={{ color: colors.textPrimary }}>
+                    Kavach Dashboard
+                  </h3>
+                  <p className="text-[12px]" style={{ color: colors.textMuted }}>
+                    For owners, CAs, enterprise
+                  </p>
+                </div>
+              </div>
+              <ul className="space-y-3 mb-6">
+                {[
+                  'Fleet view of all staff compliance',
+                  'Real-time privacy health monitoring',
+                  'One-click government audit reports',
+                  'Multi-tenant CA partner portal',
+                ].map((f, i) => (
+                  <li
+                    key={i}
+                    className="flex items-center gap-2 text-[13px]"
+                    style={{ color: colors.textSecondary }}
+                  >
+                    <CheckCircle className="w-4 h-4" style={{ color: '#06b6d4' }} />
+                    {f}
+                  </li>
+                ))}
+              </ul>
+              <Link
+                href="/register"
+                className="block w-full py-2.5 rounded-md text-[12px] font-medium text-center transition-all"
+                style={{
+                  backgroundColor: colors.accent,
+                  color: colors.bg
+                }}
+              >
+                Access Dashboard
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+
+
+
+      {/* Code Example - Developer & Integration Focus */}
+      <section id="developers" className="py-20 px-4">
+        <div className="mx-auto max-w-[1200px]">
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            <div>
+              <p className="text-[12px] font-medium mb-2" style={{ color: colors.accent }}>
+                DEVELOPERS & INTEGRATIONS
+              </p>
+              <h2 className="text-2xl sm:text-3xl font-semibold mb-4" style={{ color: colors.textPrimary }}>
+                Build privacy into your workflow
+              </h2>
+              <p className="text-[14px] leading-relaxed mb-6" style={{ color: colors.textSecondary }}>
+                SDKs, plugins, and APIs for seamless integration. Connect Kavach with Tally, hospital management systems,
+                school ERPs, and custom applications. Enable compliant data sharing across your entire ecosystem.
+              </p>
+
+              {/* Integration Pills */}
+              <div className="flex flex-wrap gap-2 mb-6">
+                {['Tally Plugin', 'Hospital HMS', 'School ERP', 'REST API', 'Flutter SDK', 'Webhooks'].map((item) => (
+                  <span
+                    key={item}
+                    className="px-3 py-1.5 rounded-md text-[11px]"
+                    style={{ backgroundColor: colors.surfaceAlt, color: colors.textSecondary }}
+                  >
+                    {item}
+                  </span>
+                ))}
+              </div>
+
+              <div className="flex gap-3">
+                <Link
+                  href="/docs"
+                  className="flex items-center gap-2 px-4 py-2 rounded-md text-[13px] font-medium transition-all"
+                  style={{ backgroundColor: colors.accent, color: colors.bg }}
+                >
+                  Read the docs
+                </Link>
+                <Link
+                  href="https://github.com/kavach"
+                  className="flex items-center gap-2 px-4 py-2 rounded-md text-[13px] transition-colors"
+                  style={{ border: `1px solid ${colors.border}`, color: colors.textSecondary }}
+                >
+                  <Github className="w-4 h-4" />
+                  View on GitHub
+                </Link>
+              </div>
+            </div>
+
+            {/* Integration Dashboard Visual */}
+            <div
+              className="rounded-lg overflow-hidden"
+              style={{
+                backgroundColor: isDark ? '#0d0d0d' : colors.surface,
+                border: `1px solid ${colors.border}`
+              }}
+            >
+              {/* Window Header */}
+              <div
+                className="flex items-center justify-between px-4 py-3 border-b"
+                style={{ borderColor: colors.border }}
+              >
+                <div className="flex items-center gap-2">
+                  <div className="w-3 h-3 rounded-full bg-red-500/20 text-red-500 flex items-center justify-center text-[8px]">●</div>
+                  <div className="w-3 h-3 rounded-full bg-yellow-500/20 text-yellow-500 flex items-center justify-center text-[8px]">●</div>
+                  <div className="w-3 h-3 rounded-full bg-green-500/20 text-green-500 flex items-center justify-center text-[8px]">●</div>
+                </div>
+                <span className="text-[10px] opacity-50 font-mono">kavach-integration.js</span>
+              </div>
+
+              {/* Code Snippet */}
+              <div className="p-4 overflow-x-auto">
+                <pre className="text-[11px] font-mono leading-relaxed">
+                  <div style={{ color: colors.textMuted }}>// Initialize Kavach Client</div>
+                  <div style={{ color: colors.textPrimary }}>
+                    <span style={{ color: colors.accent }}>const</span> kavach = <span style={{ color: colors.accent }}>new</span> KavachClient({'{'}
+                  </div>
+                  <div style={{ paddingLeft: '20px', color: colors.textPrimary }}>
+                    apiKey: <span style={{ color: '#a5b4fc' }}>'kavach_live_...'</span>,
+                  </div>
+                  <div style={{ paddingLeft: '20px', color: colors.textPrimary }}>
+                    environment: <span style={{ color: '#a5b4fc' }}>'production'</span>
+                  </div>
+                  <div style={{ color: colors.textPrimary }}>{'}'});</div>
+                  <br />
+                  <div style={{ color: colors.textMuted }}>// Vault sensitive documents</div>
+                  <div style={{ color: colors.textPrimary }}>
+                    <span style={{ color: colors.accent }}>await</span> kavach.vault.store({'{'}
+                  </div>
+                  <div style={{ paddingLeft: '20px', color: colors.textPrimary }}>
+                    file: document,
+                  </div>
+                  <div style={{ paddingLeft: '20px', color: colors.textPrimary }}>
+                    purpose: <span style={{ color: '#a5b4fc' }}>'medical_record'</span>,
+                  </div>
+                  <div style={{ paddingLeft: '20px', color: colors.textPrimary }}>
+                    encryption: <span style={{ color: '#a5b4fc' }}>'chacha20-poly1305'</span>
+                  </div>
+                  <div style={{ color: colors.textPrimary }}>{'}'});</div>
+                </pre>
+              </div>
+
+              {/* Tally Integration Preview (Visual) */}
+              <div
+                className="border-t p-4"
+                style={{ borderColor: colors.border, backgroundColor: colors.surfaceAlt }}
+              >
+                <div className="flex items-center gap-3 mb-2">
+                  <div className="w-8 h-8 rounded bg-green-600 flex items-center justify-center text-white font-bold text-xs">
+                    T
+                  </div>
+                  <div>
+                    <p className="text-[12px] font-medium" style={{ color: colors.textPrimary }}>Tally Prime Integration</p>
+                    <p className="text-[10px]" style={{ color: colors.textMuted }}>Auto-sync invoices to Kavach Vault</p>
+                  </div>
+                  <div className="ml-auto">
+                    <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-green-500/10 text-green-500 text-[10px] font-medium">
+                      <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
+                      Active
+                    </div>
+                  </div>
+                </div>
+                <div className="flex gap-2 text-[10px] font-mono">
+                  <div className="px-2 py-1 rounded bg-black/5 dark:bg-white/5" style={{ color: colors.textMuted }}>
+                    Last Sync: 2m ago
+                  </div>
+                  <div className="px-2 py-1 rounded bg-black/5 dark:bg-white/5" style={{ color: colors.textMuted }}>
+                    Files: 142
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Social Proof - Testimonials */}
+      <section className="py-20 px-4">
+        <div className="mx-auto max-w-[1200px]">
+          <div className="text-center mb-12">
+            <h2 className="text-2xl font-semibold mb-3" style={{ color: colors.textPrimary }}>
+              Trusted by compliance teams
+            </h2>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-4">
+            {[
+              {
+                quote: "Kavach made DPDP compliance simple. We were audit-ready in 2 weeks.",
+                author: "Dr. Vinay Gupta",
+                role: "CTO, Gupta Healthcare",
+              },
+              {
+                quote: "The on-device scanning is incredible. Zero data leaves our network.",
+                author: "Priya Sharma",
+                role: "CISO, Patel Steel",
+              },
+              {
+                quote: "Managing 50+ clients became effortless with the CA partner portal.",
+                author: "CA Rajesh Kumar",
+                role: "Partner, Kumar & Associates",
+              },
+            ].map((testimonial, i) => (
+              <div
+                key={i}
+                className="p-5 rounded-lg"
+                style={{
+                  backgroundColor: colors.surface,
+                  border: `1px solid ${colors.border}`
+                }}
+              >
+                <p
+                  className="text-[13px] leading-relaxed mb-4"
+                  style={{ color: colors.textSecondary }}
+                >
+                  "{testimonial.quote}"
+                </p>
+                <div>
+                  <p className="text-[13px] font-medium" style={{ color: colors.textPrimary }}>
+                    {testimonial.author}
+                  </p>
+                  <p className="text-[11px]" style={{ color: colors.textMuted }}>
+                    {testimonial.role}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Final CTA */}
+      <section className="py-20 px-4">
+        <div className="mx-auto max-w-[600px] text-center">
+          <h2 className="text-2xl sm:text-3xl font-semibold mb-3" style={{ color: colors.textPrimary }}>
+            Start building today
+          </h2>
+          <p className="text-[14px] mb-6" style={{ color: colors.textSecondary }}>
+            Create a free account. No credit card required.
+          </p>
+          <div className="flex justify-center gap-3">
+            <Link
+              href="/register"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-md text-[14px] font-medium transition-all hover:opacity-90"
+              style={{ backgroundColor: colors.accent, color: colors.bg }}
+            >
+              Start your project
+            </Link>
+            <Link
+              href="/contact"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-md text-[14px] transition-colors"
+              style={{ border: `1px solid ${colors.border}`, color: colors.textSecondary }}
+            >
+              Request a demo
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer
+        className="border-t px-4 py-12"
+        style={{ borderColor: colors.border, backgroundColor: colors.bg }}
+      >
+        <div className="mx-auto max-w-[1200px]">
+          <div className="grid grid-cols-1 md:grid-cols-8 gap-8 mb-12">
+            {/* Logo Column */}
+            <div className="md:col-span-3">
+              <div className="flex items-center gap-2 mb-4">
+                <div
+                  className="w-7 h-7 rounded-md flex items-center justify-center"
+                  style={{ backgroundColor: colors.accent }}
+                >
+                  <Shield className="h-4 w-4 text-white" />
+                </div>
+                <span className="font-semibold text-[14px]" style={{ color: colors.textPrimary }}>
+                  Kavach
+                </span>
+              </div>
+              <p className="text-[13px] leading-relaxed mb-4" style={{ color: colors.textMuted }}>
+                India's first DPDP 2026 compliant privacy platform for businesses.
+              </p>
+              <div className="flex gap-3">
+                {[Twitter, Github, Linkedin].map((Icon, i) => (
+                  <a
+                    key={i}
+                    href="#"
+                    className="w-8 h-8 rounded-md flex items-center justify-center transition-colors"
+                    style={{
+                      backgroundColor: colors.surfaceAlt,
+                      color: colors.textMuted
+                    }}
+                  >
+                    <Icon className="w-4 h-4" />
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            {/* Link Columns */}
+            {[
+              {
+                title: 'Legal',
+                links: ['Privacy Policy', 'Terms of Service', 'Grievance Redressal', 'Data Principal Rights']
+              },
+              {
+                title: 'Resources',
+                links: ['Trust Center', 'SLA', 'FAQ', 'Pricing']
+              },
+              {
+                title: 'Developers',
+                links: ['Documentation', 'API Reference', 'Guides', 'Examples', 'Changelog']
+              },
+              {
+                title: 'Product',
+                links: ['Database', 'Auth', 'Storage', 'Edge Functions', 'Realtime']
+              },
+              {
+                title: 'Company',
+                links: ['About Kavach', 'Impressum', 'Contact Us', 'Partners', 'Careers', 'Blog']
+              },
+            ].map((section, i) => (
+              <div key={i}>
+                <h4
+                  className="text-[12px] font-medium uppercase tracking-wider mb-4"
+                  style={{ color: colors.textPrimary }}
+                >
+                  {section.title}
+                </h4>
+                <ul className="space-y-2">
+                  {section.links.map((link, j) => (
+                    <li key={j}>
+                      <Link
+                        href={`/${link.toLowerCase().replace(/ /g, '-')}`}
+                        className="text-[13px] transition-colors hover:underline"
+                        style={{ color: colors.textMuted }}
+                      >
+                        {link}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+
+          {/* Bottom Bar */}
+          <div
+            className="pt-8 border-t flex flex-col md:flex-row items-center justify-between gap-4"
+            style={{ borderColor: colors.border }}
+          >
+            <p className="text-[12px]" style={{ color: colors.textMuted }}>
+              © 2026 Kavach Privacy Technologies Pvt. Ltd.
+            </p>
+            <div className="flex items-center gap-2">
+              <p className="text-[12px] flex items-center gap-1.5" style={{ color: colors.textMuted }}>
+                Made with <Heart className="w-3 h-3 text-red-500 fill-red-500" /> in Hassan, KA, India.
+              </p>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </main>
+  )
+}

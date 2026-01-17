@@ -83,26 +83,26 @@ function RegisterContent() {
     }, [])
 
     const roles = [
-        { 
-            id: 'solo', 
-            icon: User, 
-            title: 'Solo Business Owner', 
+        {
+            id: 'solo',
+            icon: User,
+            title: 'Solo Business Owner',
             desc: 'Clinic, shop, freelancer, etc.',
-            color: colors.accent 
+            color: colors.accent
         },
-        { 
-            id: 'ca', 
-            icon: Briefcase, 
-            title: 'CA / Compliance Partner', 
+        {
+            id: 'ca',
+            icon: Briefcase,
+            title: 'CA / Compliance Partner',
             desc: 'Manage multiple client businesses',
-            color: colors.success 
+            color: colors.success
         },
-        { 
-            id: 'enterprise', 
-            icon: Building2, 
-            title: 'Enterprise', 
+        {
+            id: 'enterprise',
+            icon: Building2,
+            title: 'Enterprise',
             desc: '50+ staff, multi-department',
-            color: colors.warning 
+            color: colors.warning
         },
     ]
 
@@ -196,7 +196,7 @@ function RegisterContent() {
                                     border: `2px solid ${role === r.id ? r.color : colors.border}`,
                                 }}
                             >
-                                <div 
+                                <div
                                     className="p-3 rounded-lg"
                                     style={{ backgroundColor: `${r.color}20` }}
                                 >
@@ -232,8 +232,8 @@ function RegisterContent() {
         if (step === 'plan') {
             return (
                 <div className="space-y-6">
-                    <button 
-                        onClick={() => setStep('role')} 
+                    <button
+                        onClick={() => setStep('role')}
                         className="flex items-center gap-2 text-sm transition-colors"
                         style={{ color: colors.textSecondary }}
                     >
@@ -241,9 +241,9 @@ function RegisterContent() {
                     </button>
 
                     <div className="text-center">
-                        <span 
+                        <span
                             className="inline-flex items-center gap-2 rounded-full px-4 py-1 text-sm mb-3"
-                            style={{ 
+                            style={{
                                 backgroundColor: `${colors.accent}20`,
                                 color: colors.accent
                             }}
@@ -269,7 +269,7 @@ function RegisterContent() {
                             }}
                         >
                             <div className="flex items-center gap-3 mb-3">
-                                <div 
+                                <div
                                     className="rounded-lg p-2"
                                     style={{ backgroundColor: `${colors.textMuted}20` }}
                                 >
@@ -301,14 +301,14 @@ function RegisterContent() {
                                 border: `2px solid ${selectedPlan === 'premium' ? colors.warning : colors.border}`,
                             }}
                         >
-                            <div 
+                            <div
                                 className="absolute -top-2 right-3 rounded-full px-2 py-0.5 text-xs font-bold"
                                 style={{ backgroundColor: colors.warning, color: '#000' }}
                             >
                                 RECOMMENDED
                             </div>
                             <div className="flex items-center gap-3 mb-3">
-                                <div 
+                                <div
                                     className="rounded-lg p-2"
                                     style={{ backgroundColor: `${colors.warning}20` }}
                                 >
@@ -347,8 +347,8 @@ function RegisterContent() {
         if (step === 'details') {
             return (
                 <div className="space-y-6">
-                    <button 
-                        onClick={() => setStep('plan')} 
+                    <button
+                        onClick={() => setStep('plan')}
                         className="flex items-center gap-2 text-sm"
                         style={{ color: colors.textSecondary }}
                     >
@@ -362,7 +362,7 @@ function RegisterContent() {
                             ) : (
                                 <Shield className="h-5 w-5" style={{ color: colors.textMuted }} />
                             )}
-                            <span 
+                            <span
                                 className="font-bold"
                                 style={{ color: selectedPlan === 'premium' ? colors.warning : colors.textMuted }}
                             >
@@ -418,13 +418,13 @@ function RegisterContent() {
                                 WhatsApp Number *
                             </label>
                             <div className="flex">
-                                <div 
+                                <div
                                     className="flex items-center gap-2 rounded-l-xl px-4 py-3"
-                                    style={{ 
-                                        backgroundColor: colors.surfaceAlt, 
+                                    style={{
+                                        backgroundColor: colors.surfaceAlt,
                                         border: `1px solid ${colors.border}`,
                                         borderRight: 'none',
-                                        color: colors.textSecondary 
+                                        color: colors.textSecondary
                                     }}
                                 >
                                     <span>🇮🇳</span>
@@ -465,8 +465,8 @@ function RegisterContent() {
         if (step === 'otp') {
             return (
                 <div className="space-y-6">
-                    <button 
-                        onClick={() => setStep('details')} 
+                    <button
+                        onClick={() => setStep('details')}
                         className="flex items-center gap-2 text-sm"
                         style={{ color: colors.textSecondary }}
                     >
@@ -516,7 +516,7 @@ function RegisterContent() {
         if (step === 'complete') {
             return (
                 <div className="text-center space-y-6">
-                    <div 
+                    <div
                         className="mx-auto flex h-20 w-20 items-center justify-center rounded-full"
                         style={{ backgroundColor: `${colors.success}20` }}
                     >
@@ -530,7 +530,7 @@ function RegisterContent() {
                             Your account has been created.
                         </p>
                     </div>
-                    <div 
+                    <div
                         className="rounded-xl p-4"
                         style={{ backgroundColor: colors.surfaceAlt }}
                     >
@@ -555,37 +555,37 @@ function RegisterContent() {
     }
 
     return (
-        <div 
+        <div
             className="min-h-screen flex transition-colors duration-300"
             style={{ backgroundColor: colors.bg }}
         >
             {/* Left Side - Product Info */}
-            <div 
+            <div
                 className="hidden lg:flex lg:w-1/2 xl:w-3/5 flex-col justify-between p-12 relative overflow-hidden"
-                style={{ 
+                style={{
                     background: `linear-gradient(135deg, ${colors.success}15 0%, ${colors.bg} 50%, ${colors.accent}10 100%)`,
                 }}
             >
                 {/* Animated Background Elements */}
                 <div className="absolute inset-0 overflow-hidden pointer-events-none">
                     {/* Floating Icons - smaller subtle elements */}
-                    <div 
+                    <div
                         className="absolute bottom-32 right-20 opacity-10 animate-pulse"
                         style={{ animationDuration: '4s', animationDelay: '1s' }}
                     >
                         <Sparkles className="w-16 h-16" style={{ color: colors.accent }} />
                     </div>
-                    <div 
+                    <div
                         className="absolute top-1/3 right-1/4 opacity-10 animate-pulse"
                         style={{ animationDuration: '5s', animationDelay: '2s' }}
                     >
                         <Lock className="w-14 h-14" style={{ color: colors.success }} />
                     </div>
-                    
+
                     <svg className="absolute inset-0 w-full h-full opacity-5">
                         <defs>
                             <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-                                <path d="M 40 0 L 0 0 0 40" fill="none" stroke={colors.success} strokeWidth="0.5"/>
+                                <path d="M 40 0 L 0 0 0 40" fill="none" stroke={colors.success} strokeWidth="0.5" />
                             </pattern>
                         </defs>
                         <rect width="100%" height="100%" fill="url(#grid)" />
@@ -597,8 +597,8 @@ function RegisterContent() {
                     <Link href="/" className="inline-flex mb-8">
                         <KavachLogo size="lg" animate={true} />
                     </Link>
-                    
-                    <h1 
+
+                    <h1
                         className="text-2xl xl:text-3xl font-bold mb-3 leading-tight"
                         style={{ color: colors.textPrimary }}
                     >
@@ -606,8 +606,8 @@ function RegisterContent() {
                         <span style={{ color: colors.success }}>Privacy Journey</span><br />
                         in 5 Minutes
                     </h1>
-                    
-                    <p 
+
+                    <p
                         className="text-base mb-6 max-w-md"
                         style={{ color: colors.textSecondary }}
                     >
@@ -617,10 +617,10 @@ function RegisterContent() {
                     {/* Security Features */}
                     <div className="grid grid-cols-2 gap-4 mb-8">
                         {securityFeatures.map((feature, index) => (
-                            <div 
+                            <div
                                 key={index}
                                 className="flex items-center gap-3 p-3 rounded-lg transition-all duration-500"
-                                style={{ 
+                                style={{
                                     backgroundColor: `${colors.surface}80`,
                                     border: `1px solid ${colors.border}`,
                                     animation: `fadeInUp 0.5s ease-out ${feature.delay}s both`
@@ -637,15 +637,15 @@ function RegisterContent() {
 
                 {/* Why Kavach Carousel */}
                 <div className="relative z-10">
-                    <div 
+                    <div
                         className="p-6 rounded-xl transition-all duration-500"
-                        style={{ 
+                        style={{
                             backgroundColor: `${colors.surface}90`,
                             border: `1px solid ${colors.border}`,
                         }}
                     >
                         <div className="flex items-start gap-4">
-                            <div 
+                            <div
                                 className="p-2 rounded-lg flex-shrink-0"
                                 style={{ backgroundColor: `${colors.success}20` }}
                             >
@@ -674,7 +674,7 @@ function RegisterContent() {
                                     key={index}
                                     onClick={() => setActiveFeature(index)}
                                     className="w-2 h-2 rounded-full transition-all duration-300"
-                                    style={{ 
+                                    style={{
                                         backgroundColor: index === activeFeature ? colors.success : colors.border,
                                         transform: index === activeFeature ? 'scale(1.3)' : 'scale(1)'
                                     }}
@@ -705,7 +705,7 @@ function RegisterContent() {
             <div className="w-full lg:w-1/2 xl:w-2/5 flex flex-col justify-center items-center p-8 relative overflow-hidden">
                 {/* Animated Shield Background */}
                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-0">
-                    <div 
+                    <div
                         className="opacity-[0.02]"
                         style={{ animationDuration: '4s' }}
                     >
@@ -715,10 +715,10 @@ function RegisterContent() {
                 <div className="w-full max-w-md space-y-8">
                     {/* Back to Home & Theme Switcher */}
                     <div className="flex justify-between items-center">
-                        <Link 
+                        <Link
                             href="/"
                             className="flex items-center gap-2 px-3 py-2 rounded-lg transition-all duration-200"
-                            style={{ 
+                            style={{
                                 color: colors.textSecondary,
                                 border: `1px solid ${colors.border}`,
                             }}
@@ -761,9 +761,9 @@ function RegisterContent() {
                                     className="h-1.5 rounded-full transition-all duration-300"
                                     style={{
                                         width: step === s ? '2rem' : '0.75rem',
-                                        backgroundColor: 
-                                            ['role', 'plan', 'details', 'otp'].indexOf(step) >= i 
-                                                ? colors.accent 
+                                        backgroundColor:
+                                            ['role', 'plan', 'details', 'otp'].indexOf(step) >= i
+                                                ? colors.accent
                                                 : colors.border,
                                     }}
                                 />
@@ -772,11 +772,11 @@ function RegisterContent() {
                     )}
 
                     {/* Register Card */}
-                    <div 
+                    <div
                         className="rounded-2xl p-8 transition-colors duration-300"
-                        style={{ 
-                            backgroundColor: colors.surface, 
-                            border: `1px solid ${step === 'complete' ? colors.success : colors.border}` 
+                        style={{
+                            backgroundColor: colors.surface,
+                            border: `1px solid ${step === 'complete' ? colors.success : colors.border}`
                         }}
                     >
                         {renderStepContent()}
@@ -786,8 +786,8 @@ function RegisterContent() {
                     {step !== 'complete' && (
                         <p className="text-center" style={{ color: colors.textSecondary }}>
                             Already have an account?{' '}
-                            <Link 
-                                href="/login" 
+                            <Link
+                                href="/login"
                                 className="hover:underline transition-colors"
                                 style={{ color: colors.accent }}
                             >
@@ -797,7 +797,7 @@ function RegisterContent() {
                     )}
 
                     {/* Footer */}
-                    <p 
+                    <p
                         className="text-center text-xs"
                         style={{ color: colors.textMuted }}
                     >
