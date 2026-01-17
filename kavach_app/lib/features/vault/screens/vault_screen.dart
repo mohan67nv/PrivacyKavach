@@ -14,6 +14,7 @@ class VaultScreen extends ConsumerStatefulWidget {
 class _VaultScreenState extends ConsumerState<VaultScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
+  // ignore: unused_field - will be used for filtering in future
   String _searchQuery = '';
   String _filterType = 'all';
 
@@ -50,9 +51,9 @@ class _VaultScreenState extends ConsumerState<VaultScreen>
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+                children: const [
                   Text('Vault', style: AppTheme.headlineLarge),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 8),
                   Text(
                     '128 documents encrypted & secured',
                     style: AppTheme.bodyMedium,
@@ -68,7 +69,7 @@ class _VaultScreenState extends ConsumerState<VaultScreen>
                 onChanged: (value) => setState(() => _searchQuery = value),
                 decoration: InputDecoration(
                   hintText: 'Search documents...',
-                  prefixIcon: Icon(Icons.search, color: AppTheme.textTertiary),
+                  prefixIcon: const Icon(Icons.search, color: AppTheme.textTertiary),
                   filled: true,
                   fillColor: AppTheme.surfaceLight,
                   border: OutlineInputBorder(
@@ -305,7 +306,7 @@ class _VaultDocumentCard extends StatelessWidget {
               const SizedBox(width: 8),
               
               // Lock icon
-              Icon(Icons.lock, color: AppTheme.primary, size: 20),
+              const Icon(Icons.lock, color: AppTheme.primary, size: 20),
             ],
           ),
         ),
