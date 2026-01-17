@@ -5,28 +5,59 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import {
     Shield,
-    Phone,
     ArrowRight,
     CheckCircle,
     Building2,
     Briefcase,
     User,
     ArrowLeft,
-    Star,
     Crown,
-    Zap
+    Zap,
+    Sun,
+    Moon,
+    Monitor,
+    Ghost,
+    Lock,
+    Eye,
+    Database,
+    FileCheck,
+    Users,
+    ShieldCheck,
+    AlertTriangle,
+    Sparkles,
+    Clock,
+    Globe,
+    Headphones
 } from 'lucide-react'
 import KavachLogo from '@/components/KavachLogo'
+import { useTheme, Theme } from '@/lib/theme-context'
 
 type Plan = 'basic' | 'premium'
-type Step = 'plan' | 'details' | 'otp' | 'complete'
+type Step = 'role' | 'plan' | 'details' | 'otp' | 'complete'
+
+// Security features for left panel
+const securityFeatures = [
+    { icon: ShieldCheck, text: 'DPDP 2026 Compliant', delay: 0 },
+    { icon: Lock, text: 'End-to-End Encrypted', delay: 0.2 },
+    { icon: Eye, text: 'Privacy by Design', delay: 0.4 },
+    { icon: Database, text: 'Tamper-Proof Audit Trail', delay: 0.6 },
+]
+
+// Why Kavach features
+const whyKavach = [
+    { icon: Clock, title: '5 Minutes Setup', desc: 'Get DPDP compliant in minutes, not months' },
+    { icon: Globe, title: 'Works Everywhere', desc: 'Web, Android, iOS - all synced seamlessly' },
+    { icon: Headphones, title: '24/7 Support', desc: 'WhatsApp support for Premium users' },
+]
 
 function RegisterContent() {
     const router = useRouter()
     const searchParams = useSearchParams()
-    const role = searchParams.get('role') || 'solo'
+    const initialRole = searchParams.get('role') || ''
+    const { colors, theme, setTheme } = useTheme()
 
-    const [step, setStep] = useState<Step>('plan')
+    const [step, setStep] = useState<Step>(initialRole ? 'plan' : 'role')
+    const [role, setRole] = useState(initialRole || 'solo')
     const [selectedPlan, setSelectedPlan] = useState<Plan>('basic')
     const [phone, setPhone] = useState('')
     const [businessName, setBusinessName] = useState('')
@@ -34,6 +65,46 @@ function RegisterContent() {
     const [otp, setOtp] = useState('')
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState('')
+    const [activeFeature, setActiveFeature] = useState(0)
+
+    const themeOptions: { value: Theme; icon: React.ReactNode; label: string }[] = [
+        { value: 'dark', icon: <Moon className="w-4 h-4" />, label: 'Dark' },
+        { value: 'light', icon: <Sun className="w-4 h-4" />, label: 'Light' },
+        { value: 'ghost', icon: <Ghost className="w-4 h-4" />, label: 'Ghost' },
+        { value: 'system', icon: <Monitor className="w-4 h-4" />, label: 'System' },
+    ]
+
+    // Cycle through features
+    useEffect(() => {
+        const interval = setInterval(() => {
+            setActiveFeature((prev) => (prev + 1) % whyKavach.length)
+        }, 4000)
+        return () => clearInterval(interval)
+    }, [])
+
+    const roles = [
+        { 
+            id: 'solo', 
+            icon: User, 
+            title: 'Solo Business Owner', 
+            desc: 'Clinic, shop, freelancer, etc.',
+            color: colors.accent 
+        },
+        { 
+            id: 'ca', 
+            icon: Briefcase, 
+            title: 'CA / Compliance Partner', 
+            desc: 'Manage multiple client businesses',
+            color: colors.success 
+        },
+        { 
+            id: 'enterprise', 
+            icon: Building2, 
+            title: 'Enterprise', 
+            desc: '50+ staff, multi-department',
+            color: colors.warning 
+        },
+    ]
 
     const getRoleTitle = () => {
         if (role === 'ca') return 'CA Partner'
@@ -65,6 +136,10 @@ function RegisterContent() {
             ? ['Everything in Basic', 'Unlimited staff', 'Custom wipe policies', 'Real-time alerts', 'Gold badge', 'Dedicated manager']
             : ['Everything in Basic', 'Unlimited vault', 'Hourly wipe', 'Up to 10 staff', 'Gold badge', 'WhatsApp support']
 
+    const handleRoleContinue = () => {
+        setStep('plan')
+    }
+
     const handlePlanContinue = () => {
         setStep('details')
     }
@@ -95,259 +170,666 @@ function RegisterContent() {
         setStep('complete')
     }
 
-    return (
-        <div className="min-h-screen bg-gradient-to-b from-surface-dark to-[#001a33] flex items-center justify-center p-4">
-            <div className="w-full max-w-xl space-y-6">
-                {/* Logo */}
-                <div className="text-center">
-                    <Link href="/" className="inline-flex">
-                        <KavachLogo size="md" animate={true} />
-                    </Link>
-                </div>
-
-                {/* Role Badge */}
-                <div className="text-center">
-                    <span className="inline-flex items-center gap-2 rounded-full bg-primary-500/20 px-4 py-1 text-sm text-primary-400">
-                        {role === 'solo' && <User className="h-4 w-4" />}
-                        {role === 'ca' && <Briefcase className="h-4 w-4" />}
-                        {role === 'enterprise' && <Building2 className="h-4 w-4" />}
-                        {getRoleTitle()}
-                    </span>
-                </div>
-
-                {/* Step 1: Plan Selection */}
-                {step === 'plan' && (
-                    <div className="rounded-2xl border border-border bg-surface-light p-6 space-y-6">
-                        <div className="text-center">
-                            <h2 className="text-xl font-bold">Choose Your Plan</h2>
-                            <p className="text-gray-400">Select Basic or Premium</p>
-                        </div>
-
-                        <div className="grid gap-4 md:grid-cols-2">
-                            {/* Basic Plan */}
-                            <button
-                                onClick={() => setSelectedPlan('basic')}
-                                className={`rounded-xl border p-5 text-left transition ${selectedPlan === 'basic'
-                                    ? 'border-primary-500 bg-primary-500/5'
-                                    : 'border-border hover:border-primary-500/50'
-                                    }`}
-                            >
-                                <div className="flex items-center gap-3 mb-3">
-                                    <div className="rounded-lg bg-gray-500/20 p-2">
-                                        <Shield className="h-5 w-5 text-gray-400" />
-                                    </div>
-                                    <div>
-                                        <h3 className="font-bold">Basic</h3>
-                                        <p className="text-lg font-bold text-primary-400">{getBasicPrice()}</p>
-                                    </div>
-                                </div>
-                                <ul className="space-y-2">
-                                    {basicFeatures.slice(0, 4).map((f) => (
-                                        <li key={f} className="flex items-center gap-2 text-sm text-gray-300">
-                                            <CheckCircle className="h-3 w-3 text-gray-400" /> {f}
-                                        </li>
-                                    ))}
-                                </ul>
-                            </button>
-
-                            {/* Premium Plan */}
-                            <button
-                                onClick={() => setSelectedPlan('premium')}
-                                className={`rounded-xl border p-5 text-left transition relative ${selectedPlan === 'premium'
-                                    ? 'border-amber-500 bg-amber-500/5'
-                                    : 'border-border hover:border-amber-500/50'
-                                    }`}
-                            >
-                                <div className="absolute -top-2 right-3 rounded-full bg-amber-500 px-2 py-0.5 text-xs font-bold text-black">
-                                    RECOMMENDED
-                                </div>
-                                <div className="flex items-center gap-3 mb-3">
-                                    <div className="rounded-lg bg-amber-500/20 p-2">
-                                        <Crown className="h-5 w-5 text-amber-400" />
-                                    </div>
-                                    <div>
-                                        <h3 className="font-bold">Premium</h3>
-                                        <p className="text-lg font-bold text-amber-400">{getPremiumPrice()}</p>
-                                    </div>
-                                </div>
-                                <ul className="space-y-2">
-                                    {premiumFeatures.slice(0, 4).map((f) => (
-                                        <li key={f} className="flex items-center gap-2 text-sm text-gray-300">
-                                            <Zap className="h-3 w-3 text-amber-400" /> {f}
-                                        </li>
-                                    ))}
-                                </ul>
-                            </button>
-                        </div>
-
-                        <button
-                            onClick={handlePlanContinue}
-                            className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary-500 py-3 font-semibold text-white transition hover:bg-primary-600"
-                        >
-                            Continue with {selectedPlan === 'premium' ? 'Premium' : 'Basic'} <ArrowRight className="h-4 w-4" />
-                        </button>
-
-                        <p className="text-center text-sm text-gray-500">
-                            <Link href="/#pricing" className="text-primary-400 hover:underline">← Back to pricing</Link>
+    // Render the step content
+    const renderStepContent = () => {
+        // Step 1: Role Selection
+        if (step === 'role') {
+            return (
+                <div className="space-y-6">
+                    <div className="text-center">
+                        <h2 className="text-xl font-bold" style={{ color: colors.textPrimary }}>
+                            How will you use Kavach?
+                        </h2>
+                        <p style={{ color: colors.textSecondary }}>
+                            Select your business type
                         </p>
                     </div>
-                )}
 
-                {/* Step 2: Business Details */}
-                {step === 'details' && (
-                    <div className="rounded-2xl border border-border bg-surface-light p-6 space-y-6">
-                        <button onClick={() => setStep('plan')} className="flex items-center gap-2 text-gray-400 hover:text-white">
-                            <ArrowLeft className="h-4 w-4" /> Change Plan
+                    <div className="space-y-3">
+                        {roles.map((r) => (
+                            <button
+                                key={r.id}
+                                onClick={() => setRole(r.id)}
+                                className="w-full p-4 rounded-xl text-left transition-all duration-200 flex items-center gap-4"
+                                style={{
+                                    backgroundColor: role === r.id ? `${r.color}15` : colors.surfaceAlt,
+                                    border: `2px solid ${role === r.id ? r.color : colors.border}`,
+                                }}
+                            >
+                                <div 
+                                    className="p-3 rounded-lg"
+                                    style={{ backgroundColor: `${r.color}20` }}
+                                >
+                                    <r.icon className="w-6 h-6" style={{ color: r.color }} />
+                                </div>
+                                <div className="flex-1">
+                                    <p className="font-semibold" style={{ color: colors.textPrimary }}>
+                                        {r.title}
+                                    </p>
+                                    <p className="text-sm" style={{ color: colors.textSecondary }}>
+                                        {r.desc}
+                                    </p>
+                                </div>
+                                {role === r.id && (
+                                    <CheckCircle className="w-5 h-5" style={{ color: r.color }} />
+                                )}
+                            </button>
+                        ))}
+                    </div>
+
+                    <button
+                        onClick={handleRoleContinue}
+                        className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold text-white transition-all"
+                        style={{ backgroundColor: colors.accent }}
+                    >
+                        Continue <ArrowRight className="h-4 w-4" />
+                    </button>
+                </div>
+            )
+        }
+
+        // Step 2: Plan Selection
+        if (step === 'plan') {
+            return (
+                <div className="space-y-6">
+                    <button 
+                        onClick={() => setStep('role')} 
+                        className="flex items-center gap-2 text-sm transition-colors"
+                        style={{ color: colors.textSecondary }}
+                    >
+                        <ArrowLeft className="h-4 w-4" /> Change Role
+                    </button>
+
+                    <div className="text-center">
+                        <span 
+                            className="inline-flex items-center gap-2 rounded-full px-4 py-1 text-sm mb-3"
+                            style={{ 
+                                backgroundColor: `${colors.accent}20`,
+                                color: colors.accent
+                            }}
+                        >
+                            {role === 'solo' && <User className="h-4 w-4" />}
+                            {role === 'ca' && <Briefcase className="h-4 w-4" />}
+                            {role === 'enterprise' && <Building2 className="h-4 w-4" />}
+                            {getRoleTitle()}
+                        </span>
+                        <h2 className="text-xl font-bold" style={{ color: colors.textPrimary }}>
+                            Choose Your Plan
+                        </h2>
+                    </div>
+
+                    <div className="grid gap-4">
+                        {/* Basic Plan */}
+                        <button
+                            onClick={() => setSelectedPlan('basic')}
+                            className="rounded-xl p-5 text-left transition-all"
+                            style={{
+                                backgroundColor: selectedPlan === 'basic' ? `${colors.accent}10` : colors.surfaceAlt,
+                                border: `2px solid ${selectedPlan === 'basic' ? colors.accent : colors.border}`,
+                            }}
+                        >
+                            <div className="flex items-center gap-3 mb-3">
+                                <div 
+                                    className="rounded-lg p-2"
+                                    style={{ backgroundColor: `${colors.textMuted}20` }}
+                                >
+                                    <Shield className="h-5 w-5" style={{ color: colors.textMuted }} />
+                                </div>
+                                <div className="flex-1">
+                                    <h3 className="font-bold" style={{ color: colors.textPrimary }}>Basic</h3>
+                                    <p className="text-lg font-bold" style={{ color: colors.accent }}>{getBasicPrice()}</p>
+                                </div>
+                                {selectedPlan === 'basic' && (
+                                    <CheckCircle className="w-5 h-5" style={{ color: colors.accent }} />
+                                )}
+                            </div>
+                            <ul className="space-y-2">
+                                {basicFeatures.slice(0, 4).map((f) => (
+                                    <li key={f} className="flex items-center gap-2 text-sm" style={{ color: colors.textSecondary }}>
+                                        <CheckCircle className="h-3 w-3" style={{ color: colors.textMuted }} /> {f}
+                                    </li>
+                                ))}
+                            </ul>
                         </button>
 
-                        <div className="text-center">
-                            <div className="inline-flex items-center gap-2 mb-2">
-                                {selectedPlan === 'premium' ? (
-                                    <Crown className="h-5 w-5 text-amber-400" />
-                                ) : (
-                                    <Shield className="h-5 w-5 text-gray-400" />
-                                )}
-                                <span className={`font-bold ${selectedPlan === 'premium' ? 'text-amber-400' : 'text-gray-400'}`}>
-                                    {selectedPlan === 'premium' ? 'Premium' : 'Basic'} Plan
-                                </span>
+                        {/* Premium Plan */}
+                        <button
+                            onClick={() => setSelectedPlan('premium')}
+                            className="rounded-xl p-5 text-left transition-all relative"
+                            style={{
+                                backgroundColor: selectedPlan === 'premium' ? `${colors.warning}10` : colors.surfaceAlt,
+                                border: `2px solid ${selectedPlan === 'premium' ? colors.warning : colors.border}`,
+                            }}
+                        >
+                            <div 
+                                className="absolute -top-2 right-3 rounded-full px-2 py-0.5 text-xs font-bold"
+                                style={{ backgroundColor: colors.warning, color: '#000' }}
+                            >
+                                RECOMMENDED
                             </div>
-                            <h2 className="text-xl font-bold">Business Details</h2>
+                            <div className="flex items-center gap-3 mb-3">
+                                <div 
+                                    className="rounded-lg p-2"
+                                    style={{ backgroundColor: `${colors.warning}20` }}
+                                >
+                                    <Crown className="h-5 w-5" style={{ color: colors.warning }} />
+                                </div>
+                                <div className="flex-1">
+                                    <h3 className="font-bold" style={{ color: colors.textPrimary }}>Premium</h3>
+                                    <p className="text-lg font-bold" style={{ color: colors.warning }}>{getPremiumPrice()}</p>
+                                </div>
+                                {selectedPlan === 'premium' && (
+                                    <CheckCircle className="w-5 h-5" style={{ color: colors.warning }} />
+                                )}
+                            </div>
+                            <ul className="space-y-2">
+                                {premiumFeatures.slice(0, 4).map((f) => (
+                                    <li key={f} className="flex items-center gap-2 text-sm" style={{ color: colors.textSecondary }}>
+                                        <Zap className="h-3 w-3" style={{ color: colors.warning }} /> {f}
+                                    </li>
+                                ))}
+                            </ul>
+                        </button>
+                    </div>
+
+                    <button
+                        onClick={handlePlanContinue}
+                        className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold text-white"
+                        style={{ backgroundColor: selectedPlan === 'premium' ? colors.warning : colors.accent }}
+                    >
+                        Continue with {selectedPlan === 'premium' ? 'Premium' : 'Basic'} <ArrowRight className="h-4 w-4" />
+                    </button>
+                </div>
+            )
+        }
+
+        // Step 3: Business Details
+        if (step === 'details') {
+            return (
+                <div className="space-y-6">
+                    <button 
+                        onClick={() => setStep('plan')} 
+                        className="flex items-center gap-2 text-sm"
+                        style={{ color: colors.textSecondary }}
+                    >
+                        <ArrowLeft className="h-4 w-4" /> Change Plan
+                    </button>
+
+                    <div className="text-center">
+                        <div className="inline-flex items-center gap-2 mb-2">
+                            {selectedPlan === 'premium' ? (
+                                <Crown className="h-5 w-5" style={{ color: colors.warning }} />
+                            ) : (
+                                <Shield className="h-5 w-5" style={{ color: colors.textMuted }} />
+                            )}
+                            <span 
+                                className="font-bold"
+                                style={{ color: selectedPlan === 'premium' ? colors.warning : colors.textMuted }}
+                            >
+                                {selectedPlan === 'premium' ? 'Premium' : 'Basic'} Plan
+                            </span>
+                        </div>
+                        <h2 className="text-xl font-bold" style={{ color: colors.textPrimary }}>
+                            Business Details
+                        </h2>
+                    </div>
+
+                    <form onSubmit={handleDetailsContinue} className="space-y-4">
+                        <div>
+                            <label className="mb-2 block text-sm" style={{ color: colors.textSecondary }}>
+                                {role === 'ca' ? 'CA Firm Name *' : 'Business Name *'}
+                            </label>
+                            <input
+                                type="text"
+                                value={businessName}
+                                onChange={(e) => setBusinessName(e.target.value)}
+                                placeholder={role === 'ca' ? 'e.g., Sharma & Associates' : 'e.g., Hassan City Diagnostics'}
+                                className="w-full rounded-xl px-4 py-3 focus:outline-none transition-colors"
+                                style={{
+                                    backgroundColor: colors.surfaceAlt,
+                                    border: `1px solid ${colors.border}`,
+                                    color: colors.textPrimary,
+                                }}
+                                required
+                            />
                         </div>
 
-                        <form onSubmit={handleDetailsContinue} className="space-y-4">
-                            <div>
-                                <label className="mb-2 block text-sm text-gray-400">
-                                    {role === 'ca' ? 'CA Firm Name *' : 'Business Name *'}
-                                </label>
+                        <div>
+                            <label className="mb-2 block text-sm" style={{ color: colors.textSecondary }}>
+                                GSTIN (Optional)
+                            </label>
+                            <input
+                                type="text"
+                                value={gstin}
+                                onChange={(e) => setGstin(e.target.value.toUpperCase())}
+                                placeholder="e.g., 29AABCH1234P1Z5"
+                                className="w-full rounded-xl px-4 py-3 focus:outline-none transition-colors"
+                                style={{
+                                    backgroundColor: colors.surfaceAlt,
+                                    border: `1px solid ${colors.border}`,
+                                    color: colors.textPrimary,
+                                }}
+                                maxLength={15}
+                            />
+                        </div>
+
+                        <div>
+                            <label className="mb-2 block text-sm" style={{ color: colors.textSecondary }}>
+                                WhatsApp Number *
+                            </label>
+                            <div className="flex">
+                                <div 
+                                    className="flex items-center gap-2 rounded-l-xl px-4 py-3"
+                                    style={{ 
+                                        backgroundColor: colors.surfaceAlt, 
+                                        border: `1px solid ${colors.border}`,
+                                        borderRight: 'none',
+                                        color: colors.textSecondary 
+                                    }}
+                                >
+                                    <span>🇮🇳</span>
+                                    <span>+91</span>
+                                </div>
                                 <input
-                                    type="text"
-                                    value={businessName}
-                                    onChange={(e) => setBusinessName(e.target.value)}
-                                    placeholder={role === 'ca' ? 'e.g., Sharma & Associates' : 'e.g., Hassan City Diagnostics'}
-                                    className="w-full rounded-xl border border-border bg-surface-dark px-4 py-3 focus:border-primary-500 focus:outline-none"
+                                    type="tel"
+                                    value={phone}
+                                    onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                                    placeholder="10 digit number"
+                                    className="flex-1 rounded-r-xl px-4 py-3 focus:outline-none transition-colors"
+                                    style={{
+                                        backgroundColor: colors.surfaceAlt,
+                                        border: `1px solid ${colors.border}`,
+                                        color: colors.textPrimary,
+                                    }}
                                     required
                                 />
                             </div>
-
-                            <div>
-                                <label className="mb-2 block text-sm text-gray-400">GSTIN (Optional)</label>
-                                <input
-                                    type="text"
-                                    value={gstin}
-                                    onChange={(e) => setGstin(e.target.value.toUpperCase())}
-                                    placeholder="e.g., 29AABCH1234P1Z5"
-                                    className="w-full rounded-xl border border-border bg-surface-dark px-4 py-3 focus:border-primary-500 focus:outline-none"
-                                    maxLength={15}
-                                />
-                            </div>
-
-                            <div>
-                                <label className="mb-2 block text-sm text-gray-400">WhatsApp Number *</label>
-                                <div className="flex">
-                                    <div className="flex items-center gap-2 rounded-l-xl border border-r-0 border-border bg-surface-dark px-4 text-gray-400">
-                                        <span>🇮🇳</span><span>+91</span>
-                                    </div>
-                                    <input
-                                        type="tel"
-                                        value={phone}
-                                        onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
-                                        placeholder="10 digit number"
-                                        className="flex-1 rounded-r-xl border border-border bg-surface-dark px-4 py-3 focus:border-primary-500 focus:outline-none"
-                                        required
-                                    />
-                                </div>
-                            </div>
-
-                            {error && <p className="text-sm text-red-400">{error}</p>}
-
-                            <button
-                                type="submit"
-                                disabled={loading || !businessName || phone.length !== 10}
-                                className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary-500 py-3 font-semibold text-white transition hover:bg-primary-600 disabled:opacity-50"
-                            >
-                                {loading ? 'Sending OTP...' : <>Send OTP <ArrowRight className="h-4 w-4" /></>}
-                            </button>
-                        </form>
-                    </div>
-                )}
-
-                {/* Step 3: OTP */}
-                {step === 'otp' && (
-                    <div className="rounded-2xl border border-border bg-surface-light p-6 space-y-6">
-                        <button onClick={() => setStep('details')} className="flex items-center gap-2 text-gray-400 hover:text-white">
-                            <ArrowLeft className="h-4 w-4" /> Change Details
-                        </button>
-
-                        <div className="text-center">
-                            <h2 className="text-xl font-bold">Verify Phone</h2>
-                            <p className="text-gray-400">Enter OTP sent to +91 {phone}</p>
                         </div>
 
-                        <form onSubmit={handleVerifyOTP} className="space-y-4">
-                            <input
-                                type="text"
-                                value={otp}
-                                onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                                placeholder="• • • • • •"
-                                className="w-full rounded-xl border border-border bg-surface-dark px-4 py-4 text-center text-2xl tracking-[0.5em] focus:border-primary-500 focus:outline-none"
-                                autoFocus
-                            />
+                        {error && <p className="text-sm" style={{ color: colors.error }}>{error}</p>}
 
-                            {error && <p className="text-sm text-red-400">{error}</p>}
-
-                            <button
-                                type="submit"
-                                disabled={loading || otp.length !== 6}
-                                className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary-500 py-3 font-semibold text-white transition hover:bg-primary-600 disabled:opacity-50"
-                            >
-                                {loading ? 'Creating Account...' : <><CheckCircle className="h-4 w-4" /> Verify & Create Account</>}
-                            </button>
-                        </form>
-                    </div>
-                )}
-
-                {/* Step 4: Complete */}
-                {step === 'complete' && (
-                    <div className="rounded-2xl border border-emerald-500/50 bg-emerald-500/5 p-8 text-center space-y-6">
-                        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-emerald-500/20">
-                            <CheckCircle className="h-10 w-10 text-emerald-400" />
-                        </div>
-                        <div>
-                            <h2 className="text-2xl font-bold">Welcome to Kavach!</h2>
-                            <p className="mt-2 text-gray-400">Your account has been created.</p>
-                        </div>
-                        <div className="rounded-xl bg-surface-light p-4">
-                            <p className="text-sm text-gray-400">Registered as</p>
-                            <p className="font-bold text-lg">{businessName}</p>
-                            <p className={selectedPlan === 'premium' ? 'text-amber-400' : 'text-primary-400'}>
-                                {getRoleTitle()} • {selectedPlan === 'premium' ? 'Premium' : 'Basic'}
-                            </p>
-                        </div>
                         <button
-                            onClick={() => router.push('/dashboard')}
-                            className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary-500 py-3 font-semibold text-white transition hover:bg-primary-600"
+                            type="submit"
+                            disabled={loading || !businessName || phone.length !== 10}
+                            className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold text-white disabled:opacity-50"
+                            style={{ backgroundColor: colors.accent }}
                         >
-                            Go to Dashboard <ArrowRight className="h-4 w-4" />
+                            {loading ? 'Sending OTP...' : <>Send OTP <ArrowRight className="h-4 w-4" /></>}
                         </button>
+                    </form>
+                </div>
+            )
+        }
+
+        // Step 4: OTP Verification
+        if (step === 'otp') {
+            return (
+                <div className="space-y-6">
+                    <button 
+                        onClick={() => setStep('details')} 
+                        className="flex items-center gap-2 text-sm"
+                        style={{ color: colors.textSecondary }}
+                    >
+                        <ArrowLeft className="h-4 w-4" /> Change Details
+                    </button>
+
+                    <div className="text-center">
+                        <h2 className="text-xl font-bold" style={{ color: colors.textPrimary }}>
+                            Verify Phone
+                        </h2>
+                        <p style={{ color: colors.textSecondary }}>
+                            Enter OTP sent to +91 {phone}
+                        </p>
                     </div>
-                )}
 
-                {/* Login Link */}
-                {step !== 'complete' && (
-                    <p className="text-center text-gray-400">
-                        Already have an account? <Link href="/login" className="text-primary-400 hover:underline">Login</Link>
+                    <form onSubmit={handleVerifyOTP} className="space-y-4">
+                        <input
+                            type="text"
+                            value={otp}
+                            onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                            placeholder="• • • • • •"
+                            className="w-full rounded-xl px-4 py-4 text-center text-2xl tracking-[0.5em] focus:outline-none"
+                            style={{
+                                backgroundColor: colors.surfaceAlt,
+                                border: `1px solid ${colors.border}`,
+                                color: colors.textPrimary,
+                            }}
+                            autoFocus
+                        />
+
+                        {error && <p className="text-sm" style={{ color: colors.error }}>{error}</p>}
+
+                        <button
+                            type="submit"
+                            disabled={loading || otp.length !== 6}
+                            className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold text-white disabled:opacity-50"
+                            style={{ backgroundColor: colors.accent }}
+                        >
+                            {loading ? 'Creating Account...' : <><CheckCircle className="h-4 w-4" /> Verify & Create Account</>}
+                        </button>
+                    </form>
+                </div>
+            )
+        }
+
+        // Step 5: Complete
+        if (step === 'complete') {
+            return (
+                <div className="text-center space-y-6">
+                    <div 
+                        className="mx-auto flex h-20 w-20 items-center justify-center rounded-full"
+                        style={{ backgroundColor: `${colors.success}20` }}
+                    >
+                        <CheckCircle className="h-10 w-10" style={{ color: colors.success }} />
+                    </div>
+                    <div>
+                        <h2 className="text-2xl font-bold" style={{ color: colors.textPrimary }}>
+                            Welcome to Kavach!
+                        </h2>
+                        <p className="mt-2" style={{ color: colors.textSecondary }}>
+                            Your account has been created.
+                        </p>
+                    </div>
+                    <div 
+                        className="rounded-xl p-4"
+                        style={{ backgroundColor: colors.surfaceAlt }}
+                    >
+                        <p className="text-sm" style={{ color: colors.textSecondary }}>Registered as</p>
+                        <p className="font-bold text-lg" style={{ color: colors.textPrimary }}>{businessName}</p>
+                        <p style={{ color: selectedPlan === 'premium' ? colors.warning : colors.accent }}>
+                            {getRoleTitle()} • {selectedPlan === 'premium' ? 'Premium' : 'Basic'}
+                        </p>
+                    </div>
+                    <button
+                        onClick={() => router.push('/dashboard')}
+                        className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold text-white"
+                        style={{ backgroundColor: colors.accent }}
+                    >
+                        Go to Dashboard <ArrowRight className="h-4 w-4" />
+                    </button>
+                </div>
+            )
+        }
+
+        return null
+    }
+
+    return (
+        <div 
+            className="min-h-screen flex transition-colors duration-300"
+            style={{ backgroundColor: colors.bg }}
+        >
+            {/* Left Side - Product Info */}
+            <div 
+                className="hidden lg:flex lg:w-1/2 xl:w-3/5 flex-col justify-between p-12 relative overflow-hidden"
+                style={{ 
+                    background: `linear-gradient(135deg, ${colors.success}15 0%, ${colors.bg} 50%, ${colors.accent}10 100%)`,
+                }}
+            >
+                {/* Animated Background Elements */}
+                <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                    {/* Floating Icons - smaller subtle elements */}
+                    <div 
+                        className="absolute bottom-32 right-20 opacity-10 animate-pulse"
+                        style={{ animationDuration: '4s', animationDelay: '1s' }}
+                    >
+                        <Sparkles className="w-16 h-16" style={{ color: colors.accent }} />
+                    </div>
+                    <div 
+                        className="absolute top-1/3 right-1/4 opacity-10 animate-pulse"
+                        style={{ animationDuration: '5s', animationDelay: '2s' }}
+                    >
+                        <Lock className="w-14 h-14" style={{ color: colors.success }} />
+                    </div>
+                    
+                    <svg className="absolute inset-0 w-full h-full opacity-5">
+                        <defs>
+                            <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                                <path d="M 40 0 L 0 0 0 40" fill="none" stroke={colors.success} strokeWidth="0.5"/>
+                            </pattern>
+                        </defs>
+                        <rect width="100%" height="100%" fill="url(#grid)" />
+                    </svg>
+                </div>
+
+                {/* Content */}
+                <div className="relative z-10 pt-20">
+                    <Link href="/" className="inline-flex mb-8">
+                        <KavachLogo size="lg" animate={true} />
+                    </Link>
+                    
+                    <h1 
+                        className="text-2xl xl:text-3xl font-bold mb-3 leading-tight"
+                        style={{ color: colors.textPrimary }}
+                    >
+                        Start Your<br />
+                        <span style={{ color: colors.success }}>Privacy Journey</span><br />
+                        in 5 Minutes
+                    </h1>
+                    
+                    <p 
+                        className="text-base mb-6 max-w-md"
+                        style={{ color: colors.textSecondary }}
+                    >
+                        Join 500+ businesses. Get DPDP compliant. Zero hassle.
                     </p>
-                )}
 
-                <p className="text-center text-xs text-gray-500">© 2026 Kavach Privacy Technologies Pvt. Ltd.</p>
+                    {/* Security Features */}
+                    <div className="grid grid-cols-2 gap-4 mb-8">
+                        {securityFeatures.map((feature, index) => (
+                            <div 
+                                key={index}
+                                className="flex items-center gap-3 p-3 rounded-lg transition-all duration-500"
+                                style={{ 
+                                    backgroundColor: `${colors.surface}80`,
+                                    border: `1px solid ${colors.border}`,
+                                    animation: `fadeInUp 0.5s ease-out ${feature.delay}s both`
+                                }}
+                            >
+                                <feature.icon className="w-5 h-5 flex-shrink-0" style={{ color: colors.success }} />
+                                <span className="text-sm font-medium" style={{ color: colors.textPrimary }}>
+                                    {feature.text}
+                                </span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+
+                {/* Why Kavach Carousel */}
+                <div className="relative z-10">
+                    <div 
+                        className="p-6 rounded-xl transition-all duration-500"
+                        style={{ 
+                            backgroundColor: `${colors.surface}90`,
+                            border: `1px solid ${colors.border}`,
+                        }}
+                    >
+                        <div className="flex items-start gap-4">
+                            <div 
+                                className="p-2 rounded-lg flex-shrink-0"
+                                style={{ backgroundColor: `${colors.success}20` }}
+                            >
+                                {(() => {
+                                    const Icon = whyKavach[activeFeature].icon
+                                    return <Icon className="w-6 h-6" style={{ color: colors.success }} />
+                                })()}
+                            </div>
+                            <div>
+                                <p className="text-xs uppercase tracking-wider mb-1" style={{ color: colors.success }}>
+                                    Why Kavach
+                                </p>
+                                <p className="font-bold text-lg" style={{ color: colors.textPrimary }}>
+                                    {whyKavach[activeFeature].title}
+                                </p>
+                                <p style={{ color: colors.textSecondary }}>
+                                    {whyKavach[activeFeature].desc}
+                                </p>
+                            </div>
+                        </div>
+
+                        {/* Carousel Dots */}
+                        <div className="flex justify-center gap-2 mt-4">
+                            {whyKavach.map((_, index) => (
+                                <button
+                                    key={index}
+                                    onClick={() => setActiveFeature(index)}
+                                    className="w-2 h-2 rounded-full transition-all duration-300"
+                                    style={{ 
+                                        backgroundColor: index === activeFeature ? colors.success : colors.border,
+                                        transform: index === activeFeature ? 'scale(1.3)' : 'scale(1)'
+                                    }}
+                                />
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Trust Badges */}
+                    <div className="flex items-center gap-6 mt-6">
+                        <div className="flex items-center gap-2">
+                            <Users className="w-4 h-4" style={{ color: colors.textMuted }} />
+                            <span className="text-sm" style={{ color: colors.textMuted }}>
+                                500+ Businesses Trust Kavach
+                            </span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <FileCheck className="w-4 h-4" style={{ color: colors.textMuted }} />
+                            <span className="text-sm" style={{ color: colors.textMuted }}>
+                                ISO 27001 Certified
+                            </span>
+                        </div>
+                    </div>
+                </div>
             </div>
+
+            {/* Right Side - Register Form */}
+            <div className="w-full lg:w-1/2 xl:w-2/5 flex flex-col justify-center items-center p-8 relative overflow-hidden">
+                {/* Animated Shield Background */}
+                <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-0">
+                    <div 
+                        className="opacity-[0.02]"
+                        style={{ animationDuration: '4s' }}
+                    >
+                        <Shield className="w-[300px] h-[300px] xl:w-[350px] xl:h-[350px]" style={{ color: colors.success }} />
+                    </div>
+                </div>
+                <div className="w-full max-w-md space-y-8">
+                    {/* Back to Home & Theme Switcher */}
+                    <div className="flex justify-between items-center">
+                        <Link 
+                            href="/"
+                            className="flex items-center gap-2 px-3 py-2 rounded-lg transition-all duration-200"
+                            style={{ 
+                                color: colors.textSecondary,
+                                border: `1px solid ${colors.border}`,
+                            }}
+                        >
+                            <ArrowLeft className="w-4 h-4" />
+                            <span className="text-sm">Home</span>
+                        </Link>
+                        <div className="flex gap-2">
+                            {themeOptions.map((opt) => (
+                                <button
+                                    key={opt.value}
+                                    onClick={() => setTheme(opt.value)}
+                                    className="p-2 rounded-lg transition-all duration-200"
+                                    style={{
+                                        backgroundColor: theme === opt.value ? colors.accent : colors.surface,
+                                        color: theme === opt.value ? '#fff' : colors.textSecondary,
+                                        border: `1px solid ${theme === opt.value ? colors.accent : colors.border}`,
+                                    }}
+                                    title={opt.label}
+                                >
+                                    {opt.icon}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Mobile Logo */}
+                    <div className="text-center lg:hidden">
+                        <Link href="/" className="inline-flex">
+                            <KavachLogo size="md" animate={true} />
+                        </Link>
+                    </div>
+
+                    {/* Progress Indicator */}
+                    {step !== 'complete' && (
+                        <div className="flex justify-center gap-2">
+                            {['role', 'plan', 'details', 'otp'].map((s, i) => (
+                                <div
+                                    key={s}
+                                    className="h-1.5 rounded-full transition-all duration-300"
+                                    style={{
+                                        width: step === s ? '2rem' : '0.75rem',
+                                        backgroundColor: 
+                                            ['role', 'plan', 'details', 'otp'].indexOf(step) >= i 
+                                                ? colors.accent 
+                                                : colors.border,
+                                    }}
+                                />
+                            ))}
+                        </div>
+                    )}
+
+                    {/* Register Card */}
+                    <div 
+                        className="rounded-2xl p-8 transition-colors duration-300"
+                        style={{ 
+                            backgroundColor: colors.surface, 
+                            border: `1px solid ${step === 'complete' ? colors.success : colors.border}` 
+                        }}
+                    >
+                        {renderStepContent()}
+                    </div>
+
+                    {/* Login Link */}
+                    {step !== 'complete' && (
+                        <p className="text-center" style={{ color: colors.textSecondary }}>
+                            Already have an account?{' '}
+                            <Link 
+                                href="/login" 
+                                className="hover:underline transition-colors"
+                                style={{ color: colors.accent }}
+                            >
+                                Login
+                            </Link>
+                        </p>
+                    )}
+
+                    {/* Footer */}
+                    <p 
+                        className="text-center text-xs"
+                        style={{ color: colors.textMuted }}
+                    >
+                        © 2026 Kavach Privacy Technologies Pvt. Ltd.
+                    </p>
+                </div>
+            </div>
+
+            {/* CSS Animations */}
+            <style jsx>{`
+                @keyframes fadeInUp {
+                    from {
+                        opacity: 0;
+                        transform: translateY(20px);
+                    }
+                    to {
+                        opacity: 1;
+                        transform: translateY(0);
+                    }
+                }
+            `}</style>
         </div>
     )
 }
 
 export default function RegisterPage() {
     return (
-        <Suspense fallback={<div className="min-h-screen bg-surface-dark flex items-center justify-center">Loading...</div>}>
+        <Suspense fallback={
+            <div className="min-h-screen bg-surface-dark flex items-center justify-center">
+                <div className="animate-pulse">Loading...</div>
+            </div>
+        }>
             <RegisterContent />
         </Suspense>
     )
