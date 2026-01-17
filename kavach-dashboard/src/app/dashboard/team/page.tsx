@@ -6,16 +6,14 @@ import {
     Shield,
     UserPlus,
     Search,
-    MoreVertical,
     Edit,
     Trash2,
     AlertTriangle,
-    CheckCircle,
     Clock,
     Eye,
-    Download,
     Upload
 } from 'lucide-react'
+import { useTheme } from '@/lib/theme-context'
 
 type RBACRole = 'admin' | 'editor' | 'viewer'
 
@@ -34,20 +32,14 @@ interface StaffMember {
 }
 
 /**
- * Staff Management Page (RBAC)
- * 
- * CA can manage their team members with role-based access control:
- * - Admin: Full access (junior admin)
- * - Editor: Can scan and upload own documents
- * - Viewer: Read-only access
+ * Staff Management Page (RBAC) - Theme Aware
  */
 export default function TeamManagementPage() {
+    const { colors } = useTheme()
     const [searchQuery, setSearchQuery] = useState('')
     const [roleFilter, setRoleFilter] = useState<RBACRole | 'all'>('all')
     const [showAddModal, setShowAddModal] = useState(false)
-    const [selectedStaff, setSelectedStaff] = useState<StaffMember | null>(null)
 
-    // Mock data
     const staffMembers: StaffMember[] = [
         {
             id: '1',
@@ -112,99 +104,192 @@ export default function TeamManagementPage() {
 
     const handleRemoteWipe = async (staff: StaffMember) => {
         if (confirm(`Are you sure you want to trigger remote wipe for ${staff.name}? This will delete all Kavach data from their device.`)) {
-            // API call to trigger remote wipe
             console.log('Triggering remote wipe for', staff.id)
         }
     }
 
+    const getRoleBadgeStyle = (role: RBACRole) => {
+        switch (role) {
+            case 'admin':
+                return { bg: '#9333ea15', color: '#a855f7', border: '#9333ea30' }
+            case 'editor':
+                return { bg: '#3b82f615', color: '#60a5fa', border: '#3b82f630' }
+            case 'viewer':
+                return { bg: colors.surfaceAlt, color: colors.textMuted, border: colors.border }
+        }
+    }
+
+    const getStatusBadgeStyle = (status: 'active' | 'pending' | 'disabled') => {
+        switch (status) {
+            case 'active':
+                return { bg: `${colors.success}15`, color: colors.success }
+            case 'pending':
+                return { bg: `${colors.warning}15`, color: colors.warning }
+            case 'disabled':
+                return { bg: `${colors.error}15`, color: colors.error }
+        }
+    }
+
+    const stats = [
+        { icon: Users, value: staffMembers.length, label: 'Total Staff', color: colors.info },
+        { icon: Eye, value: staffMembers.filter(m => m.status === 'active').length, label: 'Active', color: colors.success },
+        { icon: Shield, value: staffMembers.filter(m => m.hasKavachApp).length, label: 'With App', color: '#a855f7' },
+        { icon: AlertTriangle, value: staffMembers.filter(m => m.riskIndicators.length > 0).length, label: 'Risk Flags', color: colors.error },
+    ]
+
     return (
-        <div className="p-6">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
             {/* Header */}
-            <div className="mb-8 flex items-center justify-between">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div>
-                    <h1 className="text-2xl font-bold text-white">Staff Management (RBAC)</h1>
-                    <p className="text-gray-400">
+                    <h1 style={{ fontSize: 24, fontWeight: 700, color: colors.textPrimary }}>Staff Management (RBAC)</h1>
+                    <p style={{ fontSize: 13, color: colors.textSecondary, marginTop: 4 }}>
                         Manage team members and their access permissions
                     </p>
                 </div>
-                <button
+                <div
+                    role="button"
+                    tabIndex={0}
                     onClick={() => setShowAddModal(true)}
-                    className="flex items-center gap-2 rounded-lg bg-primary-500 px-4 py-2 font-medium text-white hover:bg-primary-600"
+                    style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 8,
+                        backgroundColor: colors.accent,
+                        color: '#fff',
+                        padding: '10px 16px',
+                        borderRadius: 8,
+                        fontSize: 13,
+                        fontWeight: 500,
+                        cursor: 'pointer',
+                    }}
                 >
-                    <UserPlus className="h-5 w-5" />
+                    <UserPlus style={{ width: 16, height: 16 }} />
                     Add Staff Member
-                </button>
+                </div>
             </div>
 
             {/* Stats */}
-            <div className="mb-8 grid gap-4 sm:grid-cols-4">
-                <StatCard
-                    icon={<Users className="h-6 w-6" />}
-                    value={staffMembers.length.toString()}
-                    label="Total Staff"
-                    color="blue"
-                />
-                <StatCard
-                    icon={<CheckCircle className="h-6 w-6" />}
-                    value={staffMembers.filter(m => m.status === 'active').length.toString()}
-                    label="Active"
-                    color="green"
-                />
-                <StatCard
-                    icon={<Shield className="h-6 w-6" />}
-                    value={staffMembers.filter(m => m.hasKavachApp).length.toString()}
-                    label="With App"
-                    color="purple"
-                />
-                <StatCard
-                    icon={<AlertTriangle className="h-6 w-6" />}
-                    value={staffMembers.filter(m => m.riskIndicators.length > 0).length.toString()}
-                    label="Risk Flags"
-                    color="red"
-                />
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
+                {stats.map((stat, idx) => {
+                    const Icon = stat.icon
+                    return (
+                        <div
+                            key={idx}
+                            style={{
+                                backgroundColor: colors.surface,
+                                border: `1px solid ${colors.border}`,
+                                borderRadius: 12,
+                                padding: 16,
+                            }}
+                        >
+                            <div
+                                style={{
+                                    display: 'inline-flex',
+                                    padding: 8,
+                                    backgroundColor: `${stat.color}15`,
+                                    borderRadius: 8,
+                                    marginBottom: 8,
+                                }}
+                            >
+                                <Icon style={{ width: 20, height: 20, color: stat.color }} />
+                            </div>
+                            <p style={{ fontSize: 24, fontWeight: 700, color: colors.textPrimary }}>{stat.value}</p>
+                            <p style={{ fontSize: 12, color: colors.textSecondary }}>{stat.label}</p>
+                        </div>
+                    )
+                })}
             </div>
 
             {/* RBAC Legend */}
-            <div className="mb-6 rounded-xl border border-border bg-surface-light p-4">
-                <h3 className="mb-3 text-sm font-medium text-gray-400">Role Permissions (V2)</h3>
-                <div className="grid gap-4 sm:grid-cols-3">
-                    <div className="flex items-start gap-3">
-                        <RoleBadge role="admin" />
-                        <div className="text-xs text-gray-400">
-                            Full access, manage staff, view all documents
-                        </div>
-                    </div>
-                    <div className="flex items-start gap-3">
-                        <RoleBadge role="editor" />
-                        <div className="text-xs text-gray-400">
-                            Scan & upload, view own documents only
-                        </div>
-                    </div>
-                    <div className="flex items-start gap-3">
-                        <RoleBadge role="viewer" />
-                        <div className="text-xs text-gray-400">
-                            Read-only, limited dashboard access
-                        </div>
-                    </div>
+            <div
+                style={{
+                    backgroundColor: colors.surface,
+                    border: `1px solid ${colors.border}`,
+                    borderRadius: 12,
+                    padding: 16,
+                }}
+            >
+                <h3 style={{ fontSize: 12, color: colors.textMuted, marginBottom: 12, fontWeight: 500 }}>Role Permissions (V2)</h3>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 }}>
+                    {(['admin', 'editor', 'viewer'] as RBACRole[]).map((role) => {
+                        const style = getRoleBadgeStyle(role)
+                        const icons = { admin: Shield, editor: Upload, viewer: Eye }
+                        const Icon = icons[role]
+                        const descriptions = {
+                            admin: 'Full access, manage staff, view all documents',
+                            editor: 'Scan & upload, view own documents only',
+                            viewer: 'Read-only, limited dashboard access',
+                        }
+                        return (
+                            <div key={role} style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+                                <span
+                                    style={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: 4,
+                                        backgroundColor: style.bg,
+                                        color: style.color,
+                                        border: `1px solid ${style.border}`,
+                                        padding: '4px 8px',
+                                        borderRadius: 12,
+                                        fontSize: 11,
+                                        fontWeight: 500,
+                                    }}
+                                >
+                                    <Icon style={{ width: 12, height: 12 }} />
+                                    {role.charAt(0).toUpperCase() + role.slice(1)}
+                                </span>
+                                <p style={{ fontSize: 11, color: colors.textSecondary }}>{descriptions[role]}</p>
+                            </div>
+                        )
+                    })}
                 </div>
             </div>
 
             {/* Filters */}
-            <div className="mb-6 flex items-center gap-4">
-                <div className="relative flex-1">
-                    <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
+            <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+                <div style={{ flex: 1, position: 'relative' }}>
+                    <Search
+                        style={{
+                            position: 'absolute',
+                            left: 12,
+                            top: '50%',
+                            transform: 'translateY(-50%)',
+                            color: colors.textMuted,
+                            width: 18,
+                            height: 18,
+                        }}
+                    />
                     <input
                         type="text"
                         placeholder="Search staff..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full rounded-lg border border-border bg-surface-light py-2 pl-10 pr-4 text-white placeholder-gray-500 focus:border-primary-500 focus:outline-none"
+                        style={{
+                            width: '100%',
+                            backgroundColor: colors.surface,
+                            border: `1px solid ${colors.border}`,
+                            borderRadius: 8,
+                            padding: '10px 12px 10px 44px',
+                            fontSize: 13,
+                            color: colors.textPrimary,
+                            outline: 'none',
+                        }}
                     />
                 </div>
                 <select
                     value={roleFilter}
                     onChange={(e) => setRoleFilter(e.target.value as RBACRole | 'all')}
-                    className="rounded-lg border border-border bg-surface-light px-4 py-2 text-white"
+                    style={{
+                        backgroundColor: colors.surface,
+                        border: `1px solid ${colors.border}`,
+                        borderRadius: 8,
+                        padding: '10px 16px',
+                        fontSize: 13,
+                        color: colors.textPrimary,
+                        outline: 'none',
+                    }}
                 >
                     <option value="all">All Roles</option>
                     <option value="admin">Admin</option>
@@ -213,169 +298,185 @@ export default function TeamManagementPage() {
                 </select>
             </div>
 
-            {/* Staff List */}
-            <div className="overflow-hidden rounded-xl border border-border">
-                <table className="w-full">
-                    <thead className="bg-surface-dark">
-                        <tr>
-                            <th className="px-4 py-3 text-left text-sm font-medium text-gray-400">Staff Member</th>
-                            <th className="px-4 py-3 text-left text-sm font-medium text-gray-400">Role</th>
-                            <th className="px-4 py-3 text-left text-sm font-medium text-gray-400">Categories</th>
-                            <th className="px-4 py-3 text-left text-sm font-medium text-gray-400">Status</th>
-                            <th className="px-4 py-3 text-left text-sm font-medium text-gray-400">Activity</th>
-                            <th className="px-4 py-3 text-left text-sm font-medium text-gray-400">Actions</th>
+            {/* Staff Table */}
+            <div
+                style={{
+                    backgroundColor: colors.surface,
+                    border: `1px solid ${colors.border}`,
+                    borderRadius: 12,
+                    overflow: 'hidden',
+                }}
+            >
+                <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                    <thead>
+                        <tr style={{ backgroundColor: colors.surfaceAlt }}>
+                            <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: 11, color: colors.textMuted, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5 }}>Staff Member</th>
+                            <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: 11, color: colors.textMuted, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5 }}>Role</th>
+                            <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: 11, color: colors.textMuted, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5 }}>Categories</th>
+                            <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: 11, color: colors.textMuted, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5 }}>Status</th>
+                            <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: 11, color: colors.textMuted, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5 }}>Activity</th>
+                            <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: 11, color: colors.textMuted, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5 }}>Actions</th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-border bg-surface-light">
-                        {filteredStaff.map((member) => (
-                            <tr key={member.id} className="hover:bg-surface-dark/50">
-                                <td className="px-4 py-4">
-                                    <div className="flex items-center gap-3">
-                                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary-500/10 text-primary-500">
-                                            {member.name.charAt(0)}
-                                        </div>
-                                        <div>
-                                            <div className="flex items-center gap-2">
-                                                <span className="font-medium text-white">{member.name}</span>
-                                                {member.hasKavachApp && (
-                                                    <Shield className="h-4 w-4 text-green-500" title="Has Kavach App" />
-                                                )}
-                                                {member.riskIndicators.length > 0 && (
-                                                    <AlertTriangle className="h-4 w-4 text-amber-500" title="Risk flags detected" />
-                                                )}
-                                            </div>
-                                            <div className="text-sm text-gray-400">{member.email}</div>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td className="px-4 py-4">
-                                    <RoleBadge role={member.role} />
-                                </td>
-                                <td className="px-4 py-4">
-                                    <div className="flex flex-wrap gap-1">
-                                        {member.clientCategories.length > 0 ? (
-                                            member.clientCategories.map((cat) => (
-                                                <span key={cat} className="rounded-full bg-surface-dark px-2 py-1 text-xs text-gray-400">
-                                                    {cat}
-                                                </span>
-                                            ))
-                                        ) : (
-                                            <span className="text-xs text-gray-500">All categories</span>
-                                        )}
-                                    </div>
-                                </td>
-                                <td className="px-4 py-4">
-                                    <StatusBadge status={member.status} />
-                                </td>
-                                <td className="px-4 py-4">
-                                    <div className="text-sm text-white">{member.documentsScanned} docs</div>
-                                    <div className="text-xs text-gray-400">{member.lastActive}</div>
-                                </td>
-                                <td className="px-4 py-4">
-                                    <div className="flex items-center gap-2">
-                                        <button
-                                            onClick={() => setSelectedStaff(member)}
-                                            className="rounded p-2 hover:bg-surface-dark"
-                                            title="Edit"
-                                        >
-                                            <Edit className="h-4 w-4 text-gray-400" />
-                                        </button>
-                                        {member.hasKavachApp && member.status !== 'disabled' && (
-                                            <button
-                                                onClick={() => handleRemoteWipe(member)}
-                                                className="rounded p-2 hover:bg-red-500/10"
-                                                title="Remote Wipe"
+                    <tbody>
+                        {filteredStaff.map((member, idx) => {
+                            const roleStyle = getRoleBadgeStyle(member.role)
+                            const statusStyle = getStatusBadgeStyle(member.status)
+                            const roleIcons = { admin: Shield, editor: Upload, viewer: Eye }
+                            const RoleIcon = roleIcons[member.role]
+
+                            return (
+                                <tr
+                                    key={member.id}
+                                    style={{
+                                        borderTop: idx > 0 ? `1px solid ${colors.border}` : 'none',
+                                    }}
+                                >
+                                    <td style={{ padding: 16 }}>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                                            <div
+                                                style={{
+                                                    width: 40,
+                                                    height: 40,
+                                                    borderRadius: 9999,
+                                                    backgroundColor: `${colors.accent}15`,
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center',
+                                                    color: colors.accent,
+                                                    fontSize: 14,
+                                                    fontWeight: 600,
+                                                }}
                                             >
-                                                <Trash2 className="h-4 w-4 text-red-400" />
-                                            </button>
-                                        )}
-                                    </div>
-                                </td>
-                            </tr>
-                        ))}
+                                                {member.name.charAt(0)}
+                                            </div>
+                                            <div>
+                                                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                                                    <span style={{ fontSize: 13, fontWeight: 500, color: colors.textPrimary }}>{member.name}</span>
+                                                    {member.hasKavachApp && (
+                                                        <Shield style={{ width: 14, height: 14, color: colors.success }} title="Has Kavach App" />
+                                                    )}
+                                                    {member.riskIndicators.length > 0 && (
+                                                        <AlertTriangle style={{ width: 14, height: 14, color: colors.warning }} title="Risk flags detected" />
+                                                    )}
+                                                </div>
+                                                <p style={{ fontSize: 11, color: colors.textMuted }}>{member.email}</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td style={{ padding: 16 }}>
+                                        <span
+                                            style={{
+                                                display: 'inline-flex',
+                                                alignItems: 'center',
+                                                gap: 4,
+                                                backgroundColor: roleStyle.bg,
+                                                color: roleStyle.color,
+                                                border: `1px solid ${roleStyle.border}`,
+                                                padding: '4px 8px',
+                                                borderRadius: 12,
+                                                fontSize: 11,
+                                                fontWeight: 500,
+                                            }}
+                                        >
+                                            <RoleIcon style={{ width: 12, height: 12 }} />
+                                            {member.role.charAt(0).toUpperCase() + member.role.slice(1)}
+                                        </span>
+                                    </td>
+                                    <td style={{ padding: 16 }}>
+                                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+                                            {member.clientCategories.length > 0 ? (
+                                                member.clientCategories.map((cat) => (
+                                                    <span
+                                                        key={cat}
+                                                        style={{
+                                                            backgroundColor: colors.surfaceAlt,
+                                                            color: colors.textSecondary,
+                                                            padding: '2px 8px',
+                                                            borderRadius: 10,
+                                                            fontSize: 10,
+                                                        }}
+                                                    >
+                                                        {cat}
+                                                    </span>
+                                                ))
+                                            ) : (
+                                                <span style={{ fontSize: 11, color: colors.textMuted }}>All categories</span>
+                                            )}
+                                        </div>
+                                    </td>
+                                    <td style={{ padding: 16 }}>
+                                        <span
+                                            style={{
+                                                display: 'inline-flex',
+                                                alignItems: 'center',
+                                                gap: 4,
+                                                backgroundColor: statusStyle.bg,
+                                                color: statusStyle.color,
+                                                padding: '4px 8px',
+                                                borderRadius: 12,
+                                                fontSize: 11,
+                                                fontWeight: 500,
+                                            }}
+                                        >
+                                            {member.status === 'active' && <div style={{ width: 6, height: 6, borderRadius: 9999, backgroundColor: colors.success }} />}
+                                            {member.status === 'pending' && <Clock style={{ width: 12, height: 12 }} />}
+                                            {member.status === 'disabled' && <AlertTriangle style={{ width: 12, height: 12 }} />}
+                                            {member.status.charAt(0).toUpperCase() + member.status.slice(1)}
+                                        </span>
+                                    </td>
+                                    <td style={{ padding: 16 }}>
+                                        <p style={{ fontSize: 13, color: colors.textPrimary }}>{member.documentsScanned} docs</p>
+                                        <p style={{ fontSize: 11, color: colors.textMuted }}>{member.lastActive}</p>
+                                    </td>
+                                    <td style={{ padding: 16 }}>
+                                        <div style={{ display: 'flex', gap: 8 }}>
+                                            <div
+                                                role="button"
+                                                tabIndex={0}
+                                                style={{
+                                                    padding: 8,
+                                                    borderRadius: 6,
+                                                    cursor: 'pointer',
+                                                    backgroundColor: colors.surfaceAlt,
+                                                }}
+                                                title="Edit"
+                                            >
+                                                <Edit style={{ width: 14, height: 14, color: colors.textSecondary }} />
+                                            </div>
+                                            {member.hasKavachApp && member.status !== 'disabled' && (
+                                                <div
+                                                    role="button"
+                                                    tabIndex={0}
+                                                    onClick={() => handleRemoteWipe(member)}
+                                                    style={{
+                                                        padding: 8,
+                                                        borderRadius: 6,
+                                                        cursor: 'pointer',
+                                                        backgroundColor: `${colors.error}10`,
+                                                    }}
+                                                    title="Remote Wipe"
+                                                >
+                                                    <Trash2 style={{ width: 14, height: 14, color: colors.error }} />
+                                                </div>
+                                            )}
+                                        </div>
+                                    </td>
+                                </tr>
+                            )
+                        })}
                     </tbody>
                 </table>
+
+                {/* Empty State */}
+                {filteredStaff.length === 0 && (
+                    <div style={{ padding: 48, textAlign: 'center' }}>
+                        <Users style={{ width: 48, height: 48, color: colors.textMuted, margin: '0 auto 16px' }} />
+                        <h3 style={{ fontSize: 16, fontWeight: 500, color: colors.textPrimary }}>No staff members found</h3>
+                        <p style={{ fontSize: 13, color: colors.textSecondary }}>Add team members to manage their access</p>
+                    </div>
+                )}
             </div>
-
-            {/* Empty State */}
-            {filteredStaff.length === 0 && (
-                <div className="rounded-xl border border-border bg-surface-light py-16 text-center">
-                    <Users className="mx-auto h-12 w-12 text-gray-500" />
-                    <h3 className="mt-4 text-lg font-medium text-white">No staff members found</h3>
-                    <p className="text-gray-400">Add team members to manage their access</p>
-                </div>
-            )}
         </div>
-    )
-}
-
-function StatCard({
-    icon,
-    value,
-    label,
-    color
-}: {
-    icon: React.ReactNode
-    value: string
-    label: string
-    color: 'blue' | 'green' | 'purple' | 'red'
-}) {
-    const colors = {
-        blue: 'bg-blue-500/10 text-blue-500',
-        green: 'bg-green-500/10 text-green-500',
-        purple: 'bg-purple-500/10 text-purple-500',
-        red: 'bg-red-500/10 text-red-500',
-    }
-
-    return (
-        <div className="rounded-xl border border-border bg-surface-light p-4">
-            <div className={`mb-2 inline-flex rounded-lg p-2 ${colors[color]}`}>
-                {icon}
-            </div>
-            <div className="text-2xl font-bold text-white">{value}</div>
-            <div className="text-sm text-gray-400">{label}</div>
-        </div>
-    )
-}
-
-function RoleBadge({ role }: { role: RBACRole }) {
-    const styles = {
-        admin: 'bg-purple-500/10 text-purple-400 border border-purple-500/20',
-        editor: 'bg-blue-500/10 text-blue-400 border border-blue-500/20',
-        viewer: 'bg-gray-500/10 text-gray-400 border border-gray-500/20',
-    }
-
-    const icons = {
-        admin: <Shield className="h-3 w-3" />,
-        editor: <Upload className="h-3 w-3" />,
-        viewer: <Eye className="h-3 w-3" />,
-    }
-
-    return (
-        <span className={`flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium ${styles[role]}`}>
-            {icons[role]}
-            {role.charAt(0).toUpperCase() + role.slice(1)}
-        </span>
-    )
-}
-
-function StatusBadge({ status }: { status: 'active' | 'pending' | 'disabled' }) {
-    const styles = {
-        active: 'bg-green-500/10 text-green-400',
-        pending: 'bg-amber-500/10 text-amber-400',
-        disabled: 'bg-red-500/10 text-red-400',
-    }
-
-    const icons = {
-        active: <div className="h-2 w-2 animate-pulse rounded-full bg-green-500" />,
-        pending: <Clock className="h-3 w-3" />,
-        disabled: <AlertTriangle className="h-3 w-3" />,
-    }
-
-    return (
-        <span className={`flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium ${styles[status]}`}>
-            {icons[status]}
-            {status.charAt(0).toUpperCase() + status.slice(1)}
-        </span>
     )
 }

@@ -11,9 +11,9 @@ import {
     Clock,
     Users,
     FileText,
-    Phone,
     Award
 } from 'lucide-react'
+import { useTheme } from '@/lib/theme-context'
 
 // This would come from auth context in production
 const mockCurrentPlan = {
@@ -25,6 +25,7 @@ const mockCurrentPlan = {
 }
 
 export default function CurrentPlanPage() {
+    const { colors } = useTheme()
     const [upgrading, setUpgrading] = useState(false)
     const isPremium = mockCurrentPlan.tier === 'premium'
 
@@ -56,39 +57,52 @@ export default function CurrentPlanPage() {
     ]
 
     return (
-        <div className="space-y-8">
+        <div className="space-y-6">
             {/* Header */}
             <div>
-                <h1 className="text-3xl font-bold">Your Plan</h1>
-                <p className="mt-1 text-gray-400">Manage your subscription and billing</p>
+                <h1 style={{ color: colors.textPrimary, fontSize: 24, fontWeight: 700 }}>Your Plan</h1>
+                <p style={{ color: colors.textSecondary, fontSize: 13, marginTop: 4 }}>Manage your subscription and billing</p>
             </div>
 
             {/* Current Plan Card */}
-            <div className={`rounded-2xl border-2 p-6 ${isPremium
-                    ? 'border-amber-500 bg-gradient-to-br from-amber-500/10 to-amber-600/5'
-                    : 'border-border bg-surface-light'
-                }`}>
+            <div style={{
+                borderRadius: 12,
+                border: `2px solid ${isPremium ? '#f59e0b' : colors.border}`,
+                backgroundColor: isPremium ? '#f59e0b10' : colors.surface,
+                padding: 20,
+            }}>
                 <div className="flex items-start justify-between">
                     <div className="flex items-center gap-4">
-                        <div className={`rounded-xl p-4 ${isPremium ? 'bg-amber-500/20' : 'bg-primary-500/20'}`}>
+                        <div style={{
+                            backgroundColor: isPremium ? '#f59e0b20' : `${colors.accent}20`,
+                            borderRadius: 12,
+                            padding: 16,
+                        }}>
                             {isPremium ? (
-                                <Crown className="h-8 w-8 text-amber-400" />
+                                <Crown className="h-8 w-8" style={{ color: '#f59e0b' }} />
                             ) : (
-                                <Shield className="h-8 w-8 text-primary-400" />
+                                <Shield className="h-8 w-8" style={{ color: colors.accent }} />
                             )}
                         </div>
                         <div>
                             <div className="flex items-center gap-2">
-                                <h2 className="text-2xl font-bold">
+                                <h2 style={{ color: colors.textPrimary, fontSize: 22, fontWeight: 700 }}>
                                     {isPremium ? 'Premium Plan' : 'Basic Plan'}
                                 </h2>
                                 {isPremium && (
-                                    <span className="rounded-full bg-amber-500 px-2 py-0.5 text-xs font-bold text-black">
+                                    <span style={{
+                                        backgroundColor: '#f59e0b',
+                                        color: '#000',
+                                        padding: '3px 8px',
+                                        borderRadius: 12,
+                                        fontSize: 10,
+                                        fontWeight: 700,
+                                    }}>
                                         ACTIVE
                                     </span>
                                 )}
                             </div>
-                            <p className="text-gray-400">
+                            <p style={{ color: colors.textSecondary, fontSize: 13 }}>
                                 {mockCurrentPlan.type === 'solo_owner' && 'Solo Business Owner'}
                                 {mockCurrentPlan.type === 'ca_partner' && 'CA Partner'}
                                 {mockCurrentPlan.type === 'enterprise_owner' && 'Enterprise'}
@@ -96,20 +110,20 @@ export default function CurrentPlanPage() {
                         </div>
                     </div>
                     <div className="text-right">
-                        <p className="text-3xl font-bold">
+                        <p style={{ color: colors.textPrimary, fontSize: 28, fontWeight: 700 }}>
                             ₹{isPremium ? 999 : 499}
-                            <span className="text-lg text-gray-400">/mo</span>
+                            <span style={{ fontSize: 16, color: colors.textMuted }}>/mo</span>
                         </p>
-                        <p className="text-sm text-gray-500">Renews {mockCurrentPlan.validUntil}</p>
+                        <p style={{ color: colors.textMuted, fontSize: 12 }}>Renews {mockCurrentPlan.validUntil}</p>
                     </div>
                 </div>
 
                 {/* Current Plan Features */}
-                <div className="mt-6 grid gap-2 sm:grid-cols-2">
+                <div className="mt-5 grid gap-2 sm:grid-cols-2">
                     {(isPremium ? premiumFeatures : basicFeatures).map((feature) => (
-                        <div key={feature} className="flex items-center gap-2 text-sm">
-                            <CheckCircle className={`h-4 w-4 ${isPremium ? 'text-amber-400' : 'text-emerald-400'}`} />
-                            <span className="text-gray-300">{feature}</span>
+                        <div key={feature} className="flex items-center gap-2" style={{ fontSize: 13 }}>
+                            <CheckCircle className="h-4 w-4" style={{ color: isPremium ? '#f59e0b' : colors.success }} />
+                            <span style={{ color: colors.textSecondary }}>{feature}</span>
                         </div>
                     ))}
                 </div>
@@ -117,14 +131,19 @@ export default function CurrentPlanPage() {
 
             {/* Upgrade Section (only if Basic) */}
             {!isPremium && (
-                <div className="rounded-2xl border-2 border-dashed border-amber-500/50 bg-amber-500/5 p-6">
+                <div style={{
+                    borderRadius: 12,
+                    border: `2px dashed #f59e0b50`,
+                    backgroundColor: '#f59e0b08',
+                    padding: 20,
+                }}>
                     <div className="flex items-start gap-4">
-                        <div className="rounded-xl bg-amber-500/20 p-3">
-                            <Star className="h-6 w-6 text-amber-400" />
+                        <div style={{ backgroundColor: '#f59e0b20', borderRadius: 12, padding: 12 }}>
+                            <Star className="h-6 w-6" style={{ color: '#f59e0b' }} />
                         </div>
                         <div className="flex-1">
-                            <h3 className="text-lg font-bold text-amber-300">Upgrade to Premium</h3>
-                            <p className="mt-1 text-sm text-gray-400">
+                            <h3 style={{ color: '#fbbf24', fontSize: 17, fontWeight: 700 }}>Upgrade to Premium</h3>
+                            <p style={{ color: colors.textSecondary, fontSize: 13, marginTop: 4 }}>
                                 Unlock unlimited vault, priority support, gold badge, and more.
                             </p>
 
@@ -138,28 +157,36 @@ export default function CurrentPlanPage() {
                                     'Up to 10 staff devices',
                                     'Real-time compliance alerts',
                                 ].map((feature) => (
-                                    <div key={feature} className="flex items-center gap-2 text-sm">
-                                        <Zap className="h-4 w-4 text-amber-400" />
-                                        <span className="text-gray-300">{feature}</span>
+                                    <div key={feature} className="flex items-center gap-2" style={{ fontSize: 13 }}>
+                                        <Zap className="h-4 w-4" style={{ color: '#f59e0b' }} />
+                                        <span style={{ color: colors.textSecondary }}>{feature}</span>
                                     </div>
                                 ))}
                             </div>
 
-                            <div className="mt-6 flex items-center gap-4">
+                            <div className="mt-5 flex items-center gap-4">
                                 <button
                                     onClick={handleUpgrade}
                                     disabled={upgrading}
-                                    className="flex items-center gap-2 rounded-xl bg-amber-500 px-6 py-3 font-semibold text-black transition hover:bg-amber-400 disabled:opacity-50"
+                                    style={{
+                                        backgroundColor: '#f59e0b',
+                                        color: '#000',
+                                        borderRadius: 10,
+                                        padding: '12px 24px',
+                                        fontSize: 14,
+                                        fontWeight: 600,
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: 8,
+                                        opacity: upgrading ? 0.5 : 1,
+                                    }}
+                                    className="hover:opacity-90 transition-opacity"
                                 >
-                                    {upgrading ? (
-                                        'Processing...'
-                                    ) : (
-                                        <>
-                                            Upgrade to Premium <ArrowRight className="h-4 w-4" />
-                                        </>
+                                    {upgrading ? 'Processing...' : (
+                                        <>Upgrade to Premium <ArrowRight className="h-4 w-4" /></>
                                     )}
                                 </button>
-                                <p className="text-sm text-gray-500">₹999/month • Cancel anytime</p>
+                                <p style={{ color: colors.textMuted, fontSize: 13 }}>₹999/month • Cancel anytime</p>
                             </div>
                         </div>
                     </div>
@@ -168,14 +195,19 @@ export default function CurrentPlanPage() {
 
             {/* Premium Customer Message */}
             {isPremium && (
-                <div className="rounded-2xl border border-emerald-500/50 bg-emerald-500/5 p-6">
+                <div style={{
+                    borderRadius: 12,
+                    border: `1px solid ${colors.success}50`,
+                    backgroundColor: `${colors.success}08`,
+                    padding: 20,
+                }}>
                     <div className="flex items-center gap-4">
-                        <div className="rounded-full bg-emerald-500/20 p-3">
-                            <Award className="h-6 w-6 text-emerald-400" />
+                        <div style={{ backgroundColor: `${colors.success}20`, borderRadius: 999, padding: 12 }}>
+                            <Award className="h-6 w-6" style={{ color: colors.success }} />
                         </div>
                         <div>
-                            <h3 className="text-lg font-bold text-emerald-300">You're a Premium Customer!</h3>
-                            <p className="text-sm text-gray-400">
+                            <h3 style={{ color: colors.success, fontSize: 17, fontWeight: 700 }}>You're a Premium Customer!</h3>
+                            <p style={{ color: colors.textSecondary, fontSize: 13 }}>
                                 Thank you for supporting Kavach. You have access to all premium features and priority support.
                             </p>
                         </div>
@@ -184,45 +216,63 @@ export default function CurrentPlanPage() {
             )}
 
             {/* Usage Stats */}
-            <div className="rounded-xl border border-border bg-surface-light p-6">
-                <h3 className="mb-4 text-lg font-semibold">Current Usage</h3>
+            <div style={{
+                backgroundColor: colors.surface,
+                border: `1px solid ${colors.border}`,
+                borderRadius: 12,
+                padding: 20,
+            }}>
+                <h3 style={{ color: colors.textPrimary, fontSize: 16, fontWeight: 600, marginBottom: 16 }}>Current Usage</h3>
                 <div className="grid gap-4 sm:grid-cols-3">
-                    <div className="rounded-lg bg-surface-dark p-4">
-                        <div className="flex items-center gap-2 text-gray-400">
-                            <Users className="h-4 w-4" />
-                            <span className="text-sm">Staff Devices</span>
-                        </div>
-                        <p className="mt-2 text-2xl font-bold">2 / {isPremium ? 10 : 3}</p>
-                    </div>
-                    <div className="rounded-lg bg-surface-dark p-4">
-                        <div className="flex items-center gap-2 text-gray-400">
-                            <FileText className="h-4 w-4" />
-                            <span className="text-sm">Documents Vaulted</span>
-                        </div>
-                        <p className="mt-2 text-2xl font-bold">47 / {isPremium ? '∞' : 100}</p>
-                    </div>
-                    <div className="rounded-lg bg-surface-dark p-4">
-                        <div className="flex items-center gap-2 text-gray-400">
-                            <Clock className="h-4 w-4" />
-                            <span className="text-sm">Last Gallery Wipe</span>
-                        </div>
-                        <p className="mt-2 text-2xl font-bold">2h ago</p>
-                    </div>
+                    <UsageCard colors={colors} icon={<Users className="h-4 w-4" />} label="Staff Devices" value={`2 / ${isPremium ? 10 : 3}`} />
+                    <UsageCard colors={colors} icon={<FileText className="h-4 w-4" />} label="Documents Vaulted" value={`47 / ${isPremium ? '∞' : 100}`} />
+                    <UsageCard colors={colors} icon={<Clock className="h-4 w-4" />} label="Last Gallery Wipe" value="2h ago" />
                 </div>
             </div>
 
             {/* Billing Info */}
-            <div className="rounded-xl border border-border bg-surface-light p-6">
+            <div style={{
+                backgroundColor: colors.surface,
+                border: `1px solid ${colors.border}`,
+                borderRadius: 12,
+                padding: 20,
+            }}>
                 <div className="flex items-center justify-between">
                     <div>
-                        <h3 className="text-lg font-semibold">Billing</h3>
-                        <p className="text-sm text-gray-400">Manage payment method and invoices</p>
+                        <h3 style={{ color: colors.textPrimary, fontSize: 16, fontWeight: 600 }}>Billing</h3>
+                        <p style={{ color: colors.textSecondary, fontSize: 13 }}>Manage payment method and invoices</p>
                     </div>
-                    <button className="rounded-lg bg-surface-dark px-4 py-2 text-sm font-medium text-gray-400 transition hover:text-white">
+                    <button
+                        style={{
+                            backgroundColor: colors.surfaceAlt,
+                            border: `1px solid ${colors.border}`,
+                            borderRadius: 8,
+                            padding: '10px 16px',
+                            fontSize: 13,
+                            color: colors.textSecondary,
+                        }}
+                        className="hover:opacity-80 transition-opacity"
+                    >
                         Manage Billing
                     </button>
                 </div>
             </div>
+        </div>
+    )
+}
+
+function UsageCard({ colors, icon, label, value }: { colors: any; icon: React.ReactNode; label: string; value: string }) {
+    return (
+        <div style={{
+            backgroundColor: colors.surfaceAlt,
+            borderRadius: 10,
+            padding: 16,
+        }}>
+            <div className="flex items-center gap-2" style={{ color: colors.textMuted }}>
+                {icon}
+                <span style={{ fontSize: 12 }}>{label}</span>
+            </div>
+            <p style={{ color: colors.textPrimary, fontSize: 22, fontWeight: 700, marginTop: 8 }}>{value}</p>
         </div>
     )
 }

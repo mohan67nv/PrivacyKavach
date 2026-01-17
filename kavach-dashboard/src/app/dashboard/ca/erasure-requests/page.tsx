@@ -15,6 +15,7 @@ import {
     User,
     Phone
 } from 'lucide-react'
+import { useTheme } from '@/lib/theme-context'
 
 type ErasureStatus = 'pending' | 'approved' | 'completed' | 'rejected' | 'partial'
 
@@ -41,6 +42,7 @@ interface ErasureRequest {
  * DPDP Act requires response within 30 days.
  */
 export default function ErasureRequestsPage() {
+    const { colors } = useTheme()
     const [searchQuery, setSearchQuery] = useState('')
     const [statusFilter, setStatusFilter] = useState<ErasureStatus | 'all'>('all')
     const [selectedRequest, setSelectedRequest] = useState<ErasureRequest | null>(null)
@@ -138,8 +140,8 @@ export default function ErasureRequestsPage() {
         <div className="p-6">
             {/* Header */}
             <div className="mb-8">
-                <h1 className="text-2xl font-bold text-white">Erasure Requests</h1>
-                <p className="text-gray-400">
+                <h1 className="text-2xl font-bold" style={{ color: colors.textPrimary }}>Erasure Requests</h1>
+                <p style={{ color: colors.textSecondary }}>
                     Manage "Right to Deletion" requests under DPDP Act 2023
                 </p>
             </div>
@@ -151,34 +153,44 @@ export default function ErasureRequestsPage() {
                     value={requests.filter(r => r.status === 'pending').length.toString()}
                     label="Pending"
                     color="amber"
+                    colors={colors}
                 />
                 <StatCard
                     icon={<CheckCircle className="h-6 w-6" />}
                     value={requests.filter(r => r.status === 'completed').length.toString()}
                     label="Completed"
                     color="green"
+                    colors={colors}
                 />
                 <StatCard
                     icon={<AlertCircle className="h-6 w-6" />}
                     value={requests.filter(r => getDaysRemaining(r.deadlineAt) <= 7 && r.status === 'pending').length.toString()}
                     label="Urgent (< 7 days)"
                     color="red"
+                    colors={colors}
                 />
                 <StatCard
                     icon={<FileText className="h-6 w-6" />}
                     value={requests.filter(r => r.certificateUrl).length.toString()}
                     label="Certificates Issued"
                     color="blue"
+                    colors={colors}
                 />
             </div>
 
             {/* DPDP Reminder */}
-            <div className="mb-6 rounded-xl border border-amber-500/20 bg-amber-500/10 p-4">
+            <div 
+                className="mb-6 rounded-xl p-4"
+                style={{ 
+                    backgroundColor: `${colors.warning}15`,
+                    border: `1px solid ${colors.warning}30`
+                }}
+            >
                 <div className="flex items-start gap-3">
-                    <AlertCircle className="h-5 w-5 flex-shrink-0 text-amber-400" />
+                    <AlertCircle className="h-5 w-5 flex-shrink-0" style={{ color: colors.warning }} />
                     <div>
-                        <h3 className="font-medium text-amber-400">DPDP Compliance Reminder</h3>
-                        <p className="text-sm text-amber-200/80">
+                        <h3 className="font-medium" style={{ color: colors.warning }}>DPDP Compliance Reminder</h3>
+                        <p className="text-sm" style={{ color: colors.warning, opacity: 0.85 }}>
                             You are required to respond to erasure requests within <strong>30 days</strong> under the
                             Digital Personal Data Protection Act 2023. Failure to comply may result in penalties up to ₹250 crore.
                         </p>
@@ -189,19 +201,29 @@ export default function ErasureRequestsPage() {
             {/* Filters */}
             <div className="mb-6 flex items-center gap-4">
                 <div className="relative flex-1">
-                    <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
+                    <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2" style={{ color: colors.textSecondary }} />
                     <input
                         type="text"
                         placeholder="Search by name or phone..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full rounded-lg border border-border bg-surface-light py-2 pl-10 pr-4 text-white placeholder-gray-500 focus:border-primary-500 focus:outline-none"
+                        className="w-full rounded-lg py-2 pl-10 pr-4 focus:outline-none"
+                        style={{ 
+                            backgroundColor: colors.surface,
+                            border: `1px solid ${colors.border}`,
+                            color: colors.textPrimary
+                        }}
                     />
                 </div>
                 <select
                     value={statusFilter}
                     onChange={(e) => setStatusFilter(e.target.value as ErasureStatus | 'all')}
-                    className="rounded-lg border border-border bg-surface-light px-4 py-2 text-white"
+                    className="rounded-lg px-4 py-2"
+                    style={{ 
+                        backgroundColor: colors.surface,
+                        border: `1px solid ${colors.border}`,
+                        color: colors.textPrimary
+                    }}
                 >
                     <option value="all">All Status</option>
                     <option value="pending">Pending</option>
@@ -221,19 +243,22 @@ export default function ErasureRequestsPage() {
                     return (
                         <div
                             key={request.id}
-                            className={`rounded-xl border bg-surface-light p-6 ${isUrgent ? 'border-red-500/50' : 'border-border'
-                                }`}
+                            className="rounded-xl p-6"
+                            style={{
+                                backgroundColor: colors.surface,
+                                border: `1px solid ${isUrgent ? colors.error + '80' : colors.border}`
+                            }}
                         >
                             <div className="flex items-start justify-between">
                                 <div className="flex-1">
                                     <div className="flex items-center gap-3">
-                                        <h3 className="text-lg font-semibold text-white">
+                                        <h3 className="text-lg font-semibold" style={{ color: colors.textPrimary }}>
                                             {request.requesterName}
                                         </h3>
-                                        <StatusBadge status={request.status} />
-                                        <ChannelBadge channel={request.requestChannel} />
+                                        <StatusBadge status={request.status} colors={colors} />
+                                        <ChannelBadge channel={request.requestChannel} colors={colors} />
                                     </div>
-                                    <div className="mt-1 flex items-center gap-4 text-sm text-gray-400">
+                                    <div className="mt-1 flex items-center gap-4 text-sm" style={{ color: colors.textSecondary }}>
                                         <span className="flex items-center gap-1">
                                             <Phone className="h-4 w-4" />
                                             {request.requesterPhone}
@@ -247,7 +272,7 @@ export default function ErasureRequestsPage() {
 
                                 {/* Deadline */}
                                 {request.status === 'pending' && (
-                                    <div className={`text-right ${isUrgent ? 'text-red-400' : 'text-gray-400'}`}>
+                                    <div className="text-right" style={{ color: isUrgent ? colors.error : colors.textSecondary }}>
                                         <div className="text-sm">Deadline</div>
                                         <div className="font-bold">
                                             {daysRemaining} days left
@@ -257,14 +282,14 @@ export default function ErasureRequestsPage() {
                             </div>
 
                             {/* Timeline */}
-                            <div className="mt-4 flex items-center gap-4 text-sm text-gray-400">
+                            <div className="mt-4 flex items-center gap-4 text-sm" style={{ color: colors.textSecondary }}>
                                 <span className="flex items-center gap-1">
                                     <Calendar className="h-4 w-4" />
                                     Requested: {request.requestedAt}
                                 </span>
                                 {request.completedAt && (
                                     <span className="flex items-center gap-1">
-                                        <CheckCircle className="h-4 w-4 text-green-500" />
+                                        <CheckCircle className="h-4 w-4" style={{ color: colors.success }} />
                                         Completed: {request.completedAt}
                                     </span>
                                 )}
@@ -272,12 +297,18 @@ export default function ErasureRequestsPage() {
 
                             {/* Rejection/Retention Reason */}
                             {request.rejectionReason && (
-                                <div className="mt-3 rounded-lg bg-red-500/10 p-3 text-sm text-red-300">
+                                <div 
+                                    className="mt-3 rounded-lg p-3 text-sm"
+                                    style={{ backgroundColor: `${colors.error}15`, color: colors.error }}
+                                >
                                     <strong>Rejection Reason:</strong> {request.rejectionReason}
                                 </div>
                             )}
                             {request.retentionReason && (
-                                <div className="mt-3 rounded-lg bg-amber-500/10 p-3 text-sm text-amber-300">
+                                <div 
+                                    className="mt-3 rounded-lg p-3 text-sm"
+                                    style={{ backgroundColor: `${colors.warning}15`, color: colors.warning }}
+                                >
                                     <strong>Retained {request.retainedCount} documents:</strong> {request.retentionReason}
                                 </div>
                             )}
@@ -288,14 +319,16 @@ export default function ErasureRequestsPage() {
                                     <>
                                         <button
                                             onClick={() => handleApprove(request)}
-                                            className="flex items-center gap-2 rounded-lg bg-green-500 px-4 py-2 text-sm font-medium text-white hover:bg-green-600"
+                                            className="flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white transition-colors"
+                                            style={{ backgroundColor: colors.success }}
                                         >
                                             <CheckCircle className="h-4 w-4" />
                                             Approve & Delete
                                         </button>
                                         <button
                                             onClick={() => handleReject(request)}
-                                            className="flex items-center gap-2 rounded-lg bg-surface-dark px-4 py-2 text-sm font-medium text-gray-300 hover:bg-border"
+                                            className="flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors"
+                                            style={{ backgroundColor: colors.surfaceAlt, color: colors.textSecondary }}
                                         >
                                             <XCircle className="h-4 w-4" />
                                             Reject (Legal Hold)
@@ -308,7 +341,8 @@ export default function ErasureRequestsPage() {
                                         href={request.certificateUrl}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="flex items-center gap-2 rounded-lg bg-blue-500/10 px-4 py-2 text-sm font-medium text-blue-400 hover:bg-blue-500/20"
+                                        className="flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors"
+                                        style={{ backgroundColor: `${colors.info}15`, color: colors.info }}
                                     >
                                         <Download className="h-4 w-4" />
                                         Download Certificate
@@ -317,7 +351,8 @@ export default function ErasureRequestsPage() {
 
                                 <button
                                     onClick={() => setSelectedRequest(request)}
-                                    className="ml-auto flex items-center gap-1 text-sm text-gray-400 hover:text-white"
+                                    className="ml-auto flex items-center gap-1 text-sm transition-colors"
+                                    style={{ color: colors.textSecondary }}
                                 >
                                     View Details
                                     <ChevronRight className="h-4 w-4" />
@@ -330,10 +365,13 @@ export default function ErasureRequestsPage() {
 
             {/* Empty State */}
             {filteredRequests.length === 0 && (
-                <div className="rounded-xl border border-border bg-surface-light py-16 text-center">
-                    <Trash2 className="mx-auto h-12 w-12 text-gray-500" />
-                    <h3 className="mt-4 text-lg font-medium text-white">No erasure requests</h3>
-                    <p className="text-gray-400">
+                <div 
+                    className="rounded-xl py-16 text-center"
+                    style={{ backgroundColor: colors.surface, border: `1px solid ${colors.border}` }}
+                >
+                    <Trash2 className="mx-auto h-12 w-12" style={{ color: colors.textMuted }} />
+                    <h3 className="mt-4 text-lg font-medium" style={{ color: colors.textPrimary }}>No erasure requests</h3>
+                    <p style={{ color: colors.textSecondary }}>
                         Deletion requests from data principals will appear here
                     </p>
                 </div>
@@ -346,48 +384,61 @@ function StatCard({
     icon,
     value,
     label,
-    color
+    color,
+    colors
 }: {
     icon: React.ReactNode
     value: string
     label: string
     color: 'amber' | 'green' | 'red' | 'blue'
+    colors: ReturnType<typeof useTheme>['colors']
 }) {
-    const colors = {
-        amber: 'bg-amber-500/10 text-amber-500',
-        green: 'bg-green-500/10 text-green-500',
-        red: 'bg-red-500/10 text-red-500',
-        blue: 'bg-blue-500/10 text-blue-500',
+    const colorMap = {
+        amber: colors.warning,
+        green: colors.success,
+        red: colors.error,
+        blue: colors.info,
     }
+    const statusColor = colorMap[color]
 
     return (
-        <div className="rounded-xl border border-border bg-surface-light p-4">
-            <div className={`mb-2 inline-flex rounded-lg p-2 ${colors[color]}`}>
+        <div 
+            className="rounded-xl p-4"
+            style={{ backgroundColor: colors.surface, border: `1px solid ${colors.border}` }}
+        >
+            <div 
+                className="mb-2 inline-flex rounded-lg p-2"
+                style={{ backgroundColor: `${statusColor}15`, color: statusColor }}
+            >
                 {icon}
             </div>
-            <div className="text-2xl font-bold text-white">{value}</div>
-            <div className="text-sm text-gray-400">{label}</div>
+            <div className="text-2xl font-bold" style={{ color: colors.textPrimary }}>{value}</div>
+            <div className="text-sm" style={{ color: colors.textSecondary }}>{label}</div>
         </div>
     )
 }
 
-function StatusBadge({ status }: { status: ErasureStatus }) {
-    const styles = {
-        pending: 'bg-amber-500/10 text-amber-400',
-        approved: 'bg-blue-500/10 text-blue-400',
-        completed: 'bg-green-500/10 text-green-400',
-        rejected: 'bg-red-500/10 text-red-400',
-        partial: 'bg-purple-500/10 text-purple-400',
+function StatusBadge({ status, colors }: { status: ErasureStatus; colors: ReturnType<typeof useTheme>['colors'] }) {
+    const styleMap = {
+        pending: { bg: `${colors.warning}15`, color: colors.warning },
+        approved: { bg: `${colors.info}15`, color: colors.info },
+        completed: { bg: `${colors.success}15`, color: colors.success },
+        rejected: { bg: `${colors.error}15`, color: colors.error },
+        partial: { bg: 'rgba(168, 85, 247, 0.15)', color: '#a855f7' },
     }
+    const style = styleMap[status]
 
     return (
-        <span className={`rounded-full px-2 py-1 text-xs font-medium ${styles[status]}`}>
+        <span 
+            className="rounded-full px-2 py-1 text-xs font-medium"
+            style={{ backgroundColor: style.bg, color: style.color }}
+        >
             {status.charAt(0).toUpperCase() + status.slice(1)}
         </span>
     )
 }
 
-function ChannelBadge({ channel }: { channel: string }) {
+function ChannelBadge({ channel, colors }: { channel: string; colors: ReturnType<typeof useTheme>['colors'] }) {
     const labels: Record<string, string> = {
         whatsapp_bot: 'WhatsApp',
         kavach_app: 'App',
@@ -396,7 +447,10 @@ function ChannelBadge({ channel }: { channel: string }) {
     }
 
     return (
-        <span className="rounded-full bg-surface-dark px-2 py-1 text-xs text-gray-400">
+        <span 
+            className="rounded-full px-2 py-1 text-xs"
+            style={{ backgroundColor: colors.surfaceAlt, color: colors.textSecondary }}
+        >
             via {labels[channel] || channel}
         </span>
     )

@@ -9,14 +9,14 @@ import {
     CheckCircle,
     Clock,
     AlertTriangle,
-    Search,
     Eye,
     Send
 } from 'lucide-react'
+import { useTheme } from '@/lib/theme-context'
 
 export default function StaffDashboardPage() {
+    const { colors } = useTheme()
     const router = useRouter()
-    const [searchQuery, setSearchQuery] = useState('')
 
     // Sample assigned clients
     const assignedClients = [
@@ -40,119 +40,144 @@ export default function StaffDashboardPage() {
     }
 
     return (
-        <div className="space-y-8">
+        <div className="space-y-5">
             {/* Header */}
             <div>
-                <h1 className="text-3xl font-bold text-gray-900">Staff Dashboard</h1>
-                <p className="mt-1 text-gray-500">
+                <h1 style={{ color: colors.textPrimary, fontSize: 20, fontWeight: 600 }}>
+                    Staff Dashboard
+                </h1>
+                <p style={{ color: colors.textSecondary, fontSize: 13, marginTop: 4 }}>
                     Manage your assigned clients and document uploads
                 </p>
             </div>
 
             {/* Overview Stats */}
-            <div className="grid gap-6 md:grid-cols-4">
-                <StatCard
-                    icon={<Users className="h-5 w-5" />}
-                    iconBg="bg-emerald-100"
-                    iconColor="text-emerald-600"
-                    value={stats.assignedClients}
-                    label="Assigned Clients"
-                />
-                <StatCard
-                    icon={<FileStack className="h-5 w-5" />}
-                    iconBg="bg-blue-100"
-                    iconColor="text-blue-600"
-                    value={stats.totalUploads}
-                    label="Total Uploads"
-                />
-                <StatCard
-                    icon={<Clock className="h-5 w-5" />}
-                    iconBg="bg-amber-100"
-                    iconColor="text-amber-600"
-                    value={stats.pendingConsents}
-                    label="Pending Consents"
-                />
-                <StatCard
-                    icon={<CheckCircle className="h-5 w-5" />}
-                    iconBg="bg-violet-100"
-                    iconColor="text-violet-600"
-                    value={stats.completedToday}
-                    label="Completed Today"
-                />
+            <div className="grid gap-4 grid-cols-2 md:grid-cols-4">
+                <StatCard colors={colors} icon={<Users className="h-4 w-4" />} value={stats.assignedClients} label="Assigned Clients" />
+                <StatCard colors={colors} icon={<FileStack className="h-4 w-4" />} value={stats.totalUploads} label="Total Uploads" />
+                <StatCard colors={colors} icon={<Clock className="h-4 w-4" />} value={stats.pendingConsents} label="Pending Consents" warning />
+                <StatCard colors={colors} icon={<CheckCircle className="h-4 w-4" />} value={stats.completedToday} label="Completed Today" />
             </div>
 
             {/* Quick Actions */}
-            <div className="grid gap-4 md:grid-cols-3">
+            <div className="grid gap-3 md:grid-cols-3">
                 <button
                     onClick={() => router.push('/dashboard/staff/upload')}
-                    className="flex items-center gap-4 rounded-xl border border-gray-200 bg-white p-6 text-left transition hover:shadow-md hover:border-emerald-200"
+                    style={{
+                        backgroundColor: colors.surface,
+                        border: `1px solid ${colors.border}`,
+                        borderRadius: 8,
+                        padding: 16,
+                        textAlign: 'left',
+                    }}
+                    className="hover:opacity-80 transition-opacity flex items-center gap-4"
                 >
-                    <div className="rounded-lg bg-emerald-100 p-3">
-                        <Upload className="h-6 w-6 text-emerald-600" />
+                    <div style={{ backgroundColor: `${colors.accent}15`, padding: 10, borderRadius: 8 }}>
+                        <Upload style={{ color: colors.accent }} className="h-5 w-5" />
                     </div>
                     <div>
-                        <h3 className="font-semibold text-gray-900">Upload Document</h3>
-                        <p className="text-sm text-gray-500">Add new PII document for a client</p>
+                        <p style={{ color: colors.textPrimary, fontSize: 13, fontWeight: 500 }}>Upload Document</p>
+                        <p style={{ color: colors.textMuted, fontSize: 11 }}>Add new PII document for a client</p>
                     </div>
                 </button>
                 <button
                     onClick={() => router.push('/dashboard/staff/consent')}
-                    className="flex items-center gap-4 rounded-xl border border-gray-200 bg-white p-6 text-left transition hover:shadow-md hover:border-blue-200"
+                    style={{
+                        backgroundColor: colors.surface,
+                        border: `1px solid ${colors.border}`,
+                        borderRadius: 8,
+                        padding: 16,
+                        textAlign: 'left',
+                    }}
+                    className="hover:opacity-80 transition-opacity flex items-center gap-4"
                 >
-                    <div className="rounded-lg bg-blue-100 p-3">
-                        <Send className="h-6 w-6 text-blue-600" />
+                    <div style={{ backgroundColor: `${colors.info}15`, padding: 10, borderRadius: 8 }}>
+                        <Send style={{ color: colors.info }} className="h-5 w-5" />
                     </div>
                     <div>
-                        <h3 className="font-semibold text-gray-900">Send Consent Request</h3>
-                        <p className="text-sm text-gray-500">Request consent via WhatsApp</p>
+                        <p style={{ color: colors.textPrimary, fontSize: 13, fontWeight: 500 }}>Send Consent Request</p>
+                        <p style={{ color: colors.textMuted, fontSize: 11 }}>Request consent via WhatsApp</p>
                     </div>
                 </button>
                 <button
                     onClick={() => router.push('/dashboard/vault')}
-                    className="flex items-center gap-4 rounded-xl border border-gray-200 bg-white p-6 text-left transition hover:shadow-md hover:border-violet-200"
+                    style={{
+                        backgroundColor: colors.surface,
+                        border: `1px solid ${colors.border}`,
+                        borderRadius: 8,
+                        padding: 16,
+                        textAlign: 'left',
+                    }}
+                    className="hover:opacity-80 transition-opacity flex items-center gap-4"
                 >
-                    <div className="rounded-lg bg-violet-100 p-3">
-                        <Eye className="h-6 w-6 text-violet-600" />
+                    <div style={{ backgroundColor: `${colors.warning}15`, padding: 10, borderRadius: 8 }}>
+                        <Eye style={{ color: colors.warning }} className="h-5 w-5" />
                     </div>
                     <div>
-                        <h3 className="font-semibold text-gray-900">View Vault</h3>
-                        <p className="text-sm text-gray-500">Access document vault</p>
+                        <p style={{ color: colors.textPrimary, fontSize: 13, fontWeight: 500 }}>View Vault</p>
+                        <p style={{ color: colors.textMuted, fontSize: 11 }}>Access document vault</p>
                     </div>
                 </button>
             </div>
 
             {/* Two Column Layout */}
-            <div className="grid gap-6 lg:grid-cols-2">
+            <div className="grid gap-4 lg:grid-cols-2">
                 {/* Assigned Clients */}
-                <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
-                    <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4">
-                        <h2 className="text-lg font-semibold text-gray-900">My Assigned Clients</h2>
+                <div style={{ backgroundColor: colors.surface, border: `1px solid ${colors.border}`, borderRadius: 8 }}>
+                    <div style={{ borderBottom: `1px solid ${colors.border}`, padding: '12px 16px' }} className="flex items-center justify-between">
+                        <h2 style={{ color: colors.textPrimary, fontSize: 14, fontWeight: 500 }}>My Assigned Clients</h2>
                         <button
                             onClick={() => router.push('/dashboard/staff/clients')}
-                            className="text-sm font-medium text-emerald-600 hover:text-emerald-700"
+                            style={{ color: colors.accent, fontSize: 12 }}
+                            className="hover:opacity-80"
                         >
                             View All →
                         </button>
                     </div>
-                    <div className="divide-y divide-gray-100">
-                        {assignedClients.map((client) => (
-                            <div key={client.id} className="flex items-center justify-between px-6 py-4 hover:bg-gray-50 transition">
+                    <div>
+                        {assignedClients.map((client, i) => (
+                            <div 
+                                key={client.id} 
+                                style={{ 
+                                    borderBottom: i < assignedClients.length - 1 ? `1px solid ${colors.border}` : 'none',
+                                    padding: '12px 16px',
+                                }}
+                                className="flex items-center justify-between hover:opacity-80 transition-opacity cursor-pointer"
+                            >
                                 <div className="flex items-center gap-3">
-                                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-100 text-sm font-bold text-emerald-600">
+                                    <div style={{
+                                        width: 36,
+                                        height: 36,
+                                        borderRadius: 8,
+                                        backgroundColor: `${colors.accent}15`,
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        color: colors.accent,
+                                        fontSize: 13,
+                                        fontWeight: 600,
+                                    }}>
                                         {client.name[0]}
                                     </div>
                                     <div>
-                                        <p className="font-medium text-gray-900">{client.name}</p>
-                                        <p className="text-sm text-gray-500">Last action: {client.lastAction}</p>
+                                        <p style={{ color: colors.textPrimary, fontSize: 13, fontWeight: 500 }}>{client.name}</p>
+                                        <p style={{ color: colors.textMuted, fontSize: 11 }}>Last action: {client.lastAction}</p>
                                     </div>
                                 </div>
-                                <div className="flex items-center gap-4">
+                                <div className="flex items-center gap-3">
                                     <div className="text-right">
-                                        <p className="font-medium text-gray-900">{client.vaulted}</p>
-                                        <p className="text-xs text-gray-500">Vaulted</p>
+                                        <p style={{ color: colors.textPrimary, fontSize: 13, fontWeight: 500 }}>{client.vaulted}</p>
+                                        <p style={{ color: colors.textMuted, fontSize: 10 }}>Vaulted</p>
                                     </div>
                                     {client.pending > 0 && (
-                                        <span className="rounded-full bg-amber-100 px-2 py-1 text-xs font-medium text-amber-700">
+                                        <span style={{
+                                            backgroundColor: `${colors.warning}15`,
+                                            color: colors.warning,
+                                            padding: '4px 8px',
+                                            borderRadius: 12,
+                                            fontSize: 10,
+                                            fontWeight: 500,
+                                        }}>
                                             {client.pending} pending
                                         </span>
                                     )}
@@ -163,32 +188,48 @@ export default function StaffDashboardPage() {
                 </div>
 
                 {/* My Recent Uploads */}
-                <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
-                    <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4">
-                        <h2 className="text-lg font-semibold text-gray-900">My Recent Uploads</h2>
+                <div style={{ backgroundColor: colors.surface, border: `1px solid ${colors.border}`, borderRadius: 8 }}>
+                    <div style={{ borderBottom: `1px solid ${colors.border}`, padding: '12px 16px' }} className="flex items-center justify-between">
+                        <h2 style={{ color: colors.textPrimary, fontSize: 14, fontWeight: 500 }}>My Recent Uploads</h2>
                         <button
                             onClick={() => router.push('/dashboard/staff/my-uploads')}
-                            className="text-sm font-medium text-emerald-600 hover:text-emerald-700"
+                            style={{ color: colors.accent, fontSize: 12 }}
+                            className="hover:opacity-80"
                         >
                             View All →
                         </button>
                     </div>
-                    <div className="divide-y divide-gray-100">
-                        {myUploads.map((upload) => (
-                            <div key={upload.id} className="flex items-center justify-between px-6 py-4 hover:bg-gray-50 transition">
+                    <div>
+                        {myUploads.map((upload, i) => (
+                            <div 
+                                key={upload.id} 
+                                style={{ 
+                                    borderBottom: i < myUploads.length - 1 ? `1px solid ${colors.border}` : 'none',
+                                    padding: '12px 16px',
+                                }}
+                                className="flex items-center justify-between hover:opacity-80 transition-opacity cursor-pointer"
+                            >
                                 <div className="flex items-center gap-3">
-                                    <div className="rounded-lg bg-gray-100 p-2">
-                                        <FileStack className="h-5 w-5 text-gray-600" />
+                                    <div style={{
+                                        padding: 8,
+                                        borderRadius: 6,
+                                        backgroundColor: colors.surfaceAlt,
+                                    }}>
+                                        <FileStack style={{ color: colors.textSecondary }} className="h-4 w-4" />
                                     </div>
                                     <div>
-                                        <p className="font-medium text-gray-900">{upload.filename}</p>
-                                        <p className="text-sm text-gray-500">{upload.client} • {upload.uploadedAt}</p>
+                                        <p style={{ color: colors.textPrimary, fontSize: 13, fontWeight: 500 }}>{upload.filename}</p>
+                                        <p style={{ color: colors.textMuted, fontSize: 11 }}>{upload.client} • {upload.uploadedAt}</p>
                                     </div>
                                 </div>
-                                <span className={`rounded-full px-2 py-1 text-xs font-medium ${upload.status === 'consent_granted'
-                                        ? 'bg-emerald-100 text-emerald-700'
-                                        : 'bg-amber-100 text-amber-700'
-                                    }`}>
+                                <span style={{
+                                    backgroundColor: upload.status === 'consent_granted' ? `${colors.success}15` : `${colors.warning}15`,
+                                    color: upload.status === 'consent_granted' ? colors.success : colors.warning,
+                                    padding: '4px 8px',
+                                    borderRadius: 12,
+                                    fontSize: 10,
+                                    fontWeight: 500,
+                                }}>
                                     {upload.status === 'consent_granted' ? 'Consented' : 'Pending'}
                                 </span>
                             </div>
@@ -198,12 +239,17 @@ export default function StaffDashboardPage() {
             </div>
 
             {/* Notice */}
-            <div className="rounded-xl border border-blue-200 bg-blue-50 p-4">
+            <div style={{
+                backgroundColor: `${colors.info}10`,
+                border: `1px solid ${colors.info}30`,
+                borderRadius: 8,
+                padding: 14,
+            }}>
                 <div className="flex items-start gap-3">
-                    <AlertTriangle className="h-5 w-5 text-blue-600 mt-0.5" />
+                    <AlertTriangle style={{ color: colors.info }} className="h-4 w-4 mt-0.5" />
                     <div>
-                        <h4 className="font-medium text-blue-900">Limited Access</h4>
-                        <p className="mt-1 text-sm text-blue-700">
+                        <p style={{ color: colors.textPrimary, fontSize: 13, fontWeight: 500 }}>Limited Access</p>
+                        <p style={{ color: colors.textSecondary, fontSize: 12, marginTop: 2 }}>
                             As a staff member, you have access to assigned clients only.
                             Contact your CA admin if you need access to additional clients.
                         </p>
@@ -215,25 +261,40 @@ export default function StaffDashboardPage() {
 }
 
 function StatCard({
+    colors,
     icon,
-    iconBg,
-    iconColor,
     value,
     label,
+    warning,
 }: {
+    colors: any
     icon: React.ReactNode
-    iconBg: string
-    iconColor: string
     value: number | string
     label: string
+    warning?: boolean
 }) {
     return (
-        <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
-            <div className={`mb-3 inline-flex rounded-lg p-2.5 ${iconBg}`}>
-                <span className={iconColor}>{icon}</span>
+        <div style={{
+            backgroundColor: colors.surface,
+            border: `1px solid ${colors.border}`,
+            borderRadius: 8,
+            padding: 14,
+        }}>
+            <div style={{
+                width: 32,
+                height: 32,
+                borderRadius: 6,
+                backgroundColor: warning ? `${colors.warning}15` : `${colors.accent}15`,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: warning ? colors.warning : colors.accent,
+                marginBottom: 10,
+            }}>
+                {icon}
             </div>
-            <p className="text-2xl font-bold text-gray-900">{value}</p>
-            <p className="mt-1 text-sm text-gray-500">{label}</p>
+            <p style={{ fontSize: 20, fontWeight: 600, color: colors.textPrimary }}>{value}</p>
+            <p style={{ fontSize: 11, color: colors.textMuted, marginTop: 2 }}>{label}</p>
         </div>
     )
 }
