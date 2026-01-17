@@ -107,7 +107,7 @@ export default function EnterpriseLandingPage() {
                             {['Features', 'Security', 'Pricing', 'Enterprise', 'About'].map((item) => (
                                 <a
                                     key={item}
-                                    href={`#${item.toLowerCase()}`}
+                                    href={`/${item.toLowerCase()}`}
                                     className="text-sm font-medium text-slate-600 hover:text-slate-900 transition"
                                 >
                                     {item}
