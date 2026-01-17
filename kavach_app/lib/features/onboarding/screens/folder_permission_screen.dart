@@ -65,12 +65,12 @@ class _FolderPermissionScreenState extends ConsumerState<FolderPermissionScreen>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              const Text(
                 'Allow Permissions',
                 style: AppTheme.headlineLarge,
               ),
               const SizedBox(height: 8),
-              Text(
+              const Text(
                 'These permissions enable automatic PII detection',
                 style: AppTheme.bodyLarge,
               ),
@@ -120,12 +120,12 @@ class _FolderPermissionScreenState extends ConsumerState<FolderPermissionScreen>
                       child: const Icon(Icons.photo_library, color: AppTheme.warning),
                     ),
                     const SizedBox(width: 16),
-                    Expanded(
+                    const Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text('Personal Gallery', style: AppTheme.titleMedium),
-                          const SizedBox(height: 4),
+                          SizedBox(height: 4),
                           Text(
                             'Optional: Scan personal photos for PII',
                             style: AppTheme.bodySmall,
@@ -138,7 +138,7 @@ class _FolderPermissionScreenState extends ConsumerState<FolderPermissionScreen>
                       onChanged: (value) {
                         setState(() => _galleryEnabled = value);
                       },
-                      activeColor: AppTheme.primary,
+                      activeThumbColor: AppTheme.primary,
                     ),
                   ],
                 ),
@@ -161,12 +161,12 @@ class _FolderPermissionScreenState extends ConsumerState<FolderPermissionScreen>
                       style: AppTheme.labelLarge.copyWith(color: AppTheme.primary),
                     ),
                     const SizedBox(height: 8),
-                    _ScanFolder(icon: '📱', name: 'WhatsApp Images & Documents'),
-                    _ScanFolder(icon: '📷', name: 'Camera Photos'),
-                    _ScanFolder(icon: '📥', name: 'Downloads'),
-                    _ScanFolder(icon: '📸', name: 'Screenshots'),
+                    const _ScanFolder(icon: '📱', name: 'WhatsApp Images & Documents'),
+                    const _ScanFolder(icon: '📷', name: 'Camera Photos'),
+                    const _ScanFolder(icon: '📥', name: 'Downloads'),
+                    const _ScanFolder(icon: '📸', name: 'Screenshots'),
                     if (_galleryEnabled)
-                      _ScanFolder(icon: '🖼️', name: 'Personal Gallery'),
+                      const _ScanFolder(icon: '🖼️', name: 'Personal Gallery'),
                   ],
                 ),
               ),

@@ -52,7 +52,7 @@ class ScannerStatusCard extends ConsumerWidget {
                     Container(
                       width: 8,
                       height: 8,
-                      decoration: BoxDecoration(
+                      decoration: const BoxDecoration(
                         color: isActive ? AppTheme.success : AppTheme.error,
                         shape: BoxShape.circle,
                       ),
@@ -67,7 +67,7 @@ class ScannerStatusCard extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: 4),
-                Text(
+                const Text(
                   '$filesScanned files scanned • Last: $lastScan',
                   style: AppTheme.bodySmall,
                 ),

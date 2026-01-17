@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../dashboard/screens/dashboard_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// Main app shell with bottom navigation
 class AppShell extends StatefulWidget {
@@ -13,7 +14,7 @@ class _AppShellState extends State<AppShell> {
   int _currentIndex = 0;
 
   final List<Widget> _pages = [
-    const SoloDashboard(), // Home/Dashboard
+    const DashboardRouter(), // Home/Dashboard
     const VaultPage(),     // Vault/Documents
     const ActionsPage(),   // Quick Actions
     const ProfilePage(),   // Profile
@@ -29,9 +30,38 @@ class _AppShellState extends State<AppShell> {
       ),
       bottomNavigationBar: _PremiumBottomNav(
         currentIndex: _currentIndex,
-        onTap: (index) => setState(() => _currentIndex = index),
+        onTap: _handleNavTap,
       ),
     );
+  }
+
+  void _handleNavTap(int index) async {
+    if (index == 3) {
+      // Dashboard button index
+      final Uri url = Uri.parse('http://10.0.2.2:3001/dashboard');
+      if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
+        await launchUrl(Uri.parse('http://localhost:3001/dashboard'), mode: LaunchMode.externalApplication);
+      }
+      return;
+    }
+    
+    // Adjust index for Profile page which is now at index 4 visually but 3 in _pages list
+    // Actually we should keep _pages list in sync or handle mapping.
+    // Let's just launch URL and NOT change index.
+    
+    // Since we are inserting a button that is NOT a page, we need to map indices.
+    // Visual Indices:
+    // 0: Home -> _pages[0]
+    // 1: Vault -> _pages[1]
+    // 2: Actions -> _pages[2]
+    // 3: Dashboard -> URL Launch (No page)
+    // 4: Profile -> _pages[3]
+    
+    if (index == 4) {
+      setState(() => _currentIndex = 3); // Profile is at index 3 in _pages
+    } else {
+      setState(() => _currentIndex = index);
+    }
   }
 }
 
@@ -40,6 +70,8 @@ class _PremiumBottomNav extends StatelessWidget {
   final int currentIndex;
   final Function(int) onTap;
 
+
+
   const _PremiumBottomNav({
     required this.currentIndex,
     required this.onTap,
@@ -47,14 +79,21 @@ class _PremiumBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Map internal page index to visual nav index for highlighting
+    // Internal: 0(Home), 1(Vault), 2(Actions), 3(Profile)
+    // Visual:   0(Home), 1(Vault), 2(Actions), 3(Dashboard), 4(Profile)
+    
+    int visualIndex = currentIndex;
+    if (currentIndex == 3) visualIndex = 4;
+
     return Container(
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: const Color(0x141E293B),
+            color: Color(0x141E293B),
             blurRadius: 20,
-            offset: const Offset(0, -4),
+            offset: Offset(0, -4),
           ),
         ],
       ),
@@ -79,15 +118,21 @@ class _PremiumBottomNav extends StatelessWidget {
               _NavItem(
                 icon: Icons.add_circle_rounded,
                 label: 'Actions',
-                isActive: currentIndex == 2,
+                isActive: visualIndex == 2,
                 onTap: () => onTap(2),
                 isCenter: true,
               ),
               _NavItem(
+                icon: Icons.dashboard_customize_rounded,
+                label: 'Dashboard',
+                isActive: false, // Never active as it launches URL
+                onTap: () => onTap(3),
+              ),
+              _NavItem(
                 icon: Icons.person_rounded,
                 label: 'Profile',
-                isActive: currentIndex == 3,
-                onTap: () => onTap(3),
+                isActive: visualIndex == 4,
+                onTap: () => onTap(4),
               ),
             ],
           ),
@@ -120,16 +165,16 @@ class _NavItem extends StatelessWidget {
         child: Container(
           width: 56,
           height: 56,
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
               colors: [Color(0xFF10B981), Color(0xFF34D399)],
             ),
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(
-                color: const Color(0x6610B981),
+                color: Color(0x6610B981),
                 blurRadius: 12,
-                offset: const Offset(0, 4),
+                offset: Offset(0, 4),
               ),
             ],
           ),
@@ -198,9 +243,9 @@ class VaultPage extends StatelessWidget {
           IconButton(
             icon: Container(
               padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF1F5F9),
-                borderRadius: BorderRadius.circular(10),
+              decoration: const BoxDecoration(
+                color: Color(0xFFF1F5F9),
+                borderRadius: BorderRadius.all(Radius.circular(10)),
               ),
               child: const Icon(Icons.search_rounded, color: Color(0xFF64748B)),
             ),
@@ -217,11 +262,11 @@ class VaultPage extends StatelessWidget {
             // Storage Usage Card
             Container(
               padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
                   colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
                 ),
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.all(Radius.circular(16)),
               ),
               child: Row(
                 children: [
@@ -288,16 +333,16 @@ class VaultPage extends StatelessWidget {
             const SizedBox(height: 16),
             
             // Document Categories
-            Row(
+            const Row(
               children: [
-                const Expanded(child: _DocCategory(
+                Expanded(child: _DocCategory(
                   icon: Icons.credit_card_rounded,
                   label: 'Identity',
                   count: 23,
                   color: Color(0xFF6366F1),
                 )),
-                const SizedBox(width: 12),
-                const Expanded(child: _DocCategory(
+                SizedBox(width: 12),
+                Expanded(child: _DocCategory(
                   icon: Icons.account_balance_rounded,
                   label: 'Financial',
                   count: 45,
@@ -306,16 +351,16 @@ class VaultPage extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 12),
-            Row(
+            const Row(
               children: [
-                const Expanded(child: _DocCategory(
+                Expanded(child: _DocCategory(
                   icon: Icons.local_hospital_rounded,
                   label: 'Medical',
                   count: 12,
                   color: Color(0xFFEF4444),
                 )),
-                const SizedBox(width: 12),
-                const Expanded(child: _DocCategory(
+                SizedBox(width: 12),
+                Expanded(child: _DocCategory(
                   icon: Icons.description_rounded,
                   label: 'Legal',
                   count: 18,
@@ -384,11 +429,11 @@ class _DocCategory extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(
-            color: const Color(0x0A1E293B),
+            color: Color(0x0A1E293B),
             blurRadius: 8,
-            offset: const Offset(0, 2),
+            offset: Offset(0, 2),
           ),
         ],
       ),
@@ -803,16 +848,16 @@ class ProfilePage extends StatelessWidget {
                   Container(
                     width: 100,
                     height: 100,
-                    decoration: BoxDecoration(
+                    decoration: const BoxDecoration(
                       shape: BoxShape.circle,
-                      gradient: const LinearGradient(
+                      gradient: LinearGradient(
                         colors: [Color(0xFF10B981), Color(0xFF34D399)],
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0x6610B981),
+                          color: Color(0x6610B981),
                           blurRadius: 20,
-                          offset: const Offset(0, 8),
+                          offset: Offset(0, 8),
                         ),
                       ],
                     ),
@@ -874,35 +919,39 @@ class ProfilePage extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(16),
-                      boxShadow: [
+                      boxShadow: const [
                         BoxShadow(
-                          color: const Color(0x0F1E293B),
+                          color: Color(0x0F1E293B),
                           blurRadius: 16,
-                          offset: const Offset(0, 4),
+                          offset: Offset(0, 4),
                         ),
                       ],
                     ),
-                    child: Row(
+                    child: const Row(
                       children: [
-                        Expanded(child: const _ProfileStat(
+                        Expanded(child: _ProfileStat(
                           label: 'Documents',
                           value: '124',
                         )),
-                        Container(
+                        SizedBox(
                           width: 1,
                           height: 40,
-                          color: const Color(0xFFE2E8F0),
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(color: Color(0xFFE2E8F0)),
+                          ),
                         ),
-                        Expanded(child: const _ProfileStat(
+                        Expanded(child: _ProfileStat(
                           label: 'Consents',
                           value: '98',
                         )),
-                        Container(
+                        SizedBox(
                           width: 1,
                           height: 40,
-                          color: const Color(0xFFE2E8F0),
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(color: Color(0xFFE2E8F0)),
+                          ),
                         ),
-                        Expanded(child: const _ProfileStat(
+                        Expanded(child: _ProfileStat(
                           label: 'Score',
                           value: '91%',
                         )),

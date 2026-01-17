@@ -21,9 +21,9 @@ class RoleBasedNavBar extends ConsumerWidget {
     final items = _getNavItems(role);
 
     return Container(
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         color: AppTheme.surface,
-        border: const Border(
+        border: Border(
           top: BorderSide(color: AppTheme.border, width: 1),
         ),
       ),

@@ -329,13 +329,13 @@ class _CertificateCard extends StatelessWidget {
                 children: [
                   IconButton(
                     onPressed: onDownload,
-                    icon: Icon(Icons.download, color: AppTheme.primary, size: 20),
+                    icon: const Icon(Icons.download, color: AppTheme.primary, size: 20),
                     constraints: const BoxConstraints(),
                     padding: const EdgeInsets.all(8),
                   ),
                   IconButton(
                     onPressed: onShare,
-                    icon: Icon(Icons.share, color: AppTheme.textTertiary, size: 20),
+                    icon: const Icon(Icons.share, color: AppTheme.textTertiary, size: 20),
                     constraints: const BoxConstraints(),
                     padding: const EdgeInsets.all(8),
                   ),
@@ -376,24 +376,21 @@ class _BadgeItem extends StatelessWidget {
         children: [
           Text(
             icon,
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 32,
-              color: earned ? null : Colors.grey,
             ),
           ),
           const SizedBox(height: 8),
           Text(
             title,
-            style: AppTheme.bodySmall.copyWith(
-              color: earned ? AppTheme.textPrimary : AppTheme.textTertiary,
-            ),
+            style: AppTheme.bodySmall,
             textAlign: TextAlign.center,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
           if (!earned) ...[
             const SizedBox(height: 4),
-            Icon(Icons.lock, color: AppTheme.textTertiary, size: 16),
+            const Icon(Icons.lock, color: AppTheme.textTertiary, size: 16),
           ],
         ],
       ),
