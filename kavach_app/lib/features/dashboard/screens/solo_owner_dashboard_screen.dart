@@ -89,7 +89,7 @@ class _SoloOwnerDashboardScreenState
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF10B981).withOpacity(0.3),
+            color: const Color(0x4C10B981),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
@@ -139,7 +139,7 @@ class _SoloOwnerDashboardScreenState
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
+                  color: const Color(0x33FFFFFF),
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: const Icon(
@@ -155,7 +155,7 @@ class _SoloOwnerDashboardScreenState
           Container(
             height: 8,
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.3),
+              color: const Color(0x4DFFFFFF),
               borderRadius: BorderRadius.circular(4),
             ),
             child: Row(
@@ -239,14 +239,14 @@ class _SoloOwnerDashboardScreenState
       decoration: BoxDecoration(
         color: const Color(0xFF1E293B),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withOpacity(0.1)),
+        border: Border.all(color: const Color(0x1AFFFFFF)),
       ),
       child: Column(
         children: [
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
+              color: color.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Icon(icon, color: color, size: 20),
@@ -294,7 +294,7 @@ class _SoloOwnerDashboardScreenState
       decoration: BoxDecoration(
         color: const Color(0xFF1E293B),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withOpacity(0.1)),
+        border: Border.all(color: const Color(0x1AFFFFFF)),
       ),
       child: Column(
         children: activities.asMap().entries.map((entry) {
@@ -306,7 +306,7 @@ class _SoloOwnerDashboardScreenState
                 leading: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: (activity['color'] as Color).withOpacity(0.1),
+                    color: (activity['color'] as Color).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Icon(
@@ -325,7 +325,7 @@ class _SoloOwnerDashboardScreenState
                 ),
               ),
               if (index < activities.length - 1)
-                Divider(color: Colors.white.withOpacity(0.1), height: 1),
+                const Divider(color: Color(0x1AFFFFFF), height: 1),
             ],
           );
         }).toList(),
@@ -383,9 +383,9 @@ class _SoloOwnerDashboardScreenState
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 16),
         decoration: BoxDecoration(
-          color: color.withOpacity(0.1),
+          color: color.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: color.withOpacity(0.3)),
+          border: Border.all(color: color.withValues(alpha: 0.3)),
         ),
         child: Column(
           children: [
@@ -411,7 +411,7 @@ class _SoloOwnerDashboardScreenState
       decoration: BoxDecoration(
         color: const Color(0xFF1E293B),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF10B981).withOpacity(0.3)),
+        border: Border.all(color: const Color(0x4C10B981)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -421,7 +421,7 @@ class _SoloOwnerDashboardScreenState
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF10B981).withOpacity(0.1),
+                  color: const Color(0x1A10B981),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: const Icon(

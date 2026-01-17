@@ -38,14 +38,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        title: Text('Settings', style: AppTheme.headlineMedium),
+        title: const Text('Settings', style: AppTheme.headlineMedium),
         centerTitle: false,
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           // Scanner Settings
-          _SectionHeader(title: 'Scanner'),
+          const _SectionHeader(title: 'Scanner'),
           _SettingsCard(
             children: [
               _SwitchTile(
@@ -77,7 +77,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const SizedBox(height: 24),
 
           // Security Settings
-          _SectionHeader(title: 'Security'),
+          const _SectionHeader(title: 'Security'),
           _SettingsCard(
             children: [
               _SwitchTile(
@@ -107,7 +107,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const SizedBox(height: 24),
 
           // Notifications
-          _SectionHeader(title: 'Notifications'),
+          const _SectionHeader(title: 'Notifications'),
           _SettingsCard(
             children: [
               _SwitchTile(
@@ -123,7 +123,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const SizedBox(height: 24),
 
           // Consent Bot
-          _SectionHeader(title: 'WhatsApp Consent Bot'),
+          const _SectionHeader(title: 'WhatsApp Consent Bot'),
           _SettingsCard(
             children: [
               _DropdownTile(
@@ -146,7 +146,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const SizedBox(height: 24),
 
           // Account
-          _SectionHeader(title: 'Account'),
+          const _SectionHeader(title: 'Account'),
           _SettingsCard(
             children: [
               _NavigationTile(
@@ -175,7 +175,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const SizedBox(height: 24),
 
           // About
-          _SectionHeader(title: 'About'),
+          const _SectionHeader(title: 'About'),
           _SettingsCard(
             children: [
               _NavigationTile(
@@ -196,7 +196,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 onTap: () {},
               ),
               const Divider(height: 1),
-              ListTile(
+              const ListTile(
                 leading: Icon(Icons.info, color: AppTheme.textTertiary),
                 title: Text('Version', style: AppTheme.titleMedium),
                 trailing: Text('1.0.0', style: AppTheme.bodyMedium),
@@ -211,11 +211,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             width: double.infinity,
             child: OutlinedButton.icon(
               onPressed: () => _showLogoutDialog(),
-              icon: Icon(Icons.logout, color: AppTheme.error),
-              label: Text('Log Out', style: TextStyle(color: AppTheme.error)),
+              icon: const Icon(Icons.logout, color: AppTheme.error),
+              label: const Text('Log Out', style: TextStyle(color: AppTheme.error)),
               style: OutlinedButton.styleFrom(
                 padding: const EdgeInsets.all(16),
-                side: BorderSide(color: AppTheme.error.withOpacity(0.5)),
+                side: const BorderSide(color: Color(0x80EF4444)),
               ),
             ),
           ),
@@ -231,25 +231,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: AppTheme.surface,
-        title: Text('Encryption Key', style: AppTheme.titleLarge),
+        title: const Text('Encryption Key', style: AppTheme.titleLarge),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            const Text(
               'Your encryption key is stored securely on this device.',
               style: AppTheme.bodyMedium,
             ),
             const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppTheme.warning.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(8),
+              decoration: const BoxDecoration(
+                color: Color(0x1AF59E0B),
+                borderRadius: BorderRadius.all(Radius.circular(8)),
               ),
               child: Row(
                 children: [
-                  Icon(Icons.warning, color: AppTheme.warning, size: 20),
+                  const Icon(Icons.warning, color: AppTheme.warning, size: 20),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -284,8 +284,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: AppTheme.surface,
-        title: Text('Log Out?', style: AppTheme.titleLarge),
-        content: Text(
+        title: const Text('Log Out?', style: AppTheme.titleLarge),
+        content: const Text(
           'Your vaulted data will remain secure but you will need to log in again.',
           style: AppTheme.bodyMedium,
         ),
@@ -365,7 +365,7 @@ class _SwitchTile extends StatelessWidget {
       trailing: Switch(
         value: value,
         onChanged: onChanged,
-        activeColor: AppTheme.primary,
+        activeThumbColor: AppTheme.primary,
       ),
     );
   }

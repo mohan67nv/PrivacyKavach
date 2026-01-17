@@ -47,50 +47,50 @@ class SoloDashboard extends StatelessWidget {
                 const SizedBox(height: 24),
                 
                 // Stats Grid - 2x2
-                Row(
+                const Row(
                   children: [
                     Expanded(child: _PremiumStatCard(
                       icon: Icons.folder_special_rounded,
                       value: '124',
                       label: 'Documents Vaulted',
-                      gradient: const LinearGradient(
+                      gradient: LinearGradient(
                         colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
                       ),
-                      iconBgColor: const Color(0xFFEEF2FF),
+                      iconBgColor: Color(0xFFEEF2FF),
                     )),
-                    const SizedBox(width: 16),
+                    SizedBox(width: 16),
                     Expanded(child: _PremiumStatCard(
                       icon: Icons.verified_rounded,
                       value: '98',
                       label: 'Active Consents',
-                      gradient: const LinearGradient(
+                      gradient: LinearGradient(
                         colors: [Color(0xFF10B981), Color(0xFF34D399)],
                       ),
-                      iconBgColor: const Color(0xFFECFDF5),
+                      iconBgColor: Color(0xFFECFDF5),
                     )),
                   ],
                 ),
                 const SizedBox(height: 16),
-                Row(
+                const Row(
                   children: [
                     Expanded(child: _PremiumStatCard(
                       icon: Icons.people_alt_rounded,
                       value: '45',
                       label: 'Customers',
-                      gradient: const LinearGradient(
+                      gradient: LinearGradient(
                         colors: [Color(0xFF3B82F6), Color(0xFF60A5FA)],
                       ),
-                      iconBgColor: const Color(0xFFEFF6FF),
+                      iconBgColor: Color(0xFFEFF6FF),
                     )),
-                    const SizedBox(width: 16),
+                    SizedBox(width: 16),
                     Expanded(child: _PremiumStatCard(
                       icon: Icons.pending_actions_rounded,
                       value: '3',
                       label: 'Pending Actions',
-                      gradient: const LinearGradient(
+                      gradient: LinearGradient(
                         colors: [Color(0xFFF59E0B), Color(0xFFFBBF24)],
                       ),
-                      iconBgColor: const Color(0xFFFFFBEB),
+                      iconBgColor: Color(0xFFFFFBEB),
                       isWarning: true,
                     )),
                   ],
@@ -101,7 +101,7 @@ class SoloDashboard extends StatelessWidget {
                 // Quick Actions Section
                 Row(
                   children: [
-                    Text(
+                    const Text(
                       'Quick Actions',
                       style: TextStyle(
                         fontSize: 20,
@@ -129,7 +129,7 @@ class SoloDashboard extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: 6),
-                          Text(
+                          const Text(
                             'All systems active',
                             style: TextStyle(
                               fontSize: 12,
@@ -187,7 +187,7 @@ class SoloDashboard extends StatelessWidget {
                 const SizedBox(height: 32),
                 
                 // Recent Activity
-                Text(
+                const Text(
                   'Recent Activity',
                   style: TextStyle(
                     fontSize: 20,
@@ -198,21 +198,21 @@ class SoloDashboard extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 
-                _ActivityItem(
+                const _ActivityItem(
                   icon: Icons.check_circle_rounded,
-                  iconColor: const Color(0xFF10B981),
+                  iconColor: Color(0xFF10B981),
                   title: 'Consent received from +91 98xxx45678',
                   time: '2 minutes ago',
                 ),
-                _ActivityItem(
+                const _ActivityItem(
                   icon: Icons.upload_file_rounded,
-                  iconColor: const Color(0xFF6366F1),
+                  iconColor: Color(0xFF6366F1),
                   title: 'PAN card uploaded and vaulted',
                   time: '1 hour ago',
                 ),
-                _ActivityItem(
+                const _ActivityItem(
                   icon: Icons.delete_outline_rounded,
-                  iconColor: const Color(0xFFEF4444),
+                  iconColor: Color(0xFFEF4444),
                   title: 'Erasure request completed',
                   time: '2 hours ago',
                 ),
@@ -257,7 +257,7 @@ class _PremiumHeader extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.1),
+                      color: const Color(0x1AFFFFFF),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Icon(
@@ -270,7 +270,7 @@ class _PremiumHeader extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      const Text(
                         'Kavach',
                         style: TextStyle(
                           fontSize: 20,
@@ -279,11 +279,11 @@ class _PremiumHeader extends StatelessWidget {
                           letterSpacing: -0.5,
                         ),
                       ),
-                      Text(
+                      const Text(
                         'DPDP Compliance Platform',
                         style: TextStyle(
                           fontSize: 12,
-                          color: Colors.white.withOpacity(0.6),
+                          color: Color(0x99FFFFFF), // white withOpacity(0.6)
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -293,7 +293,7 @@ class _PremiumHeader extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.1),
+                      color: const Color(0x1AFFFFFF),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Stack(
@@ -327,18 +327,18 @@ class _PremiumHeader extends StatelessWidget {
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      Colors.white.withOpacity(0.15),
-                      Colors.white.withOpacity(0.05),
+                      Color(0x26FFFFFF),
+                      Color(0x0DFFFFFF),
                     ],
                   ),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: Colors.white.withOpacity(0.1),
+                  borderRadius: BorderRadius.all(Radius.circular(20)),
+                  border: Border.fromBorderSide(
+                    BorderSide(color: Color(0x1AFFFFFF)),
                   ),
                 ),
                 child: Row(
@@ -353,7 +353,7 @@ class _PremiumHeader extends StatelessWidget {
                             child: CircularProgressIndicator(
                               value: 0.91,
                               strokeWidth: 8,
-                              backgroundColor: Colors.white.withOpacity(0.1),
+                              backgroundColor: const Color(0x1AFFFFFF),
                               valueColor: const AlwaysStoppedAnimation<Color>(
                                 Color(0xFF10B981),
                               ),
@@ -363,7 +363,7 @@ class _PremiumHeader extends StatelessWidget {
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text(
+                                const Text(
                                   '91',
                                   style: TextStyle(
                                     fontSize: 28,
@@ -372,7 +372,7 @@ class _PremiumHeader extends StatelessWidget {
                                     height: 1,
                                   ),
                                 ),
-                                Text(
+                                const Text(
                                   '%',
                                   style: TextStyle(
                                     fontSize: 14,
@@ -391,7 +391,7 @@ class _PremiumHeader extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          const Text(
                             'Compliance Score',
                             style: TextStyle(
                               fontSize: 18,
@@ -407,7 +407,7 @@ class _PremiumHeader extends StatelessWidget {
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF10B981).withOpacity(0.2),
+                              color: const Color(0x3310B981),
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: Row(
@@ -419,7 +419,7 @@ class _PremiumHeader extends StatelessWidget {
                                   size: 16,
                                 ),
                                 const SizedBox(width: 4),
-                                Text(
+                                const Text(
                                   'Excellent',
                                   style: TextStyle(
                                     fontSize: 13,
@@ -431,11 +431,11 @@ class _PremiumHeader extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 8),
-                          Text(
+                          const Text(
                             '+3% from last month',
                             style: TextStyle(
                               fontSize: 13,
-                              color: Colors.white.withOpacity(0.6),
+                              color: Color(0x99FFFFFF), // white withOpacity(0.6)
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -510,7 +510,7 @@ class _PremiumStatCard extends StatelessWidget {
                     color: const Color(0xFFFEF3C7),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Text(
+                  child: const Text(
                     'Action needed',
                     style: TextStyle(
                       fontSize: 10,
@@ -724,7 +724,7 @@ class CADashboard extends StatelessWidget {
     return SingleChildScrollView(
       child: Column(
         children: [
-          _CAHeader(),
+          const _CAHeader(),
           Padding(
             padding: const EdgeInsets.all(20),
             child: Column(
@@ -781,7 +781,7 @@ class CADashboard extends StatelessWidget {
                 ),
                 
                 const SizedBox(height: 32),
-                Text(
+                const Text(
                   'Quick Actions',
                   style: TextStyle(
                     fontSize: 20,
@@ -829,6 +829,8 @@ class CADashboard extends StatelessWidget {
 }
 
 class _CAHeader extends StatelessWidget {
+  const _CAHeader({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -849,7 +851,7 @@ class _CAHeader extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
+                  color: Colors.white.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(Icons.shield_rounded, color: Colors.white, size: 24),

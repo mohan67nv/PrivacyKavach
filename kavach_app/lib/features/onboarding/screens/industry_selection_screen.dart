@@ -76,7 +76,7 @@ class _IndustrySelectionScreenState extends ConsumerState<IndustrySelectionScree
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         color: isSelected
-                            ? AppTheme.primary.withOpacity(0.1)
+                            ? const Color(0x1A6366F1)
                             : AppTheme.surfaceLight,
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(

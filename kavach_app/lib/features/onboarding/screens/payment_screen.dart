@@ -142,10 +142,10 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                         padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
                           gradient: isSelected
-                              ? LinearGradient(
+                              ? const LinearGradient(
                                   colors: [
-                                    AppTheme.primary.withOpacity(0.2),
-                                    AppTheme.primary.withOpacity(0.1),
+                                    Color(0x336366F1),
+                                    Color(0x1A6366F1),
                                   ],
                                 )
                               : null,

@@ -28,7 +28,7 @@ class DashboardScreen extends ConsumerWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Column(
+                    const Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
@@ -138,7 +138,7 @@ class DashboardScreen extends ConsumerWidget {
                 const SizedBox(height: 24),
 
                 // Stats grid
-                Row(
+                const Row(
                   children: [
                     Expanded(
                       child: StatCard(
@@ -148,7 +148,7 @@ class DashboardScreen extends ConsumerWidget {
                         subtitle: 'Documents Vaulted',
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    SizedBox(width: 12),
                     Expanded(
                       child: StatCard(
                         icon: Icons.check_circle,
@@ -162,7 +162,7 @@ class DashboardScreen extends ConsumerWidget {
 
                 const SizedBox(height: 12),
 
-                Row(
+                const Row(
                   children: [
                     Expanded(
                       child: StatCard(
@@ -172,7 +172,7 @@ class DashboardScreen extends ConsumerWidget {
                         subtitle: 'Pending Consents',
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    SizedBox(width: 12),
                     Expanded(
                       child: StatCard(
                         icon: Icons.error,
@@ -187,7 +187,7 @@ class DashboardScreen extends ConsumerWidget {
                 const SizedBox(height: 24),
 
                 // Recent activity
-                Text('Recent Activity', style: AppTheme.titleLarge),
+                const Text('Recent Activity', style: AppTheme.titleLarge),
                 const SizedBox(height: 12),
                 const RecentActivityList(),
               ],

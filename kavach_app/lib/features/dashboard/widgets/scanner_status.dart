@@ -12,8 +12,8 @@ class ScannerStatusCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // TODO: Get actual scanner status from native bridge
     const bool isActive = true;
-    final filesScanned = 1247;
-    final lastScan = '2 min ago';
+    const filesScanned = 1247;
+    const lastScan = '2 min ago';
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -36,7 +36,7 @@ class ScannerStatusCard extends ConsumerWidget {
                   : AppTheme.error.withOpacity(0.2),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(
+            child: const Icon(
               isActive ? Icons.radar : Icons.error_outline,
               color: isActive ? AppTheme.success : AppTheme.error,
               size: 24,
@@ -78,7 +78,7 @@ class ScannerStatusCard extends ConsumerWidget {
             onPressed: () {
               // TODO: Toggle scanner
             },
-            icon: Icon(
+            icon: const Icon(
               isActive ? Icons.pause : Icons.play_arrow,
               color: isActive ? AppTheme.success : AppTheme.error,
             ),
