@@ -354,10 +354,10 @@ export default function TeamManagementPage() {
                                                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                                                     <span style={{ fontSize: 13, fontWeight: 500, color: colors.textPrimary }}>{member.name}</span>
                                                     {member.hasKavachApp && (
-                                                        <Shield style={{ width: 14, height: 14, color: colors.success }} title="Has Kavach App" />
+                                                        <Shield style={{ width: 14, height: 14, color: colors.success }} />
                                                     )}
                                                     {member.riskIndicators.length > 0 && (
-                                                        <AlertTriangle style={{ width: 14, height: 14, color: colors.warning }} title="Risk flags detected" />
+                                                        <AlertTriangle style={{ width: 14, height: 14, color: colors.warning }} />
                                                     )}
                                                 </div>
                                                 <p style={{ fontSize: 11, color: colors.textMuted }}>{member.email}</p>
