@@ -799,7 +799,7 @@ export default function HomeDesign2() {
               {/* Code Snippet */}
               <div className="p-4 overflow-x-auto">
                 <pre className="text-[11px] font-mono leading-relaxed">
-                  <div style={{ color: colors.textMuted }}>// Initialize Kavach Client</div>
+                  <div style={{ color: colors.textMuted }}>{`// Initialize Kavach Client`}</div>
                   <div style={{ color: colors.textPrimary }}>
                     <span style={{ color: colors.accent }}>const</span> kavach = <span style={{ color: colors.accent }}>new</span> KavachClient({'{'}
                   </div>
@@ -811,7 +811,7 @@ export default function HomeDesign2() {
                   </div>
                   <div style={{ color: colors.textPrimary }}>{'}'});</div>
                   <br />
-                  <div style={{ color: colors.textMuted }}>// Vault sensitive documents</div>
+                  <div style={{ color: colors.textMuted }}>{`// Vault sensitive documents`}</div>
                   <div style={{ color: colors.textPrimary }}>
                     <span style={{ color: colors.accent }}>await</span> kavach.vault.store({'{'}
                   </div>
