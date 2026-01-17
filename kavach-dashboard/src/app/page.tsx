@@ -83,12 +83,12 @@ export default function HomePage() {
                         <Link href="/login" className="text-slate-600 hover:text-slate-900 transition px-4 py-2">
                             Login
                         </Link>
-                        <a
-                            href="#pricing"
+                        <Link
+                            href="/register"
                             className="rounded-lg bg-gradient-to-r from-[#1C2938] to-[#2D4356] px-4 py-2 font-medium text-white hover:opacity-90 transition shadow-lg"
                         >
                             Get Started
-                        </a>
+                        </Link>
                         <button
                             className="md:hidden p-2"
                             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
