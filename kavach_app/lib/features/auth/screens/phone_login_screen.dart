@@ -65,7 +65,8 @@ class _PhoneLoginScreenState extends ConsumerState<PhoneLoginScreen> {
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                   side: BorderSide(color: Colors.white.withValues(alpha: 0.5)),
+                    color: AppTheme.primary.withOpacity(0.1),
+                    border: Border.all(color: Colors.white.withOpacity(0.5)),
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: const Icon(

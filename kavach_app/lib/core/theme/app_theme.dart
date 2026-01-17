@@ -167,7 +167,7 @@ class AppTheme {
   // ============================================
   static List<BoxShadow> shadowSm = [
     BoxShadow(
-      color: Colors.black.withValues(alpha: 0.04),
+      color: Colors.black.withOpacity(0.04),
       blurRadius: 4,
       offset: const Offset(0, 1),
     ),
@@ -175,7 +175,7 @@ class AppTheme {
 
   static List<BoxShadow> shadowMd = [
     BoxShadow(
-      color: Colors.black.withValues(alpha: 0.06),
+      color: Colors.black.withOpacity(0.06),
       blurRadius: 8,
       offset: const Offset(0, 2),
     ),
@@ -183,7 +183,7 @@ class AppTheme {
 
   static List<BoxShadow> shadowLg = [
     BoxShadow(
-      color: Colors.black.withValues(alpha: 0.08),
+      color: Colors.black.withOpacity(0.08),
       blurRadius: 16,
       offset: const Offset(0, 4),
     ),
@@ -191,7 +191,7 @@ class AppTheme {
 
   static List<BoxShadow> glowPrimary = [
     BoxShadow(
-      color: primary.withValues(alpha: 0.15),
+      color: primary.withOpacity(0.15),
       blurRadius: 12,
       spreadRadius: 0,
     ),
