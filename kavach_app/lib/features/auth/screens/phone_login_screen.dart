@@ -78,12 +78,12 @@ class _PhoneLoginScreenState extends ConsumerState<PhoneLoginScreen> {
                 const SizedBox(height: 32),
                 
                 // Title
-                Text(
+                const Text(
                   'Welcome to Kavach',
                   style: AppTheme.headlineLarge,
                 ),
                 const SizedBox(height: 8),
-                Text(
+                const Text(
                   'Protect your business data with DPDP compliance',
                   style: AppTheme.bodyLarge,
                 ),
@@ -91,9 +91,9 @@ class _PhoneLoginScreenState extends ConsumerState<PhoneLoginScreen> {
                 const SizedBox(height: 48),
                 
                 // Phone input
-                Text(
+                const Text(
                   'Phone Number',
-                  style: AppTheme.labelLarge.copyWith(color: AppTheme.textSecondary),
+                  style: AppTheme.labelLarge,
                 ),
                 const SizedBox(height: 8),
                 TextFormField(
@@ -111,9 +111,9 @@ class _PhoneLoginScreenState extends ConsumerState<PhoneLoginScreen> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text('🇮🇳', style: TextStyle(fontSize: 20)),
+                          const Text('🇮🇳', style: TextStyle(fontSize: 20)),
                           const SizedBox(width: 8),
-                          Text('+91', style: AppTheme.titleLarge),
+                          const Text('+91', style: AppTheme.titleLarge),
                           const SizedBox(width: 8),
                           Container(
                             width: 1,
@@ -161,11 +161,12 @@ class _PhoneLoginScreenState extends ConsumerState<PhoneLoginScreen> {
                               color: Colors.white,
                             ),
                           )
-                        : Text(
+                        : const Text(
                             'Get OTP',
-                            style: AppTheme.labelLarge.copyWith(
+                            style: TextStyle(
                               color: Colors.white,
                               fontSize: 16,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                   ),
@@ -189,7 +190,7 @@ class _PhoneLoginScreenState extends ConsumerState<PhoneLoginScreen> {
                 const SizedBox(height: 32),
                 
                 // Terms
-                Text(
+                const Text(
                   'By continuing, you agree to our Terms of Service and Privacy Policy',
                   style: AppTheme.bodySmall,
                   textAlign: TextAlign.center,

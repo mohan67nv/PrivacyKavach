@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart';
 
 /// Detection result from native C++ scanner
 class NativeDetectionResult {
@@ -129,7 +130,7 @@ class NativeScanner {
     _eventSubscription?.cancel();
     _eventSubscription = _eventChannel.receiveBroadcastStream().listen(
           _handleNativeEvent,
-          onError: (error) => print('NativeScanner: Event error - $error'),
+          onError: (error) => debugPrint('NativeScanner: Event error - $error'),
         );
 
     _isInitialized = true;
@@ -141,7 +142,7 @@ class NativeScanner {
       final result = await _channel.invokeMethod<bool>('start');
       return result ?? false;
     } catch (e) {
-      print('NativeScanner: Start error - $e');
+      debugPrint('NativeScanner: Start error - $e');
       return false;
     }
   }
@@ -151,7 +152,7 @@ class NativeScanner {
     try {
       await _channel.invokeMethod('stop');
     } catch (e) {
-      print('NativeScanner: Stop error - $e');
+      debugPrint('NativeScanner: Stop error - $e');
     }
   }
 
@@ -160,7 +161,7 @@ class NativeScanner {
     try {
       await _channel.invokeMethod('setGalleryScanEnabled', {'enabled': enabled});
     } catch (e) {
-      print('NativeScanner: setGalleryScanEnabled error - $e');
+      debugPrint('NativeScanner: setGalleryScanEnabled error - $e');
     }
   }
 
@@ -175,7 +176,7 @@ class NativeScanner {
         isRunning: isRunning,
       );
     } catch (e) {
-      print('NativeScanner: getStats error - $e');
+      debugPrint('NativeScanner: getStats error - $e');
       return ScannerStats(filesScanned: 0, piiDetected: 0);
     }
   }
@@ -201,7 +202,7 @@ class NativeScanner {
       final result = NativeDetectionResult.fromJson(json);
       _detectionController?.add(result);
     } catch (e) {
-      print('NativeScanner: Failed to parse event - $e');
+      debugPrint('NativeScanner: Failed to parse event - $e');
     }
   }
 

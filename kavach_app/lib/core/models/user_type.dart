@@ -1,6 +1,5 @@
 /// User type and permissions model for Kavach V2
 /// Supports role-based access control for CA, Staff, Business Owner, Solo
-
 /// User types in the V2 hierarchy
 enum UserType {
   ca,           // CA: Full scanning + 2FA + Mini profile

@@ -248,10 +248,10 @@ class VaultPage extends StatelessWidget {
                         const SizedBox(height: 12),
                         ClipRRect(
                           borderRadius: BorderRadius.circular(8),
-                          child: LinearProgressIndicator(
+                          child: const LinearProgressIndicator(
                             value: 0.48,
                             backgroundColor: Colors.white24,
-                            valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                             minHeight: 8,
                           ),
                         ),
@@ -290,36 +290,36 @@ class VaultPage extends StatelessWidget {
             // Document Categories
             Row(
               children: [
-                Expanded(child: _DocCategory(
+                const Expanded(child: _DocCategory(
                   icon: Icons.credit_card_rounded,
                   label: 'Identity',
                   count: 23,
-                  color: const Color(0xFF6366F1),
+                  color: Color(0xFF6366F1),
                 )),
                 const SizedBox(width: 12),
-                Expanded(child: _DocCategory(
+                const Expanded(child: _DocCategory(
                   icon: Icons.account_balance_rounded,
                   label: 'Financial',
                   count: 45,
-                  color: const Color(0xFF10B981),
+                  color: Color(0xFF10B981),
                 )),
               ],
             ),
             const SizedBox(height: 12),
             Row(
               children: [
-                Expanded(child: _DocCategory(
+                const Expanded(child: _DocCategory(
                   icon: Icons.local_hospital_rounded,
                   label: 'Medical',
                   count: 12,
-                  color: const Color(0xFFEF4444),
+                  color: Color(0xFFEF4444),
                 )),
                 const SizedBox(width: 12),
-                Expanded(child: _DocCategory(
+                const Expanded(child: _DocCategory(
                   icon: Icons.description_rounded,
                   label: 'Legal',
                   count: 18,
-                  color: const Color(0xFFF59E0B),
+                  color: Color(0xFFF59E0B),
                 )),
               ],
             ),
@@ -336,26 +336,26 @@ class VaultPage extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             
-            _DocumentItem(
+            const _DocumentItem(
               name: 'PAN_card_verified.pdf',
               type: 'Identity',
               date: 'Today, 2:30 PM',
               icon: Icons.credit_card_rounded,
-              color: const Color(0xFF6366F1),
+              color: Color(0xFF6366F1),
             ),
-            _DocumentItem(
+            const _DocumentItem(
               name: 'GST_Returns_Q3.pdf',
               type: 'Financial',
               date: 'Yesterday',
               icon: Icons.account_balance_rounded,
-              color: const Color(0xFF10B981),
+              color: Color(0xFF10B981),
             ),
-            _DocumentItem(
+            const _DocumentItem(
               name: 'Aadhaar_masked.jpg',
               type: 'Identity',
               date: '2 days ago',
               icon: Icons.credit_card_rounded,
-              color: const Color(0xFF6366F1),
+              color: Color(0xFF6366F1),
             ),
           ],
         ),

@@ -47,11 +47,11 @@ class _VaultScreenState extends ConsumerState<VaultScreen>
         child: Column(
           children: [
             // Header
-            Padding(
-              padding: const EdgeInsets.all(16),
+            const Padding(
+              padding: EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: const [
+                children: [
                   Text('Vault', style: AppTheme.headlineLarge),
                   SizedBox(height: 8),
                   Text(

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Push Auth Handler - Handles push notification based 2FA for web portal login
@@ -175,7 +176,7 @@ class PushAuthHandler {
       _activeRequest = null;
       return true;
     } catch (e) {
-      print('Error approving auth request: $e');
+      debugPrint('Error approving auth request: $e');
       return false;
     }
   }
@@ -191,7 +192,7 @@ class PushAuthHandler {
       _activeRequest = null;
       return true;
     } catch (e) {
-      print('Error denying auth request: $e');
+      debugPrint('Error denying auth request: $e');
       return false;
     }
   }

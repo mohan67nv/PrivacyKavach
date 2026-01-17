@@ -23,7 +23,7 @@ class RoleBasedNavBar extends ConsumerWidget {
     return Container(
       decoration: BoxDecoration(
         color: AppTheme.surface,
-        border: Border(
+        border: const Border(
           top: BorderSide(color: AppTheme.border, width: 1),
         ),
       ),
@@ -156,7 +156,7 @@ class _NavItem extends StatelessWidget {
                     top: -4,
                     child: Container(
                       padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
+                      decoration: const BoxDecoration(
                         color: AppTheme.error,
                         shape: BoxShape.circle,
                       ),
