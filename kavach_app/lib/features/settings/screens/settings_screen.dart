@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/providers/theme_provider.dart';
 
 /// Settings screen with app preferences
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -34,17 +35,104 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.background,
+      backgroundColor: AppTheme.backgroundColor(context),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        title: const Text('Settings', style: AppTheme.headlineMedium),
+        title: const Text('Profile'),
         centerTitle: false,
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppTheme.spaceLg),
         children: [
-          // Scanner Settings
+          // 1. Profile Header (Merged from ProfileScreen)
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 24),
+            child: Row(
+              children: [
+                Container(
+                  height: 80,
+                  width: 80,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppTheme.accent.withOpacity(0.1),
+                    border: Border.all(color: AppTheme.accent, width: 2),
+                    image: const DecorationImage(
+                      image: NetworkImage('https://i.pravatar.cc/300'), // Placeholder
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 20),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Vikram Singh',
+                        style: AppTheme.h2.copyWith(color: AppTheme.primaryTextColor(context)),
+                      ),
+                      const SizedBox(height: 4),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: AppTheme.accent.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          'Solo Business Owner',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: AppTheme.accent,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // 2. Theme Switcher (Merged)
+          const _SectionHeader(title: 'Appearance'),
+          _SettingsCard(
+            children: [
+              Consumer(
+                builder: (context, ref, _) {
+                  final currentTheme = ref.watch(themeProvider);
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        _ThemeOption(
+                          icon: Icons.wb_sunny_rounded,
+                          label: 'Light',
+                          isSelected: currentTheme == AppThemeMode.light,
+                          onTap: () => ref.read(themeProvider.notifier).setTheme(AppThemeMode.light),
+                        ),
+                        _ThemeOption(
+                          icon: Icons.nightlight_round,
+                          label: 'Dark',
+                          isSelected: currentTheme == AppThemeMode.dark,
+                          onTap: () => ref.read(themeProvider.notifier).setTheme(AppThemeMode.dark),
+                        ),
+                        _ThemeOption(
+                          icon: Icons.forest_outlined,
+                          label: 'Wise',
+                          isSelected: currentTheme == AppThemeMode.green,
+                          onTap: () => ref.read(themeProvider.notifier).setTheme(AppThemeMode.green),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
           const _SectionHeader(title: 'Scanner'),
           _SettingsCard(
             children: [
@@ -55,7 +143,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 value: _autoVaultEnabled,
                 onChanged: (value) => setState(() => _autoVaultEnabled = value),
               ),
-              const Divider(height: 1),
+              Divider(height: 1, color: AppTheme.borderColor(context)),
               _SwitchTile(
                 icon: Icons.photo_library,
                 title: 'Gallery Scan',
@@ -63,7 +151,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 value: _galleryScanEnabled,
                 onChanged: (value) => setState(() => _galleryScanEnabled = value),
               ),
-              const Divider(height: 1),
+              Divider(height: 1, color: AppTheme.borderColor(context)),
               _SliderTile(
                 icon: Icons.tune,
                 title: 'Detection Sensitivity',
@@ -87,14 +175,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 value: _biometricEnabled,
                 onChanged: (value) => setState(() => _biometricEnabled = value),
               ),
-              const Divider(height: 1),
+              Divider(height: 1, color: AppTheme.borderColor(context)),
               _NavigationTile(
                 icon: Icons.key,
                 title: 'Encryption Key',
                 subtitle: 'Manage your encryption key backup',
                 onTap: () => _showEncryptionKeyDialog(),
               ),
-              const Divider(height: 1),
+              Divider(height: 1, color: AppTheme.borderColor(context)),
               _NavigationTile(
                 icon: Icons.devices,
                 title: 'Active Sessions',
@@ -133,7 +221,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 options: _languages,
                 onChanged: (value) => setState(() => _selectedLanguage = value!),
               ),
-              const Divider(height: 1),
+              Divider(height: 1, color: AppTheme.borderColor(context)),
               _NavigationTile(
                 icon: Icons.message,
                 title: 'Message Templates',
@@ -149,20 +237,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const _SectionHeader(title: 'Account'),
           _SettingsCard(
             children: [
-              _NavigationTile(
-                icon: Icons.person,
-                title: 'Profile',
-                subtitle: 'Manage your profile details',
-                onTap: () {},
-              ),
-              const Divider(height: 1),
+              // REMOVED 'Profile' link since we are ON the Profile screen
+              Divider(height: 1, color: AppTheme.borderColor(context)),
               _NavigationTile(
                 icon: Icons.business,
                 title: 'Business Details',
                 subtitle: 'Update GSTIN, address',
                 onTap: () {},
               ),
-              const Divider(height: 1),
+              Divider(height: 1, color: AppTheme.borderColor(context)),
               _NavigationTile(
                 icon: Icons.credit_card,
                 title: 'Subscription',
@@ -183,23 +266,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 title: 'Privacy Policy',
                 onTap: () {},
               ),
-              const Divider(height: 1),
+              Divider(height: 1, color: AppTheme.borderColor(context)),
               _NavigationTile(
                 icon: Icons.gavel,
                 title: 'Terms of Service',
                 onTap: () {},
               ),
-              const Divider(height: 1),
+              Divider(height: 1, color: AppTheme.borderColor(context)),
               _NavigationTile(
                 icon: Icons.help,
                 title: 'Help & Support',
                 onTap: () {},
               ),
-              const Divider(height: 1),
-              const ListTile(
-                leading: Icon(Icons.info, color: AppTheme.textTertiary),
-                title: Text('Version', style: AppTheme.titleMedium),
-                trailing: Text('1.0.0', style: AppTheme.bodyMedium),
+              Divider(height: 1, color: AppTheme.borderColor(context)),
+              ListTile(
+                leading: Icon(Icons.info, color: AppTheme.secondaryTextColor(context)),
+                title: Text('Version', style: AppTheme.bodyMd.copyWith(color: AppTheme.primaryTextColor(context))),
+                trailing: Text('1.0.0', style: AppTheme.bodyMd.copyWith(color: AppTheme.secondaryTextColor(context))),
               ),
             ],
           ),
@@ -215,7 +298,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               label: const Text('Log Out', style: TextStyle(color: AppTheme.error)),
               style: OutlinedButton.styleFrom(
                 padding: const EdgeInsets.all(16),
-                side: const BorderSide(color: Color(0x80EF4444)),
+                side: BorderSide(color: AppTheme.error.withOpacity(0.5)),
               ),
             ),
           ),
@@ -230,22 +313,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: AppTheme.surface,
-        title: const Text('Encryption Key', style: AppTheme.titleLarge),
+        backgroundColor: AppTheme.surfaceColor(context),
+        title: Text('Encryption Key', style: AppTheme.h2.copyWith(color: AppTheme.primaryTextColor(context))),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Your encryption key is stored securely on this device.',
-              style: AppTheme.bodyMedium,
+              style: AppTheme.bodyMd.copyWith(color: AppTheme.secondaryTextColor(context)),
             ),
             const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.all(12),
-              decoration: const BoxDecoration(
-                color: Color(0x1AF59E0B),
-                borderRadius: BorderRadius.all(Radius.circular(8)),
+              decoration: BoxDecoration(
+                color: AppTheme.warning.withOpacity(0.1),
+                borderRadius: const BorderRadius.all(Radius.circular(8)),
               ),
               child: Row(
                 children: [
@@ -254,7 +337,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   Expanded(
                     child: Text(
                       'Never share your encryption key. Loss of key means loss of data.',
-                      style: AppTheme.bodySmall.copyWith(color: AppTheme.warning),
+                      style: AppTheme.bodySm.copyWith(color: AppTheme.warning),
                     ),
                   ),
                 ],
@@ -270,7 +353,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ElevatedButton(
             onPressed: () {
               Navigator.pop(context);
-              // TODO: Export key securely
             },
             child: const Text('Backup Key'),
           ),
@@ -283,11 +365,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: AppTheme.surface,
-        title: const Text('Log Out?', style: AppTheme.titleLarge),
-        content: const Text(
+        backgroundColor: AppTheme.surfaceColor(context),
+        title: Text('Log Out?', style: AppTheme.h2.copyWith(color: AppTheme.primaryTextColor(context))),
+        content: Text(
           'Your vaulted data will remain secure but you will need to log in again.',
-          style: AppTheme.bodyMedium,
+          style: AppTheme.bodyMd.copyWith(color: AppTheme.secondaryTextColor(context)),
         ),
         actions: [
           TextButton(
@@ -318,7 +400,7 @@ class _SectionHeader extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8, left: 4),
       child: Text(
         title,
-        style: AppTheme.labelLarge.copyWith(color: AppTheme.textSecondary),
+        style: AppTheme.label.copyWith(color: AppTheme.secondaryTextColor(context)),
       ),
     );
   }
@@ -332,9 +414,9 @@ class _SettingsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppTheme.surfaceLight,
+        color: AppTheme.surfaceColor(context),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppTheme.border),
+        border: Border.all(color: AppTheme.borderColor(context)),
       ),
       child: Column(children: children),
     );
@@ -359,13 +441,13 @@ class _SwitchTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: Icon(icon, color: AppTheme.textTertiary),
-      title: Text(title, style: AppTheme.titleMedium),
-      subtitle: subtitle != null ? Text(subtitle!, style: AppTheme.bodySmall) : null,
+      leading: Icon(icon, color: AppTheme.secondaryTextColor(context)),
+      title: Text(title, style: AppTheme.bodyMd.copyWith(color: AppTheme.primaryTextColor(context), fontWeight: FontWeight.w500)),
+      subtitle: subtitle != null ? Text(subtitle!, style: AppTheme.bodySm.copyWith(color: AppTheme.secondaryTextColor(context))) : null,
       trailing: Switch(
         value: value,
         onChanged: onChanged,
-        activeThumbColor: AppTheme.primary,
+        activeColor: AppTheme.accent,
       ),
     );
   }
@@ -395,13 +477,13 @@ class _SliderTile extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, color: AppTheme.textTertiary),
+              Icon(icon, color: AppTheme.secondaryTextColor(context)),
               const SizedBox(width: 16),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: AppTheme.titleMedium),
-                  Text(subtitle, style: AppTheme.bodySmall),
+                  Text(title, style: AppTheme.bodyMd.copyWith(color: AppTheme.primaryTextColor(context), fontWeight: FontWeight.w500)),
+                  Text(subtitle, style: AppTheme.bodySm.copyWith(color: AppTheme.secondaryTextColor(context))),
                 ],
               ),
             ],
@@ -410,7 +492,7 @@ class _SliderTile extends StatelessWidget {
             value: value,
             min: 0.5,
             max: 0.95,
-            activeColor: AppTheme.primary,
+            activeColor: AppTheme.accent,
             onChanged: onChanged,
           ),
         ],
@@ -436,12 +518,14 @@ class _NavigationTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       onTap: onTap,
-      leading: Icon(icon, color: AppTheme.textTertiary),
-      title: Text(title, style: AppTheme.titleMedium),
-      subtitle: subtitle != null ? Text(subtitle!, style: AppTheme.bodySmall) : null,
-      trailing: const Icon(Icons.chevron_right, color: AppTheme.textTertiary),
+      leading: Icon(icon, color: AppTheme.secondaryTextColor(context)),
+      title: Text(title, style: AppTheme.bodyMd.copyWith(color: AppTheme.primaryTextColor(context), fontWeight: FontWeight.w500)),
+      subtitle: subtitle != null ? Text(subtitle!, style: AppTheme.bodySm.copyWith(color: AppTheme.secondaryTextColor(context))) : null,
+      trailing: explicitChevron(context),
     );
   }
+  
+  Widget explicitChevron(BuildContext context) => Icon(Icons.chevron_right, color: AppTheme.secondaryTextColor(context));
 }
 
 class _DropdownTile extends StatelessWidget {
@@ -462,19 +546,70 @@ class _DropdownTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: Icon(icon, color: AppTheme.textTertiary),
-      title: Text(title, style: AppTheme.titleMedium),
+      leading: Icon(icon, color: AppTheme.secondaryTextColor(context)),
+      title: Text(title, style: AppTheme.bodyMd.copyWith(color: AppTheme.primaryTextColor(context), fontWeight: FontWeight.w500)),
       trailing: DropdownButton<String>(
         value: value,
-        dropdownColor: AppTheme.surface,
+        dropdownColor: AppTheme.surfaceColor(context),
         underline: const SizedBox(),
         items: options.map((opt) {
           return DropdownMenuItem(
             value: opt['code'],
-            child: Text(opt['name']!, style: AppTheme.bodyMedium),
+            child: Text(opt['name']!, style: AppTheme.bodyMd.copyWith(color: AppTheme.primaryTextColor(context))),
           );
         }).toList(),
         onChanged: onChanged,
+      ),
+    );
+  }
+}
+
+
+class _ThemeOption extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _ThemeOption({
+    required this.icon,
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: isSelected ? AppTheme.accent.withOpacity(0.2) : Colors.transparent,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: isSelected ? AppTheme.accent : Colors.transparent,
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              icon,
+              size: 18,
+              color: isSelected ? AppTheme.accent : AppTheme.secondaryTextColor(context),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: isSelected ? AppTheme.primaryTextColor(context) : AppTheme.secondaryTextColor(context),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
