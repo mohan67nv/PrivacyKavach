@@ -10,83 +10,94 @@ class StaffDashboardScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      backgroundColor: AppTheme.background,
+      backgroundColor: AppTheme.backgroundColor(context),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppTheme.spaceLg),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Header
-              const Row(
+              Row(
                 children: [
                   CircleAvatar(
-                    backgroundColor: Color(0x1A6366F1), // primary withOpacity(0.1)
-                    child: Icon(Icons.person, color: AppTheme.primary),
+                    backgroundColor: AppTheme.accent.withOpacity(0.1),
+                    child: const Icon(Icons.person, color: AppTheme.accent),
                   ),
-                  SizedBox(width: 12),
+                  const SizedBox(width: AppTheme.spaceMd),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Good morning', style: AppTheme.bodyMedium),
-                      Text('Staff Dashboard', style: AppTheme.titleLarge),
+                      Text(
+                        'Good morning',
+                        style: AppTheme.bodyMd.copyWith(
+                          color: AppTheme.secondaryTextColor(context),
+                        ),
+                      ),
+                      Text(
+                        'Staff Dashboard',
+                        style: AppTheme.h2.copyWith(
+                          color: AppTheme.primaryTextColor(context),
+                        ),
+                      ),
                     ],
                   ),
                 ],
               ),
 
-              const SizedBox(height: 24),
+              const SizedBox(height: AppTheme.space2Xl),
 
               // Scanner Status
               Container(
-                padding: const EdgeInsets.all(20),
-                decoration: const BoxDecoration(
-                  color: Color(0x1A10B981),
-                  borderRadius: BorderRadius.all(Radius.circular(20)),
-                  border: Border.fromBorderSide(
-                    BorderSide(color: Color(0x4C10B981)),
-                  ),
+                padding: const EdgeInsets.all(AppTheme.spaceLg),
+                decoration: BoxDecoration(
+                  color: AppTheme.accent.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+                  border: Border.all(color: AppTheme.accent.withOpacity(0.3)),
                 ),
                 child: Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(12),
+                      padding: const EdgeInsets.all(AppTheme.spaceMd),
                       decoration: BoxDecoration(
-                        color: AppTheme.success.withOpacity(0.2),
-                        borderRadius: BorderRadius.circular(12),
+                        color: AppTheme.accent.withOpacity(0.15),
+                        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
                       ),
-                      child: const Icon(Icons.radar, color: AppTheme.success),
+                      child: const Icon(Icons.radar, color: AppTheme.accent, size: 22),
                     ),
-                    const SizedBox(width: 16),
-                    const Expanded(
+                    const SizedBox(width: AppTheme.spaceLg),
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             'Scanner Active',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: AppTheme.success,
-                            ),
+                            style: AppTheme.h3.copyWith(color: AppTheme.accent),
                           ),
                           Text(
                             'Tap to start scanning documents',
-                            style: AppTheme.bodySmall,
+                            style: AppTheme.bodySm.copyWith(
+                              color: AppTheme.secondaryTextColor(context),
+                            ),
                           ),
                         ],
                       ),
                     ),
-                    const Icon(Icons.chevron_right, color: AppTheme.success),
+                    const Icon(Icons.chevron_right, color: AppTheme.accent),
                   ],
                 ),
               ),
 
-              const SizedBox(height: 24),
+              const SizedBox(height: AppTheme.space2Xl),
 
               // Today's Stats
-              const Text('Today\'s Activity', style: AppTheme.titleLarge),
-              const SizedBox(height: 12),
+              Text(
+                'Today\'s Activity',
+                style: AppTheme.h3.copyWith(
+                  color: AppTheme.primaryTextColor(context),
+                ),
+              ),
+              const SizedBox(height: AppTheme.spaceMd),
 
               const Row(
                 children: [
@@ -95,33 +106,38 @@ class StaffDashboardScreen extends ConsumerWidget {
                       icon: Icons.document_scanner,
                       label: 'Scanned',
                       value: '12',
-                      color: AppTheme.primary,
+                      color: AppTheme.accent,
                     ),
                   ),
-                  SizedBox(width: 12),
+                  SizedBox(width: AppTheme.spaceMd),
                   Expanded(
                     child: _StatCard(
                       icon: Icons.cloud_upload,
                       label: 'Uploaded',
                       value: '10',
-                      color: AppTheme.success,
+                      color: AppTheme.accent,
                     ),
                   ),
                 ],
               ),
 
-              const SizedBox(height: 24),
+              const SizedBox(height: AppTheme.space2Xl),
 
               // Quick Actions
-              const Text('Quick Actions', style: AppTheme.titleLarge),
-              const SizedBox(height: 12),
+              Text(
+                'Quick Actions',
+                style: AppTheme.h3.copyWith(
+                  color: AppTheme.primaryTextColor(context),
+                ),
+              ),
+              const SizedBox(height: AppTheme.spaceMd),
 
               GridView.count(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 crossAxisCount: 2,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
+                mainAxisSpacing: AppTheme.spaceMd,
+                crossAxisSpacing: AppTheme.spaceMd,
                 childAspectRatio: 1.5,
                 children: [
                   _ActionCard(
@@ -147,29 +163,24 @@ class StaffDashboardScreen extends ConsumerWidget {
                 ],
               ),
 
-              const SizedBox(height: 24),
+              const SizedBox(height: AppTheme.space2Xl),
 
               // Access Notice
               Container(
-                padding: const EdgeInsets.all(20),
-                decoration: const BoxDecoration(
-                  color: Color(0x1AF59E0B),
-                  borderRadius: BorderRadius.all(Radius.circular(20)),
-                  border: Border.fromBorderSide(
-                    BorderSide(color: Color(0x4CF59E0B)),
-                  ),
+                padding: const EdgeInsets.all(AppTheme.spaceLg),
+                decoration: BoxDecoration(
+                  color: AppTheme.warning.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+                  border: Border.all(color: AppTheme.warning.withOpacity(0.3)),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
-                    Icon(Icons.info_outline, color: AppTheme.warning, size: 20),
-                    SizedBox(width: 12),
+                    const Icon(Icons.info_outline, color: AppTheme.warning, size: 18),
+                    const SizedBox(width: AppTheme.spaceMd),
                     Expanded(
                       child: Text(
                         'As staff, you have limited access. Contact your admin for full vault access.',
-                        style: TextStyle(
-                          color: AppTheme.warning,
-                          fontSize: 12,
-                        ),
+                        style: AppTheme.bodySm.copyWith(color: AppTheme.warning),
                       ),
                     ),
                   ],
