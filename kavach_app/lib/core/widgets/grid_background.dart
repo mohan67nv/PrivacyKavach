@@ -37,7 +37,7 @@ class GridPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     // VERY SUBTLE grid - matching web portal's barely visible grid
     final paint = Paint()
-      ..color = AppTheme.border.withValues(alpha: 0.15) // Much more subtle - barely visible
+      ..color = AppTheme.border.withOpacity(0.15) // Much more subtle - barely visible
       ..strokeWidth = 0.5
       ..style = PaintingStyle.stroke;
 
@@ -68,8 +68,8 @@ class GridPainter extends CustomPainter {
         center: const Alignment(0.0, -0.5),
         radius: 1.0,
         colors: [
-          Colors.white.withValues(alpha: 0.6),
-          Colors.white.withValues(alpha: 0.2),
+          Colors.white.withOpacity(0.6),
+          Colors.white.withOpacity(0.2),
           Colors.transparent,
         ],
         stops: const [0.0, 0.5, 1.0],

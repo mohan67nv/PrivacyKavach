@@ -2,12 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/providers/theme_provider.dart';
 import 'package:kavach_app/core/theme/app_theme.dart';
 import 'package:kavach_app/features/shared/widgets/feature_card.dart';
 import '../../shared/widgets/enhanced_illustrations.dart';
-import '../../shared/widgets/modern_card.dart';
-import '../../shared/widgets/action_grid.dart';
 
 /// Simplified dashboard for Solo Business Owners
 /// Shows essential compliance status with easy actions
@@ -41,7 +38,7 @@ class _SoloOwnerDashboardScreenState
                 Text(
                   'Good Morning',
                   style: AppTheme.bodyMd.copyWith(
-                    color: AppTheme.textColorOnBg(context).withValues(alpha: 0.7),
+                    color: AppTheme.textColorOnBg(context).withOpacity(0.7),
                   ),
                 ),
                 const SizedBox(height: AppTheme.spaceXs),
@@ -88,10 +85,10 @@ class _SoloOwnerDashboardScreenState
       decoration: BoxDecoration(
         color: AppTheme.surfaceColor(context),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppTheme.borderColor(context).withValues(alpha: 0.1)),
+        border: Border.all(color: AppTheme.borderColor(context).withOpacity(0.1)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.2),
+            color: Colors.black.withOpacity(0.2),
             blurRadius: 12,
             offset: const Offset(0, 6),
           ),
@@ -109,7 +106,7 @@ class _SoloOwnerDashboardScreenState
                   Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      color: Theme.of(context).primaryColor.withValues(alpha: 0.2),
+                      color: Theme.of(context).primaryColor.withOpacity(0.2),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(Icons.business_center_rounded, color: Theme.of(context).primaryColor, size: 16),
@@ -160,7 +157,7 @@ class _SoloOwnerDashboardScreenState
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
-                          color: AppTheme.success.withValues(alpha: 0.2),
+                          color: AppTheme.success.withOpacity(0.2),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Row(
@@ -209,14 +206,14 @@ class _SoloOwnerDashboardScreenState
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
-                    backgroundColor: Colors.white.withValues(alpha: 0.1),
+                    backgroundColor: Colors.white.withOpacity(0.1),
                     strokeWidth: 8,
                   ),
                   child: Center(
                     child: Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: Theme.of(context).primaryColor.withValues(alpha: 0.2),
+                        color: Theme.of(context).primaryColor.withOpacity(0.2),
                         shape: BoxShape.circle,
                       ),
                       child: Icon(Icons.verified_user_rounded, color: Theme.of(context).primaryColor, size: 24),
@@ -244,7 +241,7 @@ class _SoloOwnerDashboardScreenState
           ),
           
           const SizedBox(height: 24),
-          Divider(height: 1, color: AppTheme.borderColor(context).withValues(alpha: 0.2)),
+          Divider(height: 1, color: AppTheme.borderColor(context).withOpacity(0.2)),
           const SizedBox(height: 16),
 
           // 4. Breakdown Section (Mini Bars)
@@ -266,9 +263,9 @@ class _SoloOwnerDashboardScreenState
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: AppTheme.borderColor(context).withValues(alpha: 0.1),
+        color: AppTheme.borderColor(context).withOpacity(0.1),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppTheme.borderColor(context).withValues(alpha: 0.2)),
+        border: Border.all(color: AppTheme.borderColor(context).withOpacity(0.2)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -302,7 +299,7 @@ class _SoloOwnerDashboardScreenState
         const SizedBox(height: 6),
         LinearProgressIndicator(
           value: value,
-          backgroundColor: AppTheme.borderColor(context).withValues(alpha: 0.2),
+          backgroundColor: AppTheme.borderColor(context).withOpacity(0.2),
           color: color,
           minHeight: 4,
           borderRadius: BorderRadius.circular(2),
@@ -415,7 +412,7 @@ class _SoloOwnerDashboardScreenState
       decoration: BoxDecoration(
         color: AppTheme.surfaceColor(context),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppTheme.borderColor(context).withValues(alpha: 0.2)),
+        border: Border.all(color: AppTheme.borderColor(context).withOpacity(0.2)),
       ),
       child: Row(
         children: [
@@ -567,7 +564,7 @@ class _SoloOwnerDashboardScreenState
       decoration: BoxDecoration(
         color: AppTheme.surfaceColor(context),
         borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-        border: Border.all(color: AppTheme.borderColor(context).withValues(alpha: 0.2)),
+        border: Border.all(color: AppTheme.borderColor(context).withOpacity(0.2)),
       ),
       child: Column(
         children: activities.asMap().entries.map((entry) {
@@ -583,7 +580,7 @@ class _SoloOwnerDashboardScreenState
                 leading: Container(
                   padding: const EdgeInsets.all(AppTheme.spaceSm),
                   decoration: BoxDecoration(
-                    color: (activity['color'] as Color).withValues(alpha: 0.1),
+                    color: (activity['color'] as Color).withOpacity(0.1),
                     borderRadius: BorderRadius.circular(AppTheme.radiusMd),
                   ),
                   child: Icon(
@@ -606,7 +603,7 @@ class _SoloOwnerDashboardScreenState
                 ),
               ),
               if (index < activities.length - 1)
-                Divider(color: AppTheme.borderColor(context).withValues(alpha: 0.1), height: 1),
+                Divider(color: AppTheme.borderColor(context).withOpacity(0.1), height: 1),
             ],
           );
         }).toList(),
@@ -620,7 +617,7 @@ class _SoloOwnerDashboardScreenState
       decoration: BoxDecoration(
         color: AppTheme.surfaceColor(context),
         borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-        border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha: 0.3)),
+        border: Border.all(color: Theme.of(context).primaryColor.withOpacity(0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -630,7 +627,7 @@ class _SoloOwnerDashboardScreenState
               Container(
                 padding: const EdgeInsets.all(AppTheme.spaceSm),
                 decoration: BoxDecoration(
-                  color: Theme.of(context).primaryColor.withValues(alpha: 0.1),
+                  color: Theme.of(context).primaryColor.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(AppTheme.radiusMd),
                 ),
                 child: Icon(

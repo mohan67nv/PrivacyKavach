@@ -89,7 +89,7 @@ class AppTheme {
   
   static List<BoxShadow> get shadowSm => [
     BoxShadow(
-      color: Colors.black.withValues(alpha: 0.04),
+      color: Colors.black.withOpacity(0.04),
       blurRadius: 4,
       offset: const Offset(0, 1),
     ),
@@ -97,7 +97,7 @@ class AppTheme {
 
   static List<BoxShadow> get shadowMd => [
     BoxShadow(
-      color: const Color(0xFF64748B).withValues(alpha: 0.08),
+      color: const Color(0xFF64748B).withOpacity(0.08),
       blurRadius: 12,
       offset: const Offset(0, 4),
     ),
@@ -212,12 +212,12 @@ class AppTheme {
     textOnBgOverride: greenTextPrimary, // Dark text on light green bg
   ).copyWith(
     scaffoldBackgroundColor: greenBg,
-    cardTheme: CardThemeData(
+    cardTheme: const CardThemeData(
       color: greenSurface,
       elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: greenBorder, width: 1),
+        borderRadius: BorderRadius.all(Radius.circular(16)),
+        side: BorderSide(color: greenBorder, width: 1),
       ),
     ),
     dividerTheme: const DividerThemeData(color: greenBorder),
@@ -301,13 +301,13 @@ class AppTheme {
       ),
 
       // Cards
-      cardTheme: CardThemeData(
+      cardTheme: const CardThemeData(
         color: surface,
-        elevation: isDark ? 1 : 0,
-        shadowColor: isDark ? Colors.black.withValues(alpha: 0.3) : null,
+        elevation: 0,
+        shadowColor: null,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(radiusLg),
+          borderRadius: BorderRadius.all(Radius.circular(radiusLg)),
           side: isDark ? BorderSide(color: border) : BorderSide.none,
         ),
       ),

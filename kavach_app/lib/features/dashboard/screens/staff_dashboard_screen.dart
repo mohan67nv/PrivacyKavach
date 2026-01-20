@@ -21,7 +21,7 @@ class StaffDashboardScreen extends ConsumerWidget {
               Row(
                 children: [
                   CircleAvatar(
-                    backgroundColor: AppTheme.accent.withValues(alpha: 0.1),
+                    backgroundColor: AppTheme.accent.withOpacity(0.1),
                     child: const Icon(Icons.person, color: AppTheme.accent),
                   ),
                   const SizedBox(width: AppTheme.spaceMd),
@@ -51,16 +51,16 @@ class StaffDashboardScreen extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.all(AppTheme.spaceLg),
                 decoration: BoxDecoration(
-                  color: AppTheme.accent.withValues(alpha: 0.1),
+                  color: AppTheme.accent.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-                  border: Border.all(color: AppTheme.accent.withValues(alpha: 0.3)),
+                  border: Border.all(color: AppTheme.accent.withOpacity(0.3)),
                 ),
                 child: Row(
                   children: [
                     Container(
                       padding: const EdgeInsets.all(AppTheme.spaceMd),
                       decoration: BoxDecoration(
-                        color: AppTheme.accent.withValues(alpha: 0.15),
+                        color: AppTheme.accent.withOpacity(0.15),
                         borderRadius: BorderRadius.circular(AppTheme.radiusMd),
                       ),
                       child: const Icon(Icons.radar, color: AppTheme.accent, size: 22),
@@ -169,9 +169,9 @@ class StaffDashboardScreen extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.all(AppTheme.spaceLg),
                 decoration: BoxDecoration(
-                  color: AppTheme.warning.withValues(alpha: 0.1),
+                  color: AppTheme.warning.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-                  border: Border.all(color: AppTheme.warning.withValues(alpha: 0.3)),
+                  border: Border.all(color: AppTheme.warning.withOpacity(0.3)),
                 ),
                 child: Row(
                   children: [
@@ -222,7 +222,7 @@ class _StatCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.1),
+              color: color.withOpacity(0.1),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Icon(icon, color: color, size: 20),

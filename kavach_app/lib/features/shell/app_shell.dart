@@ -178,7 +178,7 @@ class _ScannerButton extends StatelessWidget {
           shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
-              color: AppTheme.accent.withValues(alpha: 0.4),
+              color: AppTheme.accent.withOpacity(0.4),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
