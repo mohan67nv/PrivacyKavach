@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as path;
 
 import '../native/native_scanner.dart';
@@ -191,7 +192,7 @@ class VaultService {
       return false;
     } catch (e) {
       // Log but don't fail - file may be orphaned but not a security risk
-      print('VaultService: Failed to delete local file - $e');
+      debugPrint('VaultService: Failed to delete local file - $e');
       return false;
     }
   }
@@ -204,7 +205,7 @@ class VaultService {
         tenantId: _tenantId,
       );
     } catch (e) {
-      print('VaultService: Consent bot trigger failed - $e');
+      debugPrint('VaultService: Consent bot trigger failed - $e');
     }
   }
 

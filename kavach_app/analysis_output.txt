@@ -1,0 +1,251 @@
+Analyzing kavach_app...                                         
+
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/core/theme/app_theme.dart:170:27 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/core/theme/app_theme.dart:178:27 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/core/theme/app_theme.dart:186:27 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/core/theme/app_theme.dart:194:22 • deprecated_member_use
+  error • The argument type 'CardTheme' can't be assigned to the parameter type 'CardThemeData?'.  • lib/core/theme/app_theme.dart:240:18 • argument_type_not_assignable
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/auth/screens/gstin_verification_screen.dart:126:47 • deprecated_member_use
+   info • Unnecessary 'const' keyword • lib/features/auth/screens/gstin_verification_screen.dart:132:25 • unnecessary_const
+   info • Unnecessary 'const' keyword • lib/features/auth/screens/gstin_verification_screen.dart:133:25 • unnecessary_const
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/auth/screens/phone_login_screen.dart:68:45 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/ca_profile/screens/ca_mini_profile_screen.dart:176:41 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/ca_profile/screens/ca_mini_profile_screen.dart:184:41 • deprecated_member_use
+   info • Use 'const' with the constructor to improve performance • lib/features/certificates/screens/certificates_screen.dart:71:13 • prefer_const_constructors
+   info • Use 'const' literals as arguments to constructors of '@immutable' classes • lib/features/certificates/screens/certificates_screen.dart:74:25 • prefer_const_literals_to_create_immutables
+   info • Use 'const' with the constructor to improve performance • lib/features/certificates/screens/certificates_screen.dart:75:17 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/certificates/screens/certificates_screen.dart:80:17 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/certificates/screens/certificates_screen.dart:85:17 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/certificates/screens/certificates_screen.dart:90:17 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/certificates/screens/certificates_screen.dart:95:17 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/certificates/screens/certificates_screen.dart:100:17 • prefer_const_constructors
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/certificates/screens/certificates_screen.dart:129:51 • deprecated_member_use
+   info • Use 'const' with the constructor to improve performance • lib/features/certificates/screens/certificates_screen.dart:132:32 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/certificates/screens/certificates_screen.dart:135:23 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/certificates/screens/certificates_screen.dart:136:32 • prefer_const_constructors
+   info • Use 'const' literals as arguments to constructors of '@immutable' classes • lib/features/certificates/screens/certificates_screen.dart:138:37 • prefer_const_literals_to_create_immutables
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/certificates/screens/certificates_screen.dart:199:30 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/certificates/screens/certificates_screen.dart:200:29 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/certificates/screens/certificates_screen.dart:316:43 • deprecated_member_use
+   info • Use 'const' with the constructor to improve performance • lib/features/certificates/screens/certificates_screen.dart:332:27 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/certificates/screens/certificates_screen.dart:338:27 • prefer_const_constructors
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/certificates/screens/certificates_screen.dart:372:44 • deprecated_member_use
+   info • Use 'const' with the constructor to improve performance • lib/features/certificates/screens/certificates_screen.dart:396:13 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:50:17 • prefer_const_constructors
+   info • Use 'const' literals as arguments to constructors of '@immutable' classes • lib/features/dashboard/screens/dashboard_router.dart:51:29 • prefer_const_literals_to_create_immutables
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:52:21 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:52:37 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:62:21 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:62:37 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:74:17 • prefer_const_constructors
+   info • Use 'const' literals as arguments to constructors of '@immutable' classes • lib/features/dashboard/screens/dashboard_router.dart:75:29 • prefer_const_literals_to_create_immutables
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:76:21 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:76:37 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:86:21 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:86:37 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:201:17 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:207:17 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:213:17 • prefer_const_constructors
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/screens/dashboard_router.dart:260:43 • deprecated_member_use
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:270:19 • prefer_const_constructors
+   info • Use 'const' literals as arguments to constructors of '@immutable' classes • lib/features/dashboard/screens/dashboard_router.dart:272:31 • prefer_const_literals_to_create_immutables
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/screens/dashboard_router.dart:296:43 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/screens/dashboard_router.dart:335:36 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/screens/dashboard_router.dart:336:36 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/screens/dashboard_router.dart:341:41 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/screens/dashboard_router.dart:356:61 • deprecated_member_use
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:362:27 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:363:36 • prefer_const_constructors
+   info • Use 'const' literals as arguments to constructors of '@immutable' classes • lib/features/dashboard/screens/dashboard_router.dart:365:41 • prefer_const_literals_to_create_immutables
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/screens/dashboard_router.dart:410:62 • deprecated_member_use
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:413:36 • prefer_const_constructors
+   info • Use 'const' literals as arguments to constructors of '@immutable' classes • lib/features/dashboard/screens/dashboard_router.dart:415:41 • prefer_const_literals_to_create_immutables
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/screens/dashboard_router.dart:483:44 • deprecated_member_use
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:542:20 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:545:22 • prefer_const_constructors
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/screens/dashboard_router.dart:584:48 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/screens/dashboard_router.dart:602:52 • deprecated_member_use
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:627:30 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:630:32 • prefer_const_constructors
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/screens/dashboard_router.dart:685:32 • deprecated_member_use
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:703:20 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:706:22 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:734:17 • prefer_const_constructors
+   info • Use 'const' literals as arguments to constructors of '@immutable' classes • lib/features/dashboard/screens/dashboard_router.dart:735:29 • prefer_const_literals_to_create_immutables
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:736:21 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:736:37 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:746:21 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:746:37 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:758:17 • prefer_const_constructors
+   info • Use 'const' literals as arguments to constructors of '@immutable' classes • lib/features/dashboard/screens/dashboard_router.dart:759:29 • prefer_const_literals_to_create_immutables
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:760:21 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:760:37 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:770:21 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:770:37 • prefer_const_constructors
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/screens/dashboard_router.dart:852:39 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/screens/dashboard_router.dart:861:39 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/screens/dashboard_router.dart:886:35 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/screens/dashboard_router.dart:920:45 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/screens/dashboard_router.dart:944:41 • deprecated_member_use
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:954:17 • prefer_const_constructors
+   info • Use 'const' literals as arguments to constructors of '@immutable' classes • lib/features/dashboard/screens/dashboard_router.dart:955:29 • prefer_const_literals_to_create_immutables
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:956:21 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:956:37 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:966:21 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:966:37 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:985:26 • prefer_const_constructors
+   info • Use 'const' literals as arguments to constructors of '@immutable' classes • lib/features/dashboard/screens/dashboard_router.dart:986:31 • prefer_const_literals_to_create_immutables
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/screens/dashboard_router.dart:1043:41 • deprecated_member_use
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:1054:17 • prefer_const_constructors
+   info • Use 'const' literals as arguments to constructors of '@immutable' classes • lib/features/dashboard/screens/dashboard_router.dart:1055:29 • prefer_const_literals_to_create_immutables
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:1056:21 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:1056:37 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:1066:21 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:1066:37 • prefer_const_constructors
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/screens/dashboard_router.dart:1087:56 • deprecated_member_use
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:1130:23 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_router.dart:1136:23 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_screen.dart:31:21 • prefer_const_constructors
+   info • Use 'const' literals as arguments to constructors of '@immutable' classes • lib/features/dashboard/screens/dashboard_screen.dart:33:33 • prefer_const_literals_to_create_immutables
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_screen.dart:34:25 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_screen.dart:38:25 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_screen.dart:50:30 • prefer_const_constructors
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/screens/dashboard_screen.dart:69:42 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/screens/dashboard_screen.dart:70:42 • deprecated_member_use
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_screen.dart:85:29 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_screen.dart:89:43 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_screen.dart:105:29 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_screen.dart:110:29 • prefer_const_constructors
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/screens/dashboard_screen.dart:121:57 • deprecated_member_use
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_screen.dart:141:17 • prefer_const_constructors
+   info • Use 'const' literals as arguments to constructors of '@immutable' classes • lib/features/dashboard/screens/dashboard_screen.dart:142:29 • prefer_const_literals_to_create_immutables
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_screen.dart:143:21 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_screen.dart:144:30 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_screen.dart:152:21 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_screen.dart:153:30 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_screen.dart:165:17 • prefer_const_constructors
+   info • Use 'const' literals as arguments to constructors of '@immutable' classes • lib/features/dashboard/screens/dashboard_screen.dart:166:29 • prefer_const_literals_to_create_immutables
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_screen.dart:167:21 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_screen.dart:168:30 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_screen.dart:176:21 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_screen.dart:177:30 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/dashboard_screen.dart:190:17 • prefer_const_constructors
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/screens/solo_owner_dashboard_screen.dart:92:44 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/screens/solo_owner_dashboard_screen.dart:142:39 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/screens/solo_owner_dashboard_screen.dart:158:35 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/screens/solo_owner_dashboard_screen.dart:242:48 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/screens/solo_owner_dashboard_screen.dart:249:28 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/screens/solo_owner_dashboard_screen.dart:297:48 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/screens/solo_owner_dashboard_screen.dart:309:57 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/screens/solo_owner_dashboard_screen.dart:328:45 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/screens/solo_owner_dashboard_screen.dart:386:24 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/screens/solo_owner_dashboard_screen.dart:388:43 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/screens/solo_owner_dashboard_screen.dart:414:59 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/screens/solo_owner_dashboard_screen.dart:424:50 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/screens/staff_dashboard_screen.dart:24:55 • deprecated_member_use
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/staff_dashboard_screen.dart:25:28 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/staff_dashboard_screen.dart:28:19 • prefer_const_constructors
+   info • Use 'const' literals as arguments to constructors of '@immutable' classes • lib/features/dashboard/screens/staff_dashboard_screen.dart:30:31 • prefer_const_literals_to_create_immutables
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/staff_dashboard_screen.dart:31:23 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/staff_dashboard_screen.dart:32:23 • prefer_const_constructors
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/screens/staff_dashboard_screen.dart:44:43 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/screens/staff_dashboard_screen.dart:46:62 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/screens/staff_dashboard_screen.dart:53:49 • deprecated_member_use
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/staff_dashboard_screen.dart:56:30 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/staff_dashboard_screen.dart:69:27 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/staff_dashboard_screen.dart:76:21 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/staff_dashboard_screen.dart:84:15 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/staff_dashboard_screen.dart:87:15 • prefer_const_constructors
+   info • Use 'const' literals as arguments to constructors of '@immutable' classes • lib/features/dashboard/screens/staff_dashboard_screen.dart:88:27 • prefer_const_literals_to_create_immutables
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/staff_dashboard_screen.dart:89:19 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/staff_dashboard_screen.dart:90:28 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/staff_dashboard_screen.dart:98:19 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/staff_dashboard_screen.dart:99:28 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/staff_dashboard_screen.dart:112:15 • prefer_const_constructors
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/screens/staff_dashboard_screen.dart:152:43 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/screens/staff_dashboard_screen.dart:154:62 • deprecated_member_use
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/screens/staff_dashboard_screen.dart:158:21 • prefer_const_constructors
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/screens/staff_dashboard_screen.dart:207:28 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/widgets/recent_activity.dart:69:47 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/widgets/scanner_status.dart:22:32 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/widgets/scanner_status.dart:23:30 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/widgets/scanner_status.dart:35:38 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/widgets/scanner_status.dart:36:36 • deprecated_member_use
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/widgets/scanner_status.dart:39:20 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/widgets/scanner_status.dart:55:35 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/widgets/scanner_status.dart:70:17 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/dashboard/widgets/scanner_status.dart:81:19 • prefer_const_constructors
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/widgets/scanner_status.dart:87:38 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/widgets/scanner_status.dart:88:36 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/dashboard/widgets/stat_card.dart:39:34 • deprecated_member_use
+   info • Use 'const' with the constructor to improve performance • lib/features/onboarding/screens/folder_permission_screen.dart:68:15 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/onboarding/screens/folder_permission_screen.dart:73:15 • prefer_const_constructors
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/onboarding/screens/folder_permission_screen.dart:117:49 • deprecated_member_use
+   info • Use 'const' with the constructor to improve performance • lib/features/onboarding/screens/folder_permission_screen.dart:120:30 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/onboarding/screens/folder_permission_screen.dart:123:21 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/onboarding/screens/folder_permission_screen.dart:124:30 • prefer_const_constructors
+   info • Use 'const' literals as arguments to constructors of '@immutable' classes • lib/features/onboarding/screens/folder_permission_screen.dart:126:35 • prefer_const_literals_to_create_immutables
+   info • Use 'const' with the constructor to improve performance • lib/features/onboarding/screens/folder_permission_screen.dart:127:27 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/onboarding/screens/folder_permission_screen.dart:129:27 • prefer_const_constructors
+   info • 'activeColor' is deprecated and shouldn't be used. Use activeThumbColor instead. This feature was deprecated after v3.31.0-2.0.pre • lib/features/onboarding/screens/folder_permission_screen.dart:141:23 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/onboarding/screens/folder_permission_screen.dart:153:43 • deprecated_member_use
+   info • Use 'const' with the constructor to improve performance • lib/features/onboarding/screens/folder_permission_screen.dart:164:21 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/onboarding/screens/folder_permission_screen.dart:165:21 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/onboarding/screens/folder_permission_screen.dart:166:21 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/onboarding/screens/folder_permission_screen.dart:167:21 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/onboarding/screens/folder_permission_screen.dart:169:23 • prefer_const_constructors
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/onboarding/screens/folder_permission_screen.dart:234:34 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/onboarding/screens/folder_permission_screen.dart:247:40 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/onboarding/screens/folder_permission_screen.dart:248:40 • deprecated_member_use
+   info • Use 'const' with the constructor to improve performance • lib/features/onboarding/screens/industry_selection_screen.dart:35:13 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/onboarding/screens/industry_selection_screen.dart:37:22 • prefer_const_constructors
+   info • Use 'const' literals as arguments to constructors of '@immutable' classes • lib/features/onboarding/screens/industry_selection_screen.dart:39:27 • prefer_const_literals_to_create_immutables
+   info • Use 'const' with the constructor to improve performance • lib/features/onboarding/screens/industry_selection_screen.dart:40:19 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/onboarding/screens/industry_selection_screen.dart:45:19 • prefer_const_constructors
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/onboarding/screens/industry_selection_screen.dart:79:48 • deprecated_member_use
+   info • Use 'const' with the constructor to improve performance • lib/features/onboarding/screens/onboarding_type_screen.dart:24:15 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/onboarding/screens/onboarding_type_screen.dart:29:15 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/onboarding/screens/onboarding_type_screen.dart:95:16 • prefer_const_constructors
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/onboarding/screens/onboarding_type_screen.dart:153:41 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/onboarding/screens/onboarding_type_screen.dart:174:52 • deprecated_member_use
+   info • Use 'const' with the constructor to improve performance • lib/features/onboarding/screens/onboarding_type_screen.dart:197:13 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/onboarding/screens/payment_screen.dart:104:13 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/onboarding/screens/payment_screen.dart:106:22 • prefer_const_constructors
+   info • Use 'const' literals as arguments to constructors of '@immutable' classes • lib/features/onboarding/screens/payment_screen.dart:108:27 • prefer_const_literals_to_create_immutables
+   info • Use 'const' with the constructor to improve performance • lib/features/onboarding/screens/payment_screen.dart:109:19 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/onboarding/screens/payment_screen.dart:114:19 • prefer_const_constructors
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/onboarding/screens/payment_screen.dart:147:54 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/onboarding/screens/payment_screen.dart:148:54 • deprecated_member_use
+   info • Use 'const' with the constructor to improve performance • lib/features/onboarding/screens/payment_screen.dart:206:39 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/onboarding/screens/payment_screen.dart:262:19 • prefer_const_constructors
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/settings/screens/settings_screen.dart:218:56 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/settings/screens/settings_screen.dart:247:41 • deprecated_member_use
+   info • 'activeColor' is deprecated and shouldn't be used. Use activeThumbColor instead. This feature was deprecated after v3.31.0-2.0.pre • lib/features/settings/screens/settings_screen.dart:368:9 • deprecated_member_use
+   info • Use 'const' with the constructor to improve performance • lib/features/settings/screens/settings_screen.dart:442:17 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/shared/widgets/role_based_nav_bar.dart:24:19 • prefer_const_constructors
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/shared/widgets/role_based_nav_bar.dart:139:48 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/shell/app_shell.dart:55:44 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/shell/app_shell.dart:130:48 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/shell/app_shell.dart:265:43 • deprecated_member_use
+   info • Use 'const' with the constructor to improve performance • lib/features/shell/app_shell.dart:291:13 • prefer_const_constructors
+   info • Use 'const' literals as arguments to constructors of '@immutable' classes • lib/features/shell/app_shell.dart:292:25 • prefer_const_literals_to_create_immutables
+   info • Use 'const' with the constructor to improve performance • lib/features/shell/app_shell.dart:309:13 • prefer_const_constructors
+   info • Use 'const' literals as arguments to constructors of '@immutable' classes • lib/features/shell/app_shell.dart:310:25 • prefer_const_literals_to_create_immutables
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/shell/app_shell.dart:389:44 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/shell/app_shell.dart:400:28 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/shell/app_shell.dart:462:28 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/shell/app_shell.dart:675:46 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/shell/app_shell.dart:738:32 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/shell/app_shell.dart:813:58 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/shell/app_shell.dart:843:54 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/shell/app_shell.dart:879:58 • deprecated_member_use
+   info • Use 'const' with the constructor to improve performance • lib/features/shell/app_shell.dart:887:25 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/shell/app_shell.dart:896:25 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/shell/app_shell.dart:905:25 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance • lib/features/shell/app_shell.dart:1070:15 • prefer_const_constructors
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/vault/screens/vault_screen.dart:104:55 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/vault/screens/vault_screen.dart:252:43 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/vault/screens/vault_screen.dart:293:42 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/features/vault/screens/vault_screen.dart:294:42 • deprecated_member_use
+
+247 issues found. (ran in 3.1s)

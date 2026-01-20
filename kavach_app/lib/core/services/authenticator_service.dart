@@ -115,7 +115,7 @@ class AuthenticatorService {
         ),
       );
     } catch (e) {
-      print('Biometric auth error: $e');
+      debugPrint('Biometric auth error: $e');
       return false;
     }
   }

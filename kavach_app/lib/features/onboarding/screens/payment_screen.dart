@@ -101,8 +101,8 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -110,7 +110,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                     'Choose a Plan',
                     style: AppTheme.headlineLarge,
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 8),
                   Text(
                     'Start with 14-day free trial on any plan',
                     style: AppTheme.bodyLarge,
@@ -142,10 +142,10 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                         padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
                           gradient: isSelected
-                              ? LinearGradient(
+                              ? const LinearGradient(
                                   colors: [
-                                    AppTheme.primary.withOpacity(0.2),
-                                    AppTheme.primary.withOpacity(0.1),
+                                    Color(0x336366F1),
+                                    Color(0x1A6366F1),
                                   ],
                                 )
                               : null,
@@ -203,7 +203,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                                   padding: const EdgeInsets.symmetric(vertical: 4),
                                   child: Row(
                                     children: [
-                                      Icon(
+                                      const Icon(
                                         Icons.check_circle,
                                         color: AppTheme.success,
                                         size: 18,
@@ -259,7 +259,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  Text(
+                  const Text(
                     'No credit card required • Cancel anytime',
                     style: AppTheme.bodySmall,
                   ),

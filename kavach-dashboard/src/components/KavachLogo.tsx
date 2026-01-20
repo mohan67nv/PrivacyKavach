@@ -1,5 +1,7 @@
 'use client'
 
+import { useTheme } from '@/lib/theme-context'
+
 interface KavachLogoProps {
     size?: 'sm' | 'md' | 'lg' | 'xl'
     showText?: boolean
@@ -11,6 +13,8 @@ export default function KavachLogo({
     showText = true,
     animate = true
 }: KavachLogoProps) {
+    const { isDark } = useTheme()
+
     // Size configurations
     const sizes = {
         sm: { icon: 32, text: 16, gap: 8 },
@@ -132,14 +136,18 @@ export default function KavachLogo({
             {showText && (
                 <div className="flex flex-col">
                     <span
-                        className="font-bold leading-tight bg-gradient-to-r from-white via-emerald-100 to-white bg-clip-text text-transparent"
+                        className={`font-bold leading-tight bg-gradient-to-r bg-clip-text text-transparent ${isDark
+                                ? 'from-white via-emerald-100 to-white'
+                                : 'from-gray-900 via-emerald-800 to-gray-900'
+                            }`}
                         style={{ fontSize: config.text }}
                     >
                         Privacy Kavach
                     </span>
                     {size === 'lg' || size === 'xl' ? (
                         <span
-                            className="text-emerald-400/70 font-medium tracking-wider"
+                            className={`font-medium tracking-wider ${isDark ? 'text-emerald-400/70' : 'text-emerald-600/90'
+                                }`}
                             style={{ fontSize: config.text * 0.4 }}
                         >
                             DPDP 2026 COMPLIANT

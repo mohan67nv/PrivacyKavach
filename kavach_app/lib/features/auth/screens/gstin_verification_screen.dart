@@ -83,12 +83,12 @@ class _GstinVerificationScreenState extends ConsumerState<GstinVerificationScree
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Title
-                Text(
+                const Text(
                   'Business Details',
                   style: AppTheme.headlineLarge,
                 ),
                 const SizedBox(height: 8),
-                Text(
+                const Text(
                   'Enter your business GSTIN for compliance benefits',
                   style: AppTheme.bodyLarge,
                 ),
@@ -123,18 +123,19 @@ class _GstinVerificationScreenState extends ConsumerState<GstinVerificationScree
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: AppTheme.primary.withOpacity(0.1),
+                     border: Border.all(color: Colors.white.withOpacity(0.5)),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Row(
+                    child: const Row(
                       children: [
                         Icon(Icons.info_outline, color: AppTheme.primary, size: 24),
-                        const SizedBox(width: 12),
+                        SizedBox(width: 12),
                         Expanded(
                           child: Text(
                             'GSTIN helps us auto-fill your business details and provides compliance certificates.',
-                            style: AppTheme.bodySmall.copyWith(
+                            style: TextStyle(
                               color: AppTheme.primary,
+                              fontSize: 12,
                             ),
                           ),
                         ),
@@ -161,9 +162,9 @@ class _GstinVerificationScreenState extends ConsumerState<GstinVerificationScree
                 const SizedBox(height: 24),
                 
                 // Business name
-                Text(
+                const Text(
                   'Business Name',
-                  style: AppTheme.labelLarge.copyWith(color: AppTheme.textSecondary),
+                  style: AppTheme.labelLarge,
                 ),
                 const SizedBox(height: 8),
                 TextFormField(
@@ -203,11 +204,12 @@ class _GstinVerificationScreenState extends ConsumerState<GstinVerificationScree
                               color: Colors.white,
                             ),
                           )
-                        : Text(
+                        : const Text(
                             'Continue',
-                            style: AppTheme.labelLarge.copyWith(
+                            style: TextStyle(
                               color: Colors.white,
                               fontSize: 16,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                   ),

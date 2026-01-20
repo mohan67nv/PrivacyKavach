@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600">
+  <defs>
+    <!-- Glass Gradients -->
+    <linearGradient id="glassGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.1" />
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.05" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.02" />
+    </linearGradient>
+    <linearGradient id="glassBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.5" />
+      <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.5" />
+    </linearGradient>
+    
+    <!-- Glow Filters -->
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    
+    <!-- Text Gradients -->
+    <linearGradient id="textGradientClient" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#34D399" />
+      <stop offset="100%" stop-color="#2DD4BF" />
+    </linearGradient>
+  </defs>
+
+  <!-- Connection Line (Flow) -->
+  <path d="M150 300 C 300 300, 300 300, 450 300 C 600 300, 600 300, 750 300 C 900 300, 900 300, 1050 300" 
+        fill="none" stroke="#10B981" stroke-width="2" stroke-dasharray="8 4" opacity="0.4">
+    <animate attributeName="stroke-dashoffset" from="100" to="0" dur="2s" repeatCount="indefinite" />
+  </path>
+  
+  <!-- STAGE 1: CAPTURE -->
+  <g transform="translate(50, 150)">
+    <rect x="0" y="0" width="200" height="300" rx="16" fill="url(#glassGradient)" stroke="url(#glassBorder)" stroke-width="1" />
+    <text x="100" y="40" text-anchor="middle" fill="#10B981" font-family="sans-serif" font-size="14" font-weight="bold" letter-spacing="1">CAPTURE</text>
+    
+    <!-- Phone Icon -->
+    <g transform="translate(60, 80)" stroke="#34D399" fill="none" stroke-width="2">
+        <rect x="10" y="0" width="60" height="100" rx="8" />
+        <line x1="30" y1="8" x2="50" y2="8" stroke-width="2"/>
+        <circle cx="40" cy="85" r="4" />
+        <!-- Document inside -->
+        <path d="M25 25 H 55 V 65 H 25 Z" opacity="0.7" />
+        <line x1="30" y1="35" x2="50" y2="35" />
+        <line x1="30" y1="45" x2="50" y2="45" />
+    </g>
+    
+    <text x="100" y="220" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="18" font-weight="600">Staff Devices</text>
+    <text x="100" y="245" text-anchor="middle" fill="#9CA3AF" font-family="sans-serif" font-size="12">Scanner App</text>
+  </g>
+
+  <!-- STAGE 2: PROTECT -->
+  <g transform="translate(280, 150)">
+    <rect x="0" y="0" width="200" height="300" rx="16" fill="url(#glassGradient)" stroke="url(#glassBorder)" stroke-width="1" />
+    <text x="100" y="40" text-anchor="middle" fill="#10B981" font-family="sans-serif" font-size="14" font-weight="bold" letter-spacing="1">PROTECT</text>
+    
+    <!-- Shield Icon -->
+    <g transform="translate(60, 80)" stroke="#34D399" fill="none" stroke-width="2">
+        <path d="M40 5 L70 20 V 50 Q70 80 40 95 Q10 80 10 50 V 20 Z" />
+        <path d="M30 45 V 35 Q30 30 40 30 Q50 30 50 35 V 45" />
+        <rect x="25" y="45" width="30" height="25" rx="2" fill="#10B981" fill-opacity="0.2" />
+        <circle cx="40" cy="57" r="2" fill="#10B981" />
+    </g>
+
+    <text x="100" y="220" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="18" font-weight="600">Edge Encryption</text>
+    <text x="100" y="245" text-anchor="middle" fill="#9CA3AF" font-family="sans-serif" font-size="12">ChaCha20-Poly1305</text>
+  </g>
+
+  <!-- STAGE 3: STORE -->
+  <g transform="translate(510, 130)"> <!-- Slightly elevated/larger center -->
+    <rect x="0" y="0" width="220" height="340" rx="20" fill="url(#glassGradient)" stroke="#10B981" stroke-width="1.5" filter="url(#glow)" />
+    <text x="110" y="40" text-anchor="middle" fill="#3b82f6" font-family="sans-serif" font-size="14" font-weight="bold" letter-spacing="1">STORE</text>
+
+    <!-- Cloud Icon -->
+    <g transform="translate(50, 90)">
+        <path d="M25 60 A 20 20 0 0 1 25 20 A 30 30 0 0 1 85 20 A 20 20 0 0 1 85 60 Z" fill="none" stroke="#ffffff" stroke-width="2" />
+        <!-- Indian Flag Stripes roughly -->
+        <path d="M30 30 H 80" stroke="#FF9933" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+        <circle cx="55" cy="40" r="4" stroke="#000080" stroke-width="1.5" fill="none"/>
+        <path d="M30 50 H 80" stroke="#138808" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+        
+        <!-- Locks floating -->
+        <g transform="translate(10, 0)">
+            <rect x="0" y="0" width="10" height="8" rx="1" fill="#10B981" />
+            <path d="M2 0 V -4 Q2 -6 5 -6 Q8 -6 8 -4 V 0" stroke="#10B981" fill="none" />
+        </g>
+         <g transform="translate(100, 10)">
+            <rect x="0" y="0" width="10" height="8" rx="1" fill="#10B981" />
+            <path d="M2 0 V -4 Q2 -6 5 -6 Q8 -6 8 -4 V 0" stroke="#10B981" fill="none" />
+        </g>
+    </g>
+
+    <text x="110" y="240" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="20" font-weight="700">Sovereign Cloud</text>
+    <text x="110" y="265" text-anchor="middle" fill="#9CA3AF" font-family="sans-serif" font-size="12">Indian Data Centers</text>
+  </g>
+
+  <!-- STAGE 4: MANAGE -->
+  <g transform="translate(760, 150)">
+    <rect x="0" y="0" width="200" height="300" rx="16" fill="url(#glassGradient)" stroke="url(#glassBorder)" stroke-width="1" />
+    <text x="100" y="40" text-anchor="middle" fill="#10B981" font-family="sans-serif" font-size="14" font-weight="bold" letter-spacing="1">MANAGE</text>
+    
+    <!-- Dashboard Icon -->
+    <g transform="translate(50, 80)" stroke="#34D399" fill="none" stroke-width="2">
+        <rect x="0" y="0" width="100" height="70" rx="4" />
+        <line x1="0" y1="20" x2="100" y2="20" opacity="0.5"/>
+        <rect x="10" y="30" width="30" height="30" opacity="0.5"/>
+        <polyline points="50,55 65,40 75,50 90,35" />
+        <rect x="40" y="80" width="20" height="5" fill="#34D399"/>
+        <rect x="30" y="85" width="40" height="3" fill="#34D399"/>
+    </g>
+
+    <text x="100" y="220" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="18" font-weight="600">Control Center</text>
+    <text x="100" y="245" text-anchor="middle" fill="#9CA3AF" font-family="sans-serif" font-size="12">Role-Based Access</text>
+  </g>
+
+  <!-- STAGE 5: COMPLY -->
+  <g transform="translate(990, 150)">
+    <rect x="0" y="0" width="160" height="300" rx="16" fill="url(#glassGradient)" stroke="url(#glassBorder)" stroke-width="1" /> <!-- Slightly thinner -->
+    <text x="80" y="40" text-anchor="middle" fill="#10B981" font-family="sans-serif" font-size="14" font-weight="bold" letter-spacing="1">COMPLY</text>
+    
+    <!-- Checklist/Seal Icon -->
+    <g transform="translate(40, 80)" stroke="#34D399" fill="none" stroke-width="2">
+        <path d="M10 0 H 70 V 90 H 10 Z" />
+        <line x1="20" y1="20" x2="60" y2="20" />
+        <line x1="20" y1="35" x2="60" y2="35" />
+        <line x1="20" y1="50" x2="40" y2="50" />
+        
+        <!-- Seal -->
+        <circle cx="60" cy="80" r="15" fill="#10B981" stroke="none" />
+        <path d="M52 80 L 58 86 L 68 74" stroke="#ffffff" stroke-width="3" fill="none" />
+    </g>
+
+    <text x="80" y="220" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="18" font-weight="600">DPDP Ready</text>
+    <text x="80" y="245" text-anchor="middle" fill="#9CA3AF" font-family="sans-serif" font-size="12">Audit Trails &amp; Logs</text>
+  </g>
+
+</svg>

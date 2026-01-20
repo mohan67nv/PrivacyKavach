@@ -32,8 +32,8 @@ class _IndustrySelectionScreenState extends ConsumerState<IndustrySelectionScree
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -41,7 +41,7 @@ class _IndustrySelectionScreenState extends ConsumerState<IndustrySelectionScree
                     'What\'s your industry?',
                     style: AppTheme.headlineLarge,
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 8),
                   Text(
                     'We\'ll optimize detection for your document types',
                     style: AppTheme.bodyLarge,
@@ -76,7 +76,7 @@ class _IndustrySelectionScreenState extends ConsumerState<IndustrySelectionScree
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         color: isSelected
-                            ? AppTheme.primary.withOpacity(0.1)
+                            ? const Color(0x1A6366F1)
                             : AppTheme.surfaceLight,
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(

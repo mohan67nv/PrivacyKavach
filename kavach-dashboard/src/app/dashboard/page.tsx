@@ -12,7 +12,7 @@ export default function PortalRouter() {
     useEffect(() => {
         // TODO: Fetch actual user type from Supabase auth context
         // For now, redirect to CA dashboard as default
-        const userType = 'ca' // Would come from user profile
+        const userType: string = 'ca' // Would come from user profile
 
         switch (userType) {
             case 'ca':

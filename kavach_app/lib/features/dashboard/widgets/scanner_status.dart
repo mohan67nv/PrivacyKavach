@@ -1,3 +1,5 @@
+// ignore_for_file: dead_code
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -9,9 +11,9 @@ class ScannerStatusCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // TODO: Get actual scanner status from native bridge
-    final isActive = true;
-    final filesScanned = 1247;
-    final lastScan = '2 min ago';
+    const bool isActive = true;
+    const filesScanned = 1247;
+    const lastScan = '2 min ago';
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -34,7 +36,7 @@ class ScannerStatusCard extends ConsumerWidget {
                   : AppTheme.error.withOpacity(0.2),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(
+            child: const Icon(
               isActive ? Icons.radar : Icons.error_outline,
               color: isActive ? AppTheme.success : AppTheme.error,
               size: 24,
@@ -50,7 +52,7 @@ class ScannerStatusCard extends ConsumerWidget {
                     Container(
                       width: 8,
                       height: 8,
-                      decoration: BoxDecoration(
+                      decoration: const BoxDecoration(
                         color: isActive ? AppTheme.success : AppTheme.error,
                         shape: BoxShape.circle,
                       ),
@@ -65,7 +67,7 @@ class ScannerStatusCard extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: 4),
-                Text(
+                const Text(
                   '$filesScanned files scanned • Last: $lastScan',
                   style: AppTheme.bodySmall,
                 ),
@@ -76,7 +78,7 @@ class ScannerStatusCard extends ConsumerWidget {
             onPressed: () {
               // TODO: Toggle scanner
             },
-            icon: Icon(
+            icon: const Icon(
               isActive ? Icons.pause : Icons.play_arrow,
               color: isActive ? AppTheme.success : AppTheme.error,
             ),

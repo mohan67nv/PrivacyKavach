@@ -28,7 +28,7 @@ class DashboardScreen extends ConsumerWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Column(
+                    const Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
@@ -47,7 +47,7 @@ class DashboardScreen extends ConsumerWidget {
                         color: AppTheme.surfaceLight,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Icon(Icons.notifications_outlined,
+                      child: const Icon(Icons.notifications_outlined,
                           color: AppTheme.textSecondary),
                     ),
                   ],
@@ -76,7 +76,7 @@ class DashboardScreen extends ConsumerWidget {
                   ),
                   child: Row(
                     children: [
-                      SizedBox(
+                      const SizedBox(
                         width: 80,
                         height: 80,
                         child: Stack(
@@ -90,7 +90,9 @@ class DashboardScreen extends ConsumerWidget {
                             ),
                             Text(
                               '85%',
-                              style: AppTheme.headlineSmall.copyWith(
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
                                 color: AppTheme.primary,
                               ),
                             ),
@@ -102,12 +104,12 @@ class DashboardScreen extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            const Text(
                               'Compliance Score',
                               style: AppTheme.titleLarge,
                             ),
                             const SizedBox(height: 4),
-                            Text(
+                            const Text(
                               'Good! 3 items need attention',
                               style: AppTheme.bodyMedium,
                             ),
@@ -138,7 +140,7 @@ class DashboardScreen extends ConsumerWidget {
                 const SizedBox(height: 24),
 
                 // Stats grid
-                Row(
+                const Row(
                   children: [
                     Expanded(
                       child: StatCard(
@@ -148,7 +150,7 @@ class DashboardScreen extends ConsumerWidget {
                         subtitle: 'Documents Vaulted',
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    SizedBox(width: 12),
                     Expanded(
                       child: StatCard(
                         icon: Icons.check_circle,
@@ -162,7 +164,7 @@ class DashboardScreen extends ConsumerWidget {
 
                 const SizedBox(height: 12),
 
-                Row(
+                const Row(
                   children: [
                     Expanded(
                       child: StatCard(
@@ -172,7 +174,7 @@ class DashboardScreen extends ConsumerWidget {
                         subtitle: 'Pending Consents',
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    SizedBox(width: 12),
                     Expanded(
                       child: StatCard(
                         icon: Icons.error,
@@ -187,7 +189,7 @@ class DashboardScreen extends ConsumerWidget {
                 const SizedBox(height: 24),
 
                 // Recent activity
-                Text('Recent Activity', style: AppTheme.titleLarge),
+                const Text('Recent Activity', style: AppTheme.titleLarge),
                 const SizedBox(height: 12),
                 const RecentActivityList(),
               ],

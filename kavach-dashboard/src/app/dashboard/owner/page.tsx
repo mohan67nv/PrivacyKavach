@@ -1,248 +1,280 @@
 'use client'
 
-import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
-    Eye,
     FileStack,
-    Users,
-    Upload,
+    Eye,
     Shield,
-    Clock,
-    AlertTriangle,
+    Lock,
+    Trash2,
+    Download,
     CheckCircle,
+    AlertTriangle,
     TrendingUp,
-    MessageSquare
+    Users,
+    Building2
 } from 'lucide-react'
+import { useTheme } from '@/lib/theme-context'
 
 export default function OwnerDashboardPage() {
+    const { colors } = useTheme()
     const router = useRouter()
 
-    // Sample CA access logs - KEY FEATURE: Transparency for business owners
-    const caAccessLogs = [
-        { id: '1', caName: 'Anil Sharma, CA', action: 'Viewed', document: 'PAN_card.pdf', timestamp: '2 hours ago' },
-        { id: '2', caName: 'Anil Sharma, CA', action: 'Downloaded', document: 'GST_returns_Q3.pdf', timestamp: '1 day ago' },
-        { id: '3', caName: 'Priya Verma (Staff)', action: 'Viewed', document: 'Aadhaar_verification.jpg', timestamp: '2 days ago' },
-        { id: '4', caName: 'Anil Sharma, CA', action: 'Generated Report', document: 'ROPA_Report_2026.pdf', timestamp: '3 days ago' },
-    ]
-
-    // Sample vault summary
-    const vaultSummary = [
-        { type: 'Aadhaar Cards', count: 45, icon: '🆔' },
-        { type: 'PAN Cards', count: 38, icon: '💳' },
-        { type: 'Bank Statements', count: 23, icon: '🏦' },
-        { type: 'Other Documents', count: 15, icon: '📄' },
-    ]
-
-    const stats = {
-        totalDocuments: 121,
-        pendingConsents: 5,
-        customers: 89,
-        complianceScore: 88
+    // Sample data
+    const vaultStats = {
+        totalDocuments: 156,
+        pendingConsents: 3,
+        caAccesses: 28,
+        erasureRequests: 1,
     }
 
+    const recentAccesses = [
+        { id: '1', caName: 'ABC & Associates', document: 'PAN Card', time: '2 hours ago', purpose: 'ITR Filing' },
+        { id: '2', caName: 'ABC & Associates', document: 'Form 16', time: '1 day ago', purpose: 'ITR Filing' },
+        { id: '3', caName: 'ABC & Associates', document: 'Bank Statement', time: '3 days ago', purpose: 'Loan Application' },
+    ]
+
+    const linkedCAs = [
+        { id: '1', name: 'ABC & Associates', documentsShared: 45, lastAccess: '2 hours ago', status: 'active' },
+    ]
+
     return (
-        <div className="space-y-8">
+        <div className="space-y-5">
             {/* Header */}
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold text-gray-900">Business Owner Dashboard</h1>
-                    <p className="mt-1 text-gray-500">
-                        Monitor your DPDP compliance and CA partner access
+                    <h1 style={{ color: colors.textPrimary, fontSize: 20, fontWeight: 600 }}>
+                        Business Owner Dashboard
+                    </h1>
+                    <p style={{ color: colors.textSecondary, fontSize: 13, marginTop: 4 }}>
+                        Manage your documents and control CA access transparently
                     </p>
                 </div>
-                <button
-                    onClick={() => router.push('/dashboard/owner/upload')}
-                    className="flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 font-medium text-white transition hover:bg-emerald-600 shadow-sm"
-                >
-                    <Upload className="h-5 w-5" />
-                    Upload to CA
-                </button>
-            </div>
-
-            {/* Overview Stats */}
-            <div className="grid gap-6 md:grid-cols-4">
-                <StatCard
-                    icon={<FileStack className="h-5 w-5" />}
-                    iconBg="bg-emerald-100"
-                    iconColor="text-emerald-600"
-                    value={stats.totalDocuments}
-                    label="Documents in Vault"
-                />
-                <StatCard
-                    icon={<Clock className="h-5 w-5" />}
-                    iconBg="bg-amber-100"
-                    iconColor="text-amber-600"
-                    value={stats.pendingConsents}
-                    label="Pending Consents"
-                />
-                <StatCard
-                    icon={<Users className="h-5 w-5" />}
-                    iconBg="bg-blue-100"
-                    iconColor="text-blue-600"
-                    value={stats.customers}
-                    label="Your Customers"
-                />
-                <StatCard
-                    icon={<TrendingUp className="h-5 w-5" />}
-                    iconBg="bg-violet-100"
-                    iconColor="text-violet-600"
-                    value={`${stats.complianceScore}%`}
-                    label="Compliance Score"
-                />
-            </div>
-
-            {/* CA Access Logs - KEY TRANSPARENCY FEATURE */}
-            <div className="rounded-xl border border-violet-200 bg-gradient-to-r from-violet-50 to-white shadow-sm">
-                <div className="flex items-center justify-between border-b border-violet-100 px-6 py-4">
-                    <div className="flex items-center gap-3">
-                        <div className="rounded-lg bg-violet-100 p-2">
-                            <Eye className="h-5 w-5 text-violet-600" />
-                        </div>
-                        <div>
-                            <h2 className="text-lg font-semibold text-gray-900">CA Access Logs</h2>
-                            <p className="text-sm text-gray-500">See when your CA partner accessed your data</p>
-                        </div>
-                    </div>
+                <div className="flex gap-2">
                     <button
                         onClick={() => router.push('/dashboard/owner/ca-access')}
-                        className="text-sm font-medium text-violet-600 hover:text-violet-700"
+                        style={{
+                            backgroundColor: `${colors.accent}15`,
+                            border: `2px solid ${colors.accent}`,
+                            borderRadius: 6,
+                            padding: '8px 14px',
+                            fontSize: 12,
+                            color: colors.accent,
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 6,
+                        }}
+                        className="hover:opacity-80 transition-opacity"
                     >
-                        View Full History →
+                        <Eye className="h-3.5 w-3.5" />
+                        View CA Activity
                     </button>
                 </div>
-                <div className="divide-y divide-gray-100">
-                    {caAccessLogs.map((log) => (
-                        <div key={log.id} className="flex items-center justify-between px-6 py-4 hover:bg-violet-50/50 transition">
-                            <div className="flex items-center gap-4">
-                                <div className={`rounded-full p-2 ${log.action === 'Downloaded'
-                                        ? 'bg-amber-100'
-                                        : log.action === 'Generated Report'
-                                            ? 'bg-blue-100'
-                                            : 'bg-gray-100'
-                                    }`}>
-                                    <Eye className={`h-4 w-4 ${log.action === 'Downloaded'
-                                            ? 'text-amber-600'
-                                            : log.action === 'Generated Report'
-                                                ? 'text-blue-600'
-                                                : 'text-gray-600'
-                                        }`} />
+            </div>
+
+            {/* Vault Summary */}
+            <div className="grid gap-4 grid-cols-2 md:grid-cols-4">
+                <StatCard colors={colors} icon={<FileStack className="h-4 w-4" />} value={vaultStats.totalDocuments} label="Documents in Vault" />
+                <StatCard colors={colors} icon={<Eye className="h-4 w-4" />} value={vaultStats.caAccesses} label="CA Accesses (30d)" />
+                <StatCard colors={colors} icon={<AlertTriangle className="h-4 w-4" />} value={vaultStats.pendingConsents} label="Pending Consents" warning />
+                <StatCard colors={colors} icon={<Trash2 className="h-4 w-4" />} value={vaultStats.erasureRequests} label="Erasure Requests" error />
+            </div>
+
+            {/* Linked CAs - Transparency Section */}
+            <div style={{
+                backgroundColor: colors.surface,
+                border: `1px solid ${colors.border}`,
+                borderRadius: 8,
+            }}>
+                <div style={{ borderBottom: `1px solid ${colors.border}`, padding: '12px 16px' }} className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                        <Building2 style={{ color: colors.accent }} className="h-4 w-4" />
+                        <h2 style={{ color: colors.textPrimary, fontSize: 14, fontWeight: 500 }}>Linked CA Partners</h2>
+                    </div>
+                    <button
+                        onClick={() => router.push('/dashboard/owner/link-ca')}
+                        style={{ color: colors.accent, fontSize: 12 }}
+                        className="hover:opacity-80"
+                    >
+                        + Link New CA
+                    </button>
+                </div>
+                <div>
+                    {linkedCAs.map((ca) => (
+                        <div key={ca.id} style={{ padding: '14px 16px' }} className="flex items-center justify-between">
+                            <div className="flex items-center gap-3">
+                                <div style={{
+                                    width: 40,
+                                    height: 40,
+                                    borderRadius: 8,
+                                    backgroundColor: `${colors.accent}15`,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    color: colors.accent,
+                                }}>
+                                    <Building2 className="h-5 w-5" />
                                 </div>
                                 <div>
-                                    <p className="font-medium text-gray-900">
-                                        <span className="text-violet-700">{log.caName}</span> {log.action.toLowerCase()}
+                                    <p style={{ color: colors.textPrimary, fontSize: 13, fontWeight: 500 }}>{ca.name}</p>
+                                    <p style={{ color: colors.textMuted, fontSize: 11 }}>
+                                        {ca.documentsShared} documents shared • Last access: {ca.lastAccess}
                                     </p>
-                                    <p className="text-sm text-gray-500">{log.document}</p>
                                 </div>
                             </div>
-                            <span className="text-sm text-gray-400">{log.timestamp}</span>
+                            <div className="flex items-center gap-2">
+                                <span style={{
+                                    backgroundColor: `${colors.success}15`,
+                                    color: colors.success,
+                                    fontSize: 10,
+                                    padding: '3px 8px',
+                                    borderRadius: 10,
+                                    fontWeight: 500,
+                                }}>Active</span>
+                                <button
+                                    onClick={() => router.push(`/dashboard/owner/ca/${ca.id}`)}
+                                    style={{
+                                        backgroundColor: colors.surfaceAlt,
+                                        border: `1px solid ${colors.border}`,
+                                        borderRadius: 6,
+                                        padding: '6px 12px',
+                                        fontSize: 11,
+                                        color: colors.textSecondary,
+                                    }}
+                                    className="hover:opacity-80 transition-opacity"
+                                >
+                                    Manage
+                                </button>
+                            </div>
                         </div>
                     ))}
                 </div>
-                <div className="border-t border-violet-100 bg-violet-50/50 px-6 py-3 rounded-b-xl">
-                    <p className="text-sm text-violet-700">
-                        ℹ️ All access by your CA partner is logged for transparency and compliance.
-                    </p>
-                </div>
             </div>
 
-            {/* Two Column Layout */}
-            <div className="grid gap-6 lg:grid-cols-2">
-                {/* Vault Summary */}
-                <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
-                    <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4">
-                        <h2 className="text-lg font-semibold text-gray-900">Vault Summary</h2>
-                        <button
-                            onClick={() => router.push('/dashboard/vault')}
-                            className="text-sm font-medium text-emerald-600 hover:text-emerald-700"
-                        >
-                            Open Vault →
-                        </button>
+            {/* CA Access Log - Transparency */}
+            <div style={{
+                backgroundColor: colors.surface,
+                border: `1px solid ${colors.border}`,
+                borderRadius: 8,
+            }}>
+                <div style={{ borderBottom: `1px solid ${colors.border}`, padding: '12px 16px' }} className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                        <Eye style={{ color: colors.accent }} className="h-4 w-4" />
+                        <h2 style={{ color: colors.textPrimary, fontSize: 14, fontWeight: 500 }}>Recent CA Access</h2>
+                        <span style={{
+                            backgroundColor: `${colors.info}15`,
+                            color: colors.info,
+                            fontSize: 9,
+                            padding: '2px 6px',
+                            borderRadius: 8,
+                            fontWeight: 500,
+                        }}>TRANSPARENCY</span>
                     </div>
-                    <div className="p-6">
-                        <div className="space-y-4">
-                            {vaultSummary.map((item) => (
-                                <div key={item.type} className="flex items-center justify-between">
-                                    <div className="flex items-center gap-3">
-                                        <span className="text-2xl">{item.icon}</span>
-                                        <span className="text-gray-700">{item.type}</span>
-                                    </div>
-                                    <span className="font-semibold text-gray-900">{item.count}</span>
+                    <button
+                        onClick={() => router.push('/dashboard/owner/ca-access')}
+                        style={{ color: colors.accent, fontSize: 12 }}
+                        className="hover:opacity-80"
+                    >
+                        View All →
+                    </button>
+                </div>
+                <div>
+                    {recentAccesses.map((access, i) => (
+                        <div 
+                            key={access.id} 
+                            style={{ 
+                                borderBottom: i < recentAccesses.length - 1 ? `1px solid ${colors.border}` : 'none',
+                                padding: '12px 16px',
+                            }}
+                            className="flex items-center justify-between"
+                        >
+                            <div className="flex items-center gap-3">
+                                <div style={{
+                                    width: 32,
+                                    height: 32,
+                                    borderRadius: 6,
+                                    backgroundColor: `${colors.info}15`,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    color: colors.info,
+                                }}>
+                                    <Eye className="h-4 w-4" />
                                 </div>
-                            ))}
+                                <div>
+                                    <p style={{ color: colors.textPrimary, fontSize: 13 }}>
+                                        <span style={{ fontWeight: 500 }}>{access.caName}</span> accessed <span style={{ fontWeight: 500 }}>{access.document}</span>
+                                    </p>
+                                    <p style={{ color: colors.textMuted, fontSize: 11 }}>Purpose: {access.purpose}</p>
+                                </div>
+                            </div>
+                            <span style={{ color: colors.textMuted, fontSize: 11 }}>{access.time}</span>
                         </div>
-                    </div>
-                </div>
-
-                {/* Quick Actions */}
-                <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
-                    <div className="border-b border-gray-100 px-6 py-4">
-                        <h2 className="text-lg font-semibold text-gray-900">Quick Actions</h2>
-                    </div>
-                    <div className="p-4 space-y-3">
-                        <button
-                            onClick={() => router.push('/dashboard/owner/upload')}
-                            className="flex w-full items-center gap-4 rounded-lg border border-gray-200 p-4 text-left transition hover:bg-gray-50"
-                        >
-                            <Upload className="h-5 w-5 text-emerald-600" />
-                            <div>
-                                <p className="font-medium text-gray-900">Upload Document to CA</p>
-                                <p className="text-sm text-gray-500">Share documents with your CA partner</p>
-                            </div>
-                        </button>
-                        <button
-                            onClick={() => router.push('/dashboard/owner/customers')}
-                            className="flex w-full items-center gap-4 rounded-lg border border-gray-200 p-4 text-left transition hover:bg-gray-50"
-                        >
-                            <Users className="h-5 w-5 text-blue-600" />
-                            <div>
-                                <p className="font-medium text-gray-900">Manage Customers</p>
-                                <p className="text-sm text-gray-500">View your customer PII inventory</p>
-                            </div>
-                        </button>
-                        <button
-                            onClick={() => router.push('/dashboard/owner/messages')}
-                            className="flex w-full items-center gap-4 rounded-lg border border-gray-200 p-4 text-left transition hover:bg-gray-50"
-                        >
-                            <MessageSquare className="h-5 w-5 text-violet-600" />
-                            <div>
-                                <p className="font-medium text-gray-900">Message CA</p>
-                                <p className="text-sm text-gray-500">Send a message to your CA partner</p>
-                            </div>
-                        </button>
-                        <button
-                            onClick={() => router.push('/dashboard/certificates')}
-                            className="flex w-full items-center gap-4 rounded-lg border border-gray-200 p-4 text-left transition hover:bg-gray-50"
-                        >
-                            <Shield className="h-5 w-5 text-amber-600" />
-                            <div>
-                                <p className="font-medium text-gray-900">Compliance Certificates</p>
-                                <p className="text-sm text-gray-500">Download your compliance badges</p>
-                            </div>
-                        </button>
-                    </div>
+                    ))}
                 </div>
             </div>
 
-            {/* Your CA Partner */}
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-6">
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-xl font-bold text-emerald-600">
-                            AS
-                        </div>
-                        <div>
-                            <h3 className="font-semibold text-gray-900">Anil Sharma, CA</h3>
-                            <p className="text-sm text-gray-600">Your DPDP Compliance Partner</p>
-                            <p className="text-sm text-emerald-600">License: ICAI-123456</p>
-                        </div>
-                    </div>
-                    <div className="flex gap-2">
-                        <button className="rounded-lg bg-white px-4 py-2 font-medium text-gray-700 shadow-sm hover:bg-gray-50">
-                            View Profile
-                        </button>
-                        <button className="rounded-lg bg-emerald-500 px-4 py-2 font-medium text-white hover:bg-emerald-600">
-                            Contact
+            {/* Quick Actions */}
+            <div className="grid gap-3 md:grid-cols-4">
+                <QuickAction
+                    colors={colors}
+                    icon={<FileStack className="h-5 w-5" />}
+                    title="My Vault"
+                    description="View all documents"
+                    onClick={() => router.push('/dashboard/vault')}
+                />
+                <QuickAction
+                    colors={colors}
+                    icon={<Shield className="h-5 w-5" />}
+                    title="Permissions"
+                    description="Manage document access"
+                    onClick={() => router.push('/dashboard/owner/permissions')}
+                />
+                <QuickAction
+                    colors={colors}
+                    icon={<Download className="h-5 w-5" />}
+                    title="Data Export"
+                    description="Download your data"
+                    onClick={() => router.push('/dashboard/owner/export')}
+                />
+                <QuickAction
+                    colors={colors}
+                    icon={<Trash2 className="h-5 w-5" />}
+                    title="Erasure Request"
+                    description="Request data deletion"
+                    onClick={() => router.push('/dashboard/owner/erasure')}
+                    warning
+                />
+            </div>
+
+            {/* DPDP Rights Notice */}
+            <div style={{
+                backgroundColor: `${colors.info}10`,
+                border: `1px solid ${colors.info}30`,
+                borderRadius: 8,
+                padding: 14,
+            }}>
+                <div className="flex items-start gap-3">
+                    <Shield style={{ color: colors.info }} className="h-4 w-4 mt-0.5" />
+                    <div>
+                        <p style={{ color: colors.textPrimary, fontSize: 13, fontWeight: 500 }}>Your Data Rights under DPDP 2026</p>
+                        <p style={{ color: colors.textSecondary, fontSize: 12, marginTop: 4 }}>
+                            You have the right to access, correct, and delete your personal data. All CA access to your documents is logged for full transparency.
+                        </p>
+                        <button
+                            onClick={() => router.push('/dashboard/owner/rights')}
+                            style={{
+                                marginTop: 10,
+                                backgroundColor: `${colors.info}15`,
+                                border: `1px solid ${colors.info}`,
+                                borderRadius: 6,
+                                padding: '6px 12px',
+                                fontSize: 12,
+                                color: colors.info,
+                            }}
+                            className="hover:opacity-80 transition-opacity"
+                        >
+                            Learn About Your Rights →
                         </button>
                     </div>
                 </div>
@@ -252,25 +284,90 @@ export default function OwnerDashboardPage() {
 }
 
 function StatCard({
+    colors,
     icon,
-    iconBg,
-    iconColor,
     value,
     label,
+    warning,
+    error,
 }: {
+    colors: any
     icon: React.ReactNode
-    iconBg: string
-    iconColor: string
     value: number | string
     label: string
+    warning?: boolean
+    error?: boolean
 }) {
+    const iconColor = error ? colors.error : warning ? colors.warning : colors.accent
     return (
-        <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
-            <div className={`mb-3 inline-flex rounded-lg p-2.5 ${iconBg}`}>
-                <span className={iconColor}>{icon}</span>
+        <div style={{
+            backgroundColor: colors.surface,
+            border: `1px solid ${colors.border}`,
+            borderRadius: 8,
+            padding: 14,
+        }}>
+            <div style={{
+                width: 32,
+                height: 32,
+                borderRadius: 6,
+                backgroundColor: `${iconColor}15`,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: iconColor,
+                marginBottom: 10,
+            }}>
+                {icon}
             </div>
-            <p className="text-2xl font-bold text-gray-900">{value}</p>
-            <p className="mt-1 text-sm text-gray-500">{label}</p>
+            <p style={{ fontSize: 20, fontWeight: 600, color: colors.textPrimary }}>{value}</p>
+            <p style={{ fontSize: 11, color: colors.textMuted, marginTop: 2 }}>{label}</p>
         </div>
+    )
+}
+
+function QuickAction({
+    colors,
+    icon,
+    title,
+    description,
+    onClick,
+    warning,
+}: {
+    colors: any
+    icon: React.ReactNode
+    title: string
+    description: string
+    onClick: () => void
+    warning?: boolean
+}) {
+    const iconColor = warning ? colors.error : colors.accent
+    return (
+        <button
+            onClick={onClick}
+            style={{
+                backgroundColor: colors.surface,
+                border: `1px solid ${colors.border}`,
+                borderRadius: 8,
+                padding: 16,
+                textAlign: 'left',
+            }}
+            className="hover:opacity-80 transition-opacity"
+        >
+            <div style={{
+                width: 40,
+                height: 40,
+                borderRadius: 8,
+                backgroundColor: `${iconColor}15`,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: iconColor,
+                marginBottom: 12,
+            }}>
+                {icon}
+            </div>
+            <p style={{ color: colors.textPrimary, fontSize: 13, fontWeight: 500 }}>{title}</p>
+            <p style={{ color: colors.textMuted, fontSize: 11, marginTop: 2 }}>{description}</p>
+        </button>
     )
 }

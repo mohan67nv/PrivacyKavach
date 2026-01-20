@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -20,7 +21,7 @@ class RemoteWipeService {
   final AuditLedgerService _auditService;
   
   // Paths to wipe
-  static const List<String> WIPE_PATHS = [
+  static const List<String> _wipePaths = [
     'kavach_vault',      // Encrypted vault files
     'pii_cache',         // Cached PII data
     'thumbnails',        // Document thumbnails
@@ -68,7 +69,7 @@ class RemoteWipeService {
         await executeWipe(reason: 'remote_trigger');
       }
     } catch (e) {
-      print('RemoteWipeService: Heartbeat error - $e');
+      debugPrint('RemoteWipeService: Heartbeat error - $e');
     }
   }
   
@@ -100,7 +101,7 @@ class RemoteWipeService {
       final cacheDir = await getApplicationCacheDirectory();
       
       // Wipe each path
-      for (final subPath in WIPE_PATHS) {
+      for (final subPath in _wipePaths) {
         final dirPath = '${appDir.path}/$subPath';
         final dir = Directory(dirPath);
         
@@ -160,7 +161,7 @@ class RemoteWipeService {
       
     } catch (e) {
       error = e.toString();
-      print('RemoteWipeService: Wipe error - $e');
+      debugPrint('RemoteWipeService: Wipe error - $e');
     } finally {
       _isWiping = false;
     }
@@ -196,7 +197,7 @@ class RemoteWipeService {
       // Delete the directory itself
       await dir.delete(recursive: true);
     } catch (e) {
-      print('RemoteWipeService: Directory wipe error - $e');
+      debugPrint('RemoteWipeService: Directory wipe error - $e');
     }
     
     return _WipeStats(files, bytes);
@@ -288,7 +289,7 @@ class RemoteWipeService {
         },
       );
     } catch (e) {
-      print('RemoteWipeService: Push notification error - $e');
+      debugPrint('RemoteWipeService: Push notification error - $e');
     }
   }
   

@@ -65,12 +65,12 @@ class _FolderPermissionScreenState extends ConsumerState<FolderPermissionScreen>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              const Text(
                 'Allow Permissions',
                 style: AppTheme.headlineLarge,
               ),
               const SizedBox(height: 8),
-              Text(
+              const Text(
                 'These permissions enable automatic PII detection',
                 style: AppTheme.bodyLarge,
               ),
@@ -113,19 +113,19 @@ class _FolderPermissionScreenState extends ConsumerState<FolderPermissionScreen>
                   children: [
                     Container(
                       padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: AppTheme.warning.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(12),
+                      decoration: const BoxDecoration(
+                        color: Color(0x1AF59E0B),
+                        borderRadius: BorderRadius.all(Radius.circular(12)),
                       ),
-                      child: Icon(Icons.photo_library, color: AppTheme.warning),
+                      child: const Icon(Icons.photo_library, color: AppTheme.warning),
                     ),
                     const SizedBox(width: 16),
-                    Expanded(
+                    const Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text('Personal Gallery', style: AppTheme.titleMedium),
-                          const SizedBox(height: 4),
+                          SizedBox(height: 4),
                           Text(
                             'Optional: Scan personal photos for PII',
                             style: AppTheme.bodySmall,
@@ -138,7 +138,7 @@ class _FolderPermissionScreenState extends ConsumerState<FolderPermissionScreen>
                       onChanged: (value) {
                         setState(() => _galleryEnabled = value);
                       },
-                      activeColor: AppTheme.primary,
+                      activeThumbColor: AppTheme.primary,
                     ),
                   ],
                 ),
@@ -149,9 +149,9 @@ class _FolderPermissionScreenState extends ConsumerState<FolderPermissionScreen>
               // What we scan
               Container(
                 padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: AppTheme.primary.withOpacity(0.05),
-                  borderRadius: BorderRadius.circular(12),
+                decoration: const BoxDecoration(
+                  color: Color(0x0D6366F1),
+                  borderRadius: BorderRadius.all(Radius.circular(12)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -161,12 +161,12 @@ class _FolderPermissionScreenState extends ConsumerState<FolderPermissionScreen>
                       style: AppTheme.labelLarge.copyWith(color: AppTheme.primary),
                     ),
                     const SizedBox(height: 8),
-                    _ScanFolder(icon: '📱', name: 'WhatsApp Images & Documents'),
-                    _ScanFolder(icon: '📷', name: 'Camera Photos'),
-                    _ScanFolder(icon: '📥', name: 'Downloads'),
-                    _ScanFolder(icon: '📸', name: 'Screenshots'),
+                    const _ScanFolder(icon: '📱', name: 'WhatsApp Images & Documents'),
+                    const _ScanFolder(icon: '📷', name: 'Camera Photos'),
+                    const _ScanFolder(icon: '📥', name: 'Downloads'),
+                    const _ScanFolder(icon: '📸', name: 'Screenshots'),
                     if (_galleryEnabled)
-                      _ScanFolder(icon: '🖼️', name: 'Personal Gallery'),
+                      const _ScanFolder(icon: '🖼️', name: 'Personal Gallery'),
                   ],
                 ),
               ),
@@ -231,7 +231,7 @@ class _PermissionCard extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: isGranted
-              ? AppTheme.success.withOpacity(0.1)
+              ? const Color(0x1A10B981)
               : AppTheme.surfaceLight,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
@@ -244,8 +244,8 @@ class _PermissionCard extends StatelessWidget {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: isGranted
-                    ? AppTheme.success.withOpacity(0.2)
-                    : AppTheme.primary.withOpacity(0.1),
+                    ? const Color(0x3310B981)
+                    : const Color(0x1A6366F1),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(
