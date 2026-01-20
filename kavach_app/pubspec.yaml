@@ -133,6 +133,7 @@ flutter:
   assets:
     - assets/models/
     - assets/images/
+    - assets/illus/
     - assets/fonts/
     - assets/animations/
   
