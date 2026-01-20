@@ -97,7 +97,7 @@ class TeamEnhancedPainter extends CustomPainter {
 
     // Shadow
     final shadowPaint = Paint()
-      ..color = Colors.black.withOpacity(0.25); // No blur
+      ..color = Colors.black.withValues(alpha: 0.25); // No blur
     canvas.drawCircle(
       Offset(size.width * 0.5, size.height * 0.42),
       size.width * 0.09,
@@ -113,7 +113,7 @@ class TeamEnhancedPainter extends CustomPainter {
 
     // Highlight on head
     final highlightPaint = Paint()
-      ..color = Colors.white.withOpacity(0.3);
+      ..color = Colors.white.withValues(alpha: 0.3);
     canvas.drawCircle(
       Offset(size.width * 0.48, size.height * 0.38),
       size.width * 0.03,
@@ -137,7 +137,7 @@ class TeamEnhancedPainter extends CustomPainter {
     final bodyHighlight = Paint()
       ..shader = LinearGradient(
         colors: [
-          Colors.white.withOpacity(0.3),
+          Colors.white.withValues(alpha: 0.3),
           Colors.transparent,
         ],
         begin: Alignment.topLeft,
@@ -185,7 +185,7 @@ class AnalyticsEnhancedPainter extends CustomPainter {
 
     // Shadow for pie chart
     final shadowPaint = Paint()
-      ..color = Colors.black.withOpacity(0.2); // No blur
+      ..color = Colors.black.withValues(alpha: 0.2); // No blur
     canvas.drawCircle(
       Offset(center.dx + 2, center.dy + 2),
       radius,
@@ -260,7 +260,7 @@ class AnalyticsEnhancedPainter extends CustomPainter {
 
       // Shadow
       final barShadow = Paint()
-        ..color = Colors.black.withOpacity(0.25); // No blur
+        ..color = Colors.black.withValues(alpha: 0.25); // No blur
       canvas.drawRRect(
         RRect.fromRectAndRadius(
           barRect.shift(const Offset(2, 2)),
@@ -283,7 +283,7 @@ class AnalyticsEnhancedPainter extends CustomPainter {
 
       // Highlight
       final highlightPaint = Paint()
-        ..color = Colors.white.withOpacity(0.3);
+        ..color = Colors.white.withValues(alpha: 0.3);
       canvas.drawRRect(
         RRect.fromRectAndRadius(
           Rect.fromLTWH(
@@ -368,7 +368,7 @@ class ReportsEnhancedPainter extends CustomPainter {
 
     // Shadow
     final shadowPaint = Paint()
-      ..color = Colors.black.withOpacity(0.22); // No blur
+      ..color = Colors.black.withValues(alpha: 0.22); // No blur
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         doc2Rect.shift(const Offset(2, 2)),
@@ -427,8 +427,8 @@ class ReportsEnhancedPainter extends CustomPainter {
       final linePaint = Paint()
         ..shader = LinearGradient(
           colors: [
-            Colors.white.withOpacity(0.4),
-            Colors.white.withOpacity(0.2),
+            Colors.white.withValues(alpha: 0.4),
+            Colors.white.withValues(alpha: 0.2),
           ],
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
@@ -464,8 +464,8 @@ class ReportsEnhancedPainter extends CustomPainter {
     final foldPaint = Paint()
       ..shader = LinearGradient(
         colors: [
-          Colors.white.withOpacity(0.3),
-          Colors.black.withOpacity(0.1),
+          Colors.white.withValues(alpha: 0.3),
+          Colors.black.withValues(alpha: 0.1),
         ],
       ).createShader(foldPath.getBounds());
     canvas.drawPath(foldPath, foldPaint);
@@ -490,7 +490,7 @@ class ErasureEnhancedPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     // Shadow under bin
     final shadowPaint = Paint()
-      ..color = Colors.black.withOpacity(0.25); // No blur
+      ..color = Colors.black.withValues(alpha: 0.25); // No blur
     canvas.drawOval(
       Rect.fromLTWH(
         size.width * 0.34,
@@ -533,7 +533,7 @@ class ErasureEnhancedPainter extends CustomPainter {
     final highlightPaint = Paint()
       ..shader = LinearGradient(
         colors: [
-          Colors.white.withOpacity(0.3),
+          Colors.white.withValues(alpha: 0.3),
           Colors.transparent,
         ],
         begin: Alignment.topCenter,
@@ -575,8 +575,8 @@ class ErasureEnhancedPainter extends CustomPainter {
     final stripePaint = Paint()
       ..shader = LinearGradient(
         colors: [
-          Colors.white.withOpacity(0.2),
-          Colors.white.withOpacity(0.1),
+          Colors.white.withValues(alpha: 0.2),
+          Colors.white.withValues(alpha: 0.1),
         ],
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
@@ -651,7 +651,7 @@ class ConsentEnhancedPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     // Document shadow
     final docShadow = Paint()
-      ..color = Colors.black.withOpacity(0.25); // No blur
+      ..color = Colors.black.withValues(alpha: 0.25); // No blur
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromLTWH(
@@ -698,7 +698,7 @@ class ConsentEnhancedPainter extends CustomPainter {
 
       // Checkbox shadow
       final checkShadow = Paint()
-        ..color = Colors.black.withOpacity(0.1);
+        ..color = Colors.black.withValues(alpha: 0.1);
       canvas.drawRRect(
         RRect.fromRectAndRadius(
           checkboxRect.shift(const Offset(1, 1)),
@@ -726,7 +726,7 @@ class ConsentEnhancedPainter extends CustomPainter {
 
     // Lines next to checkboxes
     final linePaint = Paint()
-      ..color = Colors.white.withOpacity(0.5);
+      ..color = Colors.white.withValues(alpha: 0.5);
     for (int i = 0; i < 3; i++) {
       canvas.drawRRect(
         RRect.fromRectAndRadius(
@@ -750,7 +750,7 @@ class ConsentEnhancedPainter extends CustomPainter {
     final glowPaint = Paint()
       ..shader = RadialGradient(
         colors: [
-          const Color(0xFF00C853).withOpacity(0.3),
+          const Color(0xFF00C853).withValues(alpha: 0.3),
           Colors.transparent,
         ],
       ).createShader(Rect.fromCircle(center: approvalCenter, radius: approvalRadius * 1.3));
@@ -758,7 +758,7 @@ class ConsentEnhancedPainter extends CustomPainter {
 
     // Main circle shadow
     final circleShadow = Paint()
-      ..color = Colors.black.withOpacity(0.3); // No blur
+      ..color = Colors.black.withValues(alpha: 0.3); // No blur
     canvas.drawCircle(
       Offset(approvalCenter.dx + 2, approvalCenter.dy + 2),
       approvalRadius,
@@ -816,7 +816,7 @@ class BadgesEnhancedPainter extends CustomPainter {
 
     // Shadow under badge
     final shadowPaint = Paint()
-      ..color = Colors.black.withOpacity(0.3); // No blur
+      ..color = Colors.black.withValues(alpha: 0.3); // No blur
     canvas.drawCircle(
       Offset(center.dx + 2, center.dy + 3),
       mainRadius,
@@ -835,9 +835,9 @@ class BadgesEnhancedPainter extends CustomPainter {
     final shinePaint = Paint()
       ..shader = LinearGradient(
         colors: [
-          Colors.white.withOpacity(0.6),
+          Colors.white.withValues(alpha: 0.6),
           Colors.transparent,
-          Colors.black.withOpacity(0.1),
+          Colors.black.withValues(alpha: 0.1),
         ],
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
@@ -870,7 +870,7 @@ class BadgesEnhancedPainter extends CustomPainter {
 
     // Ribbon shadow
     final ribbonShadow = Paint()
-      ..color = Colors.black.withOpacity(0.3);
+      ..color = Colors.black.withValues(alpha: 0.3);
     final leftShadowPath = Path();
     leftShadowPath.moveTo(size.width * 0.38, size.height * 0.75);
     leftShadowPath.lineTo(size.width * 0.33, size.height * 0.78);
@@ -920,7 +920,7 @@ class BadgesEnhancedPainter extends CustomPainter {
 
     // Star glow
     final starGlowPaint = Paint()
-      ..color = Colors.white.withOpacity(0.5); // No blur
+      ..color = Colors.white.withValues(alpha: 0.5); // No blur
     canvas.drawPath(starPath, starGlowPaint);
 
     // Star solid
@@ -943,7 +943,7 @@ class BadgesEnhancedPainter extends CustomPainter {
 
     // Shine on silver badge
     final silverShinePaint = Paint()
-      ..color = Colors.white.withOpacity(0.4);
+      ..color = Colors.white.withValues(alpha: 0.4);
     canvas.drawCircle(
       Offset(smallCenter.dx - size.width * 0.03, smallCenter.dy - size.height * 0.02),
       size.width * 0.04,
@@ -970,7 +970,7 @@ class UploadEnhancedPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     // Cloud shadow
     final cloudShadow = Paint()
-      ..color = Colors.black.withOpacity(0.25); // No blur
+      ..color = Colors.black.withValues(alpha: 0.25); // No blur
 
     final shadowPath = Path();
     shadowPath.addOval(Rect.fromCircle(
@@ -1009,7 +1009,7 @@ class UploadEnhancedPainter extends CustomPainter {
 
     // Highlight on left puff
     final highlightPaint = Paint()
-      ..color = Colors.white.withOpacity(0.3);
+      ..color = Colors.white.withValues(alpha: 0.3);
     canvas.drawCircle(
       Offset(size.width * 0.37, size.height * 0.39),
       size.width * 0.05,
@@ -1053,7 +1053,7 @@ class UploadEnhancedPainter extends CustomPainter {
 
     // Upload arrow with glow
     final arrowGlowPaint = Paint()
-      ..color = Colors.white.withOpacity(0.5); // No blur
+      ..color = Colors.white.withValues(alpha: 0.5); // No blur
 
     // Arrow shaft glow
     canvas.drawRRect(
@@ -1101,7 +1101,7 @@ class UploadEnhancedPainter extends CustomPainter {
     final arrowShadowPaint = Paint()
       ..shader = LinearGradient(
         colors: [
-          Colors.black.withOpacity(0.1),
+          Colors.black.withValues(alpha: 0.1),
           Colors.transparent,
         ],
         begin: Alignment.centerLeft,
@@ -1145,7 +1145,7 @@ class UploadEnhancedPainter extends CustomPainter {
 
     // Document lines
     final docLinePaint = Paint()
-      ..color = Colors.white.withOpacity(0.5);
+      ..color = Colors.white.withValues(alpha: 0.5);
     for (int i = 0; i < 3; i++) {
       canvas.drawRRect(
         RRect.fromRectAndRadius(
@@ -1181,7 +1181,7 @@ class DigiLockerEnhancedPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     // Safe shadow
     final safeShadow = Paint()
-      ..color = Colors.black.withOpacity(0.3); // No blur
+      ..color = Colors.black.withValues(alpha: 0.3); // No blur
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromLTWH(
@@ -1224,8 +1224,8 @@ class DigiLockerEnhancedPainter extends CustomPainter {
     final shinePaint = Paint()
       ..shader = LinearGradient(
         colors: [
-          Colors.white.withOpacity(0.4),
-          Colors.white.withOpacity(0.1),
+          Colors.white.withValues(alpha: 0.4),
+          Colors.white.withValues(alpha: 0.1),
         ],
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
@@ -1256,7 +1256,7 @@ class DigiLockerEnhancedPainter extends CustomPainter {
 
     // Lock shadow
     final lockShadow = Paint()
-      ..color = Colors.black.withOpacity(0.3);
+      ..color = Colors.black.withValues(alpha: 0.3);
     canvas.drawCircle(
       Offset(lockCenter.dx + 1, lockCenter.dy + 1),
       lockRadius,
@@ -1272,7 +1272,7 @@ class DigiLockerEnhancedPainter extends CustomPainter {
 
     // Lock metallic highlight
     final lockHighlight = Paint()
-      ..color = Colors.white.withOpacity(0.2);
+      ..color = Colors.white.withValues(alpha: 0.2);
     canvas.drawCircle(
       Offset(lockCenter.dx - size.width * 0.03, lockCenter.dy - size.height * 0.02),
       size.width * 0.04,
@@ -1309,7 +1309,7 @@ class DigiLockerEnhancedPainter extends CustomPainter {
     final ledGlow = Paint()
       ..shader = RadialGradient(
         colors: [
-          const Color(0xFF00E676).withOpacity(0.6),
+          const Color(0xFF00E676).withValues(alpha: 0.6),
           Colors.transparent,
         ],
       ).createShader(Rect.fromCircle(
@@ -1401,7 +1401,7 @@ class CertificatesEnhancedPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     // Certificate shadow
     final certShadow = Paint()
-      ..color = Colors.black.withOpacity(0.25); // No blur
+      ..color = Colors.black.withValues(alpha: 0.25); // No blur
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromLTWH(
@@ -1437,7 +1437,7 @@ class CertificatesEnhancedPainter extends CustomPainter {
     final texturePaint = Paint()
       ..shader = LinearGradient(
         colors: [
-          Colors.white.withOpacity(0.2),
+          Colors.white.withValues(alpha: 0.2),
           Colors.transparent,
         ],
         begin: Alignment.topLeft,
@@ -1454,8 +1454,8 @@ class CertificatesEnhancedPainter extends CustomPainter {
       ..strokeWidth = 2.5
       ..shader = LinearGradient(
         colors: [
-          Colors.white.withOpacity(0.6),
-          Colors.white.withOpacity(0.3),
+          Colors.white.withValues(alpha: 0.6),
+          Colors.white.withValues(alpha: 0.3),
         ],
       ).createShader(Rect.fromLTWH(
         size.width * 0.30,
@@ -1484,7 +1484,7 @@ class CertificatesEnhancedPainter extends CustomPainter {
     final sealGlow = Paint()
       ..shader = RadialGradient(
         colors: [
-          const Color(0xFFFFD700).withOpacity(0.5),
+          const Color(0xFFFFD700).withValues(alpha: 0.5),
           Colors.transparent,
         ],
       ).createShader(Rect.fromCircle(center: sealCenter, radius: sealRadius * 1.5));
@@ -1500,7 +1500,7 @@ class CertificatesEnhancedPainter extends CustomPainter {
 
     // Metallic shine on seal
     final sealShine = Paint()
-      ..color = Colors.white.withOpacity(0.4);
+      ..color = Colors.white.withValues(alpha: 0.4);
     canvas.drawCircle(
       Offset(sealCenter.dx - size.width * 0.03, sealCenter.dy - size.height * 0.02),
       size.width * 0.04,
@@ -1533,7 +1533,7 @@ class CertificatesEnhancedPainter extends CustomPainter {
 
     // Star shadow
     final starShadow = Paint()
-      ..color = Colors.black.withOpacity(0.2);
+      ..color = Colors.black.withValues(alpha: 0.2);
     canvas.save();
     canvas.translate(1, 1);
     canvas.drawPath(starPath, starShadow);
@@ -1552,8 +1552,8 @@ class CertificatesEnhancedPainter extends CustomPainter {
     final linePaint = Paint()
       ..shader = LinearGradient(
         colors: [
-          Colors.white.withOpacity(0.7),
-          Colors.white.withOpacity(0.5),
+          Colors.white.withValues(alpha: 0.7),
+          Colors.white.withValues(alpha: 0.5),
         ],
       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
 
@@ -1592,7 +1592,7 @@ class CertificatesEnhancedPainter extends CustomPainter {
 
     // Ribbon highlight
     final ribbonHighlight = Paint()
-      ..color = Colors.white.withOpacity(0.3);
+      ..color = Colors.white.withValues(alpha: 0.3);
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromLTWH(
@@ -1626,7 +1626,7 @@ class DocumentsEnhancedPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     // Folder shadow
     final folderShadow = Paint()
-      ..color = Colors.black.withOpacity(0.3); // No blur
+      ..color = Colors.black.withValues(alpha: 0.3); // No blur
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromLTWH(
@@ -1680,7 +1680,7 @@ class DocumentsEnhancedPainter extends CustomPainter {
     final folderHighlight = Paint()
       ..shader = LinearGradient(
         colors: [
-          Colors.white.withOpacity(0.3),
+          Colors.white.withValues(alpha: 0.3),
           Colors.transparent,
         ],
         begin: Alignment.topLeft,
@@ -1719,7 +1719,7 @@ class DocumentsEnhancedPainter extends CustomPainter {
 
     // Lines on back document
     final docLinePaint = Paint()
-      ..color = const Color(0xFFCDDC39).withOpacity(0.5);
+      ..color = const Color(0xFFCDDC39).withValues(alpha: 0.5);
     for (int i = 0; i < 2; i++) {
       canvas.drawRRect(
         RRect.fromRectAndRadius(
@@ -1737,7 +1737,7 @@ class DocumentsEnhancedPainter extends CustomPainter {
 
     // Document 1 (front document) with shadow
     final doc1Shadow = Paint()
-      ..color = Colors.black.withOpacity(0.25); // No blur
+      ..color = Colors.black.withValues(alpha: 0.25); // No blur
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromLTWH(
@@ -1835,7 +1835,7 @@ class PendingEnhancedPainter extends CustomPainter {
 
     // Clock shadow
     final clockShadow = Paint()
-      ..color = Colors.black.withOpacity(0.3); // No blur
+      ..color = Colors.black.withValues(alpha: 0.3); // No blur
     canvas.drawCircle(
       Offset(center.dx + 2, center.dy + 3),
       outerRadius,
@@ -1859,7 +1859,7 @@ class PendingEnhancedPainter extends CustomPainter {
 
     // Clock markings (12, 3, 6, 9)
     final markPaint = Paint()
-      ..color = const Color(0xFFEC407A).withOpacity(0.3)
+      ..color = const Color(0xFFEC407A).withValues(alpha: 0.3)
       ..style = PaintingStyle.fill;
 
     for (int i = 0; i < 12; i++) {
@@ -1882,7 +1882,7 @@ class PendingEnhancedPainter extends CustomPainter {
     final hourHandShadow = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 4
-      ..color = Colors.black.withOpacity(0.1)
+      ..color = Colors.black.withValues(alpha: 0.1)
       ..strokeCap = StrokeCap.round;
     canvas.drawLine(
       center,
@@ -1951,7 +1951,7 @@ class PendingEnhancedPainter extends CustomPainter {
       final dotGlow = Paint()
         ..shader = RadialGradient(
           colors: [
-            const Color(0xFFFF5252).withOpacity(0.6),
+            const Color(0xFFFF5252).withValues(alpha: 0.6),
             Colors.transparent,
           ],
         ).createShader(Rect.fromCircle(center: dotCenter, radius: dotSize * 2));
@@ -1966,7 +1966,7 @@ class PendingEnhancedPainter extends CustomPainter {
 
       // Highlight
       final dotHighlight = Paint()
-        ..color = Colors.white.withOpacity(0.5);
+        ..color = Colors.white.withValues(alpha: 0.5);
       canvas.drawCircle(
         Offset(dotCenter.dx - dotSize * 0.3, dotCenter.dy - dotSize * 0.3),
         dotSize * 0.3,
@@ -1987,8 +1987,8 @@ class PendingEnhancedPainter extends CustomPainter {
     final hourglassPaint = Paint()
       ..shader = LinearGradient(
         colors: [
-          const Color(0xFFEC407A).withOpacity(0.4),
-          const Color(0xFFE91E63).withOpacity(0.2),
+          const Color(0xFFEC407A).withValues(alpha: 0.4),
+          const Color(0xFFE91E63).withValues(alpha: 0.2),
         ],
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
@@ -1997,7 +1997,7 @@ class PendingEnhancedPainter extends CustomPainter {
 
     // Sand in hourglass
     final sandPaint = Paint()
-      ..color = const Color(0xFFFF9800).withOpacity(0.8);
+      ..color = const Color(0xFFFF9800).withValues(alpha: 0.8);
     canvas.drawPath(
       Path()
         ..moveTo(size.width * 0.28, size.height * 0.50)
