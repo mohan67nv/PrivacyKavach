@@ -216,19 +216,18 @@ class AuditLedgerService {
     DateTime? from,
     DateTime? to,
   }) async {
-    var query = _supabase
+    var queryBuilder = _supabase
         .from('audit_ledger')
-        .select()
-        .order('sequence_number', ascending: true);
+        .select();
     
     if (from != null) {
-      query = query.gte('timestamp', from.toIso8601String());
+      queryBuilder = queryBuilder.gte('timestamp', from.toIso8601String());
     }
     if (to != null) {
-      query = query.lte('timestamp', to.toIso8601String());
+      queryBuilder = queryBuilder.lte('timestamp', to.toIso8601String());
     }
     
-    final logs = await query;
+    final logs = await queryBuilder.order('sequence_number', ascending: true);
     
     String expectedPreviousHash = 'GENESIS_BLOCK';
     int verifiedCount = 0;
