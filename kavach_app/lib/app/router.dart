@@ -9,7 +9,6 @@ import '../features/onboarding/screens/onboarding_type_screen.dart';
 import '../features/onboarding/screens/industry_selection_screen.dart';
 import '../features/onboarding/screens/folder_permission_screen.dart';
 import '../features/onboarding/screens/payment_screen.dart';
-import '../features/dashboard/screens/dashboard_router.dart';
 import '../features/shell/app_shell.dart';
 import '../features/vault/screens/vault_explorer_screen.dart';
 import '../features/vault/screens/secure_viewer_screen.dart';
@@ -21,7 +20,8 @@ import '../core/services/auth_service.dart';
 
 /// App router provider
 final routerProvider = Provider<GoRouter>((ref) {
-  final authState = ref.watch(authStateProvider);
+  // Watch auth state for reactive routing
+  ref.watch(authStateProvider);
 
   return GoRouter(
     debugLogDiagnostics: true,

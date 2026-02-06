@@ -1,3 +1,5 @@
+// ignore_for_file: dead_code
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -9,7 +11,7 @@ class ScannerStatusCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // TODO: Get actual scanner status from native bridge
-    final isActive = true;
+    const bool isActive = true;
     final filesScanned = 1247;
     final lastScan = '2 min ago';
 

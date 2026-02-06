@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../../core/models/user_type.dart';
-import '../../../core/theme/app_theme.dart';
 
 /// Dashboard router that shows different UI based on user type
 class DashboardRouter extends StatelessWidget {

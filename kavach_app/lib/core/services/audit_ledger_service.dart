@@ -235,7 +235,7 @@ class AuditLedgerService {
     int brokenAt = -1;
     
     for (int i = 0; i < logs.length; i++) {
-      final log = logs[i] as Map<String, dynamic>;
+      final log = logs[i];
       
       // Verify previous hash matches
       if (log['previous_hash'] != expectedPreviousHash) {
