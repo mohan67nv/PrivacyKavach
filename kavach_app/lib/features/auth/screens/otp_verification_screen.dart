@@ -99,6 +99,8 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
       if (response.user != null && mounted) {
         // Check if user has completed onboarding
         final hasOnboarded = await authService.hasCompletedOnboarding();
+        if (!mounted) return;
+        
         if (hasOnboarded) {
           context.go('/dashboard');
         } else {
@@ -154,7 +156,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Title
-              Text(
+              const Text(
                 'Verify Phone',
                 style: AppTheme.headlineLarge,
               ),
@@ -249,11 +251,12 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
                             color: Colors.white,
                           ),
                         )
-                      : Text(
+                      : const Text(
                           'Verify',
-                          style: AppTheme.labelLarge.copyWith(
+                          style: TextStyle(
                             color: Colors.white,
                             fontSize: 16,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                 ),

@@ -19,7 +19,7 @@ class KavachApp extends ConsumerWidget {
       builder: (context, child) {
         return MediaQuery(
           // Prevent system font scaling from breaking layout
-          data: MediaQuery.of(context).copyWith(textScaleFactor: 1.0),
+          data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
           child: child ?? const SizedBox.shrink(),
         );
       },

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 
 import 'package:crypto/crypto.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -71,7 +72,7 @@ class AuditLedgerService {
       _lastKnownHash = currentHash;
     } catch (e) {
       // Don't throw - audit logging should not block operations
-      print('Audit log error: $e');
+      debugPrint('Audit log error: $e');
     }
   }
   
