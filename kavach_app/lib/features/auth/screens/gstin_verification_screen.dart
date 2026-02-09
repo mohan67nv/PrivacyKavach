@@ -123,14 +123,14 @@ class _GstinVerificationScreenState extends ConsumerState<GstinVerificationScree
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: AppTheme.primary.withOpacity(0.1),
+                     border: Border.all(color: Colors.white.withOpacity(0.5)),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Row(
+                    child: const Row(
                       children: [
-                        const Icon(Icons.info_outline, color: AppTheme.primary, size: 24),
-                        const SizedBox(width: 12),
-                        const Expanded(
+                        Icon(Icons.info_outline, color: AppTheme.primary, size: 24),
+                        SizedBox(width: 12),
+                        Expanded(
                           child: Text(
                             'GSTIN helps us auto-fill your business details and provides compliance certificates.',
                             style: TextStyle(

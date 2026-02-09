@@ -192,11 +192,11 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
                         fillColor: AppTheme.surfaceLight,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: AppTheme.border),
+                          borderSide: const BorderSide(color: AppTheme.border),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: AppTheme.primary, width: 2),
+                          borderSide: const BorderSide(color: AppTheme.primary, width: 2),
                         ),
                       ),
                       onChanged: (value) => _onOtpChanged(index, value),

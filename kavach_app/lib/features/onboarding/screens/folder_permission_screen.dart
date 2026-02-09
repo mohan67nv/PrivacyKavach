@@ -113,11 +113,11 @@ class _FolderPermissionScreenState extends ConsumerState<FolderPermissionScreen>
                   children: [
                     Container(
                       padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: AppTheme.warning.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(12),
+                      decoration: const BoxDecoration(
+                        color: Color(0x1AF59E0B),
+                        borderRadius: BorderRadius.all(Radius.circular(12)),
                       ),
-                      child: Icon(Icons.photo_library, color: AppTheme.warning),
+                      child: const Icon(Icons.photo_library, color: AppTheme.warning),
                     ),
                     const SizedBox(width: 16),
                     Expanded(
@@ -138,7 +138,7 @@ class _FolderPermissionScreenState extends ConsumerState<FolderPermissionScreen>
                       onChanged: (value) {
                         setState(() => _galleryEnabled = value);
                       },
-                      activeColor: AppTheme.primary,
+                      activeThumbColor: AppTheme.primary,
                     ),
                   ],
                 ),
@@ -149,9 +149,9 @@ class _FolderPermissionScreenState extends ConsumerState<FolderPermissionScreen>
               // What we scan
               Container(
                 padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: AppTheme.primary.withOpacity(0.05),
-                  borderRadius: BorderRadius.circular(12),
+                decoration: const BoxDecoration(
+                  color: Color(0x0D6366F1),
+                  borderRadius: BorderRadius.all(Radius.circular(12)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -231,7 +231,7 @@ class _PermissionCard extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: isGranted
-              ? AppTheme.success.withOpacity(0.1)
+              ? const Color(0x1A10B981)
               : AppTheme.surfaceLight,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
@@ -244,8 +244,8 @@ class _PermissionCard extends StatelessWidget {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: isGranted
-                    ? AppTheme.success.withOpacity(0.2)
-                    : AppTheme.primary.withOpacity(0.1),
+                    ? const Color(0x3310B981)
+                    : const Color(0x1A6366F1),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(

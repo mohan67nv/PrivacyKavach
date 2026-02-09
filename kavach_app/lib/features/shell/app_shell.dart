@@ -52,7 +52,7 @@ class _PremiumBottomNav extends StatelessWidget {
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1E293B).withOpacity(0.08),
+            color: const Color(0x141E293B),
             blurRadius: 20,
             offset: const Offset(0, -4),
           ),
@@ -127,7 +127,7 @@ class _NavItem extends StatelessWidget {
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF10B981).withOpacity(0.4),
+                color: const Color(0x6610B981),
                 blurRadius: 12,
                 offset: const Offset(0, 4),
               ),
@@ -262,7 +262,7 @@ class VaultPage extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
+                      color: const Color(0x33FFFFFF),
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: const Icon(
@@ -386,7 +386,7 @@ class _DocCategory extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1E293B).withOpacity(0.04),
+            color: const Color(0x0A1E293B),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -672,7 +672,7 @@ class _ActionTile extends StatelessWidget {
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
-                color: gradient.colors.first.withOpacity(0.3),
+                color: gradient.colors.first.withValues(alpha: 0.3),
                 blurRadius: 16,
                 offset: const Offset(0, 8),
               ),
@@ -735,7 +735,7 @@ class _ActionCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: color.withOpacity(0.1),
+                  color: color.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(icon, color: color, size: 24),
@@ -810,7 +810,7 @@ class ProfilePage extends StatelessWidget {
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF10B981).withOpacity(0.4),
+                          color: const Color(0x6610B981),
                           blurRadius: 20,
                           offset: const Offset(0, 8),
                         ),
@@ -840,7 +840,7 @@ class ProfilePage extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF10B981).withOpacity(0.2),
+                      color: const Color(0x3310B981),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: const Row(
@@ -876,7 +876,7 @@ class ProfilePage extends StatelessWidget {
                       borderRadius: BorderRadius.circular(16),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF1E293B).withOpacity(0.06),
+                          color: const Color(0x0F1E293B),
                           blurRadius: 16,
                           offset: const Offset(0, 4),
                         ),
@@ -884,7 +884,7 @@ class ProfilePage extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
-                        Expanded(child: _ProfileStat(
+                        Expanded(child: const _ProfileStat(
                           label: 'Documents',
                           value: '124',
                         )),
@@ -893,7 +893,7 @@ class ProfilePage extends StatelessWidget {
                           height: 40,
                           color: const Color(0xFFE2E8F0),
                         ),
-                        Expanded(child: _ProfileStat(
+                        Expanded(child: const _ProfileStat(
                           label: 'Consents',
                           value: '98',
                         )),
@@ -902,7 +902,7 @@ class ProfilePage extends StatelessWidget {
                           height: 40,
                           color: const Color(0xFFE2E8F0),
                         ),
-                        Expanded(child: _ProfileStat(
+                        Expanded(child: const _ProfileStat(
                           label: 'Score',
                           value: '91%',
                         )),
@@ -974,7 +974,7 @@ class ProfilePage extends StatelessWidget {
                   
                   const SizedBox(height: 20),
                   
-                  Center(
+                  const Center(
                     child: Text(
                       'Kavach v2.0.0 • DPDP 2023',
                       style: TextStyle(
@@ -1067,9 +1067,9 @@ class _ProfileMenuItem extends StatelessWidget {
                   ),
                 ),
               ),
-              Icon(
+              const Icon(
                 Icons.chevron_right_rounded,
-                color: const Color(0xFF94A3B8),
+                color: Color(0xFF94A3B8),
               ),
             ],
           ),

@@ -101,7 +101,7 @@ class _VaultScreenState extends ConsumerState<VaultScreen>
                       onSelected: (selected) {
                         setState(() => _filterType = option['id']!);
                       },
-                      selectedColor: AppTheme.primary.withOpacity(0.2),
+                      selectedColor: const Color(0x336366F1),
                       checkmarkColor: AppTheme.primary,
                       labelStyle: TextStyle(
                         color: isSelected ? AppTheme.primary : AppTheme.textSecondary,
@@ -248,9 +248,9 @@ class _VaultDocumentCard extends StatelessWidget {
               Container(
                 width: 48,
                 height: 48,
-                decoration: BoxDecoration(
-                  color: AppTheme.primary.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(12),
+                decoration: const BoxDecoration(
+                  color: Color(0x1A6366F1),
+                  borderRadius: BorderRadius.all(Radius.circular(12)),
                 ),
                 alignment: Alignment.center,
                 child: Text(document.icon, style: const TextStyle(fontSize: 24)),
@@ -290,8 +290,8 @@ class _VaultDocumentCard extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
                   color: isPending
-                      ? AppTheme.warning.withOpacity(0.1)
-                      : AppTheme.success.withOpacity(0.1),
+                      ? const Color(0x1AF59E0B)
+                      : const Color(0x1A10B981),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(

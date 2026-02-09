@@ -149,9 +149,9 @@ class _OnboardingOption extends StatelessWidget {
           children: [
             Container(
               padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppTheme.primary.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(12),
+              decoration: const BoxDecoration(
+                color: Color(0x1A6366F1),
+                borderRadius: BorderRadius.all(Radius.circular(12)),
               ),
               child: Icon(icon, color: AppTheme.primary, size: 28),
             ),
@@ -170,9 +170,9 @@ class _OnboardingOption extends StatelessWidget {
                             horizontal: 8,
                             vertical: 2,
                           ),
-                          decoration: BoxDecoration(
-                            color: AppTheme.accent.withOpacity(0.2),
-                            borderRadius: BorderRadius.circular(4),
+                          decoration: const BoxDecoration(
+                            color: Color(0x338B5CF6),
+                            borderRadius: BorderRadius.all(Radius.circular(4)),
                           ),
                           child: Text(
                             'PRO',

@@ -20,12 +20,12 @@ class StaffDashboardScreen extends ConsumerWidget {
               // Header
               Row(
                 children: [
-                  CircleAvatar(
-                    backgroundColor: AppTheme.primary.withOpacity(0.1),
+                  const CircleAvatar(
+                    backgroundColor: Color(0x1A6366F1), // primary withOpacity(0.1)
                     child: Icon(Icons.person, color: AppTheme.primary),
                   ),
                   const SizedBox(width: 12),
-                  Column(
+                  const Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('Good morning', style: AppTheme.bodyMedium),
@@ -40,29 +40,33 @@ class StaffDashboardScreen extends ConsumerWidget {
               // Scanner Status
               Container(
                 padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: AppTheme.success.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppTheme.success.withOpacity(0.3)),
+                decoration: const BoxDecoration(
+                  color: Color(0x1A10B981),
+                  borderRadius: BorderRadius.all(Radius.circular(20)),
+                  border: Border.fromBorderSide(
+                    BorderSide(color: Color(0x4C10B981)),
+                  ),
                 ),
                 child: Row(
                   children: [
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: AppTheme.success.withOpacity(0.2),
+                        color: AppTheme.success.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Icon(Icons.radar, color: AppTheme.success),
+                      child: const Icon(Icons.radar, color: AppTheme.success),
                     ),
                     const SizedBox(width: 16),
-                    Expanded(
+                    const Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             'Scanner Active',
-                            style: AppTheme.titleMedium.copyWith(
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
                               color: AppTheme.success,
                             ),
                           ),
@@ -73,7 +77,7 @@ class StaffDashboardScreen extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    Icon(Icons.chevron_right, color: AppTheme.success),
+                    const Icon(Icons.chevron_right, color: AppTheme.success),
                   ],
                 ),
               ),
@@ -81,10 +85,10 @@ class StaffDashboardScreen extends ConsumerWidget {
               const SizedBox(height: 24),
 
               // Today's Stats
-              Text('Today\'s Activity', style: AppTheme.titleLarge),
+              const Text('Today\'s Activity', style: AppTheme.titleLarge),
               const SizedBox(height: 12),
 
-              Row(
+              const Row(
                 children: [
                   Expanded(
                     child: _StatCard(
@@ -94,7 +98,7 @@ class StaffDashboardScreen extends ConsumerWidget {
                       color: AppTheme.primary,
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  SizedBox(width: 12),
                   Expanded(
                     child: _StatCard(
                       icon: Icons.cloud_upload,
@@ -109,7 +113,7 @@ class StaffDashboardScreen extends ConsumerWidget {
               const SizedBox(height: 24),
 
               // Quick Actions
-              Text('Quick Actions', style: AppTheme.titleLarge),
+              const Text('Quick Actions', style: AppTheme.titleLarge),
               const SizedBox(height: 12),
 
               GridView.count(
@@ -147,21 +151,24 @@ class StaffDashboardScreen extends ConsumerWidget {
 
               // Access Notice
               Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: AppTheme.warning.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppTheme.warning.withOpacity(0.3)),
+                padding: const EdgeInsets.all(20),
+                decoration: const BoxDecoration(
+                  color: Color(0x1AF59E0B),
+                  borderRadius: BorderRadius.all(Radius.circular(20)),
+                  border: Border.fromBorderSide(
+                    BorderSide(color: Color(0x4CF59E0B)),
+                  ),
                 ),
                 child: Row(
                   children: [
                     Icon(Icons.info_outline, color: AppTheme.warning, size: 20),
-                    const SizedBox(width: 12),
+                    SizedBox(width: 12),
                     Expanded(
                       child: Text(
                         'As staff, you have limited access. Contact your admin for full vault access.',
-                        style: AppTheme.bodySmall.copyWith(
+                        style: TextStyle(
                           color: AppTheme.warning,
+                          fontSize: 12,
                         ),
                       ),
                     ),
@@ -204,7 +211,7 @@ class _StatCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
+              color: color.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Icon(icon, color: color, size: 20),
