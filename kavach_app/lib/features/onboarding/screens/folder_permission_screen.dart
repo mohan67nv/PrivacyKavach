@@ -138,7 +138,7 @@ class _FolderPermissionScreenState extends ConsumerState<FolderPermissionScreen>
                       onChanged: (value) {
                         setState(() => _galleryEnabled = value);
                       },
-                      activeThumbColor: AppTheme.primary,
+                      activeColor: AppTheme.primary,
                     ),
                   ],
                 ),

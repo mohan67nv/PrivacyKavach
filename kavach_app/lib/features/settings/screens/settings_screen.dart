@@ -365,7 +365,7 @@ class _SwitchTile extends StatelessWidget {
       trailing: Switch(
         value: value,
         onChanged: onChanged,
-        activeThumbColor: AppTheme.primary,
+        activeColor: AppTheme.primary,
       ),
     );
   }
