@@ -47,7 +47,7 @@ class DashboardScreen extends ConsumerWidget {
                         color: AppTheme.surfaceLight,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Icon(Icons.notifications_outlined,
+                      child: const Icon(Icons.notifications_outlined,
                           color: AppTheme.textSecondary),
                     ),
                   ],
@@ -76,7 +76,7 @@ class DashboardScreen extends ConsumerWidget {
                   ),
                   child: Row(
                     children: [
-                      SizedBox(
+                      const SizedBox(
                         width: 80,
                         height: 80,
                         child: Stack(
@@ -90,7 +90,9 @@ class DashboardScreen extends ConsumerWidget {
                             ),
                             Text(
                               '85%',
-                              style: AppTheme.headlineSmall.copyWith(
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
                                 color: AppTheme.primary,
                               ),
                             ),
@@ -102,12 +104,12 @@ class DashboardScreen extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            const Text(
                               'Compliance Score',
                               style: AppTheme.titleLarge,
                             ),
                             const SizedBox(height: 4),
-                            Text(
+                            const Text(
                               'Good! 3 items need attention',
                               style: AppTheme.bodyMedium,
                             ),

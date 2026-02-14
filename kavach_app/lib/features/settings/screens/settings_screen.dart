@@ -365,7 +365,7 @@ class _SwitchTile extends StatelessWidget {
       trailing: Switch(
         value: value,
         onChanged: onChanged,
-        activeColor: AppTheme.primary,
+        activeThumbColor: AppTheme.primary,
       ),
     );
   }
@@ -439,7 +439,7 @@ class _NavigationTile extends StatelessWidget {
       leading: Icon(icon, color: AppTheme.textTertiary),
       title: Text(title, style: AppTheme.titleMedium),
       subtitle: subtitle != null ? Text(subtitle!, style: AppTheme.bodySmall) : null,
-      trailing: Icon(Icons.chevron_right, color: AppTheme.textTertiary),
+      trailing: const Icon(Icons.chevron_right, color: AppTheme.textTertiary),
     );
   }
 }

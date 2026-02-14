@@ -18,14 +18,14 @@ class StaffDashboardScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Header
-              Row(
+              const Row(
                 children: [
-                  const CircleAvatar(
+                  CircleAvatar(
                     backgroundColor: Color(0x1A6366F1), // primary withOpacity(0.1)
                     child: Icon(Icons.person, color: AppTheme.primary),
                   ),
-                  const SizedBox(width: 12),
-                  const Column(
+                  SizedBox(width: 12),
+                  Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('Good morning', style: AppTheme.bodyMedium),
@@ -159,7 +159,7 @@ class StaffDashboardScreen extends ConsumerWidget {
                     BorderSide(color: Color(0x4CF59E0B)),
                   ),
                 ),
-                child: Row(
+                child: const Row(
                   children: [
                     Icon(Icons.info_outline, color: AppTheme.warning, size: 20),
                     SizedBox(width: 12),

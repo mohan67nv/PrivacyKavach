@@ -21,12 +21,12 @@ class OnboardingTypeScreen extends ConsumerWidget {
               const SizedBox(height: 48),
               
               // Title
-              Text(
+              const Text(
                 'How do you want\nto use Kavach?',
                 style: AppTheme.headlineLarge,
               ),
               const SizedBox(height: 8),
-              Text(
+              const Text(
                 'Select the option that best describes your usage',
                 style: AppTheme.bodyLarge,
               ),
@@ -92,7 +92,7 @@ class OnboardingTypeScreen extends ConsumerWidget {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: AppTheme.surface,
-        title: Text('Enter Invite Code', style: AppTheme.titleLarge),
+        title: const Text('Enter Invite Code', style: AppTheme.titleLarge),
         content: TextFormField(
           autofocus: true,
           textCapitalization: TextCapitalization.characters,
@@ -194,7 +194,7 @@ class _OnboardingOption extends StatelessWidget {
                 ],
               ),
             ),
-            Icon(Icons.chevron_right, color: AppTheme.textTertiary),
+            const Icon(Icons.chevron_right, color: AppTheme.textTertiary),
           ],
         ),
       ),
