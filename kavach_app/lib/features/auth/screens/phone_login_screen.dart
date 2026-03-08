@@ -4,8 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/grid_background.dart';
+import '../../../core/providers/theme_provider.dart';
 
-/// Phone login screen with OTP authentication
+/// Phone login screen - Enterprise-grade Supabase-inspired design
 class PhoneLoginScreen extends ConsumerStatefulWidget {
   const PhoneLoginScreen({super.key});
 
@@ -30,7 +32,7 @@ class _PhoneLoginScreenState extends ConsumerState<PhoneLoginScreen> {
     setState(() => _isLoading = true);
 
     try {
-      // Navigate to OTP screen
+      await Future.delayed(const Duration(milliseconds: 500));
       if (mounted) {
         context.pushNamed('verify', queryParameters: {
           'phone': _phoneController.text.trim(),
@@ -50,157 +52,225 @@ class _PhoneLoginScreenState extends ConsumerState<PhoneLoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.background,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 60),
-                
-                // Logo
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: AppTheme.primary.withOpacity(0.1),
-                    border: Border.all(color: Colors.white.withOpacity(0.5)),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: const Icon(
-                    Icons.shield,
-                    size: 48,
-                    color: AppTheme.primary,
-                  ),
-                ),
-                
-                const SizedBox(height: 32),
-                
-                // Title
-                const Text(
-                  'Welcome to Kavach',
-                  style: AppTheme.headlineLarge,
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Protect your business data with DPDP compliance',
-                  style: AppTheme.bodyLarge,
-                ),
-                
-                const SizedBox(height: 48),
-                
-                // Phone input
-                const Text(
-                  'Phone Number',
-                  style: AppTheme.labelLarge,
-                ),
-                const SizedBox(height: 8),
-                TextFormField(
-                  controller: _phoneController,
-                  keyboardType: TextInputType.phone,
-                  style: AppTheme.titleLarge,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(10),
-                  ],
-                  decoration: InputDecoration(
-                    hintText: '10 digit mobile number',
-                    prefixIcon: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Text('🇮🇳', style: TextStyle(fontSize: 20)),
-                          const SizedBox(width: 8),
-                          const Text('+91', style: AppTheme.titleLarge),
-                          const SizedBox(width: 8),
-                          Container(
-                            width: 1,
-                            height: 24,
-                            color: AppTheme.border,
-                          ),
-                        ],
+      body: GridBackground(
+        child: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 400),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    // Brand Header
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: AppTheme.accent.withOpacity(0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.shield_rounded,
+                        size: 48,
+                        color: AppTheme.accent,
                       ),
                     ),
-                  ),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your phone number';
-                    }
-                    if (value.length != 10) {
-                      return 'Phone number must be 10 digits';
-                    }
-                    if (!value.startsWith(RegExp(r'[6-9]'))) {
-                      return 'Invalid phone number';
-                    }
-                    return null;
-                  },
-                ),
-                
-                const SizedBox(height: 24),
-                
-                // Send OTP button
-                SizedBox(
-                  width: double.infinity,
-                  height: 56,
-                  child: ElevatedButton(
-                    onPressed: _isLoading ? null : _sendOTP,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.primary,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+                    const SizedBox(height: 24),
+                    Text(
+                      'Privacy Kavach',
+                      style: AppTheme.h1.copyWith(
+                        fontSize: 28,
+                        color: AppTheme.primaryTextColor(context),
                       ),
                     ),
-                    child: _isLoading
-                        ? const SizedBox(
-                            width: 24,
-                            height: 24,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
-                          )
-                        : const Text(
-                            'Get OTP',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                  ),
-                ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Secure Enterprise Access',
+                      style: AppTheme.bodyMd.copyWith(
+                        color: AppTheme.secondaryTextColor(context),
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    
+                    const SizedBox(height: 48),
 
-                const SizedBox(height: 16),
-                
-                // Bypass Button (Temporary)
-                SizedBox(
-                  width: double.infinity,
-                  height: 48,
-                  child: TextButton(
-                    onPressed: () => context.go('/dashboard'),
-                    child: Text(
-                      'Bypass Login (Dev Mode)',
-                      style: AppTheme.labelLarge.copyWith(color: AppTheme.primary),
+                    // Login Card
+                    Container(
+                      padding: const EdgeInsets.all(32),
+                      decoration: BoxDecoration(
+                        color: AppTheme.surfaceColor(context),
+                        borderRadius: BorderRadius.circular(24),
+                        border: Border.all(color: AppTheme.borderColor(context)),
+                        boxShadow: AppTheme.shadowMd,
+                      ),
+                      child: Form(
+                        key: _formKey,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Sign In',
+                              style: AppTheme.h2.copyWith(
+                                color: AppTheme.primaryTextColor(context),
+                              ),
+                            ),
+                            const SizedBox(height: 24),
+                            
+                            // Phone Input
+                            Text(
+                              'Phone Number',
+                              style: AppTheme.label.copyWith(
+                                color: AppTheme.primaryTextColor(context),
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            TextFormField(
+                              controller: _phoneController,
+                              keyboardType: TextInputType.phone,
+                              style: TextStyle(
+                                fontSize: 16,
+                                color: AppTheme.primaryTextColor(context),
+                                fontWeight: FontWeight.w500,
+                              ),
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                                LengthLimitingTextInputFormatter(10),
+                              ],
+                              decoration: InputDecoration(
+                                hintText: 'Enter mobile number',
+                                prefixIcon: Padding(
+                                  padding: const EdgeInsets.only(left: 14, right: 10),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Text('🇮🇳', style: TextStyle(fontSize: 18)),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        '+91',
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          color: AppTheme.primaryTextColor(context),
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Container(
+                                        width: 1,
+                                        height: 20,
+                                        color: AppTheme.borderColor(context),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              validator: (value) {
+                                if (value == null || value.isEmpty) {
+                                  return 'Required';
+                                }
+                                if (value.length != 10) {
+                                  return 'Enter 10 digits';
+                                }
+                                return null;
+                              },
+                            ),
+
+                            const SizedBox(height: 24),
+
+                            // Main Action
+                            SizedBox(
+                              width: double.infinity,
+                              height: 48,
+                              child: ElevatedButton(
+                                onPressed: _isLoading ? null : _sendOTP,
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppTheme.accent,
+                                  foregroundColor: Colors.white,
+                                  elevation: 4,
+                                  shadowColor: AppTheme.accent.withOpacity(0.4),
+                                ),
+                                child: _isLoading
+                                    ? const SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: Colors.white,
+                                        ),
+                                      )
+                                    : const Text(
+                                        'Send OTP',
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w600,
+                                          letterSpacing: 0.5,
+                                        ),
+                                      ),
+                              ),
+                            ),
+                            
+                            const SizedBox(height: 16),
+                            
+                            // Dev Bypass
+                            Center(
+                              child: TextButton(
+                                onPressed: () => context.go('/dashboard'),
+                                style: TextButton.styleFrom(
+                                  foregroundColor: AppTheme.secondaryTextColor(context),
+                                ),
+                                child: const Text(
+                                  'Developer Bypass',
+                                  style: TextStyle(fontSize: 12),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
-                  ),
+
+                    const SizedBox(height: 48),
+
+                    // Trust Badges
+                    Wrap(
+                      spacing: 24,
+                      runSpacing: 12,
+                      alignment: WrapAlignment.center,
+                      children: [
+                        _buildBadge(context, Icons.shield_outlined, 'DPDP Compliant'),
+                        _buildBadge(context, Icons.lock_outline, 'End-to-End Encrypted'),
+                        _buildBadge(context, Icons.cloud_queue, 'India Data Center'),
+                      ],
+                    ),
+                  ],
                 ),
-                
-                const SizedBox(height: 32),
-                
-                // Terms
-                const Text(
-                  'By continuing, you agree to our Terms of Service and Privacy Policy',
-                  style: AppTheme.bodySmall,
-                  textAlign: TextAlign.center,
-                ),
-              ],
+              ),
             ),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildBadge(BuildContext context, IconData icon, String text) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(
+          icon,
+          size: 20,
+          color: AppTheme.secondaryTextColor(context).withOpacity(0.5),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          text,
+          style: TextStyle(
+            fontSize: 10,
+            fontWeight: FontWeight.w500,
+            color: AppTheme.secondaryTextColor(context).withOpacity(0.7),
+            letterSpacing: 0.3,
+          ),
+        ),
+      ],
     );
   }
 }
