@@ -4,7 +4,7 @@ version: 1.0.0+1
 publish_to: 'none'
 
 environment:
-  sdk: '>=3.0.0 <4.0.0'
+  sdk: '>=3.3.0 <4.0.0'
 
 dependencies:
   flutter:
@@ -97,6 +97,12 @@ dependencies:
   # ============================================
   firebase_core: ^2.24.2
   firebase_messaging: ^14.7.10
+  flutter_local_notifications: ^17.0.0
+  
+  # ============================================
+  # LOCAL STORAGE
+  # ============================================
+  shared_preferences: ^2.2.2
   
   # ============================================
   # CODE GENERATION (Freezed)
@@ -127,6 +133,7 @@ flutter:
   assets:
     - assets/models/
     - assets/images/
+    - assets/illus/
     - assets/fonts/
     - assets/animations/
   

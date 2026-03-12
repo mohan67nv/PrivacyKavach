@@ -1,0 +1,208 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600">
+  <defs>
+    <!-- Glass Gradients -->
+    <linearGradient id="glassGradientV2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.12" />
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.03" />
+    </linearGradient>
+    <linearGradient id="glassBorderV2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0.6" />
+      <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.6" />
+    </linearGradient>
+    
+    <!-- Active Flow Gradient -->
+    <linearGradient id="flowGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0" />
+      <stop offset="50%" stop-color="#10B981" stop-opacity="1" />
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0" />
+    </linearGradient>
+
+    <!-- Glow Filters -->
+    <filter id="glowV2" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="6" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <style>
+    /* Floating Animation for Icons */
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .floating-icon-1 { animation: float 4s ease-in-out infinite; }
+    .floating-icon-2 { animation: float 4s ease-in-out infinite 1s; } /* Staggered */
+    .floating-icon-3 { animation: float 5s ease-in-out infinite 0.5s; }
+    .floating-icon-4 { animation: float 4s ease-in-out infinite 1.5s; }
+    .floating-icon-5 { animation: float 4s ease-in-out infinite 2s; }
+
+    /* Pulse active stages */
+    @keyframes pulse-border {
+      0%, 100% { stroke-opacity: 0.6; stroke-width: 1; }
+      50% { stroke-opacity: 1; stroke-width: 2; }
+    }
+    .pulse-card { animation: pulse-border 3s infinite alternate; }
+
+    /* Data Packet Flow */
+    @keyframes moveData {
+      0% { offset-distance: 0%; opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { offset-distance: 100%; opacity: 0; }
+    }
+    .data-packet {
+      offset-path: path('M150 300 C 300 300, 300 300, 450 300 C 600 300, 600 300, 750 300 C 900 300, 900 300, 1050 300');
+      animation: moveData 2.5s linear infinite;
+    }
+    .data-packet-2 { animation-delay: 1.25s; } /* Second packet */
+
+    /* Shimmer Effect on Glass */
+    @keyframes shimmer {
+      0% { stop-opacity: 0.1; }
+      50% { stop-opacity: 0.2; }
+      100% { stop-opacity: 0.1; }
+    }
+    .shimmer-rect stop:nth-child(2) { animation: shimmer 3s infinite; }
+    
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  </style>
+
+  <!-- Connection Line (Base) -->
+  <path d="M150 300 C 300 300, 300 300, 450 300 C 600 300, 600 300, 750 300 C 900 300, 900 300, 1050 300" 
+        fill="none" stroke="#10B981" stroke-width="1" stroke-dasharray="4 4" opacity="0.3" />
+
+  <!-- Moving Data Packets -->
+  <circle r="6" fill="#10B981" class="data-packet" filter="url(#glowV2)" />
+  <circle r="4" fill="#34D399" class="data-packet data-packet-2" filter="url(#glowV2)" />
+  
+  <!-- STAGE 1: CAPTURE -->
+  <g transform="translate(50, 150)">
+    <rect x="0" y="0" width="200" height="300" rx="16" fill="url(#glassGradientV2)" stroke="url(#glassBorderV2)" stroke-width="1" class="pulse-card shimmer-rect" />
+    <text x="100" y="40" text-anchor="middle" fill="#10B981" font-size="14" font-weight="bold" letter-spacing="1" opacity="0.9">CAPTURE</text>
+    
+    <!-- Phone Icon -->
+    <g transform="translate(60, 80)" class="floating-icon-1" stroke="#34D399" fill="none" stroke-width="2">
+        <rect x="10" y="0" width="60" height="100" rx="12" />
+        <rect x="25" y="10" width="30" height="4" rx="2" fill="#34D399" stroke="none" opacity="0.5" /> <!-- Notch -->
+        <!-- Scanning Beam -->
+        <line x1="15" y1="20" x2="65" y2="20" stroke="#10B981" stroke-width="2" opacity="0.8">
+           <animate attributeName="y1" values="20;90;20" dur="2s" repeatCount="indefinite" />
+           <animate attributeName="y2" values="20;90;20" dur="2s" repeatCount="indefinite" />
+           <animate attributeName="opacity" values="0.8;0.2;0.8" dur="2s" repeatCount="indefinite" />
+        </line>
+        <path d="M28 40 H 52 V 70 H 28 Z" opacity="0.4" />
+        <line x1="32" y1="50" x2="48" y2="50" opacity="0.4" />
+        <line x1="32" y1="60" x2="48" y2="60" opacity="0.4" />
+    </g>
+    
+    <text x="100" y="220" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="600">Staff Devices</text>
+    <text x="100" y="245" text-anchor="middle" fill="#9CA3AF" font-size="12">Native Scanner</text>
+  </g>
+
+  <!-- STAGE 2: PROTECT -->
+  <g transform="translate(280, 150)">
+    <rect x="0" y="0" width="200" height="300" rx="16" fill="url(#glassGradientV2)" stroke="url(#glassBorderV2)" stroke-width="1" class="pulse-card shimmer-rect" />
+    <text x="100" y="40" text-anchor="middle" fill="#10B981" font-size="14" font-weight="bold" letter-spacing="1" opacity="0.9">PROTECT</text>
+    
+    <!-- Shield Icon -->
+    <g transform="translate(60, 80)" class="floating-icon-2" stroke="#34D399" fill="none" stroke-width="2">
+        <path d="M40 5 L70 20 V 50 Q70 80 40 95 Q10 80 10 50 V 20 Z" filter="url(#glowV2)" />
+        <path d="M40 5 L70 20 V 50 Q70 80 40 95 Q10 80 10 50 V 20 Z" opacity="0.5" transform="scale(0.8) translate(10, 10)" /> <!-- Inner shield -->
+        
+        <!-- Lock -->
+        <g transform="translate(28, 35)">
+           <rect x="0" y="10" width="24" height="18" rx="2" fill="#10B981" fill-opacity="0.3" stroke="#10B981" />
+           <path d="M4 10 V 5 Q4 0 12 0 Q20 0 20 5 V 10" />
+           <circle cx="12" cy="19" r="2" fill="#ffffff" stroke="none" />
+        </g>
+    </g>
+
+    <text x="100" y="220" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="600">Edge Encryption</text>
+    <text x="100" y="245" text-anchor="middle" fill="#9CA3AF" font-size="12">Zero-Knowledge</text>
+  </g>
+
+  <!-- STAGE 3: STORE -->
+  <g transform="translate(510, 130)">
+    <rect x="0" y="0" width="220" height="340" rx="20" fill="url(#glassGradientV2)" stroke="#10B981" stroke-width="1.5" class="shimmer-rect" filter="url(#glowV2)">
+       <animate attributeName="stroke-opacity" values="0.5;1;0.5" dur="3s" repeatCount="indefinite" />
+    </rect>
+    <text x="110" y="40" text-anchor="middle" fill="#60A5FA" font-size="14" font-weight="bold" letter-spacing="1">STORE</text>
+
+    <!-- Cloud Icon -->
+    <g transform="translate(50, 90)" class="floating-icon-3">
+        <path d="M25 60 A 20 20 0 0 1 25 20 A 30 30 0 0 1 85 20 A 20 20 0 0 1 85 60 Z" fill="#1e293b" fill-opacity="0.5" stroke="#ffffff" stroke-width="2" />
+        
+        <!-- Animated Flag Colors -->
+        <path d="M30 30 H 80" stroke="#FF9933" stroke-width="3" stroke-linecap="round" opacity="0.9" />
+        <circle cx="55" cy="40" r="5" stroke="#000080" stroke-width="1.5" fill="none">
+           <animateTransform attributeName="transform" type="rotate" from="0 55 40" to="360 55 40" dur="10s" repeatCount="indefinite" />
+        </circle>
+        <path d="M30 50 H 80" stroke="#138808" stroke-width="3" stroke-linecap="round" opacity="0.9" />
+        
+        <!-- Network Nodes -->
+        <circle cx="10" cy="10" r="3" fill="#10B981" opacity="0.6">
+            <animate attributeName="opacity" values="0.2;0.8;0.2" dur="2s" repeatCount="indefinite" />
+        </circle>
+        <circle cx="110" cy="50" r="3" fill="#10B981" opacity="0.6">
+            <animate attributeName="opacity" values="0.2;0.8;0.2" dur="2.5s" repeatCount="indefinite" />
+        </circle>
+        <line x1="85" y1="40" x2="110" y2="50" stroke="#10B981" stroke-width="1" opacity="0.3" />
+    </g>
+
+    <text x="110" y="240" text-anchor="middle" fill="#ffffff" font-size="20" font-weight="700">Sovereign Cloud</text>
+    <text x="110" y="265" text-anchor="middle" fill="#9CA3AF" font-size="12">Data Residency Assured</text>
+  </g>
+
+  <!-- STAGE 4: MANAGE -->
+  <g transform="translate(760, 150)">
+    <rect x="0" y="0" width="200" height="300" rx="16" fill="url(#glassGradientV2)" stroke="url(#glassBorderV2)" stroke-width="1" class="pulse-card shimmer-rect" />
+    <text x="100" y="40" text-anchor="middle" fill="#10B981" font-size="14" font-weight="bold" letter-spacing="1" opacity="0.9">MANAGE</text>
+    
+    <!-- Dashboard Icon -->
+    <g transform="translate(50, 80)" class="floating-icon-4" stroke="#34D399" fill="none" stroke-width="2">
+        <rect x="0" y="0" width="100" height="70" rx="4" />
+        <!-- Graph Line -->
+        <polyline points="10,50 30,40 50,55 70,30 90,45" stroke="#F59E0B" fill="none">
+             <animate attributeName="stroke-dasharray" values="0,100;100,0" dur="3s" repeatCount="indefinite" />
+        </polyline>
+        <!-- Sidebar -->
+        <rect x="5" y="5" width="20" height="40" opacity="0.3" />
+        <!-- Toggle Switch -->
+        <rect x="70" y="10" width="20" height="10" rx="5" stroke="#10B981" />
+        <circle cx="85" cy="15" r="3" fill="#10B981" stroke="none" />
+    </g>
+
+    <text x="100" y="220" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="600">Control Center</text>
+    <text x="100" y="245" text-anchor="middle" fill="#9CA3AF" font-size="12">RBAC &amp; Policy</text>
+  </g>
+
+  <!-- STAGE 5: COMPLY -->
+  <g transform="translate(990, 150)">
+    <rect x="0" y="0" width="160" height="300" rx="16" fill="url(#glassGradientV2)" stroke="url(#glassBorderV2)" stroke-width="1" class="pulse-card shimmer-rect" />
+    <text x="80" y="40" text-anchor="middle" fill="#10B981" font-size="14" font-weight="bold" letter-spacing="1" opacity="0.9">COMPLY</text>
+    
+    <!-- Seal Icon -->
+    <g transform="translate(40, 80)" class="floating-icon-5" stroke="#34D399" fill="none" stroke-width="2">
+        <path d="M15 5 H 65 V 85 H 15 Z" />
+        <line x1="25" y1="20" x2="55" y2="20" opacity="0.5" />
+        <line x1="25" y1="35" x2="55" y2="35" opacity="0.5" />
+        <line x1="25" y1="50" x2="45" y2="50" opacity="0.5" />
+        
+        <!-- Animated Check Seal -->
+        <g transform="translate(50, 70)">
+            <circle cx="0" cy="0" r="14" fill="#10B981" stroke="none">
+                <animate attributeName="r" values="14;16;14" dur="2s" repeatCount="indefinite" />
+            </circle>
+            <path d="M-6 0 L -2 4 L 6 -6" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+    </g>
+
+    <text x="80" y="220" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="600">DPDP Ready</text>
+    <text x="80" y="245" text-anchor="middle" fill="#9CA3AF" font-size="12">Audit Trails</text>
+  </g>
+
+</svg>

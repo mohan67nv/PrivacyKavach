@@ -5,36 +5,38 @@ import {
     Eye,
     Download,
     FileText,
-    Filter,
     Search,
     ChevronLeft,
     Shield,
-    Clock
+    Clock,
+    Link2,
+    Hash
 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
+import { useTheme } from '@/lib/theme-context'
 
 export default function CAAccessLogsPage() {
     const router = useRouter()
+    const { colors } = useTheme()
     const [searchQuery, setSearchQuery] = useState('')
     const [filterAction, setFilterAction] = useState<'all' | 'view' | 'download' | 'report'>('all')
 
     // Sample CA access logs - would come from Supabase ca_access_logs table
     const accessLogs = [
-        { id: '1', caName: 'Anil Sharma, CA', staffName: null, action: 'Viewed', document: 'PAN_card.pdf', documentType: 'pan', ipAddress: '203.0.113.45', timestamp: '2026-01-16 11:30 AM', hashVerified: true },
-        { id: '2', caName: 'Anil Sharma, CA', staffName: null, action: 'Downloaded', document: 'GST_returns_Q3.pdf', documentType: 'gst', ipAddress: '203.0.113.45', timestamp: '2026-01-15 03:15 PM', hashVerified: true },
-        { id: '3', caName: 'Anil Sharma, CA', staffName: 'Priya Verma', action: 'Viewed', document: 'Aadhaar_verification.jpg', documentType: 'aadhaar', ipAddress: '198.51.100.22', timestamp: '2026-01-14 10:45 AM', hashVerified: true },
-        { id: '4', caName: 'Anil Sharma, CA', staffName: null, action: 'Generated Report', document: 'ROPA_Report_2026.pdf', documentType: 'report', ipAddress: '203.0.113.45', timestamp: '2026-01-13 02:00 PM', hashVerified: true },
-        { id: '5', caName: 'Anil Sharma, CA', staffName: 'Priya Verma', action: 'Viewed', document: 'Bank_statement_Oct.pdf', documentType: 'bank', ipAddress: '198.51.100.22', timestamp: '2026-01-12 09:30 AM', hashVerified: true },
-        { id: '6', caName: 'Anil Sharma, CA', staffName: null, action: 'Downloaded', document: 'ITR_2025-26.pdf', documentType: 'itr', ipAddress: '203.0.113.45', timestamp: '2026-01-11 04:45 PM', hashVerified: true },
-        { id: '7', caName: 'Anil Sharma, CA', staffName: null, action: 'Viewed', document: 'Employee_aadhaar_list.xlsx', documentType: 'bulk', ipAddress: '203.0.113.45', timestamp: '2026-01-10 11:00 AM', hashVerified: true },
-        { id: '8', caName: 'Anil Sharma, CA', staffName: 'Ravi Kumar', action: 'Viewed', document: 'Vendor_contracts.pdf', documentType: 'contract', ipAddress: '192.0.2.101', timestamp: '2026-01-09 02:30 PM', hashVerified: true },
+        { id: '1', caName: 'Anil Sharma, CA', staffName: null, action: 'Viewed', document: 'PAN_card.pdf', documentType: 'pan', ipAddress: '203.0.113.45', timestamp: '2026-01-16 11:30 AM', hashVerified: true, prevHash: 'a3f2...c91e', currentHash: 'b7d4...e82f' },
+        { id: '2', caName: 'Anil Sharma, CA', staffName: null, action: 'Downloaded', document: 'GST_returns_Q3.pdf', documentType: 'gst', ipAddress: '203.0.113.45', timestamp: '2026-01-15 03:15 PM', hashVerified: true, prevHash: '98c1...4d2a', currentHash: 'a3f2...c91e' },
+        { id: '3', caName: 'Anil Sharma, CA', staffName: 'Priya Verma', action: 'Viewed', document: 'Aadhaar_verification.jpg', documentType: 'aadhaar', ipAddress: '198.51.100.22', timestamp: '2026-01-14 10:45 AM', hashVerified: true, prevHash: '7b3e...8f1c', currentHash: '98c1...4d2a' },
+        { id: '4', caName: 'Anil Sharma, CA', staffName: null, action: 'Generated Report', document: 'ROPA_Report_2026.pdf', documentType: 'report', ipAddress: '203.0.113.45', timestamp: '2026-01-13 02:00 PM', hashVerified: true, prevHash: '5a2d...6e9b', currentHash: '7b3e...8f1c' },
+        { id: '5', caName: 'Anil Sharma, CA', staffName: 'Priya Verma', action: 'Viewed', document: 'Bank_statement_Oct.pdf', documentType: 'bank', ipAddress: '198.51.100.22', timestamp: '2026-01-12 09:30 AM', hashVerified: true, prevHash: '3c1a...2d4f', currentHash: '5a2d...6e9b' },
+        { id: '6', caName: 'Anil Sharma, CA', staffName: null, action: 'Downloaded', document: 'ITR_2025-26.pdf', documentType: 'itr', ipAddress: '203.0.113.45', timestamp: '2026-01-11 04:45 PM', hashVerified: true, prevHash: '1e8b...7c3a', currentHash: '3c1a...2d4f' },
+        { id: '7', caName: 'Anil Sharma, CA', staffName: null, action: 'Viewed', document: 'Employee_aadhaar_list.xlsx', documentType: 'bulk', ipAddress: '203.0.113.45', timestamp: '2026-01-10 11:00 AM', hashVerified: true, prevHash: 'GENESIS', currentHash: '1e8b...7c3a' },
     ]
 
     const getActionColor = (action: string) => {
         switch (action) {
-            case 'Downloaded': return 'bg-amber-100 text-amber-700'
-            case 'Generated Report': return 'bg-blue-100 text-blue-700'
-            default: return 'bg-gray-100 text-gray-700'
+            case 'Downloaded': return { bg: `${colors.warning}15`, text: colors.warning }
+            case 'Generated Report': return { bg: `${colors.info}15`, text: colors.info }
+            default: return { bg: `${colors.textMuted}15`, text: colors.textSecondary }
         }
     }
 
@@ -69,101 +71,113 @@ export default function CAAccessLogsPage() {
     }
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-5">
             {/* Back button & Header */}
             <div>
                 <button
                     onClick={() => router.back()}
-                    className="flex items-center gap-1 text-gray-500 hover:text-gray-700 mb-4"
+                    style={{ color: colors.textSecondary }}
+                    className="flex items-center gap-1 hover:opacity-80 mb-4"
                 >
                     <ChevronLeft className="h-4 w-4" />
                     Back to Dashboard
                 </button>
                 <div className="flex items-center justify-between">
                     <div>
-                        <h1 className="text-3xl font-bold text-gray-900">CA Access Logs</h1>
-                        <p className="mt-1 text-gray-500">
+                        <h1 style={{ color: colors.textPrimary, fontSize: 24, fontWeight: 700 }}>CA Access Logs</h1>
+                        <p style={{ color: colors.textSecondary, fontSize: 13, marginTop: 4 }}>
                             Complete audit trail of when your CA partner accessed your data
                         </p>
                     </div>
-                    <button className="flex items-center gap-2 rounded-xl bg-gray-100 px-4 py-2 font-medium text-gray-700 transition hover:bg-gray-200">
-                        <Download className="h-5 w-5" />
+                    <button
+                        style={{
+                            backgroundColor: colors.surfaceAlt,
+                            border: `1px solid ${colors.border}`,
+                            borderRadius: 8,
+                            padding: '10px 16px',
+                            fontSize: 13,
+                            color: colors.textSecondary,
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 8,
+                        }}
+                        className="hover:opacity-80 transition-opacity"
+                    >
+                        <Download className="h-4 w-4" />
                         Export Logs
                     </button>
                 </div>
             </div>
 
-            {/* Trust Banner */}
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+            {/* Tamper-Proof Audit Trail Explanation */}
+            <div style={{
+                backgroundColor: `${colors.success}10`,
+                border: `1px solid ${colors.success}30`,
+                borderRadius: 8,
+                padding: 16,
+            }}>
                 <div className="flex items-start gap-3">
-                    <Shield className="h-5 w-5 text-emerald-600 mt-0.5" />
-                    <div>
-                        <h4 className="font-medium text-emerald-900">Tamper-Proof Audit Trail</h4>
-                        <p className="mt-1 text-sm text-emerald-700">
-                            All access logs are cryptographically hashed and linked together. Any tampering would break the hash chain and be immediately detectable.
+                    <Shield style={{ color: colors.success }} className="h-5 w-5 mt-0.5" />
+                    <div className="flex-1">
+                        <h4 style={{ color: colors.textPrimary, fontSize: 14, fontWeight: 600 }}>Tamper-Proof Audit Trail</h4>
+                        <p style={{ color: colors.textSecondary, fontSize: 12, marginTop: 6, lineHeight: 1.6 }}>
+                            Every log entry is cryptographically hashed using SHA-256. Each new entry includes the hash of the previous entry, creating a <strong>hash chain</strong> (like blockchain). If anyone tries to modify or delete a past log, the chain breaks and the tampering is instantly detected.
                         </p>
+                        <div style={{ 
+                            marginTop: 12, 
+                            display: 'flex', 
+                            alignItems: 'center', 
+                            gap: 8,
+                            fontSize: 11,
+                            color: colors.textMuted,
+                        }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                                <Hash className="h-3 w-3" />
+                                <span>Entry 1</span>
+                            </div>
+                            <Link2 className="h-3 w-3" style={{ color: colors.success }} />
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                                <Hash className="h-3 w-3" />
+                                <span>Entry 2</span>
+                            </div>
+                            <Link2 className="h-3 w-3" style={{ color: colors.success }} />
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                                <Hash className="h-3 w-3" />
+                                <span>Entry 3</span>
+                            </div>
+                            <span style={{ marginLeft: 8 }}>→ Chain cannot be broken without detection</span>
+                        </div>
                     </div>
                 </div>
             </div>
 
             {/* Stats */}
             <div className="grid gap-4 md:grid-cols-4">
-                <div className="bg-white rounded-xl border border-gray-200 p-4">
-                    <div className="flex items-center gap-3">
-                        <div className="rounded-lg bg-violet-100 p-2">
-                            <Clock className="h-5 w-5 text-violet-600" />
-                        </div>
-                        <div>
-                            <p className="text-2xl font-bold text-gray-900">{stats.totalAccess}</p>
-                            <p className="text-sm text-gray-500">Total Access Events</p>
-                        </div>
-                    </div>
-                </div>
-                <div className="bg-white rounded-xl border border-gray-200 p-4">
-                    <div className="flex items-center gap-3">
-                        <div className="rounded-lg bg-gray-100 p-2">
-                            <Eye className="h-5 w-5 text-gray-600" />
-                        </div>
-                        <div>
-                            <p className="text-2xl font-bold text-gray-900">{stats.viewCount}</p>
-                            <p className="text-sm text-gray-500">Document Views</p>
-                        </div>
-                    </div>
-                </div>
-                <div className="bg-white rounded-xl border border-gray-200 p-4">
-                    <div className="flex items-center gap-3">
-                        <div className="rounded-lg bg-amber-100 p-2">
-                            <Download className="h-5 w-5 text-amber-600" />
-                        </div>
-                        <div>
-                            <p className="text-2xl font-bold text-gray-900">{stats.downloadCount}</p>
-                            <p className="text-sm text-gray-500">Downloads</p>
-                        </div>
-                    </div>
-                </div>
-                <div className="bg-white rounded-xl border border-gray-200 p-4">
-                    <div className="flex items-center gap-3">
-                        <div className="rounded-lg bg-blue-100 p-2">
-                            <FileText className="h-5 w-5 text-blue-600" />
-                        </div>
-                        <div>
-                            <p className="text-2xl font-bold text-gray-900">{stats.reportCount}</p>
-                            <p className="text-sm text-gray-500">Reports Generated</p>
-                        </div>
-                    </div>
-                </div>
+                <StatCard colors={colors} icon={<Clock className="h-4 w-4" />} value={stats.totalAccess} label="Total Access Events" />
+                <StatCard colors={colors} icon={<Eye className="h-4 w-4" />} value={stats.viewCount} label="Document Views" />
+                <StatCard colors={colors} icon={<Download className="h-4 w-4" />} value={stats.downloadCount} label="Downloads" warning />
+                <StatCard colors={colors} icon={<FileText className="h-4 w-4" />} value={stats.reportCount} label="Reports Generated" />
             </div>
 
             {/* Search and Filters */}
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                 <div className="relative flex-1">
-                    <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
+                    <Search style={{ color: colors.textMuted }} className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2" />
                     <input
                         type="text"
                         placeholder="Search by document or CA name..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full rounded-xl border border-gray-200 bg-white py-3 pl-10 pr-4 text-gray-900 placeholder-gray-400 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 focus:outline-none"
+                        style={{
+                            width: '100%',
+                            backgroundColor: colors.surface,
+                            border: `1px solid ${colors.border}`,
+                            borderRadius: 8,
+                            padding: '10px 12px 10px 38px',
+                            color: colors.textPrimary,
+                            fontSize: 13,
+                        }}
+                        className="focus:outline-none"
                     />
                 </div>
                 <div className="flex gap-2">
@@ -171,77 +185,149 @@ export default function CAAccessLogsPage() {
                         <button
                             key={filter}
                             onClick={() => setFilterAction(filter)}
-                            className={`rounded-lg px-4 py-2 text-sm font-medium capitalize transition ${filterAction === filter
-                                    ? 'bg-violet-500 text-white'
-                                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                                }`}
+                            style={{
+                                backgroundColor: filterAction === filter ? colors.accent : colors.surfaceAlt,
+                                color: filterAction === filter ? '#fff' : colors.textSecondary,
+                                border: `1px solid ${filterAction === filter ? colors.accent : colors.border}`,
+                                borderRadius: 6,
+                                padding: '8px 14px',
+                                fontSize: 12,
+                                fontWeight: 500,
+                            }}
+                            className="hover:opacity-80 transition-opacity capitalize"
                         >
-                            {filter === 'all' ? 'All Actions' : filter === 'view' ? 'Views' : filter === 'download' ? 'Downloads' : 'Reports'}
+                            {filter === 'all' ? 'All' : filter === 'view' ? 'Views' : filter === 'download' ? 'Downloads' : 'Reports'}
                         </button>
                     ))}
                 </div>
             </div>
 
             {/* Access Logs Table */}
-            <div className="rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden">
+            <div style={{
+                backgroundColor: colors.surface,
+                border: `1px solid ${colors.border}`,
+                borderRadius: 8,
+                overflow: 'hidden',
+            }}>
                 <table className="w-full">
                     <thead>
-                        <tr className="bg-gray-50 border-b border-gray-100">
-                            <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Document</th>
-                            <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Accessed By</th>
-                            <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Action</th>
-                            <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">IP Address</th>
-                            <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Timestamp</th>
-                            <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Verified</th>
+                        <tr style={{ backgroundColor: colors.surfaceAlt, borderBottom: `1px solid ${colors.border}` }}>
+                            <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: 11, fontWeight: 600, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Document</th>
+                            <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: 11, fontWeight: 600, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Accessed By</th>
+                            <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: 11, fontWeight: 600, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Action</th>
+                            <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: 11, fontWeight: 600, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Hash Chain</th>
+                            <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: 11, fontWeight: 600, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Timestamp</th>
+                            <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: 11, fontWeight: 600, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Verified</th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-100">
-                        {filteredLogs.map((log) => (
-                            <tr key={log.id} className="hover:bg-gray-50 transition">
-                                <td className="px-6 py-4">
-                                    <div className="flex items-center gap-3">
-                                        <span className="text-xl">{getDocumentIcon(log.documentType)}</span>
-                                        <span className="font-medium text-gray-900">{log.document}</span>
-                                    </div>
-                                </td>
-                                <td className="px-6 py-4">
-                                    <div>
-                                        <p className="font-medium text-gray-900">{log.caName}</p>
-                                        {log.staffName && (
-                                            <p className="text-sm text-gray-500">via {log.staffName}</p>
-                                        )}
-                                    </div>
-                                </td>
-                                <td className="px-6 py-4">
-                                    <span className={`inline-flex rounded-full px-2 py-1 text-xs font-medium ${getActionColor(log.action)}`}>
-                                        {log.action}
-                                    </span>
-                                </td>
-                                <td className="px-6 py-4 text-gray-500 font-mono text-sm">
-                                    {log.ipAddress}
-                                </td>
-                                <td className="px-6 py-4 text-gray-500 text-sm">
-                                    {log.timestamp}
-                                </td>
-                                <td className="px-6 py-4">
-                                    {log.hashVerified ? (
-                                        <span className="inline-flex items-center gap-1 text-emerald-600">
-                                            <Shield className="h-4 w-4" />
-                                            Verified
+                    <tbody>
+                        {filteredLogs.map((log, i) => {
+                            const actionStyle = getActionColor(log.action)
+                            return (
+                                <tr 
+                                    key={log.id} 
+                                    style={{ borderBottom: i < filteredLogs.length - 1 ? `1px solid ${colors.border}` : 'none' }}
+                                    className="hover:opacity-80 transition-opacity"
+                                >
+                                    <td style={{ padding: '14px 16px' }}>
+                                        <div className="flex items-center gap-3">
+                                            <span style={{ fontSize: 18 }}>{getDocumentIcon(log.documentType)}</span>
+                                            <span style={{ color: colors.textPrimary, fontSize: 13, fontWeight: 500 }}>{log.document}</span>
+                                        </div>
+                                    </td>
+                                    <td style={{ padding: '14px 16px' }}>
+                                        <div>
+                                            <p style={{ color: colors.textPrimary, fontSize: 13, fontWeight: 500 }}>{log.caName}</p>
+                                            {log.staffName && (
+                                                <p style={{ color: colors.textMuted, fontSize: 11 }}>via {log.staffName}</p>
+                                            )}
+                                        </div>
+                                    </td>
+                                    <td style={{ padding: '14px 16px' }}>
+                                        <span style={{
+                                            backgroundColor: actionStyle.bg,
+                                            color: actionStyle.text,
+                                            padding: '4px 10px',
+                                            borderRadius: 12,
+                                            fontSize: 11,
+                                            fontWeight: 500,
+                                        }}>
+                                            {log.action}
                                         </span>
-                                    ) : (
-                                        <span className="text-red-600">⚠️ Unverified</span>
-                                    )}
-                                </td>
-                            </tr>
-                        ))}
+                                    </td>
+                                    <td style={{ padding: '14px 16px' }}>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 10, fontFamily: 'monospace' }}>
+                                            <span style={{ color: colors.textMuted }}>{log.prevHash}</span>
+                                            <Link2 className="h-3 w-3" style={{ color: colors.success }} />
+                                            <span style={{ color: colors.accent }}>{log.currentHash}</span>
+                                        </div>
+                                    </td>
+                                    <td style={{ padding: '14px 16px', color: colors.textSecondary, fontSize: 12 }}>
+                                        {log.timestamp}
+                                    </td>
+                                    <td style={{ padding: '14px 16px' }}>
+                                        {log.hashVerified ? (
+                                            <span style={{ color: colors.success, display: 'flex', alignItems: 'center', gap: 4, fontSize: 12 }}>
+                                                <Shield className="h-4 w-4" />
+                                                Verified
+                                            </span>
+                                        ) : (
+                                            <span style={{ color: colors.error, fontSize: 12 }}>⚠️ Unverified</span>
+                                        )}
+                                    </td>
+                                </tr>
+                            )
+                        })}
                     </tbody>
                 </table>
             </div>
 
-            {/* Info */}
-            <div className="text-center text-sm text-gray-500">
+            {/* Info Footer */}
+            <p style={{ textAlign: 'center', color: colors.textMuted, fontSize: 12 }}>
                 Showing {filteredLogs.length} of {accessLogs.length} access events • Logs retained for 5 years per DPDP 2026 requirements
+            </p>
+        </div>
+    )
+}
+
+function StatCard({
+    colors,
+    icon,
+    value,
+    label,
+    warning,
+}: {
+    colors: any
+    icon: React.ReactNode
+    value: number | string
+    label: string
+    warning?: boolean
+}) {
+    const iconColor = warning ? colors.warning : colors.accent
+    return (
+        <div style={{
+            backgroundColor: colors.surface,
+            border: `1px solid ${colors.border}`,
+            borderRadius: 8,
+            padding: 14,
+        }}>
+            <div className="flex items-center gap-3">
+                <div style={{
+                    width: 36,
+                    height: 36,
+                    borderRadius: 8,
+                    backgroundColor: `${iconColor}15`,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: iconColor,
+                }}>
+                    {icon}
+                </div>
+                <div>
+                    <p style={{ fontSize: 20, fontWeight: 600, color: colors.textPrimary }}>{value}</p>
+                    <p style={{ fontSize: 11, color: colors.textMuted }}>{label}</p>
+                </div>
             </div>
         </div>
     )

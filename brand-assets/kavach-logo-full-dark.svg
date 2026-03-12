@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 100">
+  <defs>
+    <linearGradient id="shieldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#10B981" />
+        <stop offset="50%" stop-color="#34D399" />
+        <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+    <radialGradient id="innerGlow" cx="50%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#34D399" stop-opacity="0.3" />
+        <stop offset="100%" stop-color="#10B981" stop-opacity="0" />
+    </radialGradient>
+    <filter id="logoGlow" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur stdDeviation="2" result="blur" />
+        <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+        </feMerge>
+    </filter>
+     <linearGradient id="textGradientDark" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#ffffff" />
+        <stop offset="50%" stop-color="#d1fae5" />
+        <stop offset="100%" stop-color="#ffffff" />
+    </linearGradient>
+  </defs>
+
+  <style>
+      @keyframes shieldPulse {
+          0%, 100% { filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.6)); }
+          50% { filter: drop-shadow(0 0 16px rgba(16, 185, 129, 0.9)) drop-shadow(0 0 24px rgba(16, 185, 129, 0.4)); }
+      }
+      @keyframes lockShine {
+          0%, 100% { opacity: 0.7; }
+          50% { opacity: 1; }
+      }
+      .animated-logo { animation: shieldPulse 3s ease-in-out infinite; }
+      .animated-lock { animation: lockShine 2s ease-in-out infinite; }
+      text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  </style>
+
+  <g class="animated-logo">
+      <!-- Icon at 0,0 to 100,100 -->
+      <circle cx="50" cy="50" r="48" fill="none" stroke="#10B981" stroke-width="1" opacity="0.2" />
+      <path d="M50 8 L88 22 L88 50 Q88 80 50 95 Q12 80 12 50 L12 22 Z" fill="url(#innerGlow)" stroke="url(#shieldGradient)" stroke-width="3" filter="url(#logoGlow)" />
+      <path d="M50 16 L80 28 L80 50 Q80 74 50 87 Q20 74 20 50 L20 28 Z" fill="none" stroke="#10B981" stroke-width="1" opacity="0.4" />
+      <g transform="translate(35, 38)" class="animated-lock">
+          <rect x="0" y="12" width="30" height="24" rx="3" fill="none" stroke="#FFFFFF" stroke-width="2.5" />
+          <path d="M6 12 L6 6 Q6 -2 15 -2 Q24 -2 24 6 L24 12" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" />
+          <circle cx="15" cy="24" r="4" fill="#10B981" />
+          <rect x="13" y="24" width="4" height="8" rx="1" fill="#10B981" />
+      </g>
+      <circle cx="50" cy="18" r="2" fill="#34D399" opacity="0.8" />
+      <circle cx="78" cy="32" r="1.5" fill="#34D399" opacity="0.6" />
+      <circle cx="22" cy="32" r="1.5" fill="#34D399" opacity="0.6" />
+  </g>
+
+  <!-- Text -->
+  <text x="120" y="62" font-size="40" font-weight="bold" fill="url(#textGradientDark)">Privacy Kavach</text>
+  <text x="124" y="85" font-size="14" font-weight="600" fill="#34D399" letter-spacing="2">DPDP 2026 COMPLIANT</text>
+</svg>

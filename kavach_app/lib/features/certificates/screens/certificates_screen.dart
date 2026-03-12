@@ -14,7 +14,7 @@ class CertificatesScreen extends ConsumerWidget {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        title: Text('Certificates', style: AppTheme.headlineMedium),
+        title: const Text('Certificates', style: AppTheme.headlineMedium),
         centerTitle: false,
       ),
       body: SingleChildScrollView(
@@ -23,7 +23,7 @@ class CertificatesScreen extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Compliance Badge
-            _ComplianceBadgeCard(
+            const _ComplianceBadgeCard(
               score: 85,
               status: 'Good',
               validUntil: 'Mar 2024',
@@ -32,7 +32,7 @@ class CertificatesScreen extends ConsumerWidget {
             const SizedBox(height: 24),
 
             // Certificates section
-            Text('Your Certificates', style: AppTheme.titleLarge),
+            const Text('Your Certificates', style: AppTheme.titleLarge),
             const SizedBox(height: 12),
 
             _CertificateCard(
@@ -65,10 +65,10 @@ class CertificatesScreen extends ConsumerWidget {
             const SizedBox(height: 24),
 
             // Badges section
-            Text('Earned Badges', style: AppTheme.titleLarge),
+            const Text('Earned Badges', style: AppTheme.titleLarge),
             const SizedBox(height: 12),
 
-            Wrap(
+            const Wrap(
               spacing: 12,
               runSpacing: 12,
               children: [
@@ -108,7 +108,7 @@ class CertificatesScreen extends ConsumerWidget {
             const SizedBox(height: 24),
 
             // ROPA Report
-            Text('Reports', style: AppTheme.titleLarge),
+            const Text('Reports', style: AppTheme.titleLarge),
             const SizedBox(height: 12),
 
             Container(
@@ -125,14 +125,14 @@ class CertificatesScreen extends ConsumerWidget {
                     children: [
                       Container(
                         padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: AppTheme.primary.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(12),
+                        decoration: const BoxDecoration(
+                          color: Color(0x1A6366F1),
+                          borderRadius: BorderRadius.all(Radius.circular(12)),
                         ),
-                        child: Icon(Icons.description, color: AppTheme.primary),
+                        child: const Icon(Icons.description, color: AppTheme.primary),
                       ),
                       const SizedBox(width: 16),
-                      Expanded(
+                      const Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -147,7 +147,7 @@ class CertificatesScreen extends ConsumerWidget {
                     ],
                   ),
                   const SizedBox(height: 16),
-                  Text(
+                  const Text(
                     'Generate a comprehensive report of all data processing activities as required by DPDP Act.',
                     style: AppTheme.bodyMedium,
                   ),
@@ -194,10 +194,10 @@ class _ComplianceBadgeCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
+        gradient: const LinearGradient(
           colors: [
-            AppTheme.primary.withOpacity(0.2),
-            AppTheme.accent.withOpacity(0.2),
+            Color(0x336366F1),
+            Color(0x338B5CF6),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -219,7 +219,7 @@ class _ComplianceBadgeCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text('$score%', style: AppTheme.headlineLarge),
-                Text('Score', style: AppTheme.bodySmall),
+                const Text('Score', style: AppTheme.bodySmall),
               ],
             ),
           ),
@@ -245,11 +245,11 @@ class _ComplianceBadgeCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Icon(Icons.verified, color: AppTheme.success, size: 20),
+                    const Icon(Icons.verified, color: AppTheme.success, size: 20),
                   ],
                 ),
                 const SizedBox(height: 8),
-                Text(
+                const Text(
                   'DPDP Compliant',
                   style: AppTheme.titleLarge,
                 ),
@@ -312,9 +312,9 @@ class _CertificateCard extends StatelessWidget {
             children: [
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppTheme.success.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(6),
+                decoration: const BoxDecoration(
+                  color: Color(0x1A10B981),
+                  shape: BoxShape.circle,
                 ),
                 child: Text(
                   status,
@@ -329,13 +329,13 @@ class _CertificateCard extends StatelessWidget {
                 children: [
                   IconButton(
                     onPressed: onDownload,
-                    icon: Icon(Icons.download, color: AppTheme.primary, size: 20),
+                    icon: const Icon(Icons.download, color: AppTheme.primary, size: 20),
                     constraints: const BoxConstraints(),
                     padding: const EdgeInsets.all(8),
                   ),
                   IconButton(
                     onPressed: onShare,
-                    icon: Icon(Icons.share, color: AppTheme.textTertiary, size: 20),
+                    icon: const Icon(Icons.share, color: AppTheme.textTertiary, size: 20),
                     constraints: const BoxConstraints(),
                     padding: const EdgeInsets.all(8),
                   ),
@@ -369,31 +369,28 @@ class _BadgeItem extends StatelessWidget {
         color: earned ? AppTheme.surfaceLight : AppTheme.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: earned ? AppTheme.primary.withOpacity(0.3) : AppTheme.border,
+          color: earned ? const Color(0x4C6366F1) : AppTheme.border,
         ),
       ),
       child: Column(
         children: [
           Text(
             icon,
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 32,
-              color: earned ? null : Colors.grey,
             ),
           ),
           const SizedBox(height: 8),
           Text(
             title,
-            style: AppTheme.bodySmall.copyWith(
-              color: earned ? AppTheme.textPrimary : AppTheme.textTertiary,
-            ),
+            style: AppTheme.bodySmall,
             textAlign: TextAlign.center,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
           if (!earned) ...[
             const SizedBox(height: 4),
-            Icon(Icons.lock, color: AppTheme.textTertiary, size: 16),
+            const Icon(Icons.lock, color: AppTheme.textTertiary, size: 16),
           ],
         ],
       ),

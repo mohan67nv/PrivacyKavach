@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 
 import 'package:crypto/crypto.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -71,7 +72,7 @@ class AuditLedgerService {
       _lastKnownHash = currentHash;
     } catch (e) {
       // Don't throw - audit logging should not block operations
-      print('Audit log error: $e');
+      debugPrint('Audit log error: $e');
     }
   }
   
@@ -216,26 +217,25 @@ class AuditLedgerService {
     DateTime? from,
     DateTime? to,
   }) async {
-    var query = _supabase
+    var queryBuilder = _supabase
         .from('audit_ledger')
-        .select()
-        .order('sequence_number', ascending: true);
+        .select();
     
     if (from != null) {
-      query = query.gte('timestamp', from.toIso8601String());
+      queryBuilder = queryBuilder.gte('timestamp', from.toIso8601String());
     }
     if (to != null) {
-      query = query.lte('timestamp', to.toIso8601String());
+      queryBuilder = queryBuilder.lte('timestamp', to.toIso8601String());
     }
     
-    final logs = await query;
+    final logs = await queryBuilder.order('sequence_number', ascending: true);
     
     String expectedPreviousHash = 'GENESIS_BLOCK';
     int verifiedCount = 0;
     int brokenAt = -1;
     
     for (int i = 0; i < logs.length; i++) {
-      final log = logs[i] as Map<String, dynamic>;
+      final log = logs[i];
       
       // Verify previous hash matches
       if (log['previous_hash'] != expectedPreviousHash) {

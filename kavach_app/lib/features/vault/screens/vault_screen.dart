@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../shared/widgets/modern_card.dart';
 
 /// Vault explorer screen showing all vaulted documents
 class VaultScreen extends ConsumerStatefulWidget {
@@ -14,6 +15,7 @@ class VaultScreen extends ConsumerStatefulWidget {
 class _VaultScreenState extends ConsumerState<VaultScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
+  // ignore: unused_field - will be used for filtering in future
   String _searchQuery = '';
   String _filterType = 'all';
 
@@ -41,23 +43,27 @@ class _VaultScreenState extends ConsumerState<VaultScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.background,
+      backgroundColor: AppTheme.backgroundColor(context),
       body: SafeArea(
         child: Column(
           children: [
             // Header
+            // Header
             Padding(
               padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Vault', style: AppTheme.headlineLarge),
-                  const SizedBox(height: 8),
-                  Text(
-                    '128 documents encrypted & secured',
-                    style: AppTheme.bodyMedium,
-                  ),
-                ],
+              child: SizedBox(
+                width: double.infinity,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                     Text('Vault', style: AppTheme.h1.copyWith(color: AppTheme.primaryTextColor(context))),
+                    const SizedBox(height: 8),
+                    Text(
+                      '128 documents encrypted & secured',
+                      style: AppTheme.bodyMd.copyWith(color: AppTheme.secondaryTextColor(context)),
+                    ),
+                  ],
+                ),
               ),
             ),
 
@@ -66,14 +72,20 @@ class _VaultScreenState extends ConsumerState<VaultScreen>
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: TextField(
                 onChanged: (value) => setState(() => _searchQuery = value),
+                style: TextStyle(color: AppTheme.primaryTextColor(context)),
                 decoration: InputDecoration(
                   hintText: 'Search documents...',
-                  prefixIcon: Icon(Icons.search, color: AppTheme.textTertiary),
+                  hintStyle: TextStyle(color: AppTheme.secondaryTextColor(context)),
+                  prefixIcon: Icon(Icons.search, color: AppTheme.secondaryTextColor(context)),
                   filled: true,
-                  fillColor: AppTheme.surfaceLight,
+                  fillColor: AppTheme.surfaceColor(context),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide.none,
+                    borderSide: BorderSide(color: AppTheme.borderColor(context)),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(color: AppTheme.borderColor(context)),
                   ),
                 ),
               ),
@@ -100,14 +112,17 @@ class _VaultScreenState extends ConsumerState<VaultScreen>
                       onSelected: (selected) {
                         setState(() => _filterType = option['id']!);
                       },
-                      selectedColor: AppTheme.primary.withOpacity(0.2),
-                      checkmarkColor: AppTheme.primary,
+                      selectedColor: AppTheme.accent.withOpacity(0.1),
+                      checkmarkColor: AppTheme.accent,
                       labelStyle: TextStyle(
-                        color: isSelected ? AppTheme.primary : AppTheme.textSecondary,
+                        color: isSelected ? AppTheme.accent : AppTheme.secondaryTextColor(context),
+                        fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
                       ),
+                      backgroundColor: AppTheme.surfaceColor(context),
                       side: BorderSide(
-                        color: isSelected ? AppTheme.primary : AppTheme.border,
+                        color: isSelected ? AppTheme.accent : AppTheme.borderColor(context),
                       ),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                     ),
                   );
                 },
@@ -119,9 +134,9 @@ class _VaultScreenState extends ConsumerState<VaultScreen>
             // Tabs
             TabBar(
               controller: _tabController,
-              indicatorColor: AppTheme.primary,
-              labelColor: AppTheme.primary,
-              unselectedLabelColor: AppTheme.textSecondary,
+              indicatorColor: AppTheme.accent,
+              labelColor: AppTheme.accent,
+              unselectedLabelColor: AppTheme.secondaryTextColor(context),
               tabs: const [
                 Tab(text: 'All (128)'),
                 Tab(text: 'Pending (12)'),
@@ -218,6 +233,7 @@ class _VaultDocument {
   }
 }
 
+
 class _VaultDocumentCard extends StatelessWidget {
   final _VaultDocument document;
 
@@ -227,89 +243,114 @@ class _VaultDocumentCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isPending = document.status == 'pending';
     
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: InkWell(
-        onTap: () {
-          // TODO: Navigate to secure viewer
-        },
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: AppTheme.surfaceLight,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppTheme.border),
-          ),
-          child: Row(
-            children: [
-              // Icon
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: AppTheme.primary.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(12),
+    return ModernCard(
+      padding: EdgeInsets.zero,
+      onTap: () {},
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                // Icon Box
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: AppTheme.accent.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(document.icon, style: const TextStyle(fontSize: 24)),
                 ),
-                alignment: Alignment.center,
-                child: Text(document.icon, style: const TextStyle(fontSize: 24)),
-              ),
-              
-              const SizedBox(width: 12),
-              
-              // Details
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(document.displayType, style: AppTheme.titleMedium),
-                    const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        Icon(
-                          document.source == 'WhatsApp'
-                              ? Icons.chat
-                              : Icons.camera_alt,
-                          size: 14,
-                          color: AppTheme.textTertiary,
+                const SizedBox(width: 16),
+                
+                // Title and ID
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        document.displayType, 
+                        style: AppTheme.bodyMd.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: AppTheme.primaryTextColor(context)
+                        )
+                      ),
+                      const SizedBox(height: 4),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: AppTheme.surfaceColor(context),
+                          borderRadius: BorderRadius.circular(4),
+                          border: Border.all(color: AppTheme.borderColor(context)),
                         ),
-                        const SizedBox(width: 4),
-                        Text(
-                          '${document.source} • ${document.date}',
-                          style: AppTheme.bodySmall,
+                        child: Text(
+                          'XXXX XXXX ${document.id.substring(document.id.length > 4 ? document.id.length - 4 : 0)}', 
+                          style: TextStyle(fontFamily: 'monospace', fontSize: 11, color: AppTheme.secondaryTextColor(context)),
                         ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              
-              // Status
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: isPending
-                      ? AppTheme.warning.withOpacity(0.1)
-                      : AppTheme.success.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  isPending ? 'Pending' : 'Consented',
-                  style: AppTheme.bodySmall.copyWith(
-                    color: isPending ? AppTheme.warning : AppTheme.success,
-                    fontWeight: FontWeight.w600,
+                      ),
+                    ],
                   ),
                 ),
-              ),
-              
-              const SizedBox(width: 8),
-              
-              // Lock icon
-              Icon(Icons.lock, color: AppTheme.primary, size: 20),
-            ],
-          ),
+                
+                // Status Chip
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: isPending
+                        ? AppTheme.warning.withOpacity(0.1)
+                        : AppTheme.success.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: isPending ? AppTheme.warning.withOpacity(0.3) : AppTheme.success.withOpacity(0.3)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        isPending ? Icons.access_time_rounded : Icons.check_circle_rounded,
+                        size: 12,
+                        color: isPending ? AppTheme.warning : AppTheme.success,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        isPending ? 'Pending' : 'Granted',
+                        style: TextStyle(
+                          color: isPending ? AppTheme.warning : AppTheme.success,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 10,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Divider(height: 1, color: AppTheme.borderColor(context)),
+            const SizedBox(height: 16),
+            
+            // Footer Info
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.business_rounded, size: 14, color: AppTheme.secondaryTextColor(context)),
+                    const SizedBox(width: 6),
+                    Text('Sharma Electronics', style: TextStyle(fontSize: 12, color: AppTheme.secondaryTextColor(context))),
+                  ],
+                ),
+                Text(
+                  document.date,
+                  style: TextStyle(fontSize: 12, color: AppTheme.secondaryTextColor(context)),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );
   }
 }
+

@@ -170,19 +170,19 @@ class _CAMiniProfileScreenState extends ConsumerState<CAMiniProfileScreen> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                const Text(
                   'Sharma & Associates',
                   style: TextStyle(
-                    color: Colors.white.withOpacity(0.9),
+                    color: Color(0xE6FFFFFF),
                     fontSize: 14,
                   ),
                 ),
                 const SizedBox(height: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(12),
+                  decoration: const BoxDecoration(
+                    color: Color(0x33FFFFFF),
+                    borderRadius: BorderRadius.all(Radius.circular(12)),
                   ),
                   child: const Text(
                     'CA Partner',

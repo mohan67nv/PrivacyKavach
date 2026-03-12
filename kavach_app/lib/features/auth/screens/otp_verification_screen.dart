@@ -99,6 +99,8 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
       if (response.user != null && mounted) {
         // Check if user has completed onboarding
         final hasOnboarded = await authService.hasCompletedOnboarding();
+        if (!mounted) return;
+        
         if (hasOnboarded) {
           context.go('/dashboard');
         } else {
@@ -154,7 +156,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Title
-              Text(
+              const Text(
                 'Verify Phone',
                 style: AppTheme.headlineLarge,
               ),
@@ -190,11 +192,11 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
                         fillColor: AppTheme.surfaceLight,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: AppTheme.border),
+                          borderSide: const BorderSide(color: AppTheme.border),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: AppTheme.primary, width: 2),
+                          borderSide: const BorderSide(color: AppTheme.primary, width: 2),
                         ),
                       ),
                       onChanged: (value) => _onOtpChanged(index, value),
@@ -249,11 +251,12 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
                             color: Colors.white,
                           ),
                         )
-                      : Text(
+                      : const Text(
                           'Verify',
-                          style: AppTheme.labelLarge.copyWith(
+                          style: TextStyle(
                             color: Colors.white,
                             fontSize: 16,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                 ),

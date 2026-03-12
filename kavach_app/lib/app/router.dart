@@ -9,19 +9,26 @@ import '../features/onboarding/screens/onboarding_type_screen.dart';
 import '../features/onboarding/screens/industry_selection_screen.dart';
 import '../features/onboarding/screens/folder_permission_screen.dart';
 import '../features/onboarding/screens/payment_screen.dart';
-import '../features/dashboard/screens/dashboard_router.dart';
 import '../features/shell/app_shell.dart';
 import '../features/vault/screens/vault_explorer_screen.dart';
 import '../features/vault/screens/secure_viewer_screen.dart';
 import '../features/scanner/screens/scanner_status_screen.dart';
 import '../features/alerts/screens/alert_hub_screen.dart';
 import '../features/settings/screens/settings_screen.dart';
+import '../features/dashboard/screens/upload_screen.dart'; 
+import '../features/dashboard/screens/digilocker_screen.dart'; // Added
+import '../features/dashboard/screens/reports_screen.dart'; // Added
 import '../features/certificates/screens/badge_screen.dart';
+import '../features/team/screens/team_management_screen.dart';
+import '../features/analytics/screens/analytics_screen.dart';
+import '../features/erasure/screens/erasure_requests_screen.dart';
+import '../features/consents/screens/consent_manager_screen.dart';
 import '../core/services/auth_service.dart';
 
 /// App router provider
 final routerProvider = Provider<GoRouter>((ref) {
-  final authState = ref.watch(authStateProvider);
+  // Watch auth state for reactive routing
+  ref.watch(authStateProvider);
 
   return GoRouter(
     debugLogDiagnostics: true,
@@ -136,6 +143,29 @@ final routerProvider = Provider<GoRouter>((ref) {
           state,
           const AppShell(),
         ),
+        routes: [
+           GoRoute(
+             path: 'team',
+             pageBuilder: (context, state) => _buildPage(context, state, const TeamManagementScreen()),
+           ),
+           GoRoute(
+             path: 'analytics',
+             pageBuilder: (context, state) => _buildPage(context, state, const AnalyticsScreen()),
+           ),
+           GoRoute(
+             path: 'erasure',
+             pageBuilder: (context, state) => _buildPage(context, state, const ErasureRequestsScreen()),
+           ),
+           GoRoute(
+             path: 'consents',
+             pageBuilder: (context, state) => _buildPage(context, state, const ConsentManagerScreen()),
+           ),
+           GoRoute(
+             path: 'reports',
+             name: 'reports',
+             pageBuilder: (context, state) => _buildPage(context, state, const ReportsScreen()),
+           ),
+        ]
       ),
       GoRoute(
         path: '/vault',
@@ -187,6 +217,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           const BadgeScreen(),
         ),
       ),
+
       GoRoute(
         path: '/settings',
         name: 'settings',
@@ -196,6 +227,25 @@ final routerProvider = Provider<GoRouter>((ref) {
           const SettingsScreen(),
         ),
       ),
+      GoRoute(
+        path: '/upload',
+        name: 'upload',
+        pageBuilder: (context, state) => _buildPage(
+          context,
+          state,
+          const UploadScreen(),
+        ),
+      ),
+      GoRoute(
+        path: '/digilocker',
+        name: 'digilocker',
+        pageBuilder: (context, state) => _buildPage(
+          context,
+          state,
+          const DigiLockerScreen(),
+        ),
+      ),
+
     ],
     errorPageBuilder: (context, state) => _buildPage(
       context,
