@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/grid_background.dart';
-import '../../../core/providers/theme_provider.dart';
 
 /// Phone login screen - Enterprise-grade Supabase-inspired design
 class PhoneLoginScreen extends ConsumerStatefulWidget {
@@ -66,7 +65,7 @@ class _PhoneLoginScreenState extends ConsumerState<PhoneLoginScreen> {
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: AppTheme.accent.withValues(alpha: 0.1),
+                        color: AppTheme.accent.withOpacity(0.1),
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
@@ -186,7 +185,7 @@ class _PhoneLoginScreenState extends ConsumerState<PhoneLoginScreen> {
                                   backgroundColor: AppTheme.accent,
                                   foregroundColor: Colors.white,
                                   elevation: 4,
-                                  shadowColor: AppTheme.accent.withValues(alpha: 0.4),
+                                  shadowColor: AppTheme.accent.withOpacity(0.4),
                                 ),
                                 child: _isLoading
                                     ? const SizedBox(
@@ -258,7 +257,7 @@ class _PhoneLoginScreenState extends ConsumerState<PhoneLoginScreen> {
         Icon(
           icon,
           size: 20,
-          color: AppTheme.secondaryTextColor(context).withValues(alpha: 0.5),
+          color: AppTheme.secondaryTextColor(context).withOpacity(0.5),
         ),
         const SizedBox(height: 6),
         Text(
@@ -266,7 +265,7 @@ class _PhoneLoginScreenState extends ConsumerState<PhoneLoginScreen> {
           style: TextStyle(
             fontSize: 10,
             fontWeight: FontWeight.w500,
-            color: AppTheme.secondaryTextColor(context).withValues(alpha: 0.7),
+            color: AppTheme.secondaryTextColor(context).withOpacity(0.7),
             letterSpacing: 0.3,
           ),
         ),

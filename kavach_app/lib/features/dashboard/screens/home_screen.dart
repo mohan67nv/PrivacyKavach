@@ -1,16 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../dashboard/providers/dashboard_controller.dart';
 import '../../../../core/providers/theme_provider.dart'; // Added
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:kavach_app/features/shared/widgets/action_grid.dart';
 import 'package:kavach_app/features/shared/widgets/feature_card.dart';
 import '../../shared/widgets/enhanced_illustrations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../shared/widgets/modern_card.dart';
 import '../../shared/widgets/feature_card.dart'; // Added
-import '../../shared/widgets/action_grid.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -63,7 +60,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: Theme.of(context).primaryColor.withValues(alpha: 0.1),
+                color: Theme.of(context).primaryColor.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(Icons.security, color: Theme.of(context).primaryColor, size: 24),
@@ -111,7 +108,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      color: Theme.of(context).primaryColor.withValues(alpha: 0.1),
+                      color: Theme.of(context).primaryColor.withOpacity(0.1),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(Icons.shield_rounded, color: Theme.of(context).primaryColor, size: 16),
@@ -162,7 +159,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
-                          color: AppTheme.success.withValues(alpha: 0.1),
+                          color: AppTheme.success.withOpacity(0.1),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Row(
@@ -242,7 +239,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
 
           const SizedBox(height: 24),
-          Divider(height: 1, color: AppTheme.borderColor(context).withValues(alpha: 0.6)),
+          Divider(height: 1, color: AppTheme.borderColor(context).withOpacity(0.6)),
           const SizedBox(height: 16),
 
           // 4. Breakdown Section (Mini Bars)
@@ -476,7 +473,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.1),
+                color: color.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(icon, color: color, size: 20),

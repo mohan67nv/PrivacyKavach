@@ -123,7 +123,7 @@ class _GstinVerificationScreenState extends ConsumerState<GstinVerificationScree
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                     border: Border.all(color: Colors.white.withValues(alpha: 0.5)),
+                     border: Border.all(color: Colors.white.withOpacity(0.5)),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Row(

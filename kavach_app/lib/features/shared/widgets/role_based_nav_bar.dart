@@ -136,7 +136,7 @@ class _NavItem extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? AppTheme.primary.withValues(alpha: 0.1) : null,
+          color: isSelected ? AppTheme.primary.withOpacity(0.1) : null,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Column(

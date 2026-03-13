@@ -19,8 +19,8 @@ class ScannerStatusCard extends ConsumerWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: isActive
-            ? AppTheme.success.withValues(alpha: 0.1)
-            : AppTheme.error.withValues(alpha: 0.1),
+            ? AppTheme.success.withOpacity(0.1)
+            : AppTheme.error.withOpacity(0.1),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isActive ? AppTheme.success : AppTheme.error,
@@ -32,8 +32,8 @@ class ScannerStatusCard extends ConsumerWidget {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: isActive
-                  ? AppTheme.success.withValues(alpha: 0.2)
-                  : AppTheme.error.withValues(alpha: 0.2),
+                  ? AppTheme.success.withOpacity(0.2)
+                  : AppTheme.error.withOpacity(0.2),
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Icon(
@@ -84,8 +84,8 @@ class ScannerStatusCard extends ConsumerWidget {
             ),
             style: IconButton.styleFrom(
               backgroundColor: isActive
-                  ? AppTheme.success.withValues(alpha: 0.2)
-                  : AppTheme.error.withValues(alpha: 0.2),
+                  ? AppTheme.success.withOpacity(0.2)
+                  : AppTheme.error.withOpacity(0.2),
             ),
           ),
         ],
