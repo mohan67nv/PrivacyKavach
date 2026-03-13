@@ -68,7 +68,7 @@ class TeamManagementScreen extends StatelessWidget {
       child: Row(
         children: [
           CircleAvatar(
-            backgroundColor: AppTheme.accent.withOpacity(0.1),
+            backgroundColor: AppTheme.accent.withValues(alpha: 0.1),
             child: Text(name[0], style: TextStyle(color: AppTheme.accent, fontWeight: FontWeight.bold)),
           ),
           const SizedBox(width: 16),
@@ -99,7 +99,7 @@ class TeamManagementScreen extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
-              color: isActive ? AppTheme.success.withOpacity(0.1) : AppTheme.warning.withOpacity(0.1),
+              color: isActive ? AppTheme.success.withValues(alpha: 0.1) : AppTheme.warning.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(

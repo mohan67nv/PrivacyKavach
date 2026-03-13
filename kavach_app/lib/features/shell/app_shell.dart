@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../dashboard/providers/dashboard_controller.dart';
 import '../dashboard/screens/dashboard_router.dart';
@@ -179,7 +178,7 @@ class _ScannerButton extends StatelessWidget {
           shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
-              color: AppTheme.accent.withOpacity(0.4),
+              color: AppTheme.accent.withValues(alpha: 0.4),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
