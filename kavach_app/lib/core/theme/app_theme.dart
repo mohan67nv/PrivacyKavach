@@ -212,12 +212,12 @@ class AppTheme {
     textOnBgOverride: greenTextPrimary, // Dark text on light green bg
   ).copyWith(
     scaffoldBackgroundColor: greenBg,
-    cardTheme: const CardThemeData(
+    cardTheme: CardThemeData(
       color: greenSurface,
       elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(16)),
-        side: BorderSide(color: greenBorder, width: 1),
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: greenBorder, width: 1),
       ),
     ),
     dividerTheme: const DividerThemeData(color: greenBorder),
@@ -301,13 +301,13 @@ class AppTheme {
       ),
 
       // Cards
-      cardTheme: const CardThemeData(
+      cardTheme: CardThemeData(
         color: surface,
-        elevation: 0,
-        shadowColor: null,
+        elevation: isDark ? 1 : 0,
+        shadowColor: isDark ? Colors.black.withOpacity(0.3) : null,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(radiusLg)),
+          borderRadius: BorderRadius.circular(radiusLg),
           side: isDark ? BorderSide(color: border) : BorderSide.none,
         ),
       ),
