@@ -1,37 +1,15 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
+import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../constants/app_constants.dart';
-
-/// Cloudflare R2 storage service (S3-compatible)
+/// Cloudflare R2 storage service using Supabase Edge Functions for secure presigned URLs
 class R2StorageService {
-  final String endpoint;
-  final String accessKey;
-  final String secretKey;
-  final String bucket;
+  final SupabaseClient _supabaseClient;
 
-  R2StorageService({
-    required this.endpoint,
-    required this.accessKey,
-    required this.secretKey,
-    required this.bucket,
-  });
-
-  /// Generate S3 key for vault storage
-  /// Format: {tenant_id}/{pii_type}/{year}/{month}/{hash}.enc
-  String generateS3Key({
-    required String tenantId,
-    required String piiType,
-    required String fileHash,
-  }) {
-    final now = DateTime.now();
-    final year = now.year.toString();
-    final month = now.month.toString().padLeft(2, '0');
-    
-    return '$tenantId/$piiType/$year/$month/$fileHash.enc';
-  }
+  R2StorageService(this._supabaseClient);
 
   /// Upload encrypted file to R2
   Future<String> uploadEncryptedFile({
@@ -41,20 +19,24 @@ class R2StorageService {
     required String fileHash,
     required String nonce,
   }) async {
-    final s3Key = generateS3Key(
-      tenantId: tenantId,
-      piiType: piiType,
-      fileHash: fileHash,
-    );
-
-    final url = '$endpoint/$bucket/$s3Key';
-    
-    // Note: In production, this should use AWS Signature V4
-    // For now, using simple PUT with presigned URL or service account
-    
     try {
-      final response = await http.put(
-        Uri.parse(url),
+      // 1. Get Presigned URL from Edge Function
+      final filename = '$piiType/${DateTime.now().year}/${DateTime.now().month.toString().padLeft(2, '0')}/$fileHash.enc';
+      
+      final response = await _supabaseClient.functions.invoke(
+        'generate-upload-url',
+        body: {
+          'filename': filename,
+          'contentType': 'application/octet-stream',
+        },
+      );
+
+      final uploadUrl = response.data['uploadUrl'] as String;
+      final s3Key = response.data['s3Key'] as String;
+
+      // 2. PUT the data directly to the presigned URL
+      final putResponse = await http.put(
+        Uri.parse(uploadUrl),
         headers: {
           'Content-Type': 'application/octet-stream',
           'x-amz-meta-nonce': nonce,
@@ -63,11 +45,11 @@ class R2StorageService {
         body: encryptedData,
       );
 
-      if (response.statusCode == 200 || response.statusCode == 201) {
+      if (putResponse.statusCode == 200 || putResponse.statusCode == 201) {
         return s3Key;
       } else {
         throw R2Exception(
-          'Upload failed: ${response.statusCode} - ${response.body}',
+          'Upload failed: ${putResponse.statusCode} - ${putResponse.body}',
         );
       }
     } catch (e) {
@@ -78,20 +60,29 @@ class R2StorageService {
 
   /// Download encrypted file from R2
   Future<DownloadedFile> downloadEncryptedFile(String s3Key) async {
-    final url = '$endpoint/$bucket/$s3Key';
-
     try {
-      final response = await http.get(Uri.parse(url));
+      // 1. Get Presigned GET URL from Edge Function
+      final response = await _supabaseClient.functions.invoke(
+        'generate-download-url',
+        body: {
+          's3Key': s3Key,
+        },
+      );
 
-      if (response.statusCode == 200) {
-        final nonce = response.headers['x-amz-meta-nonce'] ?? '';
+      final downloadUrl = response.data['downloadUrl'] as String;
+
+      // 2. GET the data from the presigned URL
+      final getResponse = await http.get(Uri.parse(downloadUrl));
+
+      if (getResponse.statusCode == 200) {
+        final nonce = getResponse.headers['x-amz-meta-nonce'] ?? '';
         return DownloadedFile(
-          data: response.bodyBytes,
+          data: getResponse.bodyBytes,
           nonce: nonce,
         );
       } else {
         throw R2Exception(
-          'Download failed: ${response.statusCode} - ${response.body}',
+          'Download failed: ${getResponse.statusCode} - ${getResponse.body}',
         );
       }
     } catch (e) {
@@ -101,43 +92,16 @@ class R2StorageService {
   }
 
   /// Delete file from R2
+  /// In a production scenario, you would want a secure Edge Function for deletion too.
+  /// For now, we stub this out or rely on the Edge function.
   Future<void> deleteFile(String s3Key) async {
-    final url = '$endpoint/$bucket/$s3Key';
-
-    try {
-      final response = await http.delete(Uri.parse(url));
-
-      if (response.statusCode != 200 && response.statusCode != 204) {
-        throw R2Exception(
-          'Delete failed: ${response.statusCode} - ${response.body}',
-        );
-      }
-    } catch (e) {
-      if (e is R2Exception) rethrow;
-      throw R2Exception('Delete error: $e');
-    }
+    throw UnimplementedError('File deletion should be implemented via secure Edge Function.');
   }
 
   /// Check if file exists
+  /// Usually handled by tracking inventory in the database instead of hitting R2 directly.
   Future<bool> fileExists(String s3Key) async {
-    final url = '$endpoint/$bucket/$s3Key';
-
-    try {
-      final response = await http.head(Uri.parse(url));
-      return response.statusCode == 200;
-    } catch (e) {
-      return false;
-    }
-  }
-
-  /// Get presigned URL for temporary access
-  Future<String> getPresignedUrl({
-    required String s3Key,
-    Duration expiry = const Duration(minutes: 15),
-  }) async {
-    // In production, this would generate a proper presigned URL
-    // For now, return the direct URL (should be restricted by bucket policy)
-    return '$endpoint/$bucket/$s3Key';
+    throw UnimplementedError('File existence check should be queried via Supabase inventory table.');
   }
 }
 
@@ -163,10 +127,5 @@ class R2Exception implements Exception {
 
 /// R2 storage service provider
 final r2StorageServiceProvider = Provider<R2StorageService>((ref) {
-  return R2StorageService(
-    endpoint: AppConstants.r2Endpoint,
-    accessKey: const String.fromEnvironment('R2_ACCESS_KEY'),
-    secretKey: const String.fromEnvironment('R2_SECRET_KEY'),
-    bucket: AppConstants.r2Bucket,
-  );
+  return R2StorageService(Supabase.instance.client);
 });
