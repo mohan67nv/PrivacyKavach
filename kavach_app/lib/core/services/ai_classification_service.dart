@@ -82,7 +82,11 @@ class AIClassificationService {
   }
 
   void dispose() {
-    _textRecognizer.close();
+    try {
+      _textRecognizer.close();
+    } catch (e) {
+      // Ignore during testing where platform channels aren't available
+    }
   }
 }
 
