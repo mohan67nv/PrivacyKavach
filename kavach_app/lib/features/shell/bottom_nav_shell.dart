@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../../core/theme/app_theme.dart';
 import '../dashboard/screens/home_screen.dart';
 // Imports for other screens (using deferred or direct depending on needs, direct for now)
 import '../vault/screens/vault_screen.dart';
@@ -36,9 +35,6 @@ class _BottomNavShellState extends State<BottomNavShell> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = AppTheme.lightTheme; // Force light theme or use context? Context usually.
-    // However, AppTheme has dynamic theme support.
-
     return Scaffold(
       body: IndexedStack(
         index: _selectedIndex,
