@@ -10,6 +10,8 @@ import 'dart:math' as math;
 // 1. TEAM ILLUSTRATION - Enhanced with gradients
 // ============================================================================
 class TeamEnhancedIllustration extends StatelessWidget {
+  const TeamEnhancedIllustration({super.key});
+
   @override
   Widget build(BuildContext context) {
     return CustomPaint(painter: TeamEnhancedPainter());
@@ -169,6 +171,8 @@ class TeamEnhancedPainter extends CustomPainter {
 // 2. ANALYTICS ILLUSTRATION - Enhanced with 3D effect
 // ============================================================================
 class AnalyticsEnhancedIllustration extends StatelessWidget {
+  const AnalyticsEnhancedIllustration({super.key});
+
   @override
   Widget build(BuildContext context) {
     return CustomPaint(painter: AnalyticsEnhancedPainter());
@@ -330,6 +334,8 @@ class AnalyticsEnhancedPainter extends CustomPainter {
 // 3. REPORTS ILLUSTRATION - Enhanced with depth
 // ============================================================================
 class ReportsEnhancedIllustration extends StatelessWidget {
+  const ReportsEnhancedIllustration({super.key});
+
   @override
   Widget build(BuildContext context) {
     return CustomPaint(painter: ReportsEnhancedPainter());
@@ -478,6 +484,8 @@ class ReportsEnhancedPainter extends CustomPainter {
 // 4. ERASURE ILLUSTRATION - Enhanced with 3D trash bin
 // ============================================================================
 class ErasureEnhancedIllustration extends StatelessWidget {
+  const ErasureEnhancedIllustration({super.key});
+
   @override
   Widget build(BuildContext context) {
     return CustomPaint(painter: ErasureEnhancedPainter());
@@ -639,6 +647,8 @@ class ErasureEnhancedPainter extends CustomPainter {
 // 5. CONSENT ILLUSTRATION - Enhanced with depth and glow
 // ============================================================================
 class ConsentEnhancedIllustration extends StatelessWidget {
+  const ConsentEnhancedIllustration({super.key});
+
   @override
   Widget build(BuildContext context) {
     return CustomPaint(painter: ConsentEnhancedPainter());
@@ -801,6 +811,8 @@ class ConsentEnhancedPainter extends CustomPainter {
 // 6. BADGES ILLUSTRATION - Enhanced with metallic effect
 // ============================================================================
 class BadgesEnhancedIllustration extends StatelessWidget {
+  const BadgesEnhancedIllustration({super.key});
+
   @override
   Widget build(BuildContext context) {
     return CustomPaint(painter: BadgesEnhancedPainter());
@@ -931,11 +943,11 @@ class BadgesEnhancedPainter extends CustomPainter {
     final smallRadius = size.width * 0.13;
 
     final silverPaint = Paint()
-      ..shader = RadialGradient(
+      ..shader = const RadialGradient(
         colors: [
-          const Color(0xFFE0E0E0),
-          const Color(0xFFBDBDBD),
-          const Color(0xFF9E9E9E),
+          Color(0xFFE0E0E0),
+          Color(0xFFBDBDBD),
+          Color(0xFF9E9E9E),
         ],
       ).createShader(Rect.fromCircle(center: smallCenter, radius: smallRadius));
     canvas.drawCircle(smallCenter, smallRadius, silverPaint);
@@ -958,6 +970,8 @@ class BadgesEnhancedPainter extends CustomPainter {
 // 7. UPLOAD ILLUSTRATION - Enhanced with 3D cloud
 // ============================================================================
 class UploadEnhancedIllustration extends StatelessWidget {
+  const UploadEnhancedIllustration({super.key});
+
   @override
   Widget build(BuildContext context) {
     return CustomPaint(painter: UploadEnhancedPainter());
@@ -1169,6 +1183,8 @@ class UploadEnhancedPainter extends CustomPainter {
 // 8. DIGILOCKER ILLUSTRATION - Enhanced with metallic safe
 // ============================================================================
 class DigiLockerEnhancedIllustration extends StatelessWidget {
+  const DigiLockerEnhancedIllustration({super.key});
+
   @override
   Widget build(BuildContext context) {
     return CustomPaint(painter: DigiLockerEnhancedPainter());
@@ -1280,10 +1296,10 @@ class DigiLockerEnhancedPainter extends CustomPainter {
 
     // Keyhole - top circle
     final keyholePaint = Paint()
-      ..shader = RadialGradient(
+      ..shader = const RadialGradient(
         colors: [
-          const Color(0xFFFFCC80),
-          const Color(0xFFFFB74D),
+          Color(0xFFFFCC80),
+          Color(0xFFFFB74D),
         ],
       ).createShader(Rect.fromCircle(
         center: Offset(lockCenter.dx, lockCenter.dy - size.height * 0.01),
@@ -1389,6 +1405,8 @@ class DigiLockerEnhancedPainter extends CustomPainter {
 // 9. CERTIFICATES ILLUSTRATION - Enhanced with realistic paper effect
 // ============================================================================
 class CertificatesEnhancedIllustration extends StatelessWidget {
+  const CertificatesEnhancedIllustration({super.key});
+
   @override
   Widget build(BuildContext context) {
     return CustomPaint(painter: CertificatesEnhancedPainter());
@@ -1614,6 +1632,8 @@ class CertificatesEnhancedPainter extends CustomPainter {
 // 10. DOCUMENTS ILLUSTRATION - Enhanced with 3D folder
 // ============================================================================
 class DocumentsEnhancedIllustration extends StatelessWidget {
+  const DocumentsEnhancedIllustration({super.key});
+
   @override
   Widget build(BuildContext context) {
     return CustomPaint(painter: DocumentsEnhancedPainter());
@@ -1820,6 +1840,8 @@ class DocumentsEnhancedPainter extends CustomPainter {
 // 11. PENDING ILLUSTRATION - Enhanced with animated feel
 // ============================================================================
 class PendingEnhancedIllustration extends StatelessWidget {
+  const PendingEnhancedIllustration({super.key});
+
   @override
   Widget build(BuildContext context) {
     return CustomPaint(painter: PendingEnhancedPainter());

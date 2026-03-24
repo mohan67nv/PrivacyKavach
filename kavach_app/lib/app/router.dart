@@ -23,7 +23,11 @@ import '../features/team/screens/team_management_screen.dart';
 import '../features/analytics/screens/analytics_screen.dart';
 import '../features/erasure/screens/erasure_requests_screen.dart';
 import '../features/consents/screens/consent_manager_screen.dart';
+import '../features/share_receiver/share_receiver_screen.dart';
+import '../features/quick_scan/quick_scan_camera_screen.dart';
+import '../features/quick_scan/quick_scan_result_screen.dart';
 import '../core/services/auth_service.dart';
+import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 
 /// App router provider
 final routerProvider = Provider<GoRouter>((ref) {
@@ -168,6 +172,18 @@ final routerProvider = Provider<GoRouter>((ref) {
         ]
       ),
       GoRoute(
+        path: '/share_receiver',
+        name: 'share_receiver',
+        pageBuilder: (context, state) {
+          final files = state.extra as List<SharedMediaFile>? ?? [];
+          return _buildPage(
+            context,
+            state,
+            ShareReceiverScreen(sharedFiles: files),
+          );
+        },
+      ),
+      GoRoute(
         path: '/vault',
         name: 'vault',
         pageBuilder: (context, state) => _buildPage(
@@ -196,8 +212,40 @@ final routerProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) => _buildPage(
           context,
           state,
-          const ScannerStatusScreen(),
+          const QuickScanCameraScreen(),
         ),
+        routes: [
+          GoRoute(
+            path: 'result',
+            name: 'scanner_result',
+            pageBuilder: (context, state) {
+              final path = state.extra as String;
+              return _buildPage(
+                context,
+                state,
+                QuickScanResultScreen(imagePath: path),
+              );
+            },
+          ),
+          GoRoute(
+            path: 'status',
+            name: 'scanner_status',
+            pageBuilder: (context, state) => _buildPage(
+              context,
+              state,
+              const ScannerStatusScreen(),
+            ),
+          ),
+          GoRoute(
+            path: 'guided',
+            name: 'guided_discovery',
+            pageBuilder: (context, state) => _buildPage(
+              context,
+              state,
+              const GuidedDiscoveryScreen(),
+            ),
+          ),
+        ],
       ),
       GoRoute(
         path: '/alerts',

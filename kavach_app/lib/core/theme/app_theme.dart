@@ -285,8 +285,7 @@ class AppTheme {
         onSurface: textPrimary,
         surfaceContainerHighest: surfaceAlt, // Use calculated surfaceAlt
         onSurfaceVariant: textSecondary,
-        outline: border,
-        onBackground: textOnBg, // Explicitly set
+        outline: border, // Explicitly set
       ),
 
       // AppBar

@@ -6,6 +6,8 @@ import '../dashboard/screens/dashboard_router.dart';
 import '../dashboard/screens/home_screen.dart';
 import '../vault/screens/vault_screen.dart';
 import '../settings/screens/settings_screen.dart';
+import 'package:receive_sharing_intent/receive_sharing_intent.dart';
+import 'dart:async';
 import '../../core/theme/app_theme.dart';
 
 /// Main app shell with PhonePe-style bottom navigation
@@ -18,6 +20,38 @@ class AppShell extends ConsumerStatefulWidget {
 
 class _AppShellState extends ConsumerState<AppShell> {
   // Removed local _currentIndex
+  late StreamSubscription _intentDataStreamSubscription;
+
+  @override
+  void initState() {
+    super.initState();
+    _initSharingIntent();
+  }
+
+  void _initSharingIntent() {
+    // For sharing images coming from outside the app while the app is in the memory
+    _intentDataStreamSubscription = ReceiveSharingIntent.instance.getMediaStream().listen((List<SharedMediaFile> value) {
+      if (value.isNotEmpty && mounted) {
+        context.push('/share_receiver', extra: value);
+      }
+    }, onError: (err) {
+      debugPrint("getMediaStream error: \$err");
+    });
+
+    // For sharing images coming from outside the app while the app is closed
+    ReceiveSharingIntent.instance.getInitialMedia().then((List<SharedMediaFile> value) {
+      if (value.isNotEmpty && mounted) {
+        context.push('/share_receiver', extra: value);
+        ReceiveSharingIntent.instance.reset();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _intentDataStreamSubscription.cancel();
+    super.dispose();
+  }
 
   final List<Widget> _pages = [
     const HomeScreen(),      // 0: Home (Privacy Status)

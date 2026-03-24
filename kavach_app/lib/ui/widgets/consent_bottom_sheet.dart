@@ -5,10 +5,10 @@ class ConsentBottomSheet extends StatefulWidget {
   final Function(String manualPurpose) onConsentGranted;
 
   const ConsentBottomSheet({
-    Key? key,
+    super.key,
     required this.inventoryId,
     required this.onConsentGranted,
-  }) : super(key: key);
+  });
 
   @override
   State<ConsentBottomSheet> createState() => _ConsentBottomSheetState();
