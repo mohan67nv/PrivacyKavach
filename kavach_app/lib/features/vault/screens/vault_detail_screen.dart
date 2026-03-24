@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../shared/widgets/modern_card.dart';
 import '../../../core/security/security_controller.dart';
+import '../../secure_share/secure_share_screen.dart';
 
 class VaultDetailScreen extends ConsumerStatefulWidget {
   final Map<String, dynamic> document;
@@ -16,6 +17,15 @@ class VaultDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _VaultDetailScreenState extends ConsumerState<VaultDetailScreen> with SecureScreenMixin {
+  bool _isMinor = false;
+  final _guardianPhoneController = TextEditingController();
+
+  @override
+  void dispose() {
+    _guardianPhoneController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final document = widget.document;
@@ -92,8 +102,78 @@ class _VaultDetailScreenState extends ConsumerState<VaultDetailScreen> with Secu
                 ],
               ),
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: 16),
+
+            // DPDP §17: Minor/Guardian consent (always visible — tenant knows if applicable)
+            ModernCard(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.child_care_rounded, size: 18, color: AppTheme.warning),
+                        const SizedBox(width: 8),
+                        Text('Minor Data (DPDP §17)',
+                          style: AppTheme.bodyMd.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.primaryTextColor(context),
+                          )),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text('If this data belongs to someone under 18, guardian consent is required.',
+                      style: AppTheme.bodySm.copyWith(color: AppTheme.secondaryTextColor(context))),
+                    const SizedBox(height: 12),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text('Data belongs to a minor',
+                        style: AppTheme.bodyMd.copyWith(color: AppTheme.primaryTextColor(context))),
+                      value: _isMinor,
+                      onChanged: (v) => setState(() => _isMinor = v),
+                      activeColor: AppTheme.warning,
+                    ),
+                    if (_isMinor) ...[
+                      const SizedBox(height: 8),
+                      TextField(
+                        controller: _guardianPhoneController,
+                        keyboardType: TextInputType.phone,
+                        style: TextStyle(color: AppTheme.primaryTextColor(context)),
+                        decoration: InputDecoration(
+                          labelText: 'Guardian / Parent Phone',
+                          hintText: '+91 XXXXX XXXXX',
+                          prefixIcon: const Icon(Icons.phone_rounded),
+                          helperText: 'WhatsApp consent will be sent to this number',
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
             
+            // Share Securely button
+            ElevatedButton.icon(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => SecureShareScreen(document: widget.document),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.link_rounded, color: Colors.white),
+              label: const Text('Share Securely 🔗', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppTheme.accent,
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+            ),
+            const SizedBox(height: 12),
+
             ElevatedButton.icon(
               onPressed: () {
                 ScaffoldMessenger.of(context).showSnackBar(

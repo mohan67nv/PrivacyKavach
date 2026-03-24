@@ -10,6 +10,7 @@ import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 import '../nudge/nudge_notification_handler.dart';
 import 'dart:async';
 import '../../core/theme/app_theme.dart';
+import '../../core/services/document_scanner_service.dart';
 
 /// Main app shell with PhonePe-style bottom navigation
 class AppShell extends ConsumerStatefulWidget {
@@ -85,10 +86,21 @@ class _AppShellState extends ConsumerState<AppShell> {
     );
   }
 
-  void _handleNavTap(int index) {
+  void _handleNavTap(int index) async {
     if (index == 2) {
       // Scanner Button Tapped
-      context.push('/scanner');
+      final scanner = ref.read(documentScannerProvider);
+      final result = await scanner.scanDocument();
+      
+      if (result != null && result.pdf != null) {
+         if (mounted) {
+            context.push('/scanner/result', extra: result.pdf!.uri);
+         }
+      } else if (result != null && result.images.isNotEmpty) {
+         if (mounted) {
+            context.push('/scanner/result', extra: result.images.first);
+         }
+      }
       return;
     }
 

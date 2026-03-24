@@ -18,13 +18,13 @@ import '../features/settings/screens/settings_screen.dart';
 import '../features/dashboard/screens/upload_screen.dart'; 
 import '../features/dashboard/screens/digilocker_screen.dart'; // Added
 import '../features/dashboard/screens/reports_screen.dart'; // Added
+import '../features/compliance/screens/compliance_dashboard_screen.dart';
 import '../features/certificates/screens/badge_screen.dart';
 import '../features/team/screens/team_management_screen.dart';
 import '../features/analytics/screens/analytics_screen.dart';
 import '../features/erasure/screens/erasure_requests_screen.dart';
 import '../features/consents/screens/consent_manager_screen.dart';
 import '../features/share_receiver/share_receiver_screen.dart';
-import '../features/quick_scan/quick_scan_camera_screen.dart';
 import '../features/quick_scan/quick_scan_result_screen.dart';
 import '../features/discover/guided_discovery_screen.dart';
 import '../core/services/auth_service.dart';
@@ -170,6 +170,11 @@ final routerProvider = Provider<GoRouter>((ref) {
              name: 'reports',
              pageBuilder: (context, state) => _buildPage(context, state, const ReportsScreen()),
            ),
+           GoRoute(
+             path: 'compliance',
+             name: 'compliance',
+             pageBuilder: (context, state) => _buildPage(context, state, const ComplianceDashboardScreen()),
+           ),
         ]
       ),
       GoRoute(
@@ -210,11 +215,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/scanner',
         name: 'scanner',
-        pageBuilder: (context, state) => _buildPage(
-          context,
-          state,
-          const QuickScanCameraScreen(),
-        ),
+        redirect: (_, __) => '/dashboard', // The scanner itself is native now, so navigating here blindly redirects
         routes: [
           GoRoute(
             path: 'result',

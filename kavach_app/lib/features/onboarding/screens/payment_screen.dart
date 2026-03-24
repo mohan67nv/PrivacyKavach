@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:razorpay_flutter/razorpay_flutter.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/theme/app_theme.dart';
 
@@ -15,6 +17,22 @@ class PaymentScreen extends ConsumerStatefulWidget {
 class _PaymentScreenState extends ConsumerState<PaymentScreen> {
   String _selectedPlan = 'solo';
   bool _isLoading = false;
+  late Razorpay _razorpay;
+
+  @override
+  void initState() {
+    super.initState();
+    _razorpay = Razorpay();
+    _razorpay.on(Razorpay.EVENT_PAYMENT_SUCCESS, _handlePaymentSuccess);
+    _razorpay.on(Razorpay.EVENT_PAYMENT_ERROR, _handlePaymentError);
+    _razorpay.on(Razorpay.EVENT_EXTERNAL_WALLET, _handleExternalWallet);
+  }
+
+  @override
+  void dispose() {
+    _razorpay.clear();
+    super.dispose();
+  }
 
   final List<Map<String, dynamic>> _plans = [
     {
@@ -67,22 +85,92 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
     setState(() => _isLoading = true);
 
     try {
-      // TODO: Create subscription in Razorpay
-      // For now, just go to dashboard
-      await Future.delayed(const Duration(seconds: 1));
-      
-      if (mounted) {
-        context.go('/dashboard');
+      // Step 1: Create a Razorpay order via our server-side Edge Function
+      final response = await Supabase.instance.client.functions.invoke(
+        'create-razorpay-order',
+        method: HttpMethod.post,
+        body: { 'plan': _selectedPlan },
+      );
+
+      if (response.status != 200) {
+        throw Exception(response.data['error'] ?? 'Failed to create order');
       }
+
+      final data = response.data as Map<String, dynamic>;
+
+      // Step 2: Open Razorpay checkout
+      final options = {
+        'key': data['key_id'],
+        'order_id': data['order_id'],
+        'amount': data['amount'],
+        'currency': data['currency'] ?? 'INR',
+        'name': 'Privacy Kavach',
+        'description': '${_selectedPlan.toUpperCase()} Plan - Monthly',
+        'prefill': {
+          'contact': '',
+          'email': Supabase.instance.client.auth.currentUser?.email ?? '',
+        },
+        'theme': { 'color': '#2F8F83' },
+        'external': { 'wallets': ['paytm', 'phonepe', 'googlepay'] },
+      };
+      _razorpay.open(options);
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Error: ${e.toString()}')),
         );
+        setState(() => _isLoading = false);
+      }
+    }
+    // Loading is cleared in success/error handlers
+  }
+
+  Future<void> _handlePaymentSuccess(PaymentSuccessResponse response) async {
+    try {
+      // Step 3: Verify payment signature server-side
+      final verifyResponse = await Supabase.instance.client.functions.invoke(
+        'verify-razorpay-payment',
+        method: HttpMethod.post,
+        body: {
+          'razorpay_order_id': response.orderId,
+          'razorpay_payment_id': response.paymentId,
+          'razorpay_signature': response.signature,
+          'plan': _selectedPlan,
+        },
+      );
+
+      if (verifyResponse.status == 200) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('🎉 Subscription activated! Welcome to Kavach.')),
+          );
+          context.go('/dashboard');
+        }
+      } else {
+        throw Exception(verifyResponse.data['error'] ?? 'Verification failed');
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Payment verification failed: $e')),
+        );
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
+  }
+
+  void _handlePaymentError(PaymentFailureResponse response) {
+    if (mounted) {
+      setState(() => _isLoading = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Payment failed: ${response.message}')),
+      );
+    }
+  }
+
+  void _handleExternalWallet(ExternalWalletResponse response) {
+    if (mounted) setState(() => _isLoading = false);
   }
 
   @override

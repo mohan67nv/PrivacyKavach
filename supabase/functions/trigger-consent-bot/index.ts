@@ -107,6 +107,7 @@ serve(async (req) => {
             pii_inventory_id,
             tenant_id,
             customer_phone,
+            guardian_phone,       // DPDP §17: phone of parent/guardian for minors
             language = "hi",
         } = await req.json();
 
@@ -139,7 +140,9 @@ serve(async (req) => {
         }
 
         // Determine phone to send to
-        const phone = customer_phone || inventory.data_principal_phone;
+        // If guardian_phone is provided (minor), send to guardian instead
+        const isMinorConsent = !!guardian_phone;
+        const phone = guardian_phone || customer_phone || inventory.data_principal_phone;
 
         if (!phone) {
             return new Response(
@@ -156,10 +159,17 @@ serve(async (req) => {
         const docTypeName =
             DOC_TYPES[inventory.document_type]?.[language] || inventory.document_type;
 
-        // Build message
-        const message = template.message
+        // Build message — guardian consent has a special notice
+        let message = template.message
             .replace("{doc_type}", docTypeName)
             .replace("{business}", tenant.business_name);
+
+        if (isMinorConsent) {
+            const guardianNotice = language === 'hi'
+                ? `\n\n⚠️ यह एक नाबालिग के डेटा के लिए सहमति है। DPDP अधिनियम 2023 की धारा 17 के तहत माता-पिता/अभिभावक की सहमति आवश्यक है।`
+                : `\n\n⚠️ This consent is for a minor's data. Under DPDP Act 2023 §17, parental/guardian consent is mandatory.`;
+            message += guardianNotice;
+        }
 
         const fullMessage = `${template.greeting.replace("{name}", "")}\n\n${message}\n\nकृपया चुनें / Please reply:\n1️⃣ ${template.buttons[0]}\n2️⃣ ${template.buttons[1]}\n3️⃣ ${template.buttons[2]}`;
 
@@ -204,6 +214,8 @@ serve(async (req) => {
             action: "consent_requested",
             consent_method: "whatsapp",
             language_code: language,
+            guardian_phone: isMinorConsent ? phone : null,
+            is_guardian_consent: isMinorConsent,
         });
 
         return new Response(

@@ -44,12 +44,8 @@ jobs:
 
       - name: Check coverage
         run: |
-          if [ -f coverage/lcov.info ]; then
-            echo "Coverage report generated"
-            # Install lcov for coverage parsing
-            sudo apt-get update && sudo apt-get install -y lcov
-            lcov --summary coverage/lcov.info
-          fi
+          dart pub global activate very_good_coverage
+          very_good_coverage --min-coverage 60 coverage/lcov.info
 
       - name: Upload coverage to Codecov
         if: github.event_name == 'push'
