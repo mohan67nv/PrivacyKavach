@@ -11,7 +11,7 @@ import '../features/onboarding/screens/folder_permission_screen.dart';
 import '../features/onboarding/screens/payment_screen.dart';
 import '../features/shell/app_shell.dart';
 import '../features/vault/screens/vault_explorer_screen.dart';
-import '../features/vault/screens/secure_viewer_screen.dart';
+import '../features/vault/screens/vault_detail_screen.dart';
 import '../features/scanner/screens/scanner_status_screen.dart';
 import '../features/alerts/screens/alert_hub_screen.dart';
 import '../features/settings/screens/settings_screen.dart';
@@ -26,6 +26,7 @@ import '../features/consents/screens/consent_manager_screen.dart';
 import '../features/share_receiver/share_receiver_screen.dart';
 import '../features/quick_scan/quick_scan_camera_screen.dart';
 import '../features/quick_scan/quick_scan_result_screen.dart';
+import '../features/discover/guided_discovery_screen.dart';
 import '../core/services/auth_service.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 
@@ -193,14 +194,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
         routes: [
           GoRoute(
-            path: 'view/:id',
-            name: 'secure-viewer',
+            path: 'detail/:id',
+            name: 'vault-detail',
             pageBuilder: (context, state) {
-              final id = state.pathParameters['id'] ?? '';
+              final document = state.extra as Map<String, dynamic>? ?? {};
               return _buildPage(
                 context,
                 state,
-                SecureViewerScreen(documentId: id),
+                VaultDetailScreen(document: document),
               );
             },
           ),

@@ -1,21 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../shared/widgets/modern_card.dart';
+import '../providers/vault_provider.dart';
+import '../../../core/security/security_controller.dart';
 
-/// Vault explorer screen showing all vaulted documents
-class VaultScreen extends ConsumerStatefulWidget {
-  const VaultScreen({super.key});
+class VaultOverviewScreen extends ConsumerStatefulWidget {
+  const VaultOverviewScreen({super.key});
 
   @override
-  ConsumerState<VaultScreen> createState() => _VaultScreenState();
+  ConsumerState<VaultOverviewScreen> createState() => _VaultOverviewScreenState();
 }
 
-class _VaultScreenState extends ConsumerState<VaultScreen>
-    with SingleTickerProviderStateMixin {
+class _VaultOverviewScreenState extends ConsumerState<VaultOverviewScreen>
+    with SingleTickerProviderStateMixin, SecureScreenMixin {
   late TabController _tabController;
-  // ignore: unused_field - will be used for filtering in future
   String _searchQuery = '';
   String _filterType = 'all';
 
@@ -42,12 +43,14 @@ class _VaultScreenState extends ConsumerState<VaultScreen>
 
   @override
   Widget build(BuildContext context) {
+    final docsAsync = ref.watch(vaultDocumentsProvider);
+    final stats = ref.watch(vaultStatsProvider);
+
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor(context),
       body: SafeArea(
         child: Column(
           children: [
-            // Header
             // Header
             Padding(
               padding: const EdgeInsets.all(16),
@@ -56,10 +59,10 @@ class _VaultScreenState extends ConsumerState<VaultScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                     Text('Vault', style: AppTheme.h1.copyWith(color: AppTheme.primaryTextColor(context))),
+                    Text('Your Vault', style: AppTheme.h1.copyWith(color: AppTheme.primaryTextColor(context))),
                     const SizedBox(height: 8),
                     Text(
-                      '128 documents encrypted & secured',
+                      '${stats['total'] ?? 0} documents encrypted & secured',
                       style: AppTheme.bodyMd.copyWith(color: AppTheme.secondaryTextColor(context)),
                     ),
                   ],
@@ -107,7 +110,7 @@ class _VaultScreenState extends ConsumerState<VaultScreen>
                   return Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: FilterChip(
-                      label: Text(option['label']!),
+                      label: Text('${option['label']!} (${stats[option['id']] ?? 0})'),
                       selected: isSelected,
                       onSelected: (selected) {
                         setState(() => _filterType = option['id']!);
@@ -137,22 +140,28 @@ class _VaultScreenState extends ConsumerState<VaultScreen>
               indicatorColor: AppTheme.accent,
               labelColor: AppTheme.accent,
               unselectedLabelColor: AppTheme.secondaryTextColor(context),
-              tabs: const [
-                Tab(text: 'All (128)'),
-                Tab(text: 'Pending (12)'),
-                Tab(text: 'Consented (116)'),
+              tabs: [
+                Tab(text: 'All (${stats['total'] ?? 0})'),
+                Tab(text: 'Pending (${stats['pending'] ?? 0})'),
+                Tab(text: 'Consented (${stats['consented'] ?? 0})'),
               ],
             ),
 
             // Document list
             Expanded(
-              child: TabBarView(
-                controller: _tabController,
-                children: [
-                  _buildDocumentList('all'),
-                  _buildDocumentList('pending'),
-                  _buildDocumentList('consented'),
-                ],
+              child: docsAsync.when(
+                data: (docs) {
+                  return TabBarView(
+                    controller: _tabController,
+                    children: [
+                      _buildDocumentList(docs, 'all'),
+                      _buildDocumentList(docs, 'pending'),
+                      _buildDocumentList(docs, 'consented'),
+                    ],
+                  );
+                },
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (e, st) => Center(child: Text('Error loading vault: $e')),
               ),
             ),
           ],
@@ -161,91 +170,74 @@ class _VaultScreenState extends ConsumerState<VaultScreen>
     );
   }
 
-  Widget _buildDocumentList(String status) {
-    // Sample data - would come from provider
-    final documents = List.generate(
-      10,
-      (index) => _VaultDocument(
-        id: 'doc_$index',
-        type: index % 3 == 0 ? 'aadhaar' : (index % 3 == 1 ? 'pan' : 'passport'),
-        source: index % 2 == 0 ? 'WhatsApp' : 'Camera',
-        date: 'Jan ${15 - index}, 2024',
-        status: status == 'pending'
-            ? 'pending'
-            : (index % 4 == 0 ? 'pending' : 'granted'),
-      ),
-    );
+  Widget _buildDocumentList(List<Map<String, dynamic>> allDocs, String statusFilter) {
+    var filteredDocs = allDocs.where((doc) {
+      // 1. Filter by Status
+      final hasConsent = doc['consent_granted'] == true;
+      if (statusFilter == 'pending' && hasConsent) return false;
+      if (statusFilter == 'consented' && !hasConsent) return false;
+
+      // 2. Filter by Type
+      if (_filterType != 'all') {
+        final docType = (doc['document_type'] as String?)?.toLowerCase() ?? 'other';
+        if (!docType.contains(_filterType) && _filterType != 'other') return false;
+      }
+
+      // 3. Search text
+      if (_searchQuery.isNotEmpty) {
+        final query = _searchQuery.toLowerCase();
+        final docType = (doc['document_type'] as String?)?.toLowerCase() ?? '';
+        final id = (doc['id'] as String?)?.toLowerCase() ?? '';
+        if (!docType.contains(query) && !id.contains(query)) return false;
+      }
+
+      return true;
+    }).toList();
+
+    if (filteredDocs.isEmpty) {
+      return Center(
+        child: Text('No documents found.', style: TextStyle(color: AppTheme.secondaryTextColor(context))),
+      );
+    }
 
     return ListView.builder(
       padding: const EdgeInsets.all(16),
-      itemCount: documents.length,
+      itemCount: filteredDocs.length,
       itemBuilder: (context, index) {
-        final doc = documents[index];
-        return _VaultDocumentCard(document: doc);
+        return _VaultDocumentCard(document: filteredDocs[index]);
       },
     );
   }
 }
 
-class _VaultDocument {
-  final String id;
-  final String type;
-  final String source;
-  final String date;
-  final String status;
-
-  _VaultDocument({
-    required this.id,
-    required this.type,
-    required this.source,
-    required this.date,
-    required this.status,
-  });
-
-  String get icon {
-    switch (type) {
-      case 'aadhaar':
-        return '🪪';
-      case 'pan':
-        return '💳';
-      case 'passport':
-        return '📕';
-      case 'bank_statement':
-        return '🏦';
-      default:
-        return '📄';
-    }
-  }
-
-  String get displayType {
-    switch (type) {
-      case 'aadhaar':
-        return 'Aadhaar Card';
-      case 'pan':
-        return 'PAN Card';
-      case 'passport':
-        return 'Passport';
-      case 'bank_statement':
-        return 'Bank Statement';
-      default:
-        return 'Document';
-    }
-  }
-}
-
-
 class _VaultDocumentCard extends StatelessWidget {
-  final _VaultDocument document;
+  final Map<String, dynamic> document;
 
   const _VaultDocumentCard({required this.document});
 
+  String _getIcon(String type) {
+    if (type.contains('aadhaar')) return '🪪';
+    if (type.contains('pan')) return '💳';
+    if (type.contains('passport')) return '📕';
+    if (type.contains('bank')) return '🏦';
+    return '📄';
+  }
+
   @override
   Widget build(BuildContext context) {
-    final isPending = document.status == 'pending';
-    
+    final typeStr = (document['document_type'] as String?)?.toLowerCase() ?? 'unknown';
+    final isPending = document['consent_granted'] != true;
+    final docId = document['id'] as String? ?? 'unknown';
+    final shortId = docId.length > 8 ? docId.substring(0, 8) : docId;
+    final dateStr = document['created_at'] != null 
+        ? DateTime.parse(document['created_at']).toLocal().toString().split(' ')[0]
+        : 'Unknown Date';
+
     return ModernCard(
       padding: EdgeInsets.zero,
-      onTap: () {},
+      onTap: () {
+        context.push('/vault/detail/$docId', extra: document);
+      },
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -261,7 +253,7 @@ class _VaultDocumentCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   alignment: Alignment.center,
-                  child: Text(document.icon, style: const TextStyle(fontSize: 24)),
+                  child: Text(_getIcon(typeStr), style: const TextStyle(fontSize: 24)),
                 ),
                 const SizedBox(width: 16),
                 
@@ -271,7 +263,7 @@ class _VaultDocumentCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        document.displayType, 
+                        typeStr.toUpperCase(), 
                         style: AppTheme.bodyMd.copyWith(
                           fontWeight: FontWeight.w600,
                           color: AppTheme.primaryTextColor(context)
@@ -286,7 +278,7 @@ class _VaultDocumentCard extends StatelessWidget {
                           border: Border.all(color: AppTheme.borderColor(context)),
                         ),
                         child: Text(
-                          'XXXX XXXX ${document.id.substring(document.id.length > 4 ? document.id.length - 4 : 0)}', 
+                          'ID: $shortId', 
                           style: TextStyle(fontFamily: 'monospace', fontSize: 11, color: AppTheme.secondaryTextColor(context)),
                         ),
                       ),
@@ -338,11 +330,11 @@ class _VaultDocumentCard extends StatelessWidget {
                   children: [
                     Icon(Icons.business_rounded, size: 14, color: AppTheme.secondaryTextColor(context)),
                     const SizedBox(width: 6),
-                    Text('Sharma Electronics', style: TextStyle(fontSize: 12, color: AppTheme.secondaryTextColor(context))),
+                    Text(document['tenant_id'] ?? 'Private', style: TextStyle(fontSize: 12, color: AppTheme.secondaryTextColor(context))),
                   ],
                 ),
                 Text(
-                  document.date,
+                  dateStr,
                   style: TextStyle(fontSize: 12, color: AppTheme.secondaryTextColor(context)),
                 ),
               ],
@@ -353,4 +345,3 @@ class _VaultDocumentCard extends StatelessWidget {
     );
   }
 }
-
