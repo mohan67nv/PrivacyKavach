@@ -4,10 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/services/vault_service.dart';
-import '../../core/services/supabase_service.dart';
-import '../../core/services/r2_storage_service.dart';
-import '../../core/services/document_parser_service.dart';
-import '../../native/native_scanner.dart';
+import '../../core/native/native_scanner.dart';
 import '../../ui/widgets/consent_bottom_sheet.dart';
 
 class QuickScanResultScreen extends ConsumerStatefulWidget {
@@ -39,17 +36,10 @@ class _QuickScanResultScreenState extends ConsumerState<QuickScanResultScreen> {
     });
 
     try {
-      final supabase = SupabaseService();
-      final parser = DocumentParserService();
-      final r2 = R2StorageService('TODO_ACCESS', 'TODO_SECRET');
-      
-      _vaultService = VaultService(
-        supabase: supabase,
-        r2: r2,
-        parser: parser,
+      _vaultService = ref.read(vaultServiceProvider(VaultServiceConfig(
         tenantId: 'tenant_1', // TODO: User Auth State
         userId: 'user_1',
-      );
+      )));
 
       final detection = NativeDetectionResult(
         filePath: widget.imagePath,

@@ -48,7 +48,7 @@ class _DataRightsPortalScreenState extends ConsumerState<DataRightsPortalScreen>
       });
     } catch (e) {
       setState(() => _isLoading = false);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Invalid OTP')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Invalid OTP')));
     }
   }
 

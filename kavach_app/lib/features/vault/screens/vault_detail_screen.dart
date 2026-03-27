@@ -132,7 +132,7 @@ class _VaultDetailScreenState extends ConsumerState<VaultDetailScreen> with Secu
                         style: AppTheme.bodyMd.copyWith(color: AppTheme.primaryTextColor(context))),
                       value: _isMinor,
                       onChanged: (v) => setState(() => _isMinor = v),
-                      activeColor: AppTheme.warning,
+                      activeThumbColor: AppTheme.warning,
                     ),
                     if (_isMinor) ...[
                       const SizedBox(height: 8),
