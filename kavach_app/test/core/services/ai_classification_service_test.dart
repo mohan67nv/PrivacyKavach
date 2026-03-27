@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kavach_app/core/services/ai_classification_service.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   late AIClassificationService classificationService;
 
   setUp(() {

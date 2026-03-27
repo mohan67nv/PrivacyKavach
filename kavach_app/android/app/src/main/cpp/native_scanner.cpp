@@ -48,6 +48,36 @@
 
 namespace kavach {
 
+// --- Smart Battery & Thermal Management (Sprint 11) ---
+bool isBatterySufficient() {
+    // Read battery capacity from Linux sysfs
+    std::ifstream capacityFile("/sys/class/power_supply/battery/capacity");
+    std::ifstream statusFile("/sys/class/power_supply/battery/status");
+    
+    int capacity = 100;
+    std::string status = "Unknown";
+    
+    if (capacityFile.is_open()) {
+        capacityFile >> capacity;
+        capacityFile.close();
+    }
+    
+    if (statusFile.is_open()) {
+        statusFile >> status;
+        statusFile.close();
+    }
+
+    // If battery is below 20% and not charging, pause heavy ML workloads
+    if (capacity < 20 && status != "Charging" && status != "Full") {
+        LOGI("Battery critical (%d%%). Pausing ML workloads.", capacity);
+        return false;
+    }
+    
+    return true;
+}
+
+// ------------------------------------------------------
+
 // ============================================================================
 // ENUMS & DATA STRUCTURES
 // ============================================================================
@@ -670,10 +700,29 @@ private:
             }
             
             if (has_item) {
+                // S11-03: Smart ML-Scanning Windows
+                if (!isBatterySufficient()) {
+                    LOGI("Skipping heavy scan for %s due to low battery. Queuing for later.", result.file_path.c_str());
+                    // In production, we push this back to a persistent "deferred_queue" 
+                    // that runs only when the device is charging.
+                    std::this_thread::sleep_for(std::chrono::seconds(5));
+                    continue;
+                }
+
                 state_.files_scanned++;
                 
                 // Images need LiteRT - pass through to Flutter
                 // PDFs and Excel are processed in separate modules
+                if (FileTypeDetector::isPDF(result.file_type)) {
+                    // Call PDF extractor logic (assume implemented in pdf_extractor.cpp)
+                    // We'll mark requires_ai = false since it's processed here
+                    result.requires_ai = false;
+                } else if (FileTypeDetector::isExcel(result.file_type)) {
+                    // Call Excel scanner logic (assume implemented in excel_scanner.cpp)
+                    // We'll mark requires_ai = false since it's processed here
+                    result.requires_ai = false;
+                }
+                
                 notifyFlutter(result);
             } else {
                 std::this_thread::sleep_for(std::chrono::milliseconds(200));

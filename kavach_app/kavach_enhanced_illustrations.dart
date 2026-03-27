@@ -41,74 +41,74 @@ class KavachEnhancedHome extends StatelessWidget {
           crossAxisSpacing: 16,
           mainAxisSpacing: 16,
           childAspectRatio: 1.2,
-          children: [
+          children: const [
             EnhancedCard(
               title: 'Team',
               subtitle: 'Manage team members',
               illustration: TeamEnhancedIllustration(),
-              backgroundColor: const Color(0xFFE3F2FD),
+              backgroundColor: Color(0xFFE3F2FD),
             ),
             EnhancedCard(
               title: 'Analytics',
               subtitle: 'View insights',
               illustration: AnalyticsEnhancedIllustration(),
-              backgroundColor: const Color(0xFFF3E5F5),
+              backgroundColor: Color(0xFFF3E5F5),
             ),
             EnhancedCard(
               title: 'Reports',
               subtitle: 'Generate reports',
               illustration: ReportsEnhancedIllustration(),
-              backgroundColor: const Color(0xFFE8F5E9),
+              backgroundColor: Color(0xFFE8F5E9),
             ),
             EnhancedCard(
               title: 'Erasure',
               subtitle: 'Data deletion',
               illustration: ErasureEnhancedIllustration(),
-              backgroundColor: const Color(0xFFFFEBEE),
+              backgroundColor: Color(0xFFFFEBEE),
             ),
             EnhancedCard(
               title: 'Consent',
               subtitle: 'Manage consent',
               illustration: ConsentEnhancedIllustration(),
-              backgroundColor: const Color(0xFFE0F2F1),
+              backgroundColor: Color(0xFFE0F2F1),
             ),
             EnhancedCard(
               title: 'Badges',
               subtitle: 'Compliance badges',
               illustration: BadgesEnhancedIllustration(),
-              backgroundColor: const Color(0xFFFFF8E1),
+              backgroundColor: Color(0xFFFFF8E1),
             ),
             EnhancedCard(
               title: 'Upload',
               subtitle: 'Upload documents',
               illustration: UploadEnhancedIllustration(),
-              backgroundColor: const Color(0xFFE8EAF6),
+              backgroundColor: Color(0xFFE8EAF6),
             ),
             EnhancedCard(
               title: 'DigiLocker',
               subtitle: 'Secure storage',
               illustration: DigiLockerEnhancedIllustration(),
-              backgroundColor: const Color(0xFFFFF3E0),
+              backgroundColor: Color(0xFFFFF3E0),
             ),
             EnhancedCard(
               title: 'Certificates',
               subtitle: 'View certificates',
               illustration: CertificatesEnhancedIllustration(),
-              backgroundColor: const Color(0xFFE0F7FA),
+              backgroundColor: Color(0xFFE0F7FA),
             ),
             EnhancedCard(
               title: 'Documents',
               subtitle: 'Document library',
               illustration: DocumentsEnhancedIllustration(),
-              backgroundColor: const Color(0xFFF1F8E9),
+              backgroundColor: Color(0xFFF1F8E9),
             ),
             EnhancedCard(
               title: 'Pending',
               subtitle: 'Pending actions',
               badgeText: '5',
-              badgeColor: const Color(0xFFFFCDD2),
+              badgeColor: Color(0xFFFFCDD2),
               illustration: PendingEnhancedIllustration(),
-              backgroundColor: const Color(0xFFFCE4EC),
+              backgroundColor: Color(0xFFFCE4EC),
             ),
           ],
         ),
@@ -223,6 +223,8 @@ class EnhancedCard extends StatelessWidget {
 // 1. TEAM ILLUSTRATION - Enhanced with gradients
 // ============================================================================
 class TeamEnhancedIllustration extends StatelessWidget {
+  const TeamEnhancedIllustration({super.key});
+
   @override
   Widget build(BuildContext context) {
     return CustomPaint(painter: TeamEnhancedPainter());
@@ -383,6 +385,8 @@ class TeamEnhancedPainter extends CustomPainter {
 // 2. ANALYTICS ILLUSTRATION - Enhanced with 3D effect
 // ============================================================================
 class AnalyticsEnhancedIllustration extends StatelessWidget {
+  const AnalyticsEnhancedIllustration({super.key});
+
   @override
   Widget build(BuildContext context) {
     return CustomPaint(painter: AnalyticsEnhancedPainter());
@@ -546,6 +550,8 @@ class AnalyticsEnhancedPainter extends CustomPainter {
 // 3. REPORTS ILLUSTRATION - Enhanced with depth
 // ============================================================================
 class ReportsEnhancedIllustration extends StatelessWidget {
+  const ReportsEnhancedIllustration({super.key});
+
   @override
   Widget build(BuildContext context) {
     return CustomPaint(painter: ReportsEnhancedPainter());
@@ -696,6 +702,8 @@ class ReportsEnhancedPainter extends CustomPainter {
 // 4. ERASURE ILLUSTRATION - Enhanced with 3D trash bin
 // ============================================================================
 class ErasureEnhancedIllustration extends StatelessWidget {
+  const ErasureEnhancedIllustration({super.key});
+
   @override
   Widget build(BuildContext context) {
     return CustomPaint(painter: ErasureEnhancedPainter());
@@ -857,6 +865,8 @@ class ErasureEnhancedPainter extends CustomPainter {
 // 5. CONSENT ILLUSTRATION - Enhanced with depth and glow
 // ============================================================================
 class ConsentEnhancedIllustration extends StatelessWidget {
+  const ConsentEnhancedIllustration({super.key});
+
   @override
   Widget build(BuildContext context) {
     return CustomPaint(painter: ConsentEnhancedPainter());
@@ -1021,6 +1031,8 @@ class ConsentEnhancedPainter extends CustomPainter {
 // 6. BADGES ILLUSTRATION - Enhanced with metallic effect
 // ============================================================================
 class BadgesEnhancedIllustration extends StatelessWidget {
+  const BadgesEnhancedIllustration({super.key});
+
   @override
   Widget build(BuildContext context) {
     return CustomPaint(painter: BadgesEnhancedPainter());
@@ -1153,11 +1165,11 @@ class BadgesEnhancedPainter extends CustomPainter {
     final smallRadius = size.width * 0.13;
 
     final silverPaint = Paint()
-      ..shader = RadialGradient(
+      ..shader = const RadialGradient(
         colors: [
-          const Color(0xFFE0E0E0),
-          const Color(0xFFBDBDBD),
-          const Color(0xFF9E9E9E),
+          Color(0xFFE0E0E0),
+          Color(0xFFBDBDBD),
+          Color(0xFF9E9E9E),
         ],
       ).createShader(Rect.fromCircle(center: smallCenter, radius: smallRadius));
     canvas.drawCircle(smallCenter, smallRadius, silverPaint);
@@ -1180,6 +1192,8 @@ class BadgesEnhancedPainter extends CustomPainter {
 // 7. UPLOAD ILLUSTRATION - Enhanced with 3D cloud
 // ============================================================================
 class UploadEnhancedIllustration extends StatelessWidget {
+  const UploadEnhancedIllustration({super.key});
+
   @override
   Widget build(BuildContext context) {
     return CustomPaint(painter: UploadEnhancedPainter());
@@ -1393,6 +1407,8 @@ class UploadEnhancedPainter extends CustomPainter {
 // 8. DIGILOCKER ILLUSTRATION - Enhanced with metallic safe
 // ============================================================================
 class DigiLockerEnhancedIllustration extends StatelessWidget {
+  const DigiLockerEnhancedIllustration({super.key});
+
   @override
   Widget build(BuildContext context) {
     return CustomPaint(painter: DigiLockerEnhancedPainter());
@@ -1505,10 +1521,10 @@ class DigiLockerEnhancedPainter extends CustomPainter {
 
     // Keyhole - top circle
     final keyholePaint = Paint()
-      ..shader = RadialGradient(
+      ..shader = const RadialGradient(
         colors: [
-          const Color(0xFFFFCC80),
-          const Color(0xFFFFB74D),
+          Color(0xFFFFCC80),
+          Color(0xFFFFB74D),
         ],
       ).createShader(Rect.fromCircle(
         center: Offset(lockCenter.dx, lockCenter.dy - size.height * 0.01),
@@ -1614,6 +1630,8 @@ class DigiLockerEnhancedPainter extends CustomPainter {
 // 9. CERTIFICATES ILLUSTRATION - Enhanced with realistic paper effect
 // ============================================================================
 class CertificatesEnhancedIllustration extends StatelessWidget {
+  const CertificatesEnhancedIllustration({super.key});
+
   @override
   Widget build(BuildContext context) {
     return CustomPaint(painter: CertificatesEnhancedPainter());
@@ -1840,6 +1858,8 @@ class CertificatesEnhancedPainter extends CustomPainter {
 // 10. DOCUMENTS ILLUSTRATION - Enhanced with 3D folder
 // ============================================================================
 class DocumentsEnhancedIllustration extends StatelessWidget {
+  const DocumentsEnhancedIllustration({super.key});
+
   @override
   Widget build(BuildContext context) {
     return CustomPaint(painter: DocumentsEnhancedPainter());
@@ -2048,6 +2068,8 @@ class DocumentsEnhancedPainter extends CustomPainter {
 // 11. PENDING ILLUSTRATION - Enhanced with animated feel
 // ============================================================================
 class PendingEnhancedIllustration extends StatelessWidget {
+  const PendingEnhancedIllustration({super.key});
+
   @override
   Widget build(BuildContext context) {
     return CustomPaint(painter: PendingEnhancedPainter());
