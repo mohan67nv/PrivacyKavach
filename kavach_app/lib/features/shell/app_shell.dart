@@ -96,9 +96,9 @@ class _AppShellState extends ConsumerState<AppShell> {
          if (mounted) {
             context.push('/scanner/result', extra: result.pdf!.uri);
          }
-      } else if (result != null && result.images.isNotEmpty) {
+      } else if (result != null && result.images != null && result.images!.isNotEmpty) {
          if (mounted) {
-            context.push('/scanner/result', extra: result.images.first);
+            context.push('/scanner/result', extra: result.images!.first);
          }
       }
       return;

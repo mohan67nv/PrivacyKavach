@@ -10,7 +10,7 @@ class DocumentScannerService {
   }) async {
     try {
       final DocumentScannerOptions options = DocumentScannerOptions(
-        documentFormat: format,
+        documentFormats: {format},
         mode: mode,
         pageLimit: pageLimit,
         isGalleryImport: true,

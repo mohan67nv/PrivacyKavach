@@ -1,6 +1,5 @@
 import 'dart:io';
 import 'dart:typed_data';
-import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
@@ -203,14 +202,16 @@ class _SuretySignScreenState extends ConsumerState<SuretySignScreen> {
       // 5. Draw Surety Stamp (QR Code & Cryptographic Hash)
       final PdfFont font = PdfStandardFont(PdfFontFamily.helvetica, 8);
       
-      // Draw actual QR Code using Syncfusion
-      final PdfQRBarcode qrCode = PdfQRBarcode();
-      qrCode.text = 'https://ledger.privacykavach.com/verify/txn_987654321';
-      qrCode.errorCorrectionLevel = PdfErrorCorrectionLevel.high;
-      qrCode.xDimension = 2;
-      qrCode.draw(
-        page: page, 
-        bounds: Rect.fromLTWH(pdfX, pdfY + (_signatureHeight * scaleY) + 10, 40, 40)
+      // Draw actual QR Code using Syncfusion (Placeholder since PdfQRBarcode is not in syncfusion_flutter_pdf)
+      page.graphics.drawRectangle(
+        brush: PdfBrushes.black,
+        bounds: Rect.fromLTWH(pdfX, pdfY + (_signatureHeight * scaleY) + 10, 40, 40),
+      );
+      page.graphics.drawString(
+        'QR',
+        font,
+        bounds: Rect.fromLTWH(pdfX + 10, pdfY + (_signatureHeight * scaleY) + 20, 20, 20),
+        brush: PdfBrushes.white,
       );
 
       // Draw Text beside QR Code

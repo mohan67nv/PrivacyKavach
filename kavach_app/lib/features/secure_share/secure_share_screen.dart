@@ -167,7 +167,7 @@ class _SecureShareScreenState extends ConsumerState<SecureShareScreen> {
                 decoration: InputDecoration(
                   hintText: '+91 XXXXX XXXXX',
                   hintStyle: TextStyle(color: AppTheme.secondaryTextColor(context)),
-                  prefixIcon: Icon(Icons.phone_rounded, color: AppTheme.accent),
+                  prefixIcon: const Icon(Icons.phone_rounded, color: AppTheme.accent),
                   filled: true,
                   fillColor: AppTheme.surfaceColor(context),
                   border: OutlineInputBorder(
@@ -271,8 +271,8 @@ class _SecureShareScreenState extends ConsumerState<SecureShareScreen> {
                       style: AppTheme.bodySm.copyWith(color: AppTheme.secondaryTextColor(context))),
                     value: _requiresOtp,
                     onChanged: (v) => setState(() => _requiresOtp = v),
-                    activeColor: AppTheme.accent,
-                    secondary: Icon(Icons.security_rounded, color: AppTheme.accent),
+                    activeThumbColor: AppTheme.accent,
+                    secondary: const Icon(Icons.security_rounded, color: AppTheme.accent),
                   ),
                 ),
               ),
@@ -335,7 +335,7 @@ class _SecureShareScreenState extends ConsumerState<SecureShareScreen> {
                               onPressed: _copyLink,
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: AppTheme.accent,
-                                side: BorderSide(color: AppTheme.accent),
+                                side: const BorderSide(color: AppTheme.accent),
                                 padding: const EdgeInsets.symmetric(vertical: 12),
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                               ),
@@ -395,7 +395,7 @@ class _SecureShareScreenState extends ConsumerState<SecureShareScreen> {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppTheme.accent.withOpacity(0.25)),
       ),
-      child: Text(label, style: TextStyle(fontSize: 12, color: AppTheme.accent, fontWeight: FontWeight.w600)),
+      child: Text(label, style: const TextStyle(fontSize: 12, color: AppTheme.accent, fontWeight: FontWeight.w600)),
     );
   }
 }

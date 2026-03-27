@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../dashboard/screens/home_screen.dart';
 // Imports for other screens (using deferred or direct depending on needs, direct for now)
-import '../vault/screens/vault_screen.dart';
+import '../vault/screens/vault_overview_screen.dart';
 import '../settings/screens/settings_screen.dart';
 
 class BottomNavShell extends StatefulWidget {
@@ -23,7 +23,7 @@ class _BottomNavShellState extends State<BottomNavShell> {
     super.initState();
     _pages = [
       const HomeScreen(),
-      const VaultScreen(),
+      const VaultOverviewScreen(),
       const Center(child: Text('Scanner Placeholder')), // Placeholder for now
       const SettingsScreen(),
     ];

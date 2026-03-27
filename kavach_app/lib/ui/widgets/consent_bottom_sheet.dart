@@ -61,8 +61,11 @@ class _ConsentBottomSheetState extends State<ConsentBottomSheet> {
           const SizedBox(height: 12),
           ..._purposes.map((purpose) => RadioListTile<String>(
                 title: Text(purpose),
+                // ignore: deprecated_member_use
                 value: purpose,
+                // ignore: deprecated_member_use
                 groupValue: _selectedPurpose,
+                // ignore: deprecated_member_use
                 onChanged: (value) {
                   setState(() {
                     _selectedPurpose = value;
