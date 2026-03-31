@@ -9,8 +9,8 @@ void main() {
     classificationService = AIClassificationService();
   });
 
-  tearDown(() {
-    classificationService.dispose();
+  tearDown(() async {
+    await classificationService.dispose();
   });
 
   group('AIClassificationService Text Matching', () {
