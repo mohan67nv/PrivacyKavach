@@ -30,12 +30,12 @@ class FeatureCard extends StatelessWidget {
           color: AppTheme.surfaceColor(context),
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: AppTheme.borderColor(context).withOpacity(0.6),
+            color: AppTheme.borderColor(context).withValues(alpha: 0.6),
             width: 1,
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withValues(alpha: 0.05),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -59,7 +59,7 @@ class FeatureCard extends StatelessWidget {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
-                            color: AppTheme.primary.withOpacity(0.1),
+                            color: AppTheme.primary.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(

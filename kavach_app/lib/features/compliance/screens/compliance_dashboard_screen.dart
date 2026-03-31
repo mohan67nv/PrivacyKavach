@@ -171,9 +171,11 @@ class ComplianceDashboardScreen extends ConsumerWidget {
         if (url != null && await canLaunchUrl(Uri.parse(url))) {
           await launchUrl(Uri.parse(url));
         } else {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('ROPA generated successfully! Check dashboard.')),
-          );
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('ROPA generated successfully! Check dashboard.')),
+            );
+          }
         }
       }
     } catch (e) {

@@ -53,10 +53,10 @@ class _SuretySignScreenState extends ConsumerState<SuretySignScreen> {
   Widget _buildGlassyBottomSheet() {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.95),
+        color: Colors.white.withValues(alpha: 0.95),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 20)
+          BoxShadow(color: Colors.black.withValues(alpha: 0.1), blurRadius: 20)
         ],
       ),
       padding: const EdgeInsets.all(24),
@@ -130,8 +130,8 @@ class _SuretySignScreenState extends ConsumerState<SuretySignScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
-        border: Border.all(color: color.withOpacity(0.3)),
+        color: color.withValues(alpha: 0.1),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
@@ -152,7 +152,9 @@ class _SuretySignScreenState extends ConsumerState<SuretySignScreen> {
     final signatureBytes = await _signatureController.toPngBytes();
     if (signatureBytes == null) return;
     
-    Navigator.pop(context); // Close sheet
+    if (mounted) {
+      Navigator.pop(context); // Close sheet
+    }
     
     // 2. Enter Placement Mode instead of instantly stamping
     setState(() {
@@ -180,6 +182,11 @@ class _SuretySignScreenState extends ConsumerState<SuretySignScreen> {
 
       // 3. Convert Screen Coordinates to PDF Coordinates
       // Note: This is a simplified mapping. In production, use PdfViewerController offsets.
+      if (!mounted) {
+        document.dispose();
+        return;
+      }
+
       final RenderBox box = context.findRenderObject() as RenderBox;
       final double pdfWidth = page.size.width;
       final double pdfHeight = page.size.height;
@@ -230,14 +237,20 @@ class _SuretySignScreenState extends ConsumerState<SuretySignScreen> {
       final newPath = '${directory.path}/signed_document_${DateTime.now().millisecondsSinceEpoch}.pdf';
       await File(newPath).writeAsBytes(savedBytes);
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Document Cryptographically Sealed with QR!')),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Document Cryptographically Sealed with QR!')),
+        );
+      }
       
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+      }
     } finally {
-      setState(() => _isSigning = false);
+      if (mounted) {
+        setState(() => _isSigning = false);
+      }
     }
   }
 
@@ -279,7 +292,7 @@ class _SuretySignScreenState extends ConsumerState<SuretySignScreen> {
                   height: _signatureHeight,
                   decoration: BoxDecoration(
                     border: Border.all(color: Colors.blue, width: 2, style: BorderStyle.solid),
-                    color: Colors.blue.withOpacity(0.1),
+                    color: Colors.blue.withValues(alpha: 0.1),
                   ),
                   child: Image.memory(_signatureBytes!),
                 ),
@@ -288,7 +301,7 @@ class _SuretySignScreenState extends ConsumerState<SuretySignScreen> {
 
           if (_isSigning)
             Container(
-              color: Colors.black.withOpacity(0.5),
+              color: Colors.black.withValues(alpha: 0.5),
               child: const Center(
                 child: CircularProgressIndicator(color: Colors.white),
               ),
