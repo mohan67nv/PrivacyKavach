@@ -2,12 +2,15 @@ import 'dart:async';
 import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:path/path.dart' as path;
 
 import '../native/native_scanner.dart';
 import 'supabase_service.dart';
 import 'r2_storage_service.dart';
 import 'encryption_service.dart';
+import 'document_parser_service.dart';
+import 'dart:math';
 
 /// Vault result status
 enum VaultResultStatus {
@@ -72,108 +75,154 @@ class VaultResult {
 class VaultService {
   final SupabaseService _supabase;
   final R2StorageService _r2;
+  final EncryptionService _encryption;
+  final DocumentParserService _parser;
   final String _tenantId;
   final String _userId;
 
   VaultService({
     required SupabaseService supabase,
     required R2StorageService r2,
+    required EncryptionService encryption,
+    required DocumentParserService parser,
     required String tenantId,
     required String userId,
   })  : _supabase = supabase,
         _r2 = r2,
+        _encryption = encryption,
+        _parser = parser,
         _tenantId = tenantId,
         _userId = userId;
 
-  /// Main workflow: Detect → Encrypt → Upload → Log → Delete Local
-  Future<VaultResult> processDetection(NativeDetectionResult detection) async {
+  /// Stage 1: Detect PII (Local only)
+  Future<VaultResult> detectPII(NativeDetectionResult detection) async {
     try {
-      // Step 1: Read original file
       final file = File(detection.filePath);
       if (!await file.exists()) {
         return VaultResult.error('File no longer exists');
       }
 
-      // Step 2: Determine PII type
-      // For images, this would come from AI classification
-      // For PDFs/Excel, it comes from the native scanner
-      final piiType = _mapPIIType(detection.piiType);
-      final confidence = detection.confidence;
+      String piiType = 'none';
+      double confidence = 0.0;
+      
+      if (detection.requiresAI) {
+        final aiResult = await _parser.processFile(file);
+        piiType = aiResult.piiType.name;
+        confidence = aiResult.confidence;
+      } else {
+        piiType = _mapPIIType(detection.piiType);
+        confidence = detection.confidence;
+      }
 
-      // If not PII (after AI check for images), skip
-      if (piiType == 'none' && !detection.requiresAI) {
+      if (piiType == 'none' || piiType == 'PIIType.none') {
         return VaultResult.notPII();
       }
 
-      // Step 3: Encrypt file locally
-      final encrypted = await EncryptionService.encryptFile(file, _tenantId);
-
-      // Step 4: Check for duplicate (same hash = same file)
+      final fileHash = await EncryptionService.calculateFileHash(file);
       final existing = await _supabase.checkDuplicateFile(
         tenantId: _tenantId,
-        fileHash: encrypted.originalHash,
+        fileHash: fileHash,
       );
 
       if (existing != null) {
         return VaultResult.duplicate(existing['id'] as String);
       }
 
-      // Step 5: Upload to Cloudflare R2
-      final s3Key = await _r2.uploadEncryptedFile(
-        tenantId: _tenantId,
-        piiType: piiType,
-        encryptedData: encrypted.ciphertext.toList(),
-        fileHash: encrypted.originalHash,
-        nonce: encrypted.nonceBase64,
-      );
-
-      // Step 6: Create inventory record in Supabase
+      // Create a pending inventory record
       final inventoryRecord = await _supabase.createPIIInventory(
         tenantId: _tenantId,
         uploadedBy: _userId,
         documentType: piiType,
         fileSource: _mapFileSource(detection.fileSource),
-        s3Key: s3Key,
-        fileHashSha256: encrypted.originalHash,
+        s3Key: 'pending', // Will be updated after consent
+        fileHashSha256: fileHash,
         originalFilename: path.basename(detection.filePath),
-        fileSizeBytes: encrypted.originalSize,
-        encryptionIv: encrypted.nonceBase64,
+        fileSizeBytes: await file.length(),
+        encryptionIv: 'pending',
         aiConfidence: confidence,
         piiCount: detection.piiCount > 0 ? detection.piiCount : 1,
         detectedColumn: detection.detectedColumn.isNotEmpty
             ? detection.detectedColumn
             : null,
       );
-
-      // Step 7: Create consent log entry (immutable)
-      await _supabase.createConsentLog(
-        tenantId: _tenantId,
-        piiInventoryId: inventoryRecord['id'] as String,
-        dataPrincipalPhoneHash: 'pending', // Updated when customer phone known
-        action: 'pii_detected_and_vaulted',
-        actorId: _userId,
-        actorRole: 'enterprise_staff', // Will be fetched from profile
-      );
-
-      // Step 8: Delete local file (ONLY after successful upload!)
-      final deleteSuccess = await _deleteLocalFile(detection.filePath);
-
-      if (deleteSuccess) {
-        await _supabase.updatePIIInventory(
-          id: inventoryRecord['id'] as String,
-          isLocalDeleted: true,
-        );
-      }
-
-      // Step 9: Trigger WhatsApp consent bot (async, non-blocking)
-      unawaited(_triggerConsentBot(
-        inventoryId: inventoryRecord['id'] as String,
-      ));
+      
+      // We also need to add consent_status to Supabase. Assuming backend uses 'detection_pending' by default.
 
       return VaultResult.success(
         inventoryId: inventoryRecord['id'] as String,
         piiType: piiType,
         confidence: confidence,
+        localDeleted: false,
+      );
+    } catch (e) {
+      return VaultResult.error(e.toString());
+    }
+  }
+
+  /// Stage 2: Request Consent
+  Future<void> requestConsent(String inventoryId, {String? phone, String? manualPurpose}) async {
+    // If phone is provided, trigger WhatsApp bot
+    if (phone != null && phone.isNotEmpty) {
+      await _triggerConsentBot(inventoryId: inventoryId);
+    } else if (manualPurpose != null) {
+      // Owner confirmed manually
+      await _supabase.createConsentLog(
+        tenantId: _tenantId,
+        piiInventoryId: inventoryId,
+        dataPrincipalPhoneHash: 'unknown',
+        action: 'owner_confirmed',
+        actorId: _userId,
+        actorRole: 'enterprise_staff',
+      );
+      // Assume backend updates consent_status to 'owner_confirmed'
+    }
+  }
+
+  /// Stage 3: Protect (Encrypt and Upload)
+  Future<VaultResult> vaultFile(String inventoryId, String filePath) async {
+    try {
+      final file = File(filePath);
+      if (!await file.exists()) {
+        return VaultResult.error('File no longer exists');
+      }
+
+      // Check if consent is granted
+      // (Ideally check DB status here, but assuming it was checked before calling)
+
+      // Encrypt file locally
+      final encrypted = await _encryption.encryptFile(file, _tenantId);
+
+      // Upload to R2
+      final s3Key = await _r2.uploadEncryptedFile(
+        tenantId: _tenantId,
+        piiType: 'vaulted', // Or pass the actual piiType
+        encryptedData: encrypted.ciphertext.toList(),
+        fileHash: encrypted.originalHash,
+        nonce: encrypted.nonceBase64,
+      );
+
+      // Update inventory record with actual S3 Key and encryption IV
+      await _supabase.updatePIIInventory(
+        id: inventoryId,
+        s3Key: s3Key,
+        encryptionIv: encrypted.nonceBase64,
+        isLocalDeleted: false, // Update below
+      );
+
+      // Delete local file securely
+      final deleteSuccess = await _deleteLocalFile(filePath);
+
+      if (deleteSuccess) {
+        await _supabase.updatePIIInventory(
+          id: inventoryId,
+          isLocalDeleted: true,
+        );
+      }
+
+      return VaultResult.success(
+        inventoryId: inventoryId,
+        piiType: 'vaulted',
+        confidence: 1.0,
         localDeleted: deleteSuccess,
       );
     } catch (e) {
@@ -186,13 +235,31 @@ class VaultService {
     try {
       final file = File(filePath);
       if (await file.exists()) {
+        // Secure wipe: Overwrite with random bytes before deleting
+        final length = await file.length();
+        final random = Random.secure();
+        final zeros = Uint8List(length);
+        for (int i = 0; i < length; i++) {
+          zeros[i] = random.nextInt(256);
+        }
+        await file.writeAsBytes(zeros, flush: true);
+        
         await file.delete();
+
+        // Trigger MediaStore wipe to completely remove from gallery
+        try {
+          const platform = MethodChannel('com.kavach.app/mediastore');
+          await platform.invokeMethod('removeFromMediaStore', {'filePath': filePath});
+        } catch (e) {
+          debugPrint('VaultService: Failed to trigger MediaStore wipe - $e');
+        }
+
         return true;
       }
       return false;
     } catch (e) {
       // Log but don't fail - file may be orphaned but not a security risk
-      debugPrint('VaultService: Failed to delete local file - $e');
+      debugPrint('VaultService: Failed to delete local file securely - $e');
       return false;
     }
   }
@@ -247,12 +314,11 @@ class VaultService {
 /// Vault service provider
 final vaultServiceProvider = Provider.family<VaultService, VaultServiceConfig>(
   (ref, config) {
-    final supabase = ref.watch(supabaseServiceProvider);
-    final r2 = ref.watch(r2StorageServiceProvider);
-
     return VaultService(
-      supabase: supabase,
-      r2: r2,
+      supabase: ref.watch(supabaseServiceProvider),
+      r2: ref.watch(r2StorageServiceProvider),
+      encryption: ref.watch(encryptionServiceProvider),
+      parser: ref.watch(documentParserServiceProvider),
       tenantId: config.tenantId,
       userId: config.userId,
     );

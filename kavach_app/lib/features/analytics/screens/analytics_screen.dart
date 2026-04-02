@@ -69,7 +69,7 @@ class AnalyticsScreen extends StatelessWidget {
               Text(value, style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppTheme.primaryTextColor(context))),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(color: color.withOpacity(0.1), borderRadius: BorderRadius.circular(4)),
+                decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(4)),
                 child: Text(trend, style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: color)),
               ),
             ],
@@ -110,9 +110,9 @@ class AnalyticsScreen extends StatelessWidget {
         Container(
           width: 24,
           height: 150 * heightPct,
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             color: AppTheme.accent,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(4)),
           ),
         ),
         const SizedBox(height: 8),
@@ -134,7 +134,7 @@ class AnalyticsScreen extends StatelessWidget {
               value: 0.7,
               strokeWidth: 20,
               color: AppTheme.primary,
-              backgroundColor: AppTheme.warning.withOpacity(0.3),
+              backgroundColor: AppTheme.warning.withValues(alpha: 0.3),
             ),
           ),
           const SizedBox(width: 24),

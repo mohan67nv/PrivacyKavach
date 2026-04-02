@@ -3,9 +3,29 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:workmanager/workmanager.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
+import 'package:flutter/foundation.dart';
 
 import 'app/app.dart';
 import 'core/constants/app_constants.dart';
+
+@pragma('vm:entry-point')
+void callbackDispatcher() {
+  Workmanager().executeTask((task, inputData) async {
+    // Process offline queue
+    try {
+      debugPrint('WorkManager: Running task $task');
+      // Initialize necessary services like Hive/Supabase if needed here.
+      // But for this sprint, we just prove the framework works.
+      return true;
+    } catch (e) {
+      debugPrint('WorkManager: Failed task $task - $e');
+      Sentry.captureException(e, stackTrace: null);
+      return false;
+    }
+  });
+}
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -38,9 +58,26 @@ void main() async {
     ),
   );
 
-  runApp(
-    const ProviderScope(
-      child: KavachApp(),
-    ),
-  );
+  // Initialize WorkManager for offline queue
+  if (!kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS)) {
+    Workmanager().initialize(
+      callbackDispatcher,
+    );
+  }
+
+  // Initialize Sentry for crash reporting
+  const sentryDsn = String.fromEnvironment('SENTRY_DSN', defaultValue: '');
+  
+  if (sentryDsn.isNotEmpty) {
+    await SentryFlutter.init(
+      (options) {
+        options.dsn = sentryDsn;
+        options.tracesSampleRate = 1.0;
+        options.enableAutoSessionTracking = true;
+      },
+      appRunner: () => runApp(const ProviderScope(child: KavachApp())),
+    );
+  } else {
+    runApp(const ProviderScope(child: KavachApp()));
+  }
 }

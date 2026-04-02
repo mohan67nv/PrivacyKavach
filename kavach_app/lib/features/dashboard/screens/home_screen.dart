@@ -6,7 +6,7 @@ import 'package:kavach_app/features/shared/widgets/feature_card.dart';
 import '../../shared/widgets/enhanced_illustrations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../shared/widgets/modern_card.dart';
-import '../../shared/widgets/feature_card.dart'; // Added
+// Added
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -59,7 +59,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: Theme.of(context).primaryColor.withOpacity(0.1),
+                color: Theme.of(context).primaryColor.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(Icons.security, color: Theme.of(context).primaryColor, size: 24),
@@ -107,7 +107,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      color: Theme.of(context).primaryColor.withOpacity(0.1),
+                      color: Theme.of(context).primaryColor.withValues(alpha: 0.1),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(Icons.shield_rounded, color: Theme.of(context).primaryColor, size: 16),
@@ -121,7 +121,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
               Row(
                 children: [
-                   Icon(Icons.access_time_rounded, size: 12, color: AppTheme.textSecondary),
+                   const Icon(Icons.access_time_rounded, size: 12, color: AppTheme.textSecondary),
                    const SizedBox(width: 4),
                    Text(
                     'Last scan: 2m ago',
@@ -158,13 +158,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
-                          color: AppTheme.success.withOpacity(0.1),
+                          color: AppTheme.success.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(20),
                         ),
-                        child: Row(
+                        child: const Row(
                           children: [
                             Icon(Icons.trending_up_rounded, size: 14, color: AppTheme.success),
-                            const SizedBox(width: 4),
+                            SizedBox(width: 4),
                             Text(
                               '+2% this week',
                               style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppTheme.success),
@@ -238,7 +238,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
 
           const SizedBox(height: 24),
-          Divider(height: 1, color: AppTheme.borderColor(context).withOpacity(0.6)),
+          Divider(height: 1, color: AppTheme.borderColor(context).withValues(alpha: 0.6)),
           const SizedBox(height: 16),
 
           // 4. Breakdown Section (Mini Bars)
@@ -305,34 +305,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _buildMiniStat(String label, String value, IconData icon, {bool isGood = false}) {
-    return Row(
-      children: [
-        Icon(icon, size: 16, color: AppTheme.secondaryTextColor(context)),
-        const SizedBox(width: 8),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              value,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: AppTheme.primaryTextColor(context),
-              ),
-            ),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 11,
-                color: AppTheme.secondaryTextColor(context),
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
 
   Widget _buildQuickActions() {
     // Unified Feature Cards Design for ALL themes
@@ -342,21 +314,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         'title': 'Upload',
         'sub': 'Add documents',
         'asset': 'assets/illus/kavach_upload.svg', // Keep as fallback
-        'illustration': UploadEnhancedIllustration(),
+        'illustration': const UploadEnhancedIllustration(),
         'route': '/upload',
       },
       {
         'title': 'DigiLocker',
         'sub': 'Import docs',
         'asset': 'assets/illus/kavach_digilocker.svg',
-        'illustration': DigiLockerEnhancedIllustration(),
+        'illustration': const DigiLockerEnhancedIllustration(),
         'route': '/digilocker',
       },
       {
         'title': 'Certificates',
         'sub': 'Compliance certs',
         'asset': 'assets/illus/kavach_certificates.svg',
-        'illustration': CertificatesEnhancedIllustration(),
+        'illustration': const CertificatesEnhancedIllustration(),
         'route': '/certificates',
       },
       {
@@ -365,7 +337,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         'asset': 'assets/illus/kavach_scanner.svg',
          // No specific enhanced illustration for Scanner yet, fallback to SVG? 
          // Or use DocumentsEnhancedIllustration as closest fit
-        'illustration': DocumentsEnhancedIllustration(), 
+        'illustration': const DocumentsEnhancedIllustration(), 
         'route': '/scanner',
         'chip': 'New'
       },
@@ -472,7 +444,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: color.withOpacity(0.1),
+                color: color.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(icon, color: color, size: 20),
@@ -501,7 +473,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ],
               ),
             ),
-            Icon(Icons.chevron_right, color: AppTheme.lightBorderHover, size: 20),
+            const Icon(Icons.chevron_right, color: AppTheme.lightBorderHover, size: 20),
           ],
         ),
       ),

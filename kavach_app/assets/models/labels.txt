@@ -1,0 +1,12 @@
+other
+aadhaar
+pan
+passport
+voter_id
+driving_license
+bank_statement
+medical_report
+phone_number
+email_address
+address_proof
+bulk_pii_list

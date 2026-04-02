@@ -20,7 +20,7 @@ export async function middleware(request: NextRequest) {
     const { pathname } = request.nextUrl
 
     // Skip public routes
-    if (publicRoutes.some(route => pathname === route || pathname.startsWith('/api/'))) {
+    if (publicRoutes.some(route => pathname === route || pathname.startsWith('/api/') || pathname.startsWith('/onboard/') || pathname.startsWith('/dashboard/generate-link'))) {
         return NextResponse.next()
     }
 
@@ -29,8 +29,7 @@ export async function middleware(request: NextRequest) {
     const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 
     if (!supabaseUrl || !supabaseAnonKey) {
-        console.warn('Supabase credentials not configured - allowing route for UI development')
-        return NextResponse.next()
+        return NextResponse.redirect(new URL('/error/config', request.url))
     }
 
     // Create Supabase client

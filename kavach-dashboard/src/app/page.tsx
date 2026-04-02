@@ -727,6 +727,152 @@ export default function HomeDesign2() {
 
 
 
+      {/* Pricing Section */}
+      <section id="pricing" className="py-20 px-4">
+        <div className="mx-auto max-w-[1200px]">
+          <div className="text-center mb-12">
+            <p className="text-[12px] font-medium mb-2" style={{ color: colors.accent }}>
+              PRICING
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-semibold mb-3" style={{ color: colors.textPrimary }}>
+              Simple, transparent pricing
+            </h2>
+            <p className="text-[14px]" style={{ color: colors.textSecondary }}>
+              14-day free trial. No credit card required.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-6">
+            {[
+              {
+                name: 'Solo Practitioner',
+                price: '₹499',
+                period: '/month',
+                desc: 'Perfect for independent professionals.',
+                features: ['Up to 500 scans/month', '1GB Secure Vault', 'Basic DPDP Consent', 'Standard Support'],
+                popular: false,
+              },
+              {
+                name: 'Partner Firm',
+                price: '₹1,499',
+                period: '/month',
+                desc: 'Ideal for growing businesses.',
+                features: ['Up to 5,000 scans/month', '10GB Secure Vault', 'Advanced DPDP Consent', 'Compliance Score & ROPA', 'Priority Support'],
+                popular: true,
+              },
+              {
+                name: 'Enterprise',
+                price: '₹4,999',
+                period: '/month',
+                desc: 'For large organizations with complex needs.',
+                features: ['Unlimited scans', '100GB Secure Vault', 'Custom Integrations', 'Multi-tenant Support', 'Dedicated Account Manager'],
+                popular: false,
+              },
+            ].map((plan, i) => (
+              <div
+                key={i}
+                className="relative p-6 rounded-lg flex flex-col"
+                style={{
+                  backgroundColor: colors.surface,
+                  border: `1px solid ${plan.popular ? colors.accent : colors.border}`,
+                  transform: plan.popular ? 'scale(1.05)' : 'scale(1)',
+                  zIndex: plan.popular ? 10 : 1,
+                }}
+              >
+                {plan.popular && (
+                  <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2">
+                    <span className="px-3 py-1 rounded-full text-[10px] font-bold tracking-wider" style={{ backgroundColor: colors.accent, color: colors.bg }}>
+                      MOST POPULAR
+                    </span>
+                  </div>
+                )}
+                <h3 className="text-[18px] font-semibold mb-2" style={{ color: colors.textPrimary }}>{plan.name}</h3>
+                <p className="text-[13px] mb-4 h-10" style={{ color: colors.textSecondary }}>{plan.desc}</p>
+                <div className="flex items-baseline gap-1 mb-6">
+                  <span className="text-3xl font-bold" style={{ color: colors.textPrimary }}>{plan.price}</span>
+                  <span className="text-[13px]" style={{ color: colors.textMuted }}>{plan.period}</span>
+                </div>
+                <ul className="space-y-3 mb-8 flex-1">
+                  {plan.features.map((f, j) => (
+                    <li key={j} className="flex items-center gap-2 text-[13px]" style={{ color: colors.textSecondary }}>
+                      <CheckCircle className="w-4 h-4" style={{ color: plan.popular ? colors.accent : colors.success }} />
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+                <Link
+                  href="/register"
+                  className="block w-full py-2.5 rounded-md text-[13px] font-medium text-center transition-all hover:opacity-90 mt-auto"
+                  style={{
+                    backgroundColor: plan.popular ? colors.accent : 'transparent',
+                    color: plan.popular ? colors.bg : colors.textPrimary,
+                    border: plan.popular ? 'none' : `1px solid ${colors.border}`,
+                  }}
+                >
+                  Start Free Trial
+                </Link>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CA Partnership Section */}
+      <section className="py-20 px-4" style={{ backgroundColor: colors.surfaceAlt }}>
+        <div className="mx-auto max-w-[1200px]">
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            <div className="order-2 lg:order-1">
+              <div
+                className="relative rounded-lg p-8 overflow-hidden"
+                style={{
+                  backgroundColor: isDark ? '#1a1a1a' : '#2a2a2a',
+                  boxShadow: '0 25px 60px -15px rgba(0,0,0,0.4)',
+                }}
+              >
+                <div className="absolute top-0 right-0 p-4 opacity-10">
+                  <Building className="w-32 h-32 text-white" />
+                </div>
+                <h3 className="text-xl font-semibold text-white mb-4">Chartered Accountant Partner Program</h3>
+                <p className="text-gray-300 text-sm leading-relaxed mb-6">
+                  Help your clients achieve DPDP compliance while growing your advisory revenue. Kavach offers a specialized multi-tenant dashboard built specifically for CA firms.
+                </p>
+                <ul className="space-y-3 mb-8">
+                  <li className="flex items-center gap-2 text-sm text-gray-200">
+                    <CheckCircle className="w-4 h-4 text-green-400" /> Single dashboard for 50+ clients
+                  </li>
+                  <li className="flex items-center gap-2 text-sm text-gray-200">
+                    <CheckCircle className="w-4 h-4 text-green-400" /> One-click ROPA report generation
+                  </li>
+                  <li className="flex items-center gap-2 text-sm text-gray-200">
+                    <CheckCircle className="w-4 h-4 text-green-400" /> Recurring revenue sharing (up to 20%)
+                  </li>
+                </ul>
+                <Link
+                  href="/partners"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md text-sm font-medium bg-white text-black transition-all hover:bg-gray-100"
+                >
+                  Join Partner Program <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+            </div>
+            <div className="order-1 lg:order-2">
+              <p className="text-[12px] font-medium mb-2" style={{ color: colors.accent }}>
+                FOR PROFESSIONALS
+              </p>
+              <h2 className="text-2xl sm:text-3xl font-semibold mb-4" style={{ color: colors.textPrimary }}>
+                Compliance as a Service
+              </h2>
+              <p className="text-[14px] leading-relaxed mb-6" style={{ color: colors.textSecondary }}>
+                As a Chartered Accountant or Compliance Consultant, your clients look to you for guidance on the DPDP Act. With Kavach, you can offer them a turnkey solution.
+              </p>
+              <p className="text-[14px] leading-relaxed" style={{ color: colors.textSecondary }}>
+                Monitor their compliance score in real-time, generate required documentation, and ensure they don't face ruinous fines. Turn a regulatory burden into a value-added service.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Code Example - Developer & Integration Focus */}
       <section id="developers" className="py-20 px-4">
         <div className="mx-auto max-w-[1200px]">

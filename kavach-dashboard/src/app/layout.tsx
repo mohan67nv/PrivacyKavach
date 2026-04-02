@@ -25,8 +25,11 @@ export default function RootLayout({
     children: React.ReactNode
 }) {
     return (
-        <html lang="en" suppressHydrationWarning>
-            <body className={`${inter.className} antialiased`}>
+        <html lang="en" className="antialiased">
+            <head>
+                <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&display=swap" rel="stylesheet" />
+            </head>
+            <body className="min-h-screen bg-gray-50 flex flex-col font-sans">
                 <Providers>
                     {children}
                     <ConsentManager />

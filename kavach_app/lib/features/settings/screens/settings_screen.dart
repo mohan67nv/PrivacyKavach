@@ -55,7 +55,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   width: 80,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: AppTheme.accent.withOpacity(0.1),
+                    color: AppTheme.accent.withValues(alpha: 0.1),
                     border: Border.all(color: AppTheme.accent, width: 2),
                     image: const DecorationImage(
                       image: NetworkImage('https://i.pravatar.cc/300'), // Placeholder
@@ -76,10 +76,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(
-                          color: AppTheme.accent.withOpacity(0.1),
+                          color: AppTheme.accent.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(20),
                         ),
-                        child: Text(
+                        child: const Text(
                           'Solo Business Owner',
                           style: TextStyle(
                             fontSize: 12,
@@ -298,7 +298,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               label: const Text('Log Out', style: TextStyle(color: AppTheme.error)),
               style: OutlinedButton.styleFrom(
                 padding: const EdgeInsets.all(16),
-                side: BorderSide(color: AppTheme.error.withOpacity(0.5)),
+                side: BorderSide(color: AppTheme.error.withValues(alpha: 0.5)),
               ),
             ),
           ),
@@ -327,7 +327,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppTheme.warning.withOpacity(0.1),
+                color: AppTheme.warning.withValues(alpha: 0.1),
                 borderRadius: const BorderRadius.all(Radius.circular(8)),
               ),
               child: Row(
@@ -447,7 +447,7 @@ class _SwitchTile extends StatelessWidget {
       trailing: Switch(
         value: value,
         onChanged: onChanged,
-        activeColor: AppTheme.accent,
+        activeThumbColor: AppTheme.accent,
       ),
     );
   }
@@ -586,7 +586,7 @@ class _ThemeOption extends StatelessWidget {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? AppTheme.accent.withOpacity(0.2) : Colors.transparent,
+          color: isSelected ? AppTheme.accent.withValues(alpha: 0.2) : Colors.transparent,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: isSelected ? AppTheme.accent : Colors.transparent,

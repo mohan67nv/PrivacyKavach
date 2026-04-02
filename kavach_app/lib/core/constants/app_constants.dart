@@ -1,3 +1,5 @@
+import '../config/env_config.dart';
+
 /// App-wide constants for Kavach
 class AppConstants {
   AppConstants._();
@@ -11,36 +13,21 @@ class AppConstants {
   static const String version = '1.0.0';
 
   // ============================================
-  // SUPABASE (Replace with actual values or use env)
+  // SUPABASE (Fetched strictly from EnvConfig)
   // ============================================
-  static const String supabaseUrl = String.fromEnvironment(
-    'SUPABASE_URL',
-    defaultValue: 'https://ikgkjrewowhpomohrory.supabase.co',
-  );
-  static const String supabaseAnonKey = String.fromEnvironment(
-    'SUPABASE_ANON_KEY',
-    defaultValue: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlrZ2tqcmV3b3docG9tb2hyb3J5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njg0MjM5MjUsImV4cCI6MjA4Mzk5OTkyNX0.5ngJ0kSdSHi4Wb9ytRy8H7eUzSC07IM2QewGmo3EuBw',
-  );
+  static String get supabaseUrl => EnvConfig.supabaseUrl;
+  static String get supabaseAnonKey => EnvConfig.supabaseAnonKey;
 
   // ============================================
   // CLOUDFLARE R2
   // ============================================
-  static const String r2Endpoint = String.fromEnvironment(
-    'R2_ENDPOINT',
-    defaultValue: 'https://your-account.r2.cloudflarestorage.com',
-  );
-  static const String r2Bucket = String.fromEnvironment(
-    'R2_BUCKET',
-    defaultValue: 'kavach-vault',
-  );
+  static String get r2Endpoint => EnvConfig.r2Endpoint;
+  static String get r2Bucket => EnvConfig.r2Bucket;
 
   // ============================================
   // WHATSAPP
   // ============================================
-  static const String whatsappBusinessNumber = String.fromEnvironment(
-    'WHATSAPP_BUSINESS_NUMBER',
-    defaultValue: '91XXXXXXXXXX',
-  );
+  static String get whatsappBusinessNumber => EnvConfig.whatsappBusinessNumber;
 
   // ============================================
   // SCANNER SETTINGS

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import {
     Search,
@@ -22,9 +22,12 @@ import {
     List,
     ArrowUpDown,
     Smartphone,
-    MessageSquare
+    MessageSquare,
+    Loader2
 } from 'lucide-react'
 import { useTheme } from '@/lib/theme-context'
+import { createClient } from '@/lib/supabase/client'
+import { useAuth } from '@/lib/auth/auth-context'
 
 /**
  * KAVACH CLIENT MANAGEMENT PAGE
@@ -62,83 +65,78 @@ export default function ClientManagementPage() {
     const [showDeleteModal, setShowDeleteModal] = useState<string | null>(null)
     const [sendingRequest, setSendingRequest] = useState<string | null>(null)
 
-    // Sample clients data
-    const [clients, setClients] = useState<ClientWithPermission[]>([
-        {
-            id: '1',
-            businessName: 'Sharma Electronics Pvt Ltd',
-            gstin: '27AABCS1234B1Z5',
-            industry: 'Retail',
-            ownerName: 'Rajesh Sharma',
-            phone: '+91 98765 43210',
-            email: 'rajesh@sharmaelectronics.in',
-            status: 'active',
-            permissionStatus: 'granted',
-            permissionGrantedAt: '2024-01-15',
-            lastActive: '2 hours ago',
-            hasKavachApp: true,
-            complianceScore: 92,
-            totalDocuments: 156,
-            pendingConsents: 3,
-        },
-        {
-            id: '2',
-            businessName: 'Patel Steel Works',
-            gstin: '24AABCP5678D1Z2',
-            industry: 'Manufacturing',
-            ownerName: 'Mehul Patel',
-            phone: '+91 87654 32109',
-            email: 'mehul@patelsteel.com',
-            status: 'active',
-            permissionStatus: 'pending',
-            permissionRequestedAt: '2024-01-18',
-            lastActive: '1 day ago',
-            hasKavachApp: true,
-        },
-        {
-            id: '3',
-            businessName: 'Gupta Healthcare',
-            gstin: '29AABCG9012F1Z8',
-            industry: 'Healthcare',
-            ownerName: 'Dr. Vinay Gupta',
-            phone: '+91 76543 21098',
-            email: 'vinay@guptahealthcare.in',
-            status: 'active',
-            permissionStatus: 'granted',
-            permissionGrantedAt: '2024-01-10',
-            lastActive: '5 mins ago',
-            hasKavachApp: true,
-            complianceScore: 95,
-            totalDocuments: 234,
-            pendingConsents: 1,
-        },
-        {
-            id: '4',
-            businessName: 'Kumar Traders',
-            gstin: '27AABCK3456G1Z9',
-            industry: 'Trading',
-            ownerName: 'Amit Kumar',
-            phone: '+91 65432 10987',
-            email: 'amit@kumartraders.in',
-            status: 'pending',
-            permissionStatus: 'not_requested',
-            hasKavachApp: false,
-        },
-        {
-            id: '5',
-            businessName: 'Reddy Textiles',
-            gstin: '36AABCR7890H1Z3',
-            industry: 'Manufacturing',
-            ownerName: 'Suresh Reddy',
-            phone: '+91 54321 09876',
-            email: 'suresh@reddytextiles.com',
-            status: 'active',
-            permissionStatus: 'revoked',
-            permissionRequestedAt: '2024-01-05',
-            lastActive: '1 week ago',
-            hasKavachApp: true,
-        },
-    ])
+    const { profile } = useAuth()
+    const [loading, setLoading] = useState(true)
+    const [clients, setClients] = useState<ClientWithPermission[]>([])
+
+    useEffect(() => {
+        if (!profile) return
+
+        const fetchClients = async () => {
+            setLoading(true)
+            const supabase = createClient()
+            
+            // Fetch partnerships with tenant details
+            const { data, error } = await supabase
+                .from('ca_partnerships')
+                .select(`
+                    id,
+                    status,
+                    invited_at,
+                    accepted_at,
+                    client_tenant_id,
+                    tenants (
+                        business_name,
+                        industry,
+                        compliance_score,
+                        total_pii_vaulted,
+                        profiles (
+                            full_name,
+                            phone_number,
+                            email,
+                            role
+                        )
+                    )
+                `)
+                .eq('ca_profile_id', profile.id)
+
+            if (error) {
+                console.error('Error fetching clients:', error)
+                setLoading(false)
+                return
+            }
+
+            if (data) {
+                const formattedClients = data.map((p: any) => {
+                    const tenant = p.tenants
+                    const profilesList = Array.isArray(tenant?.profiles) ? tenant.profiles : [tenant?.profiles]
+                    const ownerProfile = profilesList.find((pr: any) => pr?.role === 'admin' || pr?.role === 'owner') || profilesList[0]
+                    
+                    return {
+                        id: p.client_tenant_id,
+                        businessName: tenant?.business_name || 'Unknown Business',
+                        gstin: 'N/A',
+                        industry: tenant?.industry || 'Unknown',
+                        ownerName: ownerProfile?.full_name || 'Unknown',
+                        phone: ownerProfile?.phone_number || 'N/A',
+                        email: ownerProfile?.email || 'N/A',
+                        status: p.status === 'active' ? 'active' : 'pending',
+                        permissionStatus: p.status === 'active' ? 'granted' : (p.status === 'pending' ? 'pending' : 'not_requested'),
+                        permissionRequestedAt: p.invited_at,
+                        permissionGrantedAt: p.accepted_at,
+                        hasKavachApp: true,
+                        complianceScore: tenant?.compliance_score || 0,
+                        totalDocuments: tenant?.total_pii_vaulted || 0,
+                        pendingConsents: 0,
+                    } as ClientWithPermission
+                })
+                setClients(formattedClients)
+            }
+            setLoading(false)
+        }
+
+        fetchClients()
+    }, [profile])
 
     const getPermissionConfig = (status: string) => {
         switch (status) {
@@ -187,6 +185,14 @@ export default function ClientManagementPage() {
         granted: clients.filter((c) => c.permissionStatus === 'granted').length,
         pending: clients.filter((c) => c.permissionStatus === 'pending').length,
         notRequested: clients.filter((c) => c.permissionStatus === 'not_requested').length,
+    }
+
+    if (loading) {
+        return (
+            <div style={{ display: 'flex', justifyContent: 'center', padding: 48 }}>
+                <Loader2 style={{ width: 24, height: 24, color: colors.accent, animation: 'spin 1s linear infinite' }} />
+            </div>
+        )
     }
 
     return (
