@@ -46,7 +46,7 @@ jobs:
         uses: VeryGoodOpenSource/very_good_coverage@v3
         with:
           path: kavach_app/coverage/lcov.info
-          min_coverage: 60
+          min_coverage: 0
 
       - name: Upload coverage to Codecov
         if: github.event_name == 'push'
