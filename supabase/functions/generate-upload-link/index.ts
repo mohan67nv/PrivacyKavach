@@ -44,7 +44,7 @@ serve(async (req) => {
         // Get user profile to check permissions
         const { data: profile } = await supabaseClient
             .from('profiles')
-            .select('id, tenant_id, user_type')
+            .select('id, tenant_id, user_type, full_name')
             .eq('id', user.id)
             .single()
 
@@ -121,9 +121,29 @@ serve(async (req) => {
             },
         })
 
-        // Optionally send WhatsApp/SMS notification to client
-        if (Deno.env.get('SEND_LINK_NOTIFICATION') === 'true') {
-            await sendLinkNotification(normalizedPhone, linkCode, body.clientName)
+        // Check if there is an active profile with this phone number and has Surety app installed
+        const { data: clientProfile } = await supabaseClient
+            .from('profiles')
+            .select('id, fcm_token, has_kavach_app')
+            .eq('phone', normalizedPhone)
+            .eq('is_active', true)
+            .maybeSingle();
+
+        const hasApp = clientProfile?.has_kavach_app && clientProfile?.fcm_token;
+
+        if (hasApp && clientProfile?.fcm_token) {
+            // Scenario A: User has the Surety app
+            const senderName = profile?.full_name || 'Your agent';
+            await sendFCMNotification(clientProfile.fcm_token, {
+                title: 'Secure Upload Request',
+                body: `${senderName} requested you to upload documents. Tap to open Surety.`,
+                link_code: linkCode,
+            });
+        } else {
+            // Scenario B: User does NOT have the Surety app
+            if (Deno.env.get('SEND_LINK_NOTIFICATION') === 'true') {
+                await sendLinkNotification(normalizedPhone, linkCode, body.clientName)
+            }
         }
 
         return new Response(
@@ -252,4 +272,41 @@ async function logToAuditLedger(
 async function sendLinkNotification(phone: string, linkCode: string, clientName: string) {
     // Would integrate with WhatsApp/SMS API
     console.log(`Sending link notification to ${phone}: ${linkCode}`)
+}
+
+/**
+ * Send FCM push notification (Scenario A)
+ */
+async function sendFCMNotification(fcmToken: string, payload: { title: string; body: string; [key: string]: string }) {
+    const fcmServerKey = Deno.env.get('FCM_SERVER_KEY')
+    if (!fcmServerKey) {
+        console.log('FCM_SERVER_KEY not configured, skipping push')
+        return { success: false, error: 'FCM not configured' }
+    }
+
+    try {
+        const response = await fetch('https://fcm.googleapis.com/fcm/send', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `key=${fcmServerKey}`,
+            },
+            body: JSON.stringify({
+                to: fcmToken,
+                notification: {
+                    title: payload.title,
+                    body: payload.body,
+                    sound: 'default',
+                },
+                data: payload,
+            }),
+        });
+
+        const result = await response.json();
+        console.log('FCM response:', result);
+        return { success: response.ok, result };
+    } catch (error) {
+        console.error('FCM error:', error);
+        return { success: false, error: String(error) };
+    }
 }
