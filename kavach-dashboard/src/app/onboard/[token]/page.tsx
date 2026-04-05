@@ -44,7 +44,7 @@ export default function RemoteOnboardingPage({ params }: { params: { token: stri
                     </motion.div>
                     <h2 className="text-2xl font-bold text-gray-900 mb-2">Vaulted Successfully</h2>
                     <p className="text-gray-600 text-sm leading-relaxed mb-6">
-                        Your documents and signature were encrypted directly in your browser. The CA Firm has been notified.
+                        Your documents and signature were encrypted directly in your browser. The requesting organization has been notified.
                     </p>
                     <p className="text-xs text-gray-400">You may now close this window.</p>
                 </motion.div>
@@ -75,7 +75,7 @@ export default function RemoteOnboardingPage({ params }: { params: { token: stri
                                 Secure Document Portal
                             </h2>
                             <p className="text-sm text-gray-600 leading-relaxed">
-                                Your CA Firm has requested the following documents to proceed with your onboarding. 
+                                The requesting organization has requested the following documents to proceed with your onboarding. 
                                 Everything you upload here is mathematically protected.
                             </p>
                         </div>
@@ -99,7 +99,7 @@ export default function RemoteOnboardingPage({ params }: { params: { token: stri
                                         <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
                                     </h4>
                                     <p className="text-xs text-gray-600 mt-1.5 leading-relaxed">
-                                        Your CA Firm holds the exclusive decryption keys. Even if our servers are fully compromised, attackers find only mathematically useless noise.
+                                        The requesting organization holds the exclusive decryption keys. Even if our servers are fully compromised, attackers find only mathematically useless noise.
                                     </p>
                                 </div>
                             </div>
