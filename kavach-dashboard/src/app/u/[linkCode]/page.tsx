@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import {
     Upload,
     Shield,
@@ -49,9 +49,9 @@ export default function UploadLinkPage({ params }: UploadLinkPageProps) {
     const [error, setError] = useState<string | null>(null)
 
     // Load link data on mount
-    useState(() => {
+    useEffect(() => {
         loadLinkData()
-    })
+    }, [linkCode])
 
     const loadLinkData = async () => {
         try {

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import ZeroTrustBadge from '@/components/onboard/ZeroTrustBadge';
 import DocumentUploader from '@/components/onboard/DocumentUploader';
@@ -15,6 +15,48 @@ export default function RemoteOnboardingPage({ params }: { params: { token: stri
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isComplete, setIsComplete] = useState(false);
 
+    const [isLoading, setIsLoading] = useState(true);
+    const [isValid, setIsValid] = useState(false);
+    const [clientName, setClientName] = useState('');
+    const [firmName, setFirmName] = useState('The requesting organization');
+    const [purpose, setPurpose] = useState('KYC Onboarding');
+    const [errorMessage, setErrorMessage] = useState('');
+
+    useEffect(() => {
+        const validateToken = async () => {
+            const isLocal = typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+            const isDevToken = params.token === 'test-token' || params.token === 'demo-token';
+
+            if (isLocal && isDevToken) {
+                setIsValid(true);
+                setIsLoading(false);
+                return;
+            }
+
+            try {
+                const res = await fetch(`/api/upload-link/${params.token}`);
+                if (!res.ok) {
+                    const data = await res.json();
+                    setErrorMessage(data.error || 'This onboarding link is not valid or has expired.');
+                    setIsValid(false);
+                } else {
+                    const data = await res.json();
+                    setClientName(data.clientName);
+                    setFirmName(data.firmName);
+                    setPurpose(data.purpose);
+                    setIsValid(true);
+                }
+            } catch (err) {
+                setErrorMessage('Error validating link.');
+                setIsValid(false);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        validateToken();
+    }, [params.token]);
+
     const isReadyToSubmit = aadhaarUploaded && panUploaded && signature !== null;
 
     const handleSubmit = async () => {
@@ -24,6 +66,41 @@ export default function RemoteOnboardingPage({ params }: { params: { token: stri
         setIsSubmitting(false);
         setIsComplete(true);
     };
+
+    if (isLoading) {
+        return (
+            <div className="min-h-screen bg-surface-light flex items-center justify-center p-6 font-sans">
+                <div className="text-center">
+                    <svg className="animate-spin h-10 w-10 text-primary-600 mx-auto mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <p className="text-gray-600 text-sm font-medium">Validating secure portal access...</p>
+                </div>
+            </div>
+        );
+    }
+
+    if (!isValid) {
+        return (
+            <div className="min-h-screen bg-surface-light flex items-center justify-center p-6 font-sans">
+                <motion.div 
+                    initial={{ scale: 0.9, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    className="max-w-md w-full bg-white rounded-3xl p-8 shadow-card text-center relative overflow-hidden"
+                >
+                    <div className="absolute top-0 left-0 w-full h-2 bg-red-500" />
+                    <div className="w-20 h-20 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <Shield className="w-10 h-10 text-red-600" />
+                    </div>
+                    <h2 className="text-2xl font-bold text-gray-900 mb-2">Invalid Link</h2>
+                    <p className="text-gray-600 text-sm leading-relaxed mb-6">
+                        {errorMessage || 'This onboarding link is not valid, has expired, or is restricted in production.'}
+                    </p>
+                </motion.div>
+            </div>
+        );
+    }
 
     if (isComplete) {
         return (
@@ -44,7 +121,7 @@ export default function RemoteOnboardingPage({ params }: { params: { token: stri
                     </motion.div>
                     <h2 className="text-2xl font-bold text-gray-900 mb-2">Vaulted Successfully</h2>
                     <p className="text-gray-600 text-sm leading-relaxed mb-6">
-                        Your documents and signature were encrypted directly in your browser. The requesting organization has been notified.
+                        Your documents and signature were encrypted directly in your browser. {firmName} has been notified.
                     </p>
                     <p className="text-xs text-gray-400">You may now close this window.</p>
                 </motion.div>
@@ -75,7 +152,7 @@ export default function RemoteOnboardingPage({ params }: { params: { token: stri
                                 Secure Document Portal
                             </h2>
                             <p className="text-sm text-gray-600 leading-relaxed">
-                                The requesting organization has requested the following documents to proceed with your onboarding. 
+                                {firmName} has requested the following documents to proceed with your onboarding. 
                                 Everything you upload here is mathematically protected.
                             </p>
                         </div>
@@ -99,7 +176,7 @@ export default function RemoteOnboardingPage({ params }: { params: { token: stri
                                         <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
                                     </h4>
                                     <p className="text-xs text-gray-600 mt-1.5 leading-relaxed">
-                                        The requesting organization holds the exclusive decryption keys. Even if our servers are fully compromised, attackers find only mathematically useless noise.
+                                        {firmName} holds the exclusive decryption keys. Even if our servers are fully compromised, attackers find only mathematically useless noise.
                                     </p>
                                 </div>
                             </div>
