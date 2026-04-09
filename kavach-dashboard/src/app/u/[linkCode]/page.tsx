@@ -54,6 +54,33 @@ export default function UploadLinkPage({ params }: UploadLinkPageProps) {
     }, [linkCode])
 
     const loadLinkData = async () => {
+        const hostname = typeof window !== 'undefined' ? window.location.hostname : '';
+        const isLocal = hostname === 'localhost' || 
+                        hostname === '127.0.0.1' || 
+                        hostname === '::1' ||
+                        hostname.startsWith('192.168.') || 
+                        hostname.startsWith('10.') || 
+                        hostname.startsWith('172.');
+        const isDevToken = linkCode === 'test-token' || 
+                           linkCode === 'demo-token' || 
+                           linkCode === 'test-code' || 
+                           linkCode === 'demo-code';
+
+        if (isLocal && isDevToken) {
+            setLinkData({
+                clientName: 'Rahul Sharma',
+                firmName: 'Gupta & Associates',
+                purpose: 'KYC Onboarding',
+                consentText: 'I hereby consent to upload the documents for compliance verification under the DPDP Act 2023.',
+                expiresAt: new Date(Date.now() + 86400000 * 7).toISOString(),
+                maxUploads: 10,
+                uploadsUsed: 0,
+                isValid: true,
+            });
+            setIsLoading(false);
+            return;
+        }
+
         try {
             const response = await fetch(`/api/upload-link/${linkCode}`)
             const data = await response.json()
