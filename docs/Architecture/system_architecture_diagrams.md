@@ -459,3 +459,30 @@ sequenceDiagram
     Customer->>Vault: Uploads Ciphertext directly to Cloudflare R2
     Vault-->>Agent: Notifies "Remote Onboarding Complete"
 ```
+
+---
+
+## 14. Zero-Trust Remote Upload Routing Flow (Scenario A vs B)
+
+This diagram outlines the intelligent document collection path. The system dynamically queries app presence via FCM to bypass WhatsApp messaging charges for registered clients (Scenario A), while cleanly falling back to a secure, browser-based Web Crypto upload portal (Scenario B).
+
+![Zero-Trust Remote Upload Routing Flow](secure_upload_flow.png)
+
+```mermaid
+graph TD
+    Agent[Agent Requests Documents] --> CheckApp{Surety App Installed?}
+    CheckApp -- Yes (Scenario A) --> Push[FCM Push Notification]
+    Push --> OpenApp[Opens Native Surety App]
+    OpenApp --> NativeScan[C++ Scan & On-Device Encryption]
+    NativeScan --> R2[Direct to Cloudflare R2]
+    
+    CheckApp -- No (Scenario B) --> RouteGen[Generate Web Link]
+    RouteGen --> WS[WhatsApp Link via Gupshup]
+    WS --> OpenWeb[Opens Web Portal]
+    OpenWeb --> Type{Portal Type}
+    Type -- Onboard --> OnboardUI[onboard/token: E-Signature + WebCrypto]
+    Type -- Upload --> UploadUI[u/linkCode: Checkbox + WebCrypto]
+    OnboardUI --> WebCrypt[In-Browser ChaCha20-Poly1305]
+    UploadUI --> WebCrypt
+    WebCrypt --> R2
+```
