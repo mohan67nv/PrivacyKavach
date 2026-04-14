@@ -1,16 +1,35 @@
 // Process data erasure requests (DPDP Section 11 - Right to Erasure)
+//
+// Trust model: this function has two legitimate callers.
+// 1. Internal service-to-service calls (e.g. whatsapp-webhook's triggerErasure),
+//    which present the real service-role key and have already resolved
+//    pii_inventory_id/tenant_id via their own trusted DB lookup.
+// 2. External calls from a data principal who completed OTP verification via
+//    submit-rights-request -> verify-rights-request, presenting the resulting
+//    rights_request_id. tenant_id is derived from that verified row server-side,
+//    never trusted from the request body.
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { S3Client, DeleteObjectCommand } from "https://esm.sh/@aws-sdk/client-s3";
 
 const HASH_SALT = Deno.env.get("HASH_SALT") || "kavach-default-salt";
+const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+
+const corsHeaders = {
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+};
 
 serve(async (req) => {
+    if (req.method === 'OPTIONS') {
+        return new Response('ok', { headers: corsHeaders });
+    }
+
     try {
         const supabase = createClient(
             Deno.env.get("SUPABASE_URL")!,
-            Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+            SERVICE_ROLE_KEY
         );
 
         // Initialize R2/S3 client
@@ -25,16 +44,75 @@ serve(async (req) => {
 
         const bucket = Deno.env.get("R2_BUCKET")!;
 
-        const { pii_inventory_id, tenant_id, reason } = await req.json();
+        const body = await req.json();
 
-        if (!pii_inventory_id || !tenant_id) {
-            return new Response(
-                JSON.stringify({ error: "Missing required fields" }),
-                {
-                    status: 400,
-                    headers: { "Content-Type": "application/json" },
-                }
-            );
+        const authHeader = req.headers.get('Authorization') || '';
+        const bearerToken = authHeader.replace('Bearer ', '');
+        const isInternalCall = bearerToken === SERVICE_ROLE_KEY;
+
+        let pii_inventory_id: string;
+        let tenant_id: string;
+        let reason: string | undefined;
+        let fulfilledRightsRequestId: string | null = null;
+
+        if (isInternalCall) {
+            // Trusted internal caller (e.g. whatsapp-webhook) already resolved these.
+            pii_inventory_id = body.pii_inventory_id;
+            tenant_id = body.tenant_id;
+            reason = body.reason;
+
+            if (!pii_inventory_id || !tenant_id) {
+                return new Response(
+                    JSON.stringify({ error: "Missing required fields" }),
+                    { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+                );
+            }
+        } else {
+            // External caller: require proof of a completed OTP verification.
+            const { rights_request_id, pii_inventory_id: requestedInventoryId } = body;
+
+            if (!rights_request_id || !requestedInventoryId) {
+                return new Response(
+                    JSON.stringify({ error: "Missing required fields" }),
+                    { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+                );
+            }
+
+            const { data: rightsRequest, error: rrError } = await supabase
+                .from("rights_requests")
+                .select("id, tenant_id, data_principal_phone, right_type, status")
+                .eq("id", rights_request_id)
+                .eq("status", "verified")
+                .eq("right_type", "erasure")
+                .single();
+
+            if (rrError || !rightsRequest) {
+                return new Response(
+                    JSON.stringify({ error: "No verified erasure request found for this id" }),
+                    { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+                );
+            }
+
+            // Confirm the target inventory row actually belongs to this verified principal + tenant.
+            const { data: ownedInventory } = await supabase
+                .from("pii_inventory")
+                .select("id")
+                .eq("id", requestedInventoryId)
+                .eq("tenant_id", rightsRequest.tenant_id)
+                .eq("data_principal_phone", rightsRequest.data_principal_phone)
+                .maybeSingle();
+
+            if (!ownedInventory) {
+                return new Response(
+                    JSON.stringify({ error: "Inventory record does not belong to the verified requester" }),
+                    { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+                );
+            }
+
+            pii_inventory_id = requestedInventoryId;
+            tenant_id = rightsRequest.tenant_id;
+            reason = "Data principal exercised right to erasure";
+            fulfilledRightsRequestId = rightsRequest.id;
         }
 
         // Get inventory record
@@ -48,10 +126,7 @@ serve(async (req) => {
         if (inventoryError || !inventory) {
             return new Response(
                 JSON.stringify({ error: "Inventory not found" }),
-                {
-                    status: 404,
-                    headers: { "Content-Type": "application/json" },
-                }
+                { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } }
             );
         }
 
@@ -59,10 +134,7 @@ serve(async (req) => {
         if (inventory.deleted_at) {
             return new Response(
                 JSON.stringify({ error: "Already deleted" }),
-                {
-                    status: 400,
-                    headers: { "Content-Type": "application/json" },
-                }
+                { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
             );
         }
 
@@ -123,21 +195,27 @@ serve(async (req) => {
             },
         });
 
+        // If this fulfilled a verified rights request, close it out.
+        if (fulfilledRightsRequestId) {
+            await supabase
+                .from("rights_requests")
+                .update({ status: "completed", resolved_at: new Date().toISOString() })
+                .eq("id", fulfilledRightsRequestId);
+        }
+
         return new Response(
             JSON.stringify({
                 success: true,
                 message: "Data erased successfully",
                 certificate_id: certificateId,
             }),
-            {
-                headers: { "Content-Type": "application/json" },
-            }
+            { headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
     } catch (error) {
         console.error("Erasure error:", error);
         return new Response(JSON.stringify({ error: String(error) }), {
             status: 500,
-            headers: { "Content-Type": "application/json" },
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
     }
 });
