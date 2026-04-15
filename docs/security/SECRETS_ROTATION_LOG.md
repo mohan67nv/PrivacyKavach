@@ -60,5 +60,25 @@ Tracks credential-exposure findings and their remediation status. No secret valu
 | 4 | Rotate 2Factor.in API key | Founder | ⬜ |
 | 5 | Rotate Cohere API key | Founder | ⬜ |
 | 6 | Rotate DeepSeek API key (Azure AI resource) | Founder | ⬜ |
-| 7 | Decide on git history purge for the DB backup exposure across `main`/`dev`/`kavach-v1` | Founder | ⬜ Pending decision |
-| 8 | If purge approved: run `git filter-repo` + force-push all three branches | Assistant (on confirmation) | ⬜ |
+| 7 | Decide on git history purge for the DB backup exposure across `main`/`dev`/`kavach-v1` | Founder | ✅ Done (2026-07-09) |
+| 8 | If purge approved: run `git filter-repo` + force-push all three branches | Assistant (on confirmation) | ✅ Done (2026-07-09) |
+| 9 | Set a new `WHATSAPP_WEBHOOK_SECRET` Supabase secret, and configure the WhatsApp BSP (Gupshup/Meta) to send it back on every webhook POST (custom header `x-webhook-secret`, or a `?secret=` query param on the registered callback URL) | Founder | ⬜ **Blocking** — `whatsapp-webhook` and `autonomous-compliance-agent` now return 401 on POST without it (Sprint 1) |
+
+---
+
+## 2026-07-09 — Sprint 1 security hardening
+
+### Finding: unauthenticated DPDP rights fulfillment (`process-erasure`, `process-access-request`, `process-correction`, `process-nomination`)
+
+- **What:** all four accepted `tenant_id` (and for erasure, the raw document id) directly from an unauthenticated request body, or claimed to check an OTP but discarded/never invoked the check. Any caller with the app's public anon key could delete, read, or modify any tenant's data.
+- **Fix:** wired all four to the existing `rights_requests` / `verification_sessions` OTP flow (`submit-rights-request` → `verify-rights-request`, which was already implemented correctly). Each function now requires a `rights_request_id` for a request already verified via OTP, and derives `tenant_id`/phone from that row server-side.
+- **Schema change:** migration `20260722000000_sprint_1_nomination_right_type.sql` extends `rights_requests.right_type` to include `'nomination'`.
+
+### Finding: `autonomous-compliance-agent` autonomously executed erasure with zero verification
+
+- **What:** a single inbound WhatsApp-style message containing "delete" triggered immediate, unauthenticated key-shredding and record erasure — no OTP, no webhook signature check, no human confirmation. Directly violated the "no autonomous rights fulfillment" principle in `PRODUCT_OS.md`. It was also already accidentally non-functional (`kms_keys` table and `pii_inventory.data_principal_id` column referenced by the old code don't exist).
+- **Fix:** redesigned into a two-step confirm flow — first message creates a pending `rights_requests` row and sends an OTP; a follow-up reply with that OTP triggers real fulfillment via the same verified `process-erasure`/`process-access-request` functions. Added the same shared-secret webhook check as `whatsapp-webhook`.
+
+### Finding: pre-existing broken import
+
+- `process-access-request`, `process-correction`, `process-nomination`, and `submit-rights-request` all imported `corsHeaders` from `../_shared/cors.ts`, a file that doesn't exist anywhere in the repo. Fixed by inlining `corsHeaders`, matching every other function.

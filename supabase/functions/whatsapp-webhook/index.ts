@@ -5,6 +5,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const WEBHOOK_VERIFY_TOKEN = Deno.env.get("WEBHOOK_VERIFY_TOKEN")!;
+const WEBHOOK_SECRET = Deno.env.get("WHATSAPP_WEBHOOK_SECRET");
 const HASH_SALT = Deno.env.get("HASH_SALT") || "kavach-default-salt";
 
 serve(async (req) => {
@@ -29,6 +30,14 @@ serve(async (req) => {
     // Handle incoming messages (POST request)
     if (req.method === "POST") {
         try {
+            const providedSecret = req.headers.get("x-webhook-secret") || new URL(req.url).searchParams.get("secret");
+            if (!WEBHOOK_SECRET || providedSecret !== WEBHOOK_SECRET) {
+                return new Response(JSON.stringify({ error: "Unauthorized" }), {
+                    status: 401,
+                    headers: { "Content-Type": "application/json" },
+                });
+            }
+
             const payload = await req.json();
             console.log("Webhook payload:", JSON.stringify(payload));
 
