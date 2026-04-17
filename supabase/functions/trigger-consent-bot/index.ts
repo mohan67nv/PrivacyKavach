@@ -5,10 +5,13 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
+import { requireAuth } from "../_shared/auth.ts";
+
 const GUPSHUP_API_URL = "https://api.gupshup.io/sm/api/v1/msg";
 const GUPSHUP_API_KEY = Deno.env.get("GUPSHUP_API_KEY")!;
 const WHATSAPP_BUSINESS_NUMBER = Deno.env.get("WHATSAPP_BUSINESS_NUMBER")!;
 const HASH_SALT = Deno.env.get("HASH_SALT") || "kavach-default-salt";
+const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
 // Message templates in multiple languages
 const TEMPLATES: Record<
@@ -105,11 +108,46 @@ serve(async (req) => {
 
         const {
             pii_inventory_id,
-            tenant_id,
+            tenant_id: requestedTenantId,
             customer_phone,
             guardian_phone,       // DPDP §17: phone of parent/guardian for minors
             language = "hi",
         } = await req.json();
+
+        // Trusted caller: either an internal service-role call (e.g. after upload),
+        // or an authenticated dashboard/CA user acting on their own tenant.
+        const authHeader = req.headers.get('Authorization') || '';
+        const isInternalCall = authHeader.replace('Bearer ', '') === SERVICE_ROLE_KEY;
+
+        let tenant_id: string;
+        if (isInternalCall) {
+            if (!requestedTenantId) {
+                return new Response(JSON.stringify({ error: "Missing tenant_id" }), {
+                    status: 400,
+                    headers: { "Content-Type": "application/json" },
+                });
+            }
+            tenant_id = requestedTenantId;
+        } else {
+            const auth = await requireAuth(req);
+            tenant_id = auth.tenant_id;
+        }
+
+        // Confirm the target inventory row actually belongs to this tenant before
+        // doing anything -- closes the cross-tenant "rebind to arbitrary phone" gap.
+        const { data: ownedInventory } = await supabase
+            .from("pii_inventory")
+            .select("id")
+            .eq("id", pii_inventory_id)
+            .eq("tenant_id", tenant_id)
+            .maybeSingle();
+
+        if (!ownedInventory) {
+            return new Response(JSON.stringify({ error: "Inventory record not found for this tenant" }), {
+                status: 404,
+                headers: { "Content-Type": "application/json" },
+            });
+        }
 
         // Get tenant details
         const { data: tenant, error: tenantError } = await supabase

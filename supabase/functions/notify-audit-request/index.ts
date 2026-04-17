@@ -1,7 +1,13 @@
-// Notify business of audit access request from Data Protection Board
+// Notify business of audit access request from Data Protection Board.
+//
+// This is triggered by Kavach staff (super_admin) after a regulator contacts
+// Kavach directly (email/phone) and the request has been manually verified -- it is
+// NOT a public self-service form, since there is no way to verify an anonymous
+// caller's claim of being an actual Data Protection Board official.
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { requireAuth } from "../_shared/auth.ts";
 
 const GUPSHUP_API_URL = "https://api.gupshup.io/sm/api/v1/msg";
 const GUPSHUP_API_KEY = Deno.env.get("GUPSHUP_API_KEY")!;
@@ -9,6 +15,14 @@ const WHATSAPP_BUSINESS_NUMBER = Deno.env.get("WHATSAPP_BUSINESS_NUMBER")!;
 
 serve(async (req) => {
     try {
+        const { role } = await requireAuth(req);
+        if (role !== "super_admin") {
+            return new Response(
+                JSON.stringify({ error: "Forbidden" }),
+                { status: 403, headers: { "Content-Type": "application/json" } }
+            );
+        }
+
         const supabase = createClient(
             Deno.env.get("SUPABASE_URL")!,
             Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
