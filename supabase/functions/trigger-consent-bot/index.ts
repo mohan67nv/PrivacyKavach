@@ -6,11 +6,11 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { requireAuth } from "../_shared/auth.ts";
+import { hashPhone } from "../_shared/phone_hash.ts";
 
 const GUPSHUP_API_URL = "https://api.gupshup.io/sm/api/v1/msg";
 const GUPSHUP_API_KEY = Deno.env.get("GUPSHUP_API_KEY")!;
 const WHATSAPP_BUSINESS_NUMBER = Deno.env.get("WHATSAPP_BUSINESS_NUMBER")!;
-const HASH_SALT = Deno.env.get("HASH_SALT") || "kavach-default-salt";
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
 // Message templates in multiple languages
@@ -244,7 +244,7 @@ serve(async (req) => {
             .eq("id", pii_inventory_id);
 
         // Create consent log
-        const phoneHash = await hashPhone(phone);
+        const phoneHash = await hashPhone(phone, tenant_id);
         await supabase.from("consent_logs").insert({
             tenant_id,
             pii_inventory_id,
@@ -273,12 +273,3 @@ serve(async (req) => {
         });
     }
 });
-
-async function hashPhone(phone: string): Promise<string> {
-    const encoder = new TextEncoder();
-    const data = encoder.encode(phone + HASH_SALT);
-    const hashBuffer = await crypto.subtle.digest("SHA-256", data);
-    return Array.from(new Uint8Array(hashBuffer))
-        .map((b) => b.toString(16).padStart(2, "0"))
-        .join("");
-}

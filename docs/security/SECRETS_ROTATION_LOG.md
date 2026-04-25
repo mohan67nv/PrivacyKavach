@@ -63,6 +63,7 @@ Tracks credential-exposure findings and their remediation status. No secret valu
 | 7 | Decide on git history purge for the DB backup exposure across `main`/`dev`/`kavach-v1` | Founder | ✅ Done (2026-07-09) |
 | 8 | If purge approved: run `git filter-repo` + force-push all three branches | Assistant (on confirmation) | ✅ Done (2026-07-09) |
 | 9 | Set a new `WHATSAPP_WEBHOOK_SECRET` Supabase secret, and configure the WhatsApp BSP (Gupshup/Meta) to send it back on every webhook POST (custom header `x-webhook-secret`, or a `?secret=` query param on the registered callback URL) | Founder | ⬜ **Blocking** — `whatsapp-webhook` and `autonomous-compliance-agent` now return 401 on POST without it (Sprint 1) |
+| 10 | Set a new `HASH_SALT_SECRET` Supabase secret (any long random string) | Founder | ⬜ **Blocking** — `process-erasure`, `trigger-consent-bot`, `whatsapp-webhook` now throw if unset; replaces the old global `HASH_SALT` var (Sprint 1) |
 
 ---
 

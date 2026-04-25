@@ -3,10 +3,10 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { hashPhone } from "../_shared/phone_hash.ts";
 
 const WEBHOOK_VERIFY_TOKEN = Deno.env.get("WEBHOOK_VERIFY_TOKEN")!;
 const WEBHOOK_SECRET = Deno.env.get("WHATSAPP_WEBHOOK_SECRET");
-const HASH_SALT = Deno.env.get("HASH_SALT") || "kavach-default-salt";
 
 serve(async (req) => {
     const supabase = createClient(
@@ -55,7 +55,6 @@ serve(async (req) => {
 
             // Normalize phone number
             const normalizedPhone = phone.replace(/[^0-9]/g, "");
-            const phoneHash = await hashPhone(normalizedPhone);
 
             // Parse user response
             const response = parseConsentResponse(messageText);
@@ -81,7 +80,7 @@ serve(async (req) => {
                 .maybeSingle();
 
             if (inventoryError || !inventory) {
-                console.log("No pending consent found for phone:", phoneHash);
+                console.log("No pending consent found for this phone");
                 return new Response(
                     JSON.stringify({ status: "no_pending_consent" }),
                     {
@@ -90,6 +89,10 @@ serve(async (req) => {
                     }
                 );
             }
+
+            // Only known once a matching tenant record is found -- the hash is
+            // salted per-tenant, so it can't be derived without a tenant_id.
+            const phoneHash = await hashPhone(normalizedPhone, inventory.tenant_id);
 
             // Process the consent response
             let consentStatus: string;
@@ -238,13 +241,4 @@ async function triggerErasure(
             tenant_id: tenantId,
         },
     });
-}
-
-async function hashPhone(phone: string): Promise<string> {
-    const encoder = new TextEncoder();
-    const data = encoder.encode(phone + HASH_SALT);
-    const hashBuffer = await crypto.subtle.digest("SHA-256", data);
-    return Array.from(new Uint8Array(hashBuffer))
-        .map((b) => b.toString(16).padStart(2, "0"))
-        .join("");
 }
