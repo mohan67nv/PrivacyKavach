@@ -14,7 +14,7 @@ const roleProtectedRoutes: Record<string, string[]> = {
 const authRequiredRoutes = ['/dashboard', '/dashboard/vault', '/dashboard/alerts', '/dashboard/settings']
 
 // Routes accessible without auth
-const publicRoutes = ['/', '/auth/login', '/auth/verify', '/auth/callback']
+const publicRoutes = ['/', '/login', '/register', '/auth/login', '/auth/verify', '/auth/callback']
 
 export async function middleware(request: NextRequest) {
     const { pathname } = request.nextUrl
@@ -62,7 +62,7 @@ export async function middleware(request: NextRequest) {
 
     if (requiresAuth && !session) {
         // Redirect to login
-        const loginUrl = new URL('/auth/login', request.url)
+        const loginUrl = new URL('/login', request.url)
         loginUrl.searchParams.set('redirect', pathname)
         return NextResponse.redirect(loginUrl)
     }
