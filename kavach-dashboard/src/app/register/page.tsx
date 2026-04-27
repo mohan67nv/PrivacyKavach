@@ -31,6 +31,7 @@ import {
 } from 'lucide-react'
 import KavachLogo from '@/components/KavachLogo'
 import { useTheme, Theme } from '@/lib/theme-context'
+import { createClient } from '@/lib/supabase/client'
 
 type Plan = 'basic' | 'premium'
 type Step = 'role' | 'plan' | 'details' | 'otp' | 'complete'
@@ -55,6 +56,7 @@ function RegisterContent() {
     const searchParams = useSearchParams()
     const initialRole = searchParams.get('role') || ''
     const { colors, theme, setTheme } = useTheme()
+    const supabase = createClient()
 
     const [step, setStep] = useState<Step>(initialRole ? 'plan' : 'role')
     const [role, setRole] = useState(initialRole || 'solo')
@@ -152,9 +154,19 @@ function RegisterContent() {
         }
         setError('')
         setLoading(true)
-        await new Promise(r => setTimeout(r, 1500))
-        setLoading(false)
-        setStep('otp')
+
+        try {
+            const { error: fnError } = await supabase.functions.invoke('send-otp', {
+                body: { phone },
+            })
+            if (fnError) throw fnError
+            setStep('otp')
+        } catch (err: unknown) {
+            const message = err instanceof Error ? err.message : 'Failed to send OTP. Please try again.'
+            setError(message)
+        } finally {
+            setLoading(false)
+        }
     }
 
     const handleVerifyOTP = async (e: React.FormEvent) => {
@@ -165,9 +177,40 @@ function RegisterContent() {
         }
         setError('')
         setLoading(true)
-        await new Promise(r => setTimeout(r, 2000))
-        setLoading(false)
-        setStep('complete')
+
+        try {
+            const { data, error: fnError } = await supabase.functions.invoke('verify-otp', {
+                body: { phone, otp },
+            })
+            if (fnError) throw fnError
+            if (!data?.success || !data?.tokenHash) {
+                throw new Error(data?.error || 'Invalid OTP')
+            }
+
+            const { data: sessionData, error: verifyError } = await supabase.auth.verifyOtp({
+                token_hash: data.tokenHash,
+                type: 'email',
+            })
+            if (verifyError || !sessionData?.session) {
+                throw verifyError || new Error('Failed to establish session')
+            }
+
+            // Now that we have a real session, create the tenant + promote the
+            // profile from the bare placeholder verify-otp creates.
+            const { data: regData, error: regError } = await supabase.functions.invoke('complete-registration', {
+                body: { businessName, gstin: gstin || null, role, plan: selectedPlan },
+            })
+            if (regError || !regData?.success) {
+                throw regError || new Error(regData?.error || 'Failed to complete registration')
+            }
+
+            setStep('complete')
+        } catch (err: unknown) {
+            const message = err instanceof Error ? err.message : 'Failed to verify OTP. Please try again.'
+            setError(message)
+        } finally {
+            setLoading(false)
+        }
     }
 
     // Render the step content
