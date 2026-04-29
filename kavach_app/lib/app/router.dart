@@ -28,6 +28,7 @@ import '../features/share_receiver/share_receiver_screen.dart';
 import '../features/quick_scan/quick_scan_result_screen.dart';
 import '../features/discover/guided_discovery_screen.dart';
 import '../core/services/auth_service.dart';
+import '../core/services/authenticator_service.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 
 /// App router provider
@@ -36,6 +37,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.watch(authStateProvider);
 
   return GoRouter(
+    navigatorKey: AuthenticatorService.navigatorKey,
     debugLogDiagnostics: true,
     initialLocation: '/',
     redirect: (context, state) {

@@ -11,6 +11,7 @@ import '../nudge/nudge_notification_handler.dart';
 import 'dart:async';
 import '../../core/theme/app_theme.dart';
 import '../../core/services/document_scanner_service.dart';
+import '../../core/services/authenticator_service.dart';
 
 /// Main app shell with PhonePe-style bottom navigation
 class AppShell extends ConsumerStatefulWidget {
@@ -28,9 +29,10 @@ class _AppShellState extends ConsumerState<AppShell> {
   void initState() {
     super.initState();
     _initSharingIntent();
-    
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       NudgeNotificationHandler.checkInitialRoute(context);
+      ref.read(authenticatorServiceProvider).initialize();
     });
   }
 
