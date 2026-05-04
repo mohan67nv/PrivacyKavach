@@ -169,6 +169,7 @@ export default function SettingsPage() {
                 description="Protect your account and data"
             >
                 <MfaSetting colors={colors} />
+                <PushLoginSetting colors={colors} />
                 <SelectSetting
                     colors={colors}
                     label="Session Timeout"
@@ -569,6 +570,107 @@ function MfaSetting({ colors }: { colors: any }) {
                 </div>
             )}
 
+            {error && (
+                <p className="mt-2" style={{ fontSize: 11, color: colors.error }}>{error}</p>
+            )}
+        </div>
+    )
+}
+
+type PushLoginStatus = 'loading' | 'not_setup' | 'enabled'
+
+function PushLoginSetting({ colors }: { colors: any }) {
+    const supabase = createClient()
+    const [status, setStatus] = useState<PushLoginStatus>('loading')
+    const [lastSynced, setLastSynced] = useState<string | null>(null)
+    const [error, setError] = useState('')
+    const [busy, setBusy] = useState(false)
+
+    const refreshStatus = async () => {
+        const { data: userData } = await supabase.auth.getUser()
+        if (!userData?.user) return
+        const { data: profile } = await supabase
+            .from('profiles')
+            .select('authenticator_enabled, has_kavach_app, fcm_token_updated_at')
+            .eq('id', userData.user.id)
+            .maybeSingle()
+
+        const isEnabled = !!(profile?.authenticator_enabled && profile?.has_kavach_app)
+        setStatus(isEnabled ? 'enabled' : 'not_setup')
+        setLastSynced(profile?.fcm_token_updated_at ?? null)
+    }
+
+    useEffect(() => {
+        refreshStatus()
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
+
+    const disable = async () => {
+        setError('')
+        setBusy(true)
+        try {
+            const { data: userData } = await supabase.auth.getUser()
+            if (!userData?.user) throw new Error('Not signed in')
+            const { error: updateError } = await supabase
+                .from('profiles')
+                .update({ authenticator_enabled: false })
+                .eq('id', userData.user.id)
+            if (updateError) throw updateError
+            await refreshStatus()
+        } catch (err: unknown) {
+            setError(err instanceof Error ? err.message : 'Failed to disable push login')
+        } finally {
+            setBusy(false)
+        }
+    }
+
+    return (
+        <div
+            style={{
+                border: `1px solid ${colors.border}`,
+                borderRadius: 6,
+                padding: 12,
+            }}
+        >
+            <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                    {status === 'enabled' ? (
+                        <ShieldCheck className="h-4 w-4" style={{ color: colors.success }} />
+                    ) : (
+                        <ShieldOff className="h-4 w-4" style={{ color: colors.textMuted }} />
+                    )}
+                    <div>
+                        <p style={{ fontSize: 13, fontWeight: 500, color: colors.textPrimary }}>
+                            Push Login (Kavach Mobile App)
+                        </p>
+                        <p style={{ fontSize: 11, color: colors.textSecondary }}>
+                            {status === 'enabled'
+                                ? lastSynced
+                                    ? `Enabled -- your phone last synced ${new Date(lastSynced).toLocaleString()}`
+                                    : 'Enabled -- approve logins with a tap instead of an SMS code'
+                                : status === 'not_setup'
+                                    ? 'Not set up -- enable this in the Kavach mobile app under Settings > Security'
+                                    : ''}
+                        </p>
+                    </div>
+                </div>
+                {status === 'enabled' && (
+                    <button
+                        onClick={disable}
+                        disabled={busy}
+                        style={{
+                            border: `1px solid ${colors.error}50`,
+                            color: colors.error,
+                            borderRadius: 6,
+                            padding: '6px 12px',
+                            fontSize: 12,
+                        }}
+                        className="hover:opacity-80 transition-opacity disabled:opacity-50"
+                    >
+                        Disable
+                    </button>
+                )}
+            </div>
             {error && (
                 <p className="mt-2" style={{ fontSize: 11, color: colors.error }}>{error}</p>
             )}
