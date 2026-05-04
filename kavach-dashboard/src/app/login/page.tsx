@@ -12,7 +12,19 @@ import KavachLogo from '@/components/KavachLogo'
 import { useTheme, Theme } from '@/lib/theme-context'
 import { createClient } from '@/lib/supabase/client'
 
-type LoginStep = 'phone' | 'otp' | 'mfa'
+type LoginStep = 'phone' | 'push' | 'otp' | 'mfa'
+type PushStatus = 'pending' | 'denied' | 'expired' | 'mismatched'
+
+function getDeviceInfo() {
+    if (typeof navigator === 'undefined') return 'Web Browser'
+    const ua = navigator.userAgent
+    if (ua.includes('Windows')) return 'Chrome on Windows'
+    if (ua.includes('Mac')) return 'Browser on Mac'
+    if (ua.includes('Linux')) return 'Browser on Linux'
+    if (ua.includes('Android')) return 'Browser on Android'
+    if (ua.includes('iPhone') || ua.includes('iPad')) return 'Browser on iOS'
+    return 'Web Browser'
+}
 
 // Animated security features
 const securityFeatures = [
@@ -52,6 +64,11 @@ function LoginContent() {
     const [error, setError] = useState('')
     const [activeProblem, setActiveProblem] = useState(0)
 
+    const [pushChallengeToken, setPushChallengeToken] = useState('')
+    const [pushDisplayCode, setPushDisplayCode] = useState('')
+    const [pushSecondsRemaining, setPushSecondsRemaining] = useState(90)
+    const [pushStatus, setPushStatus] = useState<PushStatus>('pending')
+
     const themeOptions: { value: Theme; icon: React.ReactNode; label: string }[] = [
         { value: 'dark', icon: <Moon className="w-4 h-4" />, label: 'Dark' },
         { value: 'light', icon: <Sun className="w-4 h-4" />, label: 'Light' },
@@ -72,15 +89,20 @@ function LoginContent() {
         router.push(redirectTo)
     }
 
-    const handleSendOTP = async (e: React.FormEvent) => {
-        e.preventDefault()
-        if (phone.length !== 10) {
-            setError('Please enter a valid 10-digit phone number')
-            return
+    // Redeems a server-issued token for a real, cookie-persisted Supabase session.
+    const redeemSession = async (tokenHash: string) => {
+        const { data: sessionData, error: verifyError } = await supabase.auth.verifyOtp({
+            token_hash: tokenHash,
+            type: 'email',
+        })
+        if (verifyError || !sessionData?.session) {
+            throw verifyError || new Error('Failed to establish session')
         }
+    }
+
+    const sendOtpFallback = async () => {
         setError('')
         setLoading(true)
-
         try {
             const { error: fnError } = await supabase.functions.invoke('send-otp', {
                 body: { phone },
@@ -94,6 +116,100 @@ function LoginContent() {
             setLoading(false)
         }
     }
+
+    const handlePhoneSubmit = async (e: React.FormEvent) => {
+        e.preventDefault()
+        if (phone.length !== 10) {
+            setError('Please enter a valid 10-digit phone number')
+            return
+        }
+        setError('')
+        setLoading(true)
+
+        try {
+            const { data, error: fnError } = await supabase.functions.invoke('initiate-push-login', {
+                body: { phone, deviceInfo: getDeviceInfo() },
+            })
+            if (fnError) throw fnError
+
+            if (data?.canUsePush && data?.challengeToken && data?.displayCode) {
+                setPushChallengeToken(data.challengeToken)
+                setPushDisplayCode(data.displayCode)
+                setPushSecondsRemaining(data.expiresInSeconds || 90)
+                setPushStatus('pending')
+                setStep('push')
+                setLoading(false)
+                return
+            }
+
+            // No push available for this account -- fall back to SMS OTP.
+            await sendOtpFallback()
+        } catch (err: unknown) {
+            const message = err instanceof Error ? err.message : 'Failed to start login. Please try again.'
+            setError(message)
+            setLoading(false)
+        }
+    }
+
+    // Poll push login status while on the push step.
+    useEffect(() => {
+        if (step !== 'push' || !pushChallengeToken) return
+
+        let cancelled = false
+        let pollTimer: ReturnType<typeof setInterval>
+        let countdownTimer: ReturnType<typeof setInterval>
+
+        const stopPolling = () => {
+            clearInterval(pollTimer)
+            clearInterval(countdownTimer)
+        }
+
+        const poll = async () => {
+            try {
+                const { data } = await supabase.functions.invoke('push-login-status', {
+                    body: { token: pushChallengeToken },
+                })
+                if (cancelled || !data) return
+
+                if (data.status === 'approved' && data.tokenHash) {
+                    stopPolling()
+                    try {
+                        await redeemSession(data.tokenHash)
+                        await completeLoginRedirect()
+                    } catch {
+                        setError('Failed to establish session. Please try again.')
+                        setStep('phone')
+                    }
+                    return
+                }
+
+                if (data.status === 'denied' || data.status === 'expired' || data.status === 'mismatched') {
+                    setPushStatus(data.status)
+                    stopPolling()
+                }
+            } catch {
+                // transient network error -- keep polling, next tick may succeed
+            }
+        }
+
+        pollTimer = setInterval(poll, 1500)
+        countdownTimer = setInterval(() => {
+            setPushSecondsRemaining((prev) => {
+                if (prev <= 1) {
+                    setPushStatus('expired')
+                    stopPolling()
+                    return 0
+                }
+                return prev - 1
+            })
+        }, 1000)
+
+        return () => {
+            cancelled = true
+            stopPolling()
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [step, pushChallengeToken])
 
     const handleVerifyOTP = async (e: React.FormEvent) => {
         e.preventDefault()
@@ -180,7 +296,7 @@ function LoginContent() {
     const renderStepContent = () => {
         if (step === 'phone') {
             return (
-                <form onSubmit={handleSendOTP} className="space-y-4">
+                <form onSubmit={handlePhoneSubmit} className="space-y-4">
                     <div>
                         <label className="mb-2 block text-sm" style={{ color: colors.textSecondary }}>
                             Phone Number
@@ -224,11 +340,84 @@ function LoginContent() {
                         className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold text-white transition-all duration-200 disabled:opacity-50"
                         style={{ backgroundColor: colors.accent }}
                     >
-                        {loading ? 'Sending OTP...' : (
-                            <>Send OTP <ArrowRight className="h-4 w-4" /></>
+                        {loading ? 'Continuing...' : (
+                            <>Continue <ArrowRight className="h-4 w-4" /></>
                         )}
                     </button>
                 </form>
+            )
+        }
+
+        if (step === 'push') {
+            if (pushStatus === 'pending') {
+                return (
+                    <div className="space-y-6 text-center">
+                        <div
+                            className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl text-3xl font-bold tracking-widest"
+                            style={{
+                                backgroundColor: colors.surfaceAlt,
+                                border: `2px solid ${colors.accent}`,
+                                color: colors.accent,
+                            }}
+                        >
+                            {pushDisplayCode}
+                        </div>
+                        <div>
+                            <p className="font-medium" style={{ color: colors.textPrimary }}>
+                                Open Kavach on your phone
+                            </p>
+                            <p className="text-sm mt-1" style={{ color: colors.textSecondary }}>
+                                Tap the number above when prompted to approve this login.
+                            </p>
+                        </div>
+                        <p className="text-xs" style={{ color: colors.textMuted }}>
+                            Expires in {Math.floor(pushSecondsRemaining / 60)}:{String(pushSecondsRemaining % 60).padStart(2, '0')}
+                        </p>
+
+                        {error && (
+                            <p className="text-sm" style={{ color: colors.error }}>{error}</p>
+                        )}
+
+                        <button
+                            type="button"
+                            onClick={sendOtpFallback}
+                            className="w-full text-center text-sm transition-colors"
+                            style={{ color: colors.textSecondary }}
+                        >
+                            Use SMS code instead
+                        </button>
+                    </div>
+                )
+            }
+
+            const statusMessage: Record<Exclude<PushStatus, 'pending'>, string> = {
+                denied: 'Login request denied on your phone.',
+                expired: 'This login request expired.',
+                mismatched: 'Incorrect number selected on your phone.',
+            }
+
+            return (
+                <div className="space-y-4 text-center">
+                    <p className="text-sm" style={{ color: colors.error }}>
+                        {statusMessage[pushStatus as Exclude<PushStatus, 'pending'>]}
+                    </p>
+                    <button
+                        type="button"
+                        onClick={() => { setStep('phone'); setPushStatus('pending'); setError('') }}
+                        className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold text-white transition-all duration-200"
+                        style={{ backgroundColor: colors.accent }}
+                    >
+                        Try Again
+                    </button>
+                    <button
+                        type="button"
+                        onClick={sendOtpFallback}
+                        className="w-full text-center text-sm transition-colors"
+                        style={{ color: colors.textSecondary }}
+                    >
+                        Use SMS code instead
+                    </button>
+                </div>
             )
         }
 
@@ -551,9 +740,11 @@ function LoginContent() {
                         >
                             {step === 'phone'
                                 ? 'Enter your phone number to continue'
-                                : step === 'otp'
-                                    ? `Enter OTP sent to +91 ${phone}`
-                                    : 'Complete two-factor verification'}
+                                : step === 'push'
+                                    ? 'Approve this login on your phone'
+                                    : step === 'otp'
+                                        ? `Enter OTP sent to +91 ${phone}`
+                                        : 'Complete two-factor verification'}
                         </p>
 
                         {renderStepContent()}

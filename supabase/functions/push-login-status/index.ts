@@ -20,8 +20,8 @@ serve(async (req: Request) => {
   }
 
   try {
-    const url = new URL(req.url);
-    const challengeToken = url.searchParams.get('token');
+    const body = await req.json().catch(() => ({}));
+    const challengeToken: string | undefined = body.token;
     if (!challengeToken) {
       return new Response(JSON.stringify({ error: 'Missing token' }), {
         status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
