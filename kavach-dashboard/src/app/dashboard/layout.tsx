@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 import { useTheme, type Theme } from '@/lib/theme-context'
 import { createClient } from '@/lib/supabase/client'
-import SessionIdleGuard from '@/components/SessionIdleGuard'
+import SessionIdleGuard, { KEEP_SIGNED_IN_STORAGE_KEY } from '@/components/SessionIdleGuard'
 
 // Role types - matches V2 spec
 type UserRole = 'ca' | 'staff' | 'business_owner' | 'solo'
@@ -27,6 +27,7 @@ export default function PortalLayout({
     const supabase = createClient()
 
     const handleSignOut = async () => {
+        localStorage.removeItem(KEEP_SIGNED_IN_STORAGE_KEY)
         await supabase.auth.signOut()
         router.push('/login')
     }

@@ -11,6 +11,7 @@ import {
 import KavachLogo from '@/components/KavachLogo'
 import { useTheme, Theme } from '@/lib/theme-context'
 import { createClient } from '@/lib/supabase/client'
+import { KEEP_SIGNED_IN_STORAGE_KEY } from '@/components/SessionIdleGuard'
 
 type LoginStep = 'phone' | 'push' | 'otp' | 'mfa'
 type PushStatus = 'pending' | 'denied' | 'expired' | 'mismatched'
@@ -68,6 +69,7 @@ function LoginContent() {
     const [pushDisplayCode, setPushDisplayCode] = useState('')
     const [pushSecondsRemaining, setPushSecondsRemaining] = useState(90)
     const [pushStatus, setPushStatus] = useState<PushStatus>('pending')
+    const [keepSignedIn, setKeepSignedIn] = useState(false)
 
     const themeOptions: { value: Theme; icon: React.ReactNode; label: string }[] = [
         { value: 'dark', icon: <Moon className="w-4 h-4" />, label: 'Dark' },
@@ -85,6 +87,9 @@ function LoginContent() {
     }, [])
 
     const completeLoginRedirect = async () => {
+        // Vault/Settings always enforce their own short idle timeout regardless
+        // of this preference -- it only relaxes the timeout for general browsing.
+        localStorage.setItem(KEEP_SIGNED_IN_STORAGE_KEY, keepSignedIn ? 'true' : 'false')
         const redirectTo = searchParams.get('redirect') || '/dashboard'
         router.push(redirectTo)
     }
@@ -329,6 +334,19 @@ function LoginContent() {
                             />
                         </div>
                     </div>
+
+                    <label className="flex items-center gap-2 cursor-pointer select-none">
+                        <input
+                            type="checkbox"
+                            checked={keepSignedIn}
+                            onChange={(e) => setKeepSignedIn(e.target.checked)}
+                            className="h-4 w-4 rounded"
+                            style={{ accentColor: colors.accent }}
+                        />
+                        <span className="text-sm" style={{ color: colors.textSecondary }}>
+                            Keep me signed in on this device
+                        </span>
+                    </label>
 
                     {error && (
                         <p className="text-sm" style={{ color: colors.error }}>{error}</p>
