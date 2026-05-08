@@ -122,6 +122,17 @@ supabase/.temp/
 supabase/.supabase/
 
 # ============================================
+# TERRAFORM
+# ============================================
+infra/terraform/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+crash.*.log
+
+# ============================================
 # IDE & EDITORS
 # ============================================
 .idea/
