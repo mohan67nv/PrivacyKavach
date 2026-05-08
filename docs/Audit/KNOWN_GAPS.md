@@ -51,3 +51,54 @@ the fix in the relevant commit instead of leaving a stale entry here).
   Observability). Founder confirmed: no Pro plan yet, planned within the
   next few weeks.
 - **Status:** Open, blocked on plan upgrade.
+
+---
+
+## Two disconnected compliance-scoring systems, and dashboard overview pages are still mostly mock data
+
+- **Where:** `supabase/migrations/003_functions.sql` (`calculate_compliance_score`,
+  trigger `pii_inventory_compliance_trigger`) vs.
+  `supabase/functions/evaluate-rules` + `compute-compliance-score` +
+  `compliance_snapshot_history`; consumers:
+  `kavach-dashboard/src/app/dashboard/solo/page.tsx`,
+  `kavach-dashboard/src/app/dashboard/profile/page.tsx`,
+  `kavach-dashboard/src/app/dashboard/ca/clients/page.tsx`.
+- **What's wrong:** There are two independent compliance-scoring
+  pipelines that don't talk to each other:
+  1. **Legacy, live:** a `SECURITY DEFINER` trigger
+     (`trigger_recalculate_compliance` → `calculate_compliance_score`)
+     recalculates `tenants.compliance_score` automatically on every
+     `pii_inventory` insert/update/delete. Simple formula (consent rate
+     minus an anomaly penalty), but genuinely real-time and already
+     correct. `ca/clients/page.tsx` already reads this column for real.
+  2. **Newer, unused:** the rules-engine pair `evaluate-rules` /
+     `compute-compliance-score`, scoring against the `dpdp_rules` table
+     and writing `compliance_snapshot_history`. Nothing calls either
+     function — not the dashboard, not a cron, not anything. It's dead
+     code with a real implementation behind it.
+  Meanwhile `solo/page.tsx` and `profile/page.tsx` don't read *either*
+  system — they hardcode `complianceScore = 91` / `92`. `profile/page.tsx`
+  is worse: the entire "profile" object (`Anil Sharma`, fake firm name,
+  fake membership number) and the `complianceMetrics` breakdown are
+  static mock data, same root problem as the fake role switcher above.
+  `solo/page.tsx`'s `stats` (document counts, consents) and
+  `recentActivity` feed are mock data too.
+- **Why it matters:** Two things need deciding, not just coding: (a)
+  whether the newer rules-engine score should replace the legacy trigger
+  score as the source of truth (it's more sophisticated — configurable
+  DPDP rules — but needs a real trigger/schedule to ever run), or the
+  simpler live trigger stays canonical and the rules engine becomes a
+  supplementary detailed breakdown; (b) fixing just the score number on
+  `solo`/`profile` pages without fixing the mock data around it would
+  make the page *more* misleading, not less (a real-looking number next
+  to fake activity/stats).
+- **Suggested fix:** Decide the scoring source of truth, then do this as
+  part of the "proper dashboard UI" pass the founder already flagged
+  wanting to do once other work is finalized — wire `solo`/`profile`/role
+  dashboards to real tenant data (score, stats, activity) in one pass,
+  not piecemeal.
+- **Discovered:** 2026-07-09, scoping Sprint 2 Story 1 ("cache the
+  compliance score off the dashboard load path") — that story assumed
+  live on-load computation was happening; it isn't, the dashboard just
+  shows fake numbers, so the story doesn't apply as written.
+- **Status:** Open, deferred to a future dedicated dashboard-UI pass.
