@@ -66,6 +66,71 @@ the fix in the relevant commit instead of leaving a stale entry here).
 
 ---
 
+## Duplicate, broken, less-complete public upload page
+
+- **Where:** `kavach-dashboard/src/app/surety/upload/[linkCode]/page.tsx`
+  vs. the real one, `kavach-dashboard/src/app/u/[linkCode]/page.tsx` +
+  `supabase/functions/process-web-upload`.
+- **What's wrong:** Two entirely separate implementations of "upload a
+  document via a public link" exist. `u/[linkCode]` is real: it POSTs to
+  the `process-web-upload` edge function, which computes a real SHA-256
+  file hash, creates a proper `consent_artifacts` row, and (as of Sprint
+  3) enforces guardian consent for minors. `surety/upload/[linkCode]` is
+  a separate, incomplete build: it imports `@supabase/auth-helpers-nextjs`
+  (part of the broken-build gap above, deprecated upstream in favor of
+  `@supabase/ssr`), inserts into `pii_inventory` directly from the browser
+  with the anon key (relies on RLS permitting an anonymous insert, which
+  the tenant-scoped `pii_inventory` policies almost certainly don't -- this
+  would fail at runtime even if the build succeeded), and hardcodes
+  `file_hash_sha256: 'pending-hash'` with a comment `// In prod, compute
+  SHA256 of the file buffer... Simplified for demo`.
+- **Why it matters:** Two upload entry points for the same purpose, one
+  real and one fake, is exactly the "looks built but isn't wired in"
+  pattern found repeatedly this session (fake login, fake role switcher,
+  fake MFA toggle, duplicate push-auth implementations). Whoever links to
+  `/surety/upload/...` instead of `/u/...` gets the broken one.
+- **Suggested fix:** Confirm which route is actually linked to from
+  wherever upload links are generated (`generate-upload-link` /
+  `create-secure-link`), delete the other, and don't maintain two.
+  Natural to fold into the future dashboard-UI pass.
+- **Discovered:** 2026-07-09, while adding guardian-consent enforcement
+  to the real upload path (Sprint 3 Story 2) and confirming which page
+  actually calls `process-web-upload`.
+- **Status:** Open.
+
+---
+
+## Public upload page claims client-side encryption it doesn't do
+
+- **Where:** `kavach-dashboard/src/app/u/[linkCode]/page.tsx` (the real,
+  currently-used public upload page).
+- **What's wrong:** The UI displays "Zero-Trust Encryption Active --
+  Your documents are encrypted entirely within your browser using
+  military-grade ChaCha20-Poly1305. The server only receives unreadable
+  mathematical data." `handleUpload` (lines ~181-209) does none of
+  that -- it builds a plain `FormData` with the raw `File` object and
+  POSTs it unencrypted to `/api/process-web-upload`, which forwards it
+  unencrypted to the `process-web-upload` edge function. No
+  client-side crypto of any kind runs anywhere in this file.
+- **Why it matters:** This isn't a stub shown only to developers -- it's
+  a specific, technical security claim shown to real end users (often
+  people without a Kavach account, uploading sensitive ID/financial
+  documents via a link someone sent them) about how their data is
+  protected, and it's false. Worth prioritizing over most other gaps in
+  this file since it's an active, user-facing misrepresentation, not
+  just incomplete internal tooling.
+- **Suggested fix:** Either implement real client-side encryption before
+  upload (e.g. WebCrypto AES-GCM with a key derived/wrapped per
+  tenant) to make the claim true, or remove/rewrite the copy to
+  describe what actually happens (TLS in transit + server-side
+  encryption at rest, if that's what's real -- verify before claiming
+  it).
+- **Discovered:** 2026-07-09, while adding guardian-consent enforcement
+  to this same file (Sprint 3 Story 2).
+- **Status:** Open.
+
+---
+
 ## Dashboard layout runs on a fake role switcher, not the real authenticated user
 
 - **Where:** `kavach-dashboard/src/app/dashboard/layout.tsx`
