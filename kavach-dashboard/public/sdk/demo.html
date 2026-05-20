@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Kavach Consent Widget Demo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+</head>
+<body style="font-family: sans-serif; max-width: 600px; margin: 40px auto; padding: 0 16px;">
+  <h1>Kavach Consent Widget Demo</h1>
+  <p>
+    Replace <code>pk_live_REPLACE_ME</code> below with a real publishable key
+    from your Kavach dashboard (Settings &rarr; Developer &rarr; API Keys),
+    and <code>PURPOSE_CODE</code> with a real code from your purpose catalog
+    (e.g. <code>MARKETING</code>).
+  </p>
+
+  <script src="/sdk/kavach-consent.js"></script>
+  <kavach-consent
+    id="demo-widget"
+    data-api-key="pk_live_REPLACE_ME"
+    data-purpose-code="MARKETING"
+  ></kavach-consent>
+
+  <pre id="log" style="margin-top: 24px; background: #f4f4f5; padding: 12px; border-radius: 8px; font-size: 12px;"></pre>
+
+  <script>
+    document.getElementById('demo-widget').addEventListener('kavach-consent:complete', (e) => {
+      document.getElementById('log').textContent = 'kavach-consent:complete\n' + JSON.stringify(e.detail, null, 2);
+    });
+  </script>
+</body>
+</html>
