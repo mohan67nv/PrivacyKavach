@@ -131,6 +131,37 @@ the fix in the relevant commit instead of leaving a stale entry here).
 
 ---
 
+## Marketing site footer is copy-pasted across ~18 pages with dead links
+
+- **Where:** The exact same footer literal (logo column, `Legal` /
+  `Resources` / `Developers` / `Product` / `Company` link columns, bottom
+  bar) is duplicated verbatim in `kavach-dashboard/src/app/{trust-center,
+  grievance-redressal, page, sla, impressum, contact-us, partners,
+  data-principal-rights, developers, about-kavach, privacy-policy, docs,
+  blog, pricing, faq, careers, terms-of-service, product}/page.tsx` --
+  no shared `<Footer>` component.
+- **What's wrong:** Several footer links have no real page behind them
+  (`Documentation`, `API Reference`, `Guides`, `Examples`, `Changelog`
+  under "Developers"; likely others under "Product" like `Database`,
+  `Auth`, `Storage`, `Realtime`, which read like leftover Supabase
+  boilerplate copy, not Kavach's actual product). Each social icon
+  (`Twitter`, `Github`, `Linkedin`) links to `href="#"`.
+- **Why it matters:** Fixing this properly means extracting one shared
+  `<Footer>` component so it's fixed everywhere at once and can't drift
+  again -- fixing a single page's copy (as was tempting while wiring
+  `/developers`' real SDK content in Sprint 4) would just add a 19th
+  inconsistent variant.
+- **Suggested fix:** Extract `<Footer>` into a shared component, audit
+  every link against real routes, remove/replace the ones with no
+  backing (`Guides`, `Examples`, `Changelog`, the Supabase-flavored
+  `Product` column), and fix the social links to real profiles or
+  remove them.
+- **Discovered:** 2026-07-09, while replacing `/developers`' fabricated
+  SDK code samples and dead CTA buttons with real ones (Sprint 4).
+- **Status:** Open.
+
+---
+
 ## Dashboard layout runs on a fake role switcher, not the real authenticated user
 
 - **Where:** `kavach-dashboard/src/app/dashboard/layout.tsx`
