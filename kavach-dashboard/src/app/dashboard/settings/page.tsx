@@ -15,6 +15,9 @@ import {
     Palette,
     ShieldCheck,
     ShieldOff,
+    Code2,
+    Copy,
+    Trash2,
 } from 'lucide-react'
 import { useTheme, type Theme } from '@/lib/theme-context'
 import { createClient } from '@/lib/supabase/client'
@@ -190,6 +193,17 @@ export default function SettingsPage() {
                     description="Update your account password"
                     href="/dashboard/settings/password"
                 />
+            </SettingsSection>
+
+            {/* Developer */}
+            <SettingsSection
+                colors={colors}
+                icon={<Code2 className="h-4 w-4" />}
+                iconColor={colors.accent}
+                title="Developer"
+                description="Consent SDK API keys for embedding the widget on your website"
+            >
+                <ApiKeysSetting colors={colors} />
             </SettingsSection>
 
             {/* Data & Privacy */}
@@ -673,6 +687,212 @@ function PushLoginSetting({ colors }: { colors: any }) {
             </div>
             {error && (
                 <p className="mt-2" style={{ fontSize: 11, color: colors.error }}>{error}</p>
+            )}
+        </div>
+    )
+}
+
+interface ApiKeyRow {
+    id: string
+    key_prefix: string
+    label: string | null
+    environment: 'live' | 'test'
+    status: 'active' | 'revoked'
+    created_at: string
+    last_used_at: string | null
+}
+
+function ApiKeysSetting({ colors }: { colors: any }) {
+    const supabase = createClient()
+    const [keys, setKeys] = useState<ApiKeyRow[]>([])
+    const [loading, setLoading] = useState(true)
+    const [creating, setCreating] = useState(false)
+    const [error, setError] = useState('')
+    const [newLabel, setNewLabel] = useState('')
+    const [environment, setEnvironment] = useState<'live' | 'test'>('live')
+    const [revealedKey, setRevealedKey] = useState('')
+
+    const invoke = async (fn: string, body?: Record<string, unknown>) => {
+        const { data, error } = await supabase.functions.invoke(fn, { body: body ?? {} })
+        if (error) throw error
+        return data
+    }
+
+    const refreshKeys = async () => {
+        setLoading(true)
+        try {
+            const data = await invoke('sdk-list-api-keys')
+            setKeys(data.apiKeys ?? [])
+        } catch (err: unknown) {
+            setError(err instanceof Error ? err.message : 'Failed to load API keys')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    useEffect(() => {
+        refreshKeys()
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
+
+    const createKey = async () => {
+        setError('')
+        setCreating(true)
+        try {
+            const data = await invoke('sdk-create-api-key', { label: newLabel || undefined, environment })
+            setRevealedKey(data.apiKey.key)
+            setNewLabel('')
+            await refreshKeys()
+        } catch (err: unknown) {
+            setError(err instanceof Error ? err.message : 'Failed to create API key')
+        } finally {
+            setCreating(false)
+        }
+    }
+
+    const revokeKey = async (id: string) => {
+        setError('')
+        try {
+            await invoke('sdk-revoke-api-key', { api_key_id: id })
+            await refreshKeys()
+        } catch (err: unknown) {
+            setError(err instanceof Error ? err.message : 'Failed to revoke API key')
+        }
+    }
+
+    return (
+        <div style={{ border: `1px solid ${colors.border}`, borderRadius: 6, padding: 12 }}>
+            {revealedKey && (
+                <div
+                    style={{
+                        backgroundColor: `${colors.warning}10`,
+                        border: `1px solid ${colors.warning}50`,
+                        borderRadius: 6,
+                        padding: 12,
+                        marginBottom: 12,
+                    }}
+                >
+                    <p style={{ fontSize: 12, fontWeight: 600, color: colors.textPrimary, marginBottom: 4 }}>
+                        Copy this key now -- it won&apos;t be shown again
+                    </p>
+                    <div className="flex items-center gap-2">
+                        <code style={{ fontSize: 11, color: colors.textPrimary, wordBreak: 'break-all', flex: 1 }}>
+                            {revealedKey}
+                        </code>
+                        <button
+                            onClick={() => navigator.clipboard.writeText(revealedKey)}
+                            style={{ backgroundColor: colors.surfaceAlt, borderRadius: 6, padding: 6 }}
+                            className="hover:opacity-80 transition-opacity"
+                        >
+                            <Copy className="h-3.5 w-3.5" style={{ color: colors.textSecondary }} />
+                        </button>
+                    </div>
+                    <button
+                        onClick={() => setRevealedKey('')}
+                        style={{ fontSize: 11, color: colors.textSecondary, marginTop: 8 }}
+                        className="hover:underline"
+                    >
+                        Done
+                    </button>
+                </div>
+            )}
+
+            <div className="flex items-end gap-2 mb-4">
+                <div style={{ flex: 1 }}>
+                    <label style={{ fontSize: 11, color: colors.textSecondary, display: 'block', marginBottom: 4 }}>
+                        Label (optional)
+                    </label>
+                    <input
+                        type="text"
+                        value={newLabel}
+                        onChange={(e) => setNewLabel(e.target.value)}
+                        placeholder="e.g. Marketing site widget"
+                        style={{
+                            backgroundColor: colors.surfaceAlt,
+                            border: `1px solid ${colors.border}`,
+                            borderRadius: 6,
+                            padding: '8px 10px',
+                            fontSize: 12,
+                            color: colors.textPrimary,
+                            width: '100%',
+                        }}
+                    />
+                </div>
+                <select
+                    value={environment}
+                    onChange={(e) => setEnvironment(e.target.value as 'live' | 'test')}
+                    style={{
+                        backgroundColor: colors.surfaceAlt,
+                        border: `1px solid ${colors.border}`,
+                        borderRadius: 6,
+                        padding: '8px 10px',
+                        fontSize: 12,
+                        color: colors.textPrimary,
+                    }}
+                >
+                    <option value="live">Live</option>
+                    <option value="test">Test</option>
+                </select>
+                <button
+                    onClick={createKey}
+                    disabled={creating}
+                    style={{
+                        backgroundColor: colors.accent,
+                        color: '#fff',
+                        borderRadius: 6,
+                        padding: '8px 14px',
+                        fontSize: 12,
+                        fontWeight: 500,
+                        whiteSpace: 'nowrap',
+                    }}
+                    className="hover:opacity-90 transition-opacity disabled:opacity-50"
+                >
+                    {creating ? 'Creating...' : 'New Key'}
+                </button>
+            </div>
+
+            {error && <p style={{ fontSize: 11, color: colors.error, marginBottom: 8 }}>{error}</p>}
+
+            {loading ? (
+                <p style={{ fontSize: 12, color: colors.textMuted }}>Loading...</p>
+            ) : keys.length === 0 ? (
+                <p style={{ fontSize: 12, color: colors.textMuted }}>No API keys yet. Create one to start embedding the consent widget.</p>
+            ) : (
+                <div className="space-y-2">
+                    {keys.map((key) => (
+                        <div
+                            key={key.id}
+                            className="flex items-center justify-between"
+                            style={{
+                                backgroundColor: colors.surfaceAlt,
+                                borderRadius: 6,
+                                padding: '8px 10px',
+                                opacity: key.status === 'revoked' ? 0.5 : 1,
+                            }}
+                        >
+                            <div>
+                                <p style={{ fontSize: 12, fontWeight: 500, color: colors.textPrimary }}>
+                                    <code>{key.key_prefix}...</code>
+                                    {key.label && <span style={{ color: colors.textSecondary }}> &middot; {key.label}</span>}
+                                </p>
+                                <p style={{ fontSize: 10, color: colors.textMuted, marginTop: 2 }}>
+                                    {key.environment} &middot; {key.status}
+                                    {key.last_used_at ? ` · last used ${new Date(key.last_used_at).toLocaleDateString()}` : ' · never used'}
+                                </p>
+                            </div>
+                            {key.status === 'active' && (
+                                <button
+                                    onClick={() => revokeKey(key.id)}
+                                    style={{ padding: 6 }}
+                                    className="hover:opacity-70 transition-opacity"
+                                    title="Revoke"
+                                >
+                                    <Trash2 className="h-3.5 w-3.5" style={{ color: colors.error }} />
+                                </button>
+                            )}
+                        </div>
+                    ))}
+                </div>
             )}
         </div>
     )
