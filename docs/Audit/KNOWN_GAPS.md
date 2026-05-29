@@ -47,8 +47,11 @@ the fix in the relevant commit instead of leaving a stale entry here).
     `dashboard/vault/review`, `dashboard/vendors`,
     `surety/upload/[linkCode]`.
   - `@/lib/supabaseClient`, `@/components/ui/{card,button,input,scroll-area}`
-    -- don't exist, referenced by `dashboard/copilot`, `scanner`,
-    `scanner/results`.
+    -- don't exist, referenced by `scanner`, `scanner/results`.
+    (`dashboard/copilot` had the same problem; fixed in Sprint 5 as part of
+    rewriting it for real citation display -- it now uses the real
+    `@/lib/supabase/client` + `@/lib/theme-context` conventions every other
+    dashboard page uses, no shadcn/ui dependency.)
 - **Why it matters:** This isn't a lint nitpick -- `next build` exits
   non-zero. Whatever CI/deploy pipeline exists for this app cannot
   currently produce a deployable production build at all. Every commit
