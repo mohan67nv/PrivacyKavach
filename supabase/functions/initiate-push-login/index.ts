@@ -12,6 +12,7 @@ import { serve } from "https://deno.land/std@0.192.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { createLogger } from "../_shared/logger.ts";
 import { PostgresRateLimiter } from "../_shared/rate_limiter.ts";
+import { sendFCMNotification } from "../_shared/fcm.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -28,41 +29,6 @@ function randomDecoyCode(exclude: string): string {
     code = randomDisplayCode();
   } while (code === exclude);
   return code;
-}
-
-async function sendFCMNotification(fcmToken: string, data: Record<string, string>) {
-  const fcmServerKey = Deno.env.get('FCM_SERVER_KEY');
-  if (!fcmServerKey) {
-    console.error('FCM_SERVER_KEY not configured');
-    return { success: false };
-  }
-  try {
-    const response = await fetch('https://fcm.googleapis.com/fcm/send', {
-      method: 'POST',
-      headers: { 'Authorization': `key=${fcmServerKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        to: fcmToken,
-        priority: 'high',
-        data,
-        notification: {
-          title: data.title,
-          body: data.body,
-          click_action: 'FLUTTER_NOTIFICATION_CLICK',
-          android_channel_id: 'kavach_auth',
-        },
-        android: { priority: 'high', ttl: '90s' },
-        apns: {
-          headers: { 'apns-priority': '10', 'apns-expiration': '90' },
-          payload: { aps: { 'content-available': 1, 'interruption-level': 'time-sensitive' } },
-        },
-      }),
-    });
-    const result = await response.json();
-    return { success: result.success === 1 };
-  } catch (error) {
-    console.error('FCM request failed:', error);
-    return { success: false };
-  }
 }
 
 serve(async (req: Request) => {
@@ -160,7 +126,7 @@ serve(async (req: Request) => {
       ip_address: clientIp || '',
       title: 'Login Approval Required',
       body: `${deviceInfo || 'A device'} is trying to sign in`,
-    });
+    }, { androidChannelId: 'kavach_auth' });
 
     if (!fcmResult.success) {
       await supabase.from('authenticator_sessions').update({ status: 'expired' }).eq('challenge_token', challengeToken);
