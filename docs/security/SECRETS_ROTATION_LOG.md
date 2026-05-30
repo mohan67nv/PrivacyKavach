@@ -66,6 +66,7 @@ Tracks credential-exposure findings and their remediation status. No secret valu
 | 10 | Set a new `HASH_SALT_SECRET` Supabase secret (any long random string) | Founder | ⬜ **Blocking** — `process-erasure`, `trigger-consent-bot`, `whatsapp-webhook` now throw if unset; replaces the old global `HASH_SALT` var (Sprint 1) |
 | 11 | Create a Sentry project (dashboard) and set `NEXT_PUBLIC_SENTRY_DSN` + `SENTRY_DSN` in Vercel env vars | Founder | ⬜ Not blocking — dashboard Sentry init is env-gated no-op until set (Sprint 2) |
 | 12 | Set `SENTRY_ORG` / `SENTRY_PROJECT` / `SENTRY_AUTH_TOKEN` in Vercel env vars (build-time only, for source map upload) | Founder | ⬜ Not blocking — source map upload is skipped entirely without `SENTRY_AUTH_TOKEN` (Sprint 2) |
+| 13 | Set a `CRON_SECRET` Supabase secret (any long random string), then in Supabase Dashboard → Edge Functions → `compute-daily-trend-snapshot` → Add Cron Trigger: schedule e.g. `0 2 * * *` (daily), HTTP header `x-cron-secret: <the same value>` | Founder | ⬜ **Blocking for Sprint 6** — `compute-daily-trend-snapshot` returns 401 without the secret configured, and nothing calls this function without the Cron Trigger being set up (Sprint 6) |
 
 ---
 
@@ -106,3 +107,13 @@ Tracks credential-exposure findings and their remediation status. No secret valu
 - `supabase/functions/_shared/logger.ts`'s `StdoutLogger.error()` now also forwards to Sentry when `SENTRY_DSN` is set, using a hand-rolled call to Sentry's plain envelope HTTP endpoint rather than importing an SDK -- no local Deno toolchain exists here to verify a remote esm.sh import resolves and typechecks, and a bad import in a module this widely shared (imported by many functions) would take down every one of them at cold start. The envelope POST is wrapped in try/catch and uses `EdgeRuntime.waitUntil()` when available so it can never break or block the actual response, and a malformed envelope is simply dropped by Sentry rather than erroring.
 - Set the **same** `SENTRY_DSN` Supabase secret used for the dashboard's server-side init (outstanding action #11) to enable this for edge functions too -- no separate secret needed.
 - Only functions that call `createLogger()`/`StdoutLogger` benefit from this; most existing functions still use raw inline `console.error`/`try-catch` and were not retrofitted (out of scope for this pass -- would be a large, mechanical, low-value change without a real Sentry account to verify against yet).
+
+---
+
+## 2026-07-09 — Sprint 6 predictive risk scoring
+
+### Change: first real cron job in this codebase, needs a manual scheduling step
+
+- `compute-daily-trend-snapshot` is a genuinely new kind of function for this repo: meant to run unattended, once daily, across every tenant. It checks an `x-cron-secret` header against a `CRON_SECRET` Supabase secret and returns 401 without it -- fails closed, same discipline as every other public/service endpoint added this project.
+- Supabase's actual scheduling mechanism is a Dashboard action (Edge Functions → this function → Add Cron Trigger), not something expressible in a migration or committable to git -- same category of manual step as PITR (`docs/Audit/KNOWN_GAPS.md`) and the Sentry env vars above. See outstanding action #13.
+- Also discovered while researching this: `check-sla-deadlines`, `check-evidence-staleness`, `vendor-review-cron`, and `check-consent-expiry` are **all** unscheduled too -- none of them has ever run in this codebase's history (no `pg_cron`, no GitHub Actions cron, no dashboard trigger for any of them, confirmed by grepping every migration and workflow file). `compute-daily-trend-snapshot` is the first of these five to actually get wired up. The other four are logged in `KNOWN_GAPS.md` rather than fixed here -- scheduling all five at once, now that the mechanism is established, is a reasonable follow-up but is auditing/fixing four functions' internals that weren't touched this sprint.
