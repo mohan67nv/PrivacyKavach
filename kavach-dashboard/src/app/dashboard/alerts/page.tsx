@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import {
     Bell,
     CheckCircle,
@@ -12,6 +13,7 @@ import {
     Building2
 } from 'lucide-react'
 import { useTheme } from '@/lib/theme-context'
+import { createClient } from '@/lib/supabase/client'
 
 interface Alert {
     id: string
@@ -27,78 +29,88 @@ interface Alert {
         businessName?: string
     }
     actionRequired?: boolean
+    actionHref?: string | null
+}
+
+function relativeTime(iso: string): string {
+    const diffMs = Date.now() - new Date(iso).getTime()
+    const mins = Math.floor(diffMs / 60000)
+    if (mins < 1) return 'just now'
+    if (mins < 60) return `${mins} min ago`
+    const hours = Math.floor(mins / 60)
+    if (hours < 24) return `${hours} hour${hours !== 1 ? 's' : ''} ago`
+    const days = Math.floor(hours / 24)
+    if (days === 1) return 'Yesterday'
+    return `${days} days ago`
+}
+
+const METRIC_TITLES: Record<string, string> = {
+    consent_expiry: 'Rising trend: expired consents',
+    retention_overdue: 'Rising trend: retention-overdue records',
+    sla_breach: 'Rising trend: overdue rights/grievance requests',
 }
 
 export default function AlertsPage() {
     const { colors } = useTheme()
+    const router = useRouter()
+    const supabase = createClient()
     const [filter, setFilter] = useState('all')
+    const [alerts, setAlerts] = useState<Alert[]>([])
+    const [loading, setLoading] = useState(true)
 
-    const alerts: Alert[] = [
-        {
-            id: '1',
-            type: 'security',
-            severity: 'critical',
-            title: 'Screenshot attempt blocked',
-            description: 'An attempt to capture screen content was detected and blocked on the registered device.',
-            time: '2 min ago',
-            resolved: false,
-            source: { type: 'staff', name: 'Amit Kumar', businessName: 'Your Business' },
-            actionRequired: true,
-        },
-        {
-            id: '2',
-            type: 'consent',
-            severity: 'high',
-            title: 'Consent declined',
-            description: 'Customer has declined consent for data processing. Document must be deleted within 72 hours.',
-            time: '30 min ago',
-            resolved: false,
-            source: { type: 'client', name: 'Rajesh Sharma', businessName: 'Sharma Electronics' },
-            actionRequired: true,
-        },
-        {
-            id: '3',
-            type: 'consent',
-            severity: 'medium',
-            title: '12 pending consent requests',
-            description: 'Customer consents awaiting response for more than 24 hours. Consider sending a reminder.',
-            time: '1 hour ago',
-            resolved: false,
-            source: { type: 'client', name: 'Multiple Customers', businessName: 'Patel Steel Works' },
-            actionRequired: true,
-        },
-        {
-            id: '4',
-            type: 'compliance',
-            severity: 'low',
-            title: 'Monthly ROPA report ready',
-            description: 'Your Record of Processing Activities report is ready for download and review.',
-            time: '5 hours ago',
-            resolved: true,
-            source: { type: 'system', name: 'System' },
-        },
-        {
-            id: '5',
-            type: 'anomaly',
-            severity: 'high',
-            title: 'Unusual access pattern',
-            description: 'Multiple login attempts from different locations detected. Verify if this was authorized.',
-            time: 'Yesterday',
-            resolved: true,
-            source: { type: 'staff', name: 'Priya Patel', businessName: 'Your Business' },
-        },
-        {
-            id: '6',
-            type: 'consent',
-            severity: 'medium',
-            title: 'Erasure request received',
-            description: 'A data subject has requested complete erasure of their data under DPDP Act Section 11.',
-            time: 'Yesterday',
-            resolved: false,
-            source: { type: 'client', name: 'Vinay Gupta', businessName: 'Gupta Healthcare' },
-            actionRequired: true,
-        },
-    ]
+    // Only compliance_risk_alerts (Sprint 6) is wired to real data today.
+    // This page's Alert type anticipates security/consent/anomaly sources
+    // too, but nothing currently populates those -- rather than mix real
+    // and fake rows, this only ever shows real ones. See KNOWN_GAPS.md.
+    const loadAlerts = async () => {
+        setLoading(true)
+        const { data } = await supabase
+            .from('compliance_risk_alerts')
+            .select('*')
+            .order('created_at', { ascending: false })
+            .limit(50)
+
+        const mapped: Alert[] = (data ?? []).map((row) => {
+            const overshootRatio = row.current_value > 0
+                ? (row.projected_value - row.current_value) / row.current_value
+                : row.projected_value
+            const severity: Alert['severity'] = overshootRatio >= 1 ? 'high' : row.status === 'active' ? 'medium' : 'low'
+
+            return {
+                id: row.id,
+                type: 'compliance',
+                severity,
+                title: METRIC_TITLES[row.metric] ?? 'Rising compliance risk',
+                description: row.message,
+                time: relativeTime(row.created_at),
+                resolved: row.status !== 'active',
+                source: { type: 'system', name: 'Predictive Risk Engine' },
+                actionRequired: row.status === 'active',
+                actionHref: row.action_href,
+            }
+        })
+        setAlerts(mapped)
+        setLoading(false)
+    }
+
+    useEffect(() => {
+        loadAlerts()
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
+
+    const handleTakeAction = (alert: Alert) => {
+        if (alert.actionHref) router.push(alert.actionHref)
+    }
+
+    const handleDismiss = async (alertId: string) => {
+        setAlerts((prev) => prev.map((a) => (a.id === alertId ? { ...a, resolved: true, actionRequired: false } : a)))
+        const { data: userData } = await supabase.auth.getUser()
+        await supabase.from('compliance_risk_alerts').update({
+            status: 'acknowledged',
+            acknowledged_at: new Date().toISOString(),
+            acknowledged_by: userData?.user?.id ?? null,
+        }).eq('id', alertId)
+    }
 
     const getSeverityStyle = (severity: string) => {
         switch (severity) {
@@ -281,8 +293,9 @@ export default function AlertsPage() {
                                     {alert.time}
                                 </span>
                                 <div className="flex gap-1.5">
-                                    {!alert.resolved && alert.actionRequired && (
+                                    {!alert.resolved && alert.actionRequired && alert.actionHref && (
                                         <button
+                                            onClick={() => handleTakeAction(alert)}
                                             style={{
                                                 backgroundColor: colors.accent,
                                                 color: '#fff',
@@ -298,6 +311,7 @@ export default function AlertsPage() {
                                     )}
                                     {!alert.resolved && (
                                         <button
+                                            onClick={() => handleDismiss(alert.id)}
                                             style={{
                                                 backgroundColor: colors.surfaceAlt,
                                                 borderRadius: 4,
@@ -317,16 +331,21 @@ export default function AlertsPage() {
                 })}
             </div>
 
-            {filteredAlerts.length === 0 && (
-                <div 
-                    style={{ 
+            {!loading && filteredAlerts.length === 0 && (
+                <div
+                    style={{
                         padding: 48,
                         textAlign: 'center',
                         color: colors.textMuted,
                     }}
                 >
                     <Bell style={{ margin: '0 auto 16px', opacity: 0.5 }} className="h-12 w-12" />
-                    <p>No alerts match your filter</p>
+                    <p>{alerts.length === 0 ? 'No compliance risk alerts right now.' : 'No alerts match your filter'}</p>
+                </div>
+            )}
+            {loading && (
+                <div style={{ padding: 48, textAlign: 'center', color: colors.textMuted }}>
+                    <p>Loading alerts...</p>
                 </div>
             )}
         </div>
