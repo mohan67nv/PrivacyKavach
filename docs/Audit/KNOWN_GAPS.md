@@ -215,6 +215,88 @@ the fix in the relevant commit instead of leaving a stale entry here).
 
 ---
 
+## Four cron-shaped functions have never actually run (never scheduled)
+
+- **Where:** `supabase/functions/check-sla-deadlines`,
+  `check-evidence-staleness`, `vendor-review-cron`, `check-consent-expiry`.
+- **What's wrong:** All four are real, written-to-loop-over-every-tenant
+  functions (the "service-role + unfiltered query across all tenants on
+  the target table's own timestamp column" idiom), but none of them is
+  scheduled anywhere -- no `pg_cron`, no GitHub Actions cron, no Supabase
+  Dashboard Cron Trigger. Confirmed by grepping every migration and
+  workflow file. They've never executed outside a manual/ad-hoc invocation
+  since being written.
+- **Why it matters:** Rights/grievance requests never actually flip to
+  `overdue` on their own, evidence never gets marked stale, vendors never
+  get flagged for re-review, and expired consents never get marked
+  expired -- all of the *logic* for these is real and correct, it just
+  never runs.
+- **Suggested fix:** `compute-daily-trend-snapshot` (Sprint 6) is the
+  first function in this codebase to actually get a documented Cron
+  Trigger setup path (`docs/security/SECRETS_ROTATION_LOG.md`, outstanding
+  action #13) -- schedule these four the same way once that pattern is
+  proven out. `check-consent-expiry` was also fixed for real (broken
+  column references) in Sprint 4 but remained unscheduled even after the
+  fix.
+- **Discovered:** 2026-07-09, researching Sprint 6's own need for a first
+  real cron job.
+- **Status:** Open.
+
+---
+
+## `audit_ledger`'s `SLA_BREACH` action type was never added to the CHECK constraint
+
+- **Where:** `supabase/functions/check-sla-deadlines/index.ts` calls
+  `log_to_audit_ledger` with `p_action_type: 'SLA_BREACH'` in three places;
+  `audit_ledger.action_type`'s CHECK constraint
+  (`supabase/migrations/006_create_audit_ledger.sql`) lists a fixed set of
+  values that does not include `'SLA_BREACH'`.
+- **What's wrong:** Every one of those inserts violates the CHECK
+  constraint and fails -- and `check-sla-deadlines` never inspects
+  `.error` on that RPC call, so it fails silently, every time, forever.
+  (Moot today anyway since the function has never been scheduled -- see
+  the entry above -- but would still silently fail once it is.)
+- **Why it matters:** SLA breaches would appear to be logged (the function
+  reports success) but never actually reach the audit ledger.
+- **Suggested fix:** Add `'SLA_BREACH'` to the CHECK constraint, and check
+  `.error` on the RPC call so a future failure is at least visible in
+  logs. Sprint 6's `compute-daily-trend-snapshot` deliberately avoided
+  this path entirely -- it counts `rights_requests.status='overdue'` /
+  `grievance_tickets.status='OVERDUE'` directly instead, both of which are
+  correctly wired -- so nothing currently depends on this being fixed.
+- **Discovered:** 2026-07-09, researching Sprint 6's SLA-breach trend
+  metric.
+- **Status:** Open.
+
+---
+
+## Mobile alert hub is a UI stub; FCM handler hardcoded to one message type
+
+- **Where:** `kavach_app/lib/features/alerts/screens/alert_hub_screen.dart`
+  (routed and reachable, but the entire body is
+  `Center(child: Text('Alert Hub Screen Stub'))`);
+  `kavach_app/lib/core/services/authenticator_service.dart`'s
+  `_handleFCMMessage` hard-filters on
+  `message.data['type'] != 'push_auth_challenge'` and silently drops
+  everything else, including the new `compliance_risk_alert` type Sprint
+  6's `compute-daily-trend-snapshot` now sends.
+- **Why it matters:** Sprint 6's risk-alert push notifications currently
+  arrive at the device (assuming `FCM_SERVER_KEY` + a registered
+  `fcm_token`) but are dropped by the app before ever reaching UI, and
+  there's no in-app screen to show them even if they weren't. Founder
+  explicitly chose dashboard-first for this sprint (mobile alert hub +
+  FCM dispatch is a real, substantial second pass, not something to force
+  into the same pass).
+- **Suggested fix:** Build `AlertHubScreen` for real (fetch
+  `compliance_risk_alerts` for the signed-in tenant, matching the
+  dashboard's `/dashboard/alerts` treatment), and either add a
+  `compliance_risk_alert` branch to `_handleFCMMessage` or register a
+  separate listener for non-auth message types.
+- **Discovered:** 2026-07-09, Sprint 6 (predictive risk scoring).
+- **Status:** Open, deferred to a mobile-focused pass per founder decision.
+
+---
+
 ## Dashboard layout runs on a fake role switcher, not the real authenticated user
 
 - **Where:** `kavach-dashboard/src/app/dashboard/layout.tsx`
