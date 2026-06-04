@@ -192,7 +192,7 @@ export default function PortalLayout({
                                     <span 
                                         style={{ 
                                             backgroundColor: colors.accent, 
-                                            color: '#fff',
+                                            color: colors.accentContrast,
                                             fontSize: 10,
                                             padding: '2px 6px',
                                             borderRadius: 9999,
@@ -206,7 +206,7 @@ export default function PortalLayout({
                                     <span 
                                         style={{ 
                                             backgroundColor: colors.accent, 
-                                            color: '#fff',
+                                            color: colors.accentContrast,
                                             fontSize: 9,
                                             width: 16,
                                             height: 16,
@@ -431,7 +431,7 @@ export default function PortalLayout({
                                         display: 'flex',
                                         alignItems: 'center',
                                         justifyContent: 'center',
-                                        color: '#fff',
+                                        color: colors.accentContrast,
                                         fontSize: 10,
                                         fontWeight: 600,
                                     }}
@@ -660,7 +660,7 @@ export default function PortalLayout({
                                     display: 'flex',
                                     alignItems: 'center',
                                     justifyContent: 'center',
-                                    color: '#fff',
+                                    color: colors.accentContrast,
                                     fontSize: 11,
                                     fontWeight: 600,
                                 }}
