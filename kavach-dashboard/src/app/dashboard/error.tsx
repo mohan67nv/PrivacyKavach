@@ -61,7 +61,7 @@ export default function DashboardError({
                     onClick={reset}
                     style={{
                         backgroundColor: colors.accent,
-                        color: '#fff',
+                        color: colors.accentContrast,
                         borderRadius: 8,
                         padding: '8px 16px',
                         fontSize: 13,
