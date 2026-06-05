@@ -781,10 +781,11 @@ function ApiKeysSetting({ colors }: { colors: any }) {
                         </code>
                         <button
                             onClick={() => navigator.clipboard.writeText(revealedKey)}
+                            aria-label="Copy API key to clipboard"
                             style={{ backgroundColor: colors.surfaceAlt, borderRadius: 6, padding: 6 }}
-                            className="hover:opacity-80 transition-opacity"
+                            className="hover:opacity-80 transition-opacity focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                         >
-                            <Copy className="h-3.5 w-3.5" style={{ color: colors.textSecondary }} />
+                            <Copy className="h-3.5 w-3.5" style={{ color: colors.textSecondary }} aria-hidden="true" />
                         </button>
                     </div>
                     <button
@@ -883,11 +884,12 @@ function ApiKeysSetting({ colors }: { colors: any }) {
                             {key.status === 'active' && (
                                 <button
                                     onClick={() => revokeKey(key.id)}
+                                    aria-label={`Revoke API key ${key.key_prefix}`}
                                     style={{ padding: 6 }}
-                                    className="hover:opacity-70 transition-opacity"
+                                    className="hover:opacity-70 transition-opacity focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                                     title="Revoke"
                                 >
-                                    <Trash2 className="h-3.5 w-3.5" style={{ color: colors.error }} />
+                                    <Trash2 className="h-3.5 w-3.5" style={{ color: colors.error }} aria-hidden="true" />
                                 </button>
                             )}
                         </div>

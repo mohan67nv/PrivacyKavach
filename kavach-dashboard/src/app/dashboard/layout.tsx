@@ -12,6 +12,7 @@ import {
 import { useTheme, type Theme } from '@/lib/theme-context'
 import { createClient } from '@/lib/supabase/client'
 import SessionIdleGuard, { KEEP_SIGNED_IN_STORAGE_KEY } from '@/components/SessionIdleGuard'
+import { SkipLink } from '@/components/a11y/SkipLink'
 
 // Role types - matches V2 spec
 type UserRole = 'ca' | 'staff' | 'business_owner' | 'solo'
@@ -104,6 +105,7 @@ export default function PortalLayout({
     return (
         <div style={{ backgroundColor: colors.bg, minHeight: '100vh' }}>
             <SessionIdleGuard />
+            <SkipLink />
             {/* Fixed Sidebar */}
             <aside
                 style={{
@@ -620,7 +622,7 @@ export default function PortalLayout({
                 </header>
 
                 {/* Page content */}
-                <main style={{ padding: 24 }}>
+                <main id="main-content" style={{ padding: 24 }}>
                     {children}
                 </main>
             </div>
@@ -673,7 +675,7 @@ export default function PortalLayout({
                 </header>
 
                 {/* Mobile Page content */}
-                <main style={{ padding: 16 }}>
+                <main id="main-content-mobile" style={{ padding: 16 }}>
                     {children}
                 </main>
             </div>
