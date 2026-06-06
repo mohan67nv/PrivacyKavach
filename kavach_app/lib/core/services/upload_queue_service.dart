@@ -24,7 +24,7 @@ class UploadQueueService {
 
     return await openDatabase(
       dbPath,
-      version: 1,
+      version: 2,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE queued_uploads(
@@ -33,11 +33,20 @@ class UploadQueueService {
             tenantId TEXT NOT NULL,
             documentType TEXT NOT NULL,
             fileHash TEXT NOT NULL,
+            nonce TEXT NOT NULL,
             retryCount INTEGER NOT NULL,
             queuedAt TEXT NOT NULL,
             status TEXT NOT NULL
           )
         ''');
+      },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          // This table was never actually populated before this version
+          // (enqueue() was never called anywhere in the shipped app), so a
+          // default empty string is a safe backfill for any pre-existing rows.
+          await db.execute("ALTER TABLE queued_uploads ADD COLUMN nonce TEXT NOT NULL DEFAULT ''");
+        }
       },
     );
   }
@@ -52,6 +61,7 @@ class UploadQueueService {
         'tenantId': upload.tenantId,
         'documentType': upload.documentType,
         'fileHash': upload.fileHash,
+        'nonce': upload.nonce,
         'retryCount': upload.retryCount,
         'queuedAt': upload.queuedAt.toIso8601String(),
         'status': upload.status.name,
@@ -77,6 +87,7 @@ class UploadQueueService {
         tenantId: maps[i]['tenantId'] as String,
         documentType: maps[i]['documentType'] as String,
         fileHash: maps[i]['fileHash'] as String,
+        nonce: maps[i]['nonce'] as String,
         retryCount: maps[i]['retryCount'] as int,
         queuedAt: DateTime.parse(maps[i]['queuedAt'] as String),
         status: UploadStatus.values.firstWhere(

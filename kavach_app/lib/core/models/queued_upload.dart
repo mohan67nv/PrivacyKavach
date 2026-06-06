@@ -18,6 +18,7 @@ class QueuedUpload with _$QueuedUpload {
     required String tenantId,
     required String documentType,
     required String fileHash,
+    required String nonce,
     @Default(0) int retryCount,
     required DateTime queuedAt,
     @Default(UploadStatus.pending) UploadStatus status,
