@@ -110,6 +110,8 @@ class _ShareReceiverScreenState extends ConsumerState<ShareReceiverScreen> {
           _isProcessing = false;
           if (finalResult.isSuccess) {
             _statusMessage = 'Vaulted Successfully!';
+          } else if (finalResult.isQueued) {
+            _statusMessage = 'Saved securely. Will upload automatically once you\'re back online.';
           } else {
             _statusMessage = 'Vaulting failed: ${finalResult.error}';
           }

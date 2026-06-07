@@ -129,6 +129,10 @@ class _GuidedDiscoveryScreenState extends ConsumerState<GuidedDiscoveryScreen> {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(content: Text('File secured!')),
             );
+          } else if (finalResult.isQueued) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Saved securely. Will upload automatically once you\'re back online.')),
+            );
           } else {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text('Vault failed: ${finalResult.error}')),

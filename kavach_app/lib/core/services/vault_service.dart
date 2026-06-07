@@ -4,12 +4,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as path;
+import 'package:path_provider/path_provider.dart';
 
 import '../native/native_scanner.dart';
+import '../models/queued_upload.dart';
 import 'supabase_service.dart';
 import 'r2_storage_service.dart';
 import 'encryption_service.dart';
 import 'document_parser_service.dart';
+import 'upload_queue_service.dart';
 import 'ai_classification_service.dart' show PIITypeDbValue;
 import 'dart:math';
 
@@ -19,6 +22,10 @@ enum VaultResultStatus {
   error,
   duplicate,
   notPII,
+  /// Encrypted and saved locally, but the upload itself failed (no network,
+  /// server error, etc.) -- queued for automatic retry rather than lost or
+  /// surfaced as a hard failure. See UploadQueueService.
+  queued,
 }
 
 /// Result of vault processing
@@ -67,9 +74,15 @@ class VaultResult {
         status: VaultResultStatus.notPII,
       );
 
+  factory VaultResult.queued({required String inventoryId}) => VaultResult._(
+        status: VaultResultStatus.queued,
+        inventoryId: inventoryId,
+      );
+
   bool get isSuccess => status == VaultResultStatus.success;
   bool get isDuplicate => status == VaultResultStatus.duplicate;
   bool get isNotPII => status == VaultResultStatus.notPII;
+  bool get isQueued => status == VaultResultStatus.queued;
 }
 
 /// Main vault service for the Detect → Encrypt → Upload → Delete workflow
@@ -80,6 +93,7 @@ class VaultService {
   final DocumentParserService _parser;
   final String _tenantId;
   final String _userId;
+  final UploadQueueService _uploadQueue;
 
   VaultService({
     required SupabaseService supabase,
@@ -88,12 +102,14 @@ class VaultService {
     required DocumentParserService parser,
     required String tenantId,
     required String userId,
+    UploadQueueService? uploadQueue,
   })  : _supabase = supabase,
         _r2 = r2,
         _encryption = encryption,
         _parser = parser,
         _tenantId = tenantId,
-        _userId = userId;
+        _userId = userId,
+        _uploadQueue = uploadQueue ?? UploadQueueService();
 
   /// Stage 1: Detect PII (Local only)
   Future<VaultResult> detectPII(NativeDetectionResult detection) async {
@@ -185,6 +201,13 @@ class VaultService {
   }
 
   /// Stage 3: Protect (Encrypt and Upload)
+  ///
+  /// Per PRODUCT_OS.md's offline requirements, an upload failure (no
+  /// connectivity, server error) must not lose the file or dead-end the
+  /// user -- it's queued for automatic retry instead. The ciphertext is
+  /// persisted to disk *before* the upload attempt (not just held in
+  /// memory) so a retry can still find it even if the app process is
+  /// killed before connectivity returns.
   Future<VaultResult> vaultFile(String inventoryId, String filePath) async {
     try {
       final file = File(filePath);
@@ -198,41 +221,134 @@ class VaultService {
       // Encrypt file locally
       final encrypted = await _encryption.encryptFile(file, _tenantId);
 
-      // Upload to R2
-      final s3Key = await _r2.uploadEncryptedFile(
-        tenantId: _tenantId,
-        piiType: 'vaulted', // Or pass the actual piiType
-        encryptedData: encrypted.ciphertext.toList(),
-        fileHash: encrypted.originalHash,
-        nonce: encrypted.nonceBase64,
-      );
+      final queuedPath = await _persistToQueueDir(inventoryId, encrypted.ciphertext);
 
-      // Update inventory record with actual S3 Key and encryption IV
-      await _supabase.updatePIIInventory(
-        id: inventoryId,
-        s3Key: s3Key,
-        encryptionIv: encrypted.nonceBase64,
-        isLocalDeleted: false, // Update below
-      );
+      try {
+        final s3Key = await _r2.uploadEncryptedFile(
+          tenantId: _tenantId,
+          piiType: 'vaulted', // Or pass the actual piiType
+          encryptedData: encrypted.ciphertext.toList(),
+          fileHash: encrypted.originalHash,
+          nonce: encrypted.nonceBase64,
+        );
 
-      // Delete local file securely
-      final deleteSuccess = await _deleteLocalFile(filePath);
-
-      if (deleteSuccess) {
+        // Update inventory record with actual S3 Key and encryption IV
         await _supabase.updatePIIInventory(
           id: inventoryId,
-          isLocalDeleted: true,
+          s3Key: s3Key,
+          encryptionIv: encrypted.nonceBase64,
+          isLocalDeleted: false, // Update below
         );
-      }
 
-      return VaultResult.success(
-        inventoryId: inventoryId,
-        piiType: 'vaulted',
-        confidence: 1.0,
-        localDeleted: deleteSuccess,
-      );
+        // Upload succeeded -- the queued copy is no longer needed.
+        await _deleteQueuedFile(queuedPath);
+
+        // Delete local file securely
+        final deleteSuccess = await _deleteLocalFile(filePath);
+
+        if (deleteSuccess) {
+          await _supabase.updatePIIInventory(
+            id: inventoryId,
+            isLocalDeleted: true,
+          );
+        }
+
+        return VaultResult.success(
+          inventoryId: inventoryId,
+          piiType: 'vaulted',
+          confidence: 1.0,
+          localDeleted: deleteSuccess,
+        );
+      } catch (uploadError) {
+        // Upload-specific failure (network, server) -- queue for retry
+        // rather than surfacing a hard error. The original source file is
+        // deliberately left in place either way, so nothing is lost.
+        debugPrint('VaultService: Upload failed, queuing for retry - $uploadError');
+        await _uploadQueue.enqueue(QueuedUpload(
+          id: inventoryId,
+          localEncryptedPath: queuedPath,
+          tenantId: _tenantId,
+          documentType: 'vaulted',
+          fileHash: encrypted.originalHash,
+          nonce: encrypted.nonceBase64,
+          queuedAt: DateTime.now(),
+          status: UploadStatus.pending,
+        ));
+        return VaultResult.queued(inventoryId: inventoryId);
+      }
     } catch (e) {
       return VaultResult.error(e.toString());
+    }
+  }
+
+  /// Retries every pending/previously-failed queued upload. Safe to call
+  /// repeatedly (e.g. on connectivity restored, on app resume, or from a
+  /// periodic background task) -- entries that still fail stay queued with
+  /// an incremented retry count; nothing is lost on repeated failures.
+  Future<void> retryQueuedUploads() async {
+    final pending = await _uploadQueue.getPendingUploads();
+    for (final upload in pending) {
+      if (upload.tenantId != _tenantId) continue;
+
+      try {
+        final queuedFile = File(upload.localEncryptedPath);
+        if (!await queuedFile.exists()) {
+          // The persisted ciphertext is gone (e.g. cleared storage) --
+          // nothing left to retry, drop the entry instead of retrying forever.
+          await _uploadQueue.remove(upload.id);
+          continue;
+        }
+
+        await _uploadQueue.updateStatus(upload.id, UploadStatus.uploading);
+        final ciphertext = await queuedFile.readAsBytes();
+
+        final s3Key = await _r2.uploadEncryptedFile(
+          tenantId: upload.tenantId,
+          piiType: upload.documentType,
+          encryptedData: ciphertext.toList(),
+          fileHash: upload.fileHash,
+          nonce: upload.nonce,
+        );
+
+        await _supabase.updatePIIInventory(
+          id: upload.id,
+          s3Key: s3Key,
+          encryptionIv: upload.nonce,
+          isLocalDeleted: false,
+        );
+
+        await _uploadQueue.remove(upload.id);
+        await _deleteQueuedFile(upload.localEncryptedPath);
+        debugPrint('VaultService: Retried queued upload ${upload.id} successfully');
+      } catch (e) {
+        debugPrint('VaultService: Retry failed for ${upload.id} - $e');
+        await _uploadQueue.updateStatus(
+          upload.id,
+          UploadStatus.failed,
+          retryCount: upload.retryCount + 1,
+        );
+      }
+    }
+  }
+
+  Future<String> _persistToQueueDir(String inventoryId, List<int> ciphertext) async {
+    final docsDir = await getApplicationDocumentsDirectory();
+    final queueDir = Directory(path.join(docsDir.path, 'upload_queue'));
+    if (!await queueDir.exists()) {
+      await queueDir.create(recursive: true);
+    }
+    final queuedPath = path.join(queueDir.path, '$inventoryId.enc');
+    await File(queuedPath).writeAsBytes(ciphertext);
+    return queuedPath;
+  }
+
+  Future<void> _deleteQueuedFile(String queuedPath) async {
+    try {
+      final f = File(queuedPath);
+      if (await f.exists()) await f.delete();
+    } catch (_) {
+      // Best-effort cleanup -- a leftover queue file costs disk space, not
+      // correctness.
     }
   }
 
@@ -325,6 +441,7 @@ final vaultServiceProvider = Provider.family<VaultService, VaultServiceConfig>(
       r2: ref.watch(r2StorageServiceProvider),
       encryption: ref.watch(encryptionServiceProvider),
       parser: ref.watch(documentParserServiceProvider),
+      uploadQueue: ref.watch(uploadQueueServiceProvider),
       tenantId: config.tenantId,
       userId: config.userId,
     );
