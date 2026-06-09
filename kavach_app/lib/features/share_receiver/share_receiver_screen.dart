@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -42,6 +43,9 @@ class _ShareReceiverScreenState extends ConsumerState<ShareReceiverScreen> {
         tenantId: 'tenant_1', // TODO: Get from auth state
         userId: 'user_1',
       )));
+      // Opportunistic retry: if connectivity is back by the time this
+      // screen opens, get any previously-queued uploads out the door.
+      unawaited(_vaultService.retryQueuedUploads());
 
       // Process the first file for simplicity in this sprint
       if (widget.sharedFiles.isEmpty) {
