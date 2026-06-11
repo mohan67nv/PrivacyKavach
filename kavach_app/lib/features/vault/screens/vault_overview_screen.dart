@@ -45,12 +45,37 @@ class _VaultOverviewScreenState extends ConsumerState<VaultOverviewScreen>
   Widget build(BuildContext context) {
     final docsAsync = ref.watch(vaultDocumentsProvider);
     final stats = ref.watch(vaultStatsProvider);
+    final isShowingCachedData = ref.watch(vaultDocumentsIsCachedProvider);
 
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor(context),
       body: SafeArea(
         child: Column(
           children: [
+            if (isShowingCachedData)
+              Container(
+                width: double.infinity,
+                margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  color: Colors.amber.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.amber.withValues(alpha: 0.4)),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.cloud_off_rounded, size: 16, color: Colors.amber),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        "You're offline — showing your last saved vault listing.",
+                        style: AppTheme.bodySm.copyWith(color: AppTheme.primaryTextColor(context)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
             // Header
             Padding(
               padding: const EdgeInsets.all(16),
