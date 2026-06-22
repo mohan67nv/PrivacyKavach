@@ -7,8 +7,12 @@ on:
       - 'supabase/**'
 
 jobs:
+  test-migrations:
+    uses: ./.github/workflows/supabase-migration-tests.yml
+
   deploy-migrations:
     runs-on: ubuntu-latest
+    needs: test-migrations
     defaults:
       run:
         working-directory: supabase
