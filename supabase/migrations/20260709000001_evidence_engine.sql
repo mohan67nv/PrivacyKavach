@@ -134,20 +134,31 @@ CREATE POLICY "compliance_events_tenant" ON compliance_events FOR SELECT USING (
 -- ================================================================================
 
 -- Trigger Function: Log Consent Activity
+--
+-- Sprint 8 fix: this referenced NEW.purpose_code and NEW.channel, neither
+-- of which is a column on consent_logs (see 001_initial_schema.sql) --
+-- every single INSERT into consent_logs has always raised an error here
+-- (AFTER trigger, so the whole statement/transaction fails) on any
+-- environment where this migration ran, confirmed by testing a real
+-- insert against a clean local Postgres replay of the full migration
+-- chain. Callers (trigger-consent-bot/index.ts) never check this
+-- insert's error, so the failure was silently swallowed -- the caller
+-- reports success and the WhatsApp message sends, but the consent audit
+-- log row is never actually written. purpose_code has no equivalent
+-- column on consent_logs (dropped); channel is consent_method.
 CREATE OR REPLACE FUNCTION trg_log_consent_compliance_event()
 RETURNS TRIGGER AS $$
 BEGIN
   INSERT INTO compliance_events (
     tenant_id, event_type, subject_type, subject_id, payload
   ) VALUES (
-    NEW.tenant_id, 
+    NEW.tenant_id,
     'CONSENT_' || UPPER(NEW.action),
     'consent_logs',
     NEW.id,
     jsonb_build_object(
       'data_principal_phone_hash', NEW.data_principal_phone_hash,
-      'purpose_code', NEW.purpose_code,
-      'channel', NEW.channel,
+      'consent_method', NEW.consent_method,
       'log_hash_sha256', NEW.log_hash_sha256
     )
   );

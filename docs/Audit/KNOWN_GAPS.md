@@ -605,3 +605,137 @@ the fix in the relevant commit instead of leaving a stale entry here).
 - **Discovered:** 2026-07-10, scoping Sprint 8 Story 4's CI migration
   testing.
 - **Status:** Open, does not block current CI work.
+
+---
+
+## No dashboard UI to trigger a consent send, single or bulk
+
+- **Where:** `kavach-dashboard/src/app/dashboard/consent/page.tsx` (read-only
+  timeline viewer), `kavach-dashboard/src/app/dashboard/owner/consent/page.tsx`
+  (only action is revoke, no send/create action anywhere).
+- **What's wrong:** Neither the pre-existing single-recipient send path
+  (`trigger-consent-bot`) nor the new bulk path built for Sprint 8 Story 2
+  (`bulk-consent-send` + `consent-notification-worker`) has a dashboard
+  button/page that calls them. Both are real, working, callable edge
+  functions with no UI trigger -- confirmed there was never one for the
+  single-recipient path either before this sprint, so this isn't a
+  regression, but it means the new bulk feature is API-only until a UI is
+  built.
+- **Why it matters:** A tenant admin can't actually kick off a "send
+  consent request to 1,200 parents" batch from the product today, only
+  via a direct authenticated API call. The backend now genuinely supports
+  it (verified: a 1,200-row consent_logs batch insert completes in ~190ms
+  with zero hash collisions), but that's not reachable from the UI yet.
+- **Suggested fix:** Build a bulk-send page (recipient list from
+  pii_inventory via multi-select or CSV, calls `bulk-consent-send`, polls
+  `consent_send_batches` for progress) alongside a single-send action on
+  the existing consent page. Also note: the bulk path doesn't accept a
+  per-recipient guardian_phone override the way the single-send path
+  does -- a batch containing minors needing guardian consent should still
+  go through the single-send path per recipient until that's designed.
+- **Discovered:** 2026-07-10, building Sprint 8 Story 2.
+- **Status:** Open. Backend complete and verified; UI not built.
+
+---
+
+## `queue-consumer` edge function: unclear whether it's actually scheduled anywhere
+
+- **Where:** `supabase/functions/queue-consumer/index.ts`.
+- **What's wrong:** Unlike every other cron-invoked function in this
+  codebase (`compute-daily-trend-snapshot`, and nominally
+  `check-evidence-staleness`), this one has no `CRON_SECRET`/`x-cron-secret`
+  check at all -- no auth guard of any kind. Its `webhook` and
+  `consent_notification` branches are both permanent no-op stubs
+  ("Simulating API call", `success = true` with no real work done), and
+  both queue names are now handled for real elsewhere: `webhook` by the
+  dedicated `webhook-dispatcher` (+ `claim_webhook_jobs` SKIP LOCKED RPC),
+  `consent_notification` by the new `consent-notification-worker` (+
+  `claim_delivery_jobs`, Sprint 8 Story 2). This function's claim query had
+  no `queue_name` filter, so if it's invoked at all (from anywhere -- a
+  Dashboard-configured Cron Trigger not visible from this checkout, or
+  even an unauthenticated caller if `verify_jwt` isn't set on it), it
+  could grab jobs meant for either dedicated worker first and silently
+  mark them "completed" without ever actually sending anything.
+- **Why it matters:** Left as-is, this could have silently broken the new
+  bulk-consent-send feature the moment it started producing
+  `consent_notification` jobs -- they'd occasionally get raced away by
+  this stub and reported as sent when nothing was ever sent.
+- **Suggested fix applied now:** its claim query excludes `queue_name IN
+  ('webhook', 'consent_notification')`, so it can no longer touch jobs
+  meant for either dedicated worker, regardless of whether/where it's
+  scheduled. Did NOT add a `CRON_SECRET` requirement to it in this pass --
+  if it genuinely is invoked somewhere today without one (can't verify
+  Dashboard-configured Cron Triggers from this checkout), adding an auth
+  requirement could break that invocation; that's a call for whoever has
+  Dashboard access to make, not something to guess.
+- **Discovered:** 2026-07-10, building Sprint 8 Story 2.
+- **Status:** Query-filter fix applied (safe, additive-only). Whether to
+  add cron-secret auth, or delete this function outright now that both
+  its branches are permanently superseded, is still open.
+
+---
+
+## `consent-notification-worker` needs a manual Supabase Dashboard Cron Trigger
+
+- **Where:** `supabase/functions/consent-notification-worker/index.ts`
+  (new, Sprint 8 Story 2).
+- **What's wrong:** This function does nothing unless something invokes
+  it periodically -- it claims and processes one batch of queued
+  `consent_notification` jobs per call, then returns. Cron Triggers on
+  this project are configured directly in the Supabase Dashboard, not
+  expressible in a migration file (same situation as
+  `compute-daily-trend-snapshot`, established in Sprint 6). Nothing in
+  this repo currently schedules it.
+- **Why it matters:** `bulk-consent-send` will enqueue jobs correctly and
+  return success, but recipients will never actually receive a WhatsApp
+  message and `consent_send_batches` will stay stuck at `status: queued`
+  forever until this is wired up.
+- **Suggested fix:** In the Supabase Dashboard, add a Cron Trigger calling
+  this function's URL every 1 minute (matching the existing
+  `process_audit_ledger_queue` cron cadence in
+  `20260707_pgmq_ledger.sql`) with header `x-cron-secret: $CRON_SECRET`,
+  and confirm `CRON_SECRET`, `GUPSHUP_API_KEY`, `WHATSAPP_BUSINESS_NUMBER`
+  are all set as function secrets.
+- **Discovered:** 2026-07-10, building Sprint 8 Story 2.
+- **Status:** Open, requires Dashboard access this checkout doesn't have.
+
+---
+
+## Same "never committed" pattern found in `supabase/functions/`, not just migrations
+
+- **Where:** `supabase/functions/` -- at least `_shared/ConnectorInterface.ts`,
+  `_shared/auth.ts`, `_shared/connectors/`, `_shared/event_writer.ts`,
+  `check-evidence-staleness/`, `connector-worker/`, `generate-remediations/`,
+  `queue-consumer/`, `redact-pii/`, `vendor-review-cron/`,
+  `verify-rights-request/`, `webhook-dispatcher/`, `website-scanner/`, plus
+  `supabase/tests/rules.test.ts`, are untracked (`git status`) as of this
+  commit -- the same issue already found and fixed for 23 migration files
+  earlier this sprint (see the "23 migration files... were never committed"
+  entry above), now found in `supabase/functions/` too.
+- **What's wrong:** `webhook-dispatcher` -- referenced repeatedly this
+  sprint as "the established real, working pattern" for queue consumers
+  (SKIP LOCKED batch-claim via `claim_webhook_jobs`), and directly relied
+  on as prior art when designing `consent-notification-worker` -- has
+  **zero commit history**. `supabase-deploy.yml`'s `deploy-functions` job
+  loops over every directory under `functions/*/` and deploys it, so any
+  environment's CI runner (which checks out from git, not from this local
+  disk) would never have seen these functions at all -- they may only
+  ever have run from whatever manual/local deploy state exists outside
+  git history.
+- **Why it matters:** Same as the migrations version of this gap --
+  functions that aren't in git can't be code-reviewed, can't be tested by
+  CI, and there's no guarantee the deployed version matches what's on
+  disk here.
+- **Suggested fix:** `_shared/auth.ts` was committed as part of this
+  Sprint 8 Story 2 commit specifically because `bulk-consent-send` and
+  `trigger-consent-bot` both depend on it -- leaving it untracked would
+  have meant a fresh checkout couldn't build the very functions this
+  commit adds. The rest were deliberately left untouched here (out of
+  scope for "bulk consent batching," and bulk-committing ~10 unrelated
+  function directories in that commit would blur its blast radius). A
+  dedicated pass should `git add` the remaining ones after confirming
+  each is actually the intended deployed version, same verification
+  the migrations pass did before committing those.
+- **Discovered:** 2026-07-10, staging the Sprint 8 Story 2 commit.
+- **Status:** `_shared/auth.ts` fixed (committed, as a true dependency).
+  The rest open.

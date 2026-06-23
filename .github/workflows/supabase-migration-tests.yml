@@ -79,6 +79,8 @@ jobs:
         run: |
           set -e
           for f in \
+            20260803000001_sprint_8_bulk_consent_batching.sql \
+            20260803000000_sprint_8_fix_consent_logs_insert_bugs.sql \
             20260802000001_sprint_8_fix_public_users_rls_bugs.sql \
             20260802000000_sprint_8_fix_remediation_tasks_rls.sql \
             20260801000000_sprint_8_hot_path_indexes.sql \
@@ -101,7 +103,9 @@ jobs:
             20260721000000_sprint_18_scanner_findings.sql \
             20260801000000_sprint_8_hot_path_indexes.sql \
             20260802000000_sprint_8_fix_remediation_tasks_rls.sql \
-            20260802000001_sprint_8_fix_public_users_rls_bugs.sql; do
+            20260802000001_sprint_8_fix_public_users_rls_bugs.sql \
+            20260803000000_sprint_8_fix_consent_logs_insert_bugs.sql \
+            20260803000001_sprint_8_bulk_consent_batching.sql; do
             echo "Re-applying: $f"
             PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f "$f"
           done
