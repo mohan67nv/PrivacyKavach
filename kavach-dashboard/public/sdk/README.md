@@ -10,15 +10,20 @@ compliant consent on any website. No build step, no framework dependency.
 2. Add two lines to your page:
 
 ```html
-<script src="https://wdfcnjhvfhabxewsnwvs.supabase.co/storage/v1/object/public/sdk/kavach-consent.js"></script>
+<script src="https://wdfcnjhvfhabxewsnwvs.supabase.co/storage/v1/object/public/sdk/v1/kavach-consent.js"></script>
 <kavach-consent
   data-api-key="pk_live_..."
   data-purpose-code="MARKETING"
 ></kavach-consent>
 ```
 
+Use the `/sdk/v1/kavach-consent.js` path (not the unversioned
+`/sdk/kavach-consent.js`) for any production embed -- it's pinned to a
+non-breaking major version, so it won't change out from under your site.
+See `docs/api/CONSENT_SDK_VERSIONING.md` for the full versioning policy.
+
 (Or, if you're hosting the Kavach dashboard yourself, serve this file from
-your own domain at `/sdk/kavach-consent.js` and point the `<script src>`
+your own domain at `/sdk/v1/kavach-consent.js` and point the `<script src>`
 there instead.)
 
 3. Listen for the result:

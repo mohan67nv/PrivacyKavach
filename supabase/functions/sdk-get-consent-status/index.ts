@@ -11,10 +11,16 @@ import { createLogger } from "../_shared/logger.ts";
 import { PostgresRateLimiter } from "../_shared/rate_limiter.ts";
 import { requireApiKey } from "../_shared/sdk_auth.ts";
 import { UnauthorizedError } from "../_shared/auth.ts";
+import { sdkVersionHeaders } from "../_shared/sdk_version.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-kavach-sdk-version',
+  // See sdk-create-consent-request/index.ts for why this is needed --
+  // without it, the widget's res.headers.get('deprecation') would always
+  // read null cross-origin even when the header is really on the wire.
+  'Access-Control-Expose-Headers': 'Deprecation, Sunset, Link, X-Kavach-SDK-Api-Version',
+  ...sdkVersionHeaders(),
 };
 
 serve(async (req: Request) => {

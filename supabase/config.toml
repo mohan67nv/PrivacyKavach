@@ -20,3 +20,37 @@ entrypoint = "./functions/submit-grievance/index.ts"
 # Specifies static files to be bundled with the function. Supports glob patterns.
 # For example, if you want to serve static HTML pages in your function:
 # static_files = [ "./functions/submit-grievance/*.html" ]
+
+# Sprint 8 Story 3: the six sdk-* functions had no entry here at all before
+# this, meaning their verify_jwt posture existed only in however they were
+# actually deployed, not in version control (see
+# docs/Audit/KNOWN_GAPS.md). Split by what they actually are: the first
+# three are the public Consent SDK surface, called anonymously from a
+# third-party website with only a pk_ publishable key (never a Supabase
+# session) -- verify_jwt must be false or the widget can't function at
+# all. The last three are dashboard-only API-key management, called with
+# a real Supabase session JWT -- verify_jwt = true.
+
+[functions.sdk-create-consent-request]
+enabled = true
+verify_jwt = false
+
+[functions.sdk-respond-consent]
+enabled = true
+verify_jwt = false
+
+[functions.sdk-get-consent-status]
+enabled = true
+verify_jwt = false
+
+[functions.sdk-create-api-key]
+enabled = true
+verify_jwt = true
+
+[functions.sdk-list-api-keys]
+enabled = true
+verify_jwt = true
+
+[functions.sdk-revoke-api-key]
+enabled = true
+verify_jwt = true
