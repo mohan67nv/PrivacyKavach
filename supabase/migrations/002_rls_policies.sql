@@ -88,9 +88,24 @@ CREATE POLICY "Users view own profile" ON profiles FOR SELECT
 USING (id = auth.uid());
 
 -- Users can view profiles in their tenant
+--
+-- Sprint 8 fix: this originally did
+-- `tenant_id IN (SELECT tenant_id FROM profiles WHERE id = auth.uid())`
+-- -- a SELECT FROM profiles inside a policy defined ON profiles, which
+-- re-triggers this same policy's own evaluation for that inner SELECT,
+-- infinitely. Postgres detects this and raises
+-- "infinite recursion detected in policy for relation \"profiles\""
+-- rather than hanging -- but that means every query hitting this policy
+-- (any authenticated user reading a tenant colleague's profile) has
+-- always errored outright. Found for real: k6 load-test scripts for
+-- Sprint 8 Story 1 hit this on their very first authenticated PostgREST
+-- call against a clean local Supabase replay. get_user_tenant_id()
+-- (defined above, SECURITY DEFINER) exists specifically to answer this
+-- question without re-entering RLS -- this policy just wasn't written to
+-- use it.
 CREATE POLICY "Users view tenant profiles" ON profiles FOR SELECT
 USING (
-    tenant_id IN (SELECT tenant_id FROM profiles WHERE id = auth.uid())
+    tenant_id = get_user_tenant_id()
 );
 
 -- Users can update their own profile
@@ -107,12 +122,16 @@ USING (
 );
 
 -- Owners/Managers can update staff profiles
+--
+-- Sprint 8 fix: same self-referential-subquery-on-profiles recursion bug
+-- as "Users view tenant profiles" above, just for UPDATE -- rewritten to
+-- use the existing get_user_tenant_id()/get_user_role() SECURITY
+-- DEFINER helpers instead of a raw SELECT FROM profiles inside a policy
+-- defined ON profiles.
 CREATE POLICY "Owners update staff profiles" ON profiles FOR UPDATE
 USING (
-    tenant_id IN (
-        SELECT tenant_id FROM profiles 
-        WHERE id = auth.uid() AND role IN ('enterprise_owner', 'enterprise_manager')
-    )
+    tenant_id = get_user_tenant_id()
+    AND get_user_role() IN ('enterprise_owner', 'enterprise_manager')
 );
 
 -- Service role can insert profiles (during signup)
@@ -128,12 +147,23 @@ CREATE POLICY "CAs view own partnerships" ON ca_partnerships FOR SELECT
 USING (ca_profile_id = auth.uid());
 
 -- Owners can view partnerships with their tenant
+--
+-- Sprint 8 fix: this raw `SELECT tenant_id FROM profiles WHERE id =
+-- auth.uid()...` subquery, combined with profiles' own "CAs view
+-- partner profiles" policy (which queries ca_partnerships), formed a
+-- cross-table RLS recursion cycle: querying profiles evaluates "CAs view
+-- partner profiles" -> queries ca_partnerships -> evaluates this policy
+-- -> queries profiles again -> ... Postgres detects this and raises
+-- "infinite recursion detected in policy for relation \"profiles\""
+-- rather than hanging, so every profiles query has always errored
+-- outright on any environment with real data in both tables. Rewritten
+-- to use the existing get_user_tenant_id()/get_user_role() SECURITY
+-- DEFINER helpers, same fix as the two profiles policies this
+-- accompanies (see 20260804000000_sprint_8_fix_profiles_rls_recursion.sql).
 CREATE POLICY "Owners view tenant partnerships" ON ca_partnerships FOR SELECT
 USING (
-    client_tenant_id IN (
-        SELECT tenant_id FROM profiles 
-        WHERE id = auth.uid() AND role IN ('enterprise_owner', 'solo_owner')
-    )
+    client_tenant_id = get_user_tenant_id()
+    AND get_user_role() IN ('enterprise_owner', 'solo_owner')
 );
 
 -- Service role can manage partnerships

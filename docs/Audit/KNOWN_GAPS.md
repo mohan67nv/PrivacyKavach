@@ -739,3 +739,78 @@ the fix in the relevant commit instead of leaving a stale entry here).
 - **Discovered:** 2026-07-10, staging the Sprint 8 Story 2 commit.
 - **Status:** `_shared/auth.ts` fixed (committed, as a true dependency).
   The rest open.
+
+---
+
+## Sprint 8 Story 4's CI migration testing verifies migrations *apply*, not that resulting RLS policies actually *work*
+
+- **Where:** `.github/workflows/supabase-migration-tests.yml`, and by
+  extension every migration it's run against.
+- **What's wrong:** That CI runs each migration file through `psql -v
+  ON_ERROR_STOP=1` and checks it applies without a SQL error. A `CREATE
+  POLICY` statement with a syntactically valid but logically broken
+  USING clause (e.g. one that recurses, or references a table the
+  querying role has no grant on) passes this CI cleanly -- the DDL
+  itself is valid SQL. It's only caught by actually running an
+  authenticated query against the resulting schema under the same role
+  and RLS context a real user would have.
+- **Why it matters:** Confirmed concretely, not hypothetically: building
+  Sprint 8 Story 1's k6 load tests found three severe, previously-unknown
+  RLS bugs this way (`profiles` self-referential recursion x2, a
+  cross-table `profiles`/`ca_partnerships` recursion cycle, and
+  `pii_inventory` querying `auth.users` with no grant to do so) -- all
+  three had been silently passing this exact CI for as long as it's
+  existed (since the commit before this one), because their `CREATE
+  POLICY` statements were always valid DDL. Every one of them broke
+  every real query that touched them, on every environment, from the
+  moment they were created.
+- **Suggested fix:** A meaningfully stronger CI check would additionally
+  spin up PostgREST (or at least exercise a representative set of
+  authenticated queries via `SET ROLE authenticated` + `SET request.jwt.claims`)
+  against the replayed schema and assert real reads/writes succeed for a
+  seeded test user -- not just that the migration files themselves parse.
+  Out of scope to build reactively while writing k6 scripts; a real,
+  deliberate follow-up.
+- **Discovered:** 2026-07-10, building and running Sprint 8 Story 1's
+  k6 load-test scripts against a clean local migration replay.
+- **Status:** Open. The three RLS bugs that exposed this are fixed
+  (`20260804000000_sprint_8_fix_profiles_rls_recursion.sql`); the CI gap
+  itself is not.
+
+---
+
+## Local Supabase default role grants (anon/authenticated/service_role) aren't captured anywhere in this repo
+
+- **Where:** Whatever bootstraps a Supabase project's standard `GRANT
+  USAGE ON SCHEMA public TO anon, authenticated, service_role` +
+  `ALTER DEFAULT PRIVILEGES ... GRANT ALL ON TABLES/ROUTINES/SEQUENCES`
+  set -- not present in `supabase/migrations/` at all.
+- **What's wrong:** These grants are what makes RLS-gated tables
+  reachable by the `anon`/`authenticated` roles PostgREST executes
+  queries as (RLS narrows what a granted role can see; without the grant
+  at all, every query on that table is `permission denied`, full stop,
+  regardless of policy correctness). On a real Supabase project (hosted
+  or `supabase start`), the platform sets these up automatically once,
+  outside of migrations. But a fully from-scratch schema replay via raw
+  `psql` against a clean Postgres instance -- exactly what this sprint's
+  CI migration testing does, and what a `DROP SCHEMA public CASCADE`
+  reset (used repeatedly this sprint for clean verification) produces
+  locally -- does **not** include them, because nothing in this repo
+  defines them.
+- **Why it matters:** Verifying the Story 1 RLS bug fixes required
+  manually re-running the standard Supabase grant statements by hand
+  after every clean-slate replay in this session -- they're not
+  reproducible from this repo alone. If Sprint 8's CI migration testing
+  is ever extended to actually exercise authenticated queries (see the
+  entry above), it will hit exactly this same wall and need these grants
+  added explicitly first.
+- **Suggested fix:** Add a migration (or a documented one-time setup
+  script, run once per fresh environment, not part of the replayable
+  migration chain) with the standard grant statements, so a from-scratch
+  replay -- local or CI -- produces a schema real queries can actually
+  reach.
+- **Discovered:** 2026-07-10, verifying the RLS recursion fixes for
+  Sprint 8 Story 1 against a clean local replay -- the fixed policies
+  still failed with unrelated `permission denied` errors until these
+  grants were restored by hand.
+- **Status:** Open.
