@@ -31,7 +31,18 @@ CREATE TABLE audit_ledger (
   -- WHERE
   ip_address INET,
   device_fingerprint TEXT,
-  device_type TEXT CHECK (device_type IN ('mobile_app', 'web_portal', 'whatsapp_bot', 'upload_link')),
+  -- Sprint 9 fix: log_to_audit_ledger() (017_security_triggers.sql)
+  -- hardcodes device_type := 'system' for every trigger-initiated audit
+  -- entry -- 'system' was missing from this list, so all four
+  -- "non-bypassable" audit triggers on this codebase's most sensitive
+  -- tables (auto_audit_pii_vault, gallery_wipe_audit,
+  -- consent_artifact_hash_audit, erasure_status_audit) have always
+  -- violated this CHECK constraint and aborted the write they were
+  -- attached to -- not just failed to log, the underlying INSERT/UPDATE
+  -- itself never completed. Found for real: building Sprint 9's tenant-
+  -- isolation fuzz test seed data hit this on the very first
+  -- pii_inventory insert against a clean local replay.
+  device_type TEXT CHECK (device_type IN ('mobile_app', 'web_portal', 'whatsapp_bot', 'upload_link', 'system')),
   app_version TEXT,
   geo_location JSONB,  -- {city, state, country} if available
   

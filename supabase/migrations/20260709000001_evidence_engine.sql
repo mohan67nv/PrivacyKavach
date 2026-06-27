@@ -171,15 +171,26 @@ AFTER INSERT ON consent_logs
 FOR EACH ROW EXECUTE FUNCTION trg_log_consent_compliance_event();
 
 -- Trigger Function: Log Rights Activity
+--
+-- Sprint 9 fix: referenced NEW.request_type, but the real rights_requests
+-- column (created earlier by 20260708204500_rights_workflow.sql) is
+-- right_type -- this file's own CREATE TABLE IF NOT EXISTS below (with
+-- its own, wrong "request_type" column) never actually ran, since the
+-- real table already existed by the time this migration got here, so
+-- that mismatch was never caught at CREATE TABLE time. Every INSERT/
+-- status-UPDATE on rights_requests has always violated this trigger and
+-- aborted the write. Found for real: building Sprint 9's tenant-
+-- isolation fuzz test seed data hit this on the first rights_requests
+-- insert against a clean local replay.
 CREATE OR REPLACE FUNCTION trg_log_rights_compliance_event()
 RETURNS TRIGGER AS $$
 BEGIN
   IF TG_OP = 'INSERT' THEN
     INSERT INTO compliance_events (tenant_id, event_type, subject_type, subject_id, payload)
-    VALUES (NEW.tenant_id, 'RIGHTS_REQUEST_CREATED', 'rights_requests', NEW.id, jsonb_build_object('request_type', NEW.request_type, 'status', NEW.status));
+    VALUES (NEW.tenant_id, 'RIGHTS_REQUEST_CREATED', 'rights_requests', NEW.id, jsonb_build_object('right_type', NEW.right_type, 'status', NEW.status));
   ELSIF TG_OP = 'UPDATE' AND OLD.status IS DISTINCT FROM NEW.status THEN
     INSERT INTO compliance_events (tenant_id, event_type, subject_type, subject_id, payload)
-    VALUES (NEW.tenant_id, 'RIGHTS_REQUEST_STATUS_CHANGED', 'rights_requests', NEW.id, jsonb_build_object('request_type', NEW.request_type, 'old_status', OLD.status, 'new_status', NEW.status));
+    VALUES (NEW.tenant_id, 'RIGHTS_REQUEST_STATUS_CHANGED', 'rights_requests', NEW.id, jsonb_build_object('right_type', NEW.right_type, 'old_status', OLD.status, 'new_status', NEW.status));
   END IF;
   RETURN NEW;
 END;
@@ -189,8 +200,12 @@ CREATE TRIGGER on_rights_request_changed
 AFTER INSERT OR UPDATE ON rights_requests
 FOR EACH ROW EXECUTE FUNCTION trg_log_rights_compliance_event();
 
--- Add rights_requests table (stub for triggers to work since it was in Phase 2 roadmap but needed now for triggers)
--- Wait, rights_requests might already exist or needs to be created. Let's create it if not exists.
+-- Dead code, kept for history rather than deleted: this CREATE TABLE IF
+-- NOT EXISTS never actually runs (the real rights_requests table, with
+-- a right_type column not request_type, already exists by this point
+-- from 20260708204500_rights_workflow.sql) -- this is exactly why the
+-- trigger above referenced the wrong column name for so long without
+-- being caught at migration-apply time.
 CREATE TABLE IF NOT EXISTS rights_requests (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   tenant_id UUID NOT NULL REFERENCES tenants(id),
