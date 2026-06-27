@@ -1,10 +1,13 @@
 # Groundwork only -- see README.md before running `terraform apply` against
 # the real project. The JSON blocks below are placeholders, not a copy of
-# the project's actual current settings (nothing here has been verified
-# against the live project or the provider's real schema -- there's no
-# Terraform CLI or Supabase access token available in the environment this
-# was written in). Applying this as-is could silently overwrite real auth/
-# API settings on a production project.
+# the project's actual current settings. Sprint 10: this file's HCL syntax
+# and the supabase_settings resource itself are now verified against the
+# real Terraform CLI and the real downloaded supabase/supabase provider
+# (terraform init/validate/plan all run for real) -- but the *values*
+# below are still unverified against the live project, since that needs a
+# real Supabase Personal Access Token this environment doesn't have.
+# Applying this as-is could silently overwrite real auth/API settings on a
+# production project.
 #
 # Safe first step for whoever picks this up:
 #   1. terraform init

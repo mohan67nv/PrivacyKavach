@@ -9,24 +9,41 @@ the fix in the relevant commit instead of leaving a stale entry here).
 
 ---
 
-## Terraform scaffold under `infra/terraform/` is unverified
+## Terraform scaffold under `infra/terraform/` — CLI-verified in Sprint 10, still needs real credentials to apply
 
-- **Where:** `infra/terraform/`.
-- **What's wrong:** Sprint 2 Story 5 asks for a Terraform "start" (finishes
-  Sprint 10). The scaffold (provider/backend/variables + a `supabase_settings`
-  resource) was written with no Terraform CLI and no Supabase Personal
-  Access Token available in the environment it was written in, so it has
-  never been `terraform init`'d, `plan`'d, `import`'d, or `apply`'d. The
-  `auth`/`database` setting blocks are deliberately left commented out
-  rather than guessed, because a wrong `auth` JSON payload applied to the
-  live project could break sessions/signups/redirects.
-- **Why it matters:** Don't treat this as tested infrastructure. It's
-  structure and documentation, not a verified config.
-- **Suggested fix:** Follow `infra/terraform/README.md`'s import-then-plan
-  procedure before ever running `apply` against the real project.
-- **Discovered:** 2026-07-09, while scaffolding it.
-- **Status:** Open, by design until someone with real Terraform CLI +
-  Supabase PAT access runs the import/plan steps.
+- **Where:** `infra/terraform/` and `infra/terraform/staging/`.
+- **What's wrong (updated Sprint 10 Story 3):** Originally written with no
+  Terraform CLI and no Supabase Personal Access Token available at all.
+  Sprint 10 installed the real Terraform CLI and ran `terraform init` /
+  `validate` / `plan -target=...` (with dummy `TF_VAR_*` values) against
+  the real, downloaded `supabase/supabase` provider for both this
+  directory's `supabase_settings` resource and a new
+  `infra/terraform/staging/` module's `supabase_project` resource
+  (confirmed to actually exist in the provider's schema via `terraform
+  providers schema -json`, not assumed). Both modules are now confirmed
+  syntactically valid and confirmed to plan cleanly with placeholder
+  credentials. What's still genuinely unverified: whether
+  `terraform import supabase_settings.production "$PROJECT_REF"` against
+  the *real* project produces the diff the placeholder values in
+  `settings.tf` assume, and whether `terraform apply` actually succeeds
+  end-to-end -- both need a real Supabase Personal Access Token, which
+  this environment still doesn't have. The `auth`/`database` setting
+  blocks remain deliberately commented out rather than guessed.
+- **Why it matters:** This is real progress, not just re-labeling --
+  "syntactically valid Terraform using resources that really exist in the
+  provider" is a meaningfully stronger claim than the original scaffold
+  could make, and was worth verifying rather than assuming (this exact
+  session found ~15 other bugs across Sprints 8-10 by insisting on real
+  verification over assumed-correct code). But `apply` against the real
+  project is still unproven.
+- **Suggested fix:** Whoever has a real Supabase Personal Access Token +
+  organization ID should run `infra/terraform/README.md`'s import-then-plan
+  procedure for the settings module, and a `plan`/`apply` for the staging
+  module (budget-aware -- creating a real project has a real recurring
+  cost).
+- **Discovered:** 2026-07-09 (original scaffold); re-verified and
+  extended 2026-07-10 (Sprint 10 Story 3).
+- **Status:** Open for `apply`; CLI/schema/plan-level verification done.
 
 ---
 

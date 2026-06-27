@@ -124,7 +124,11 @@ supabase/.supabase/
 # ============================================
 # TERRAFORM
 # ============================================
-infra/terraform/.terraform/
+# Matches .terraform/ at any depth (infra/terraform/.terraform/,
+# infra/terraform/staging/.terraform/, and any future module) --
+# infra/terraform/.terraform/ alone only matched that one literal path,
+# missed the staging/ submodule added in Sprint 10.
+**/.terraform/
 *.tfstate
 *.tfstate.*
 *.tfvars
