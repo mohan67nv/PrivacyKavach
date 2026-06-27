@@ -36,6 +36,7 @@ void main() {
       tenantId: 'test-tenant',
       documentType: 'aadhaar',
       fileHash: 'testhash123',
+      nonce: 'test-nonce-123',
       queuedAt: DateTime.now(),
     );
 
@@ -54,6 +55,7 @@ void main() {
       tenantId: 'test-tenant',
       documentType: 'aadhaar',
       fileHash: 'testhash123',
+      nonce: 'test-nonce-123',
       queuedAt: DateTime.now(),
     );
 
