@@ -609,19 +609,25 @@ the fix in the relevant commit instead of leaving a stale entry here).
   was actually used to start the running stack.
 - **Why it matters:** Anyone cloning this repo fresh and running
   `supabase start` cannot reproduce the local dev stack this session
-  relied on. It doesn't block the Sprint 8 Story 4 CI migration-testing
-  work specifically — that CI uses a plain Postgres service container +
-  direct `psql` replay of `supabase/migrations/*.sql`, matching exactly
-  what was verified locally, and needs none of this — but it's a real gap
-  for local onboarding / any workflow that does need the full Supabase
-  CLI stack (Auth, Storage, Realtime, Studio).
+  relied on. Doesn't block Sprint 8 Story 4's CI migration-testing (that
+  CI uses a plain Postgres service container + direct `psql` replay,
+  needs none of this). **Now blocks something real, though**: Sprint 10
+  Story 4's new `.github/workflows/dashboard-ci.yml` `e2e` job runs
+  `supabase start` to boot a local Supabase stack (Auth/Kong/PostgREST)
+  for the new Playwright specs (`kavach-dashboard/e2e/`) to run against
+  safely, deliberately instead of the job's old approach of building
+  with real `secrets.SUPABASE_URL` (whatever project that actually
+  points to couldn't be confirmed as non-production from this repo).
+  That job is expected to fail in CI until this gap is fixed.
 - **Suggested fix:** Whoever has the original local setup (or Supabase
   Cloud project settings to mirror) should add real `[db]`/`[api]`/
   `project_id` sections, ideally generated via `supabase init` /
   `supabase link` against the actual project rather than hand-typed.
 - **Discovered:** 2026-07-10, scoping Sprint 8 Story 4's CI migration
   testing.
-- **Status:** Open, does not block current CI work.
+- **Status:** Open. No longer just a local-onboarding nicety --
+  `dashboard-ci.yml`'s `e2e` job now depends on it directly (Sprint 10
+  Story 4).
 
 ---
 
@@ -911,3 +917,34 @@ the fix in the relevant commit instead of leaving a stale entry here).
 - **Discovered:** 2026-07-10, building Sprint 9 Story 2's fuzz test seed
   data.
 - **Status:** Fixed (source + production remediation migration).
+
+---
+
+## Consent SDK widget's phone input doesn't visually filter as you type
+
+- **Where:** `kavach-dashboard/public/sdk/kavach-consent.js`'s phone
+  input listener.
+- **What's wrong:** `phoneInput.addEventListener('input', (e) => {
+  this._state.phone = e.target.value.replace(/\D/g, '').slice(0, 10);
+  });` filters the widget's internal state (used correctly at submit
+  time) but never calls `this._render()` afterward, so the visible DOM
+  input never shows the filtered value -- a user typing
+  `"abc9876543210"` sees exactly that in the field, not `"9876543210"`.
+  Confirmed via a real Playwright test (`kavach-dashboard/e2e/consent-widget-demo.spec.ts`)
+  against the live DOM, not just reading the source. Both other phone
+  inputs in this codebase (the dashboard's own login page, the mobile
+  app's `PhoneLoginScreen`) correctly filter the visible value on every
+  keystroke -- this widget is the one inconsistent case.
+- **Why it matters:** Cosmetic/UX only, not a correctness bug --
+  submission still validates and uses the correctly-filtered internal
+  state. But it's confusing for an end user (a data principal on a
+  third-party site) to see letters/extra digits sitting in a "phone
+  number" field indefinitely.
+- **Suggested fix:** Add `this._render();` after the state update in
+  that listener (same pattern already used by every other state-changing
+  handler in this file).
+- **Discovered:** 2026-07-10, writing Sprint 10 Story 4's Playwright
+  E2E tests -- a test's own incorrect assumption about this behavior is
+  what surfaced it.
+- **Status:** Open, minor, not fixed (out of scope for a test-writing
+  story).
