@@ -948,3 +948,88 @@ the fix in the relevant commit instead of leaving a stale entry here).
   what surfaced it.
 - **Status:** Open, minor, not fixed (out of scope for a test-writing
   story).
+
+---
+
+## Sprint 11 (FL server security rebuild): real gates built and unit-tested, never exercised against a live distributed training run
+
+- **Where:** `fl-server/server/{auth,privacy,model_registry,rate_limit,monitoring,fl_server,main,config}.py`
+  (all six security/ML modules new this sprint, `main.py`/`fl_server.py`
+  rewritten to wire them in), `fl-server/tests/` (55 tests, all passing).
+- **What was built, for real:** Before this sprint, `fl-server` had zero
+  auth, zero rate limiting, wide-open CORS
+  (`allow_origins=["*"]` + `allow_credentials=True`, an invalid and
+  dangerous combination), no differential privacy, and `_save_checkpoint`
+  that wrote a `.txt` file containing just a round number and accuracy
+  string ("In production, save actual model weights") -- no real model
+  versioning, validation, or rollback existed at all. All of that is now
+  real: SQLite-backed device API-key auth (shared between the FastAPI
+  HTTP control plane and the Flower gRPC data plane -- the two-transport
+  split matters because `Depends()` has no visibility into port 8081's
+  raw gRPC traffic), real DP-SGD (per-client L2 clipping + calibrated
+  Gaussian noise, applied *before* aggregation, with a per-device epsilon
+  budget that's checked and atomically spent -- a device whose round cost
+  would exceed its remaining budget is excluded from that round, not just
+  logged), a real validation gate (`model_registry.validate_and_promote`
+  rejects missing-accuracy/below-floor/regressive models, demotes the
+  prior promoted version to `rolled_back` on a successful promotion --
+  this last part was a real bug caught and fixed by testing: an earlier
+  version of this function never demoted the old version, so two rows
+  could carry `status='promoted'` simultaneously), real
+  `numpy.savez_compressed` weight persistence + rollback, and structured
+  JSON monitoring (`loguru`) backing a `GET /metrics` endpoint.
+- **What's still a real, honest boundary:** `kavach_app`'s federated
+  learning client (`federated_learning_service.dart`) is a disconnected
+  mock hitting a nonexistent URL (pre-existing, not introduced this
+  sprint) -- it does not send `device_key` inside its `FitRes`/
+  `EvaluateRes` metrics, which is the mechanism `KavachStrategy._admit_clients`
+  uses to authenticate a client at the gRPC layer (Flower's Strategy API
+  has no equivalent of an HTTP Authorization header on that transport).
+  Until the mobile client is built out to send it, **no real client
+  currently clears this gate** -- every round would show 0 admitted
+  clients against a live mobile fleet today. The gate itself is real and
+  unit-tested against constructed `FitRes`/`EvaluateRes` fixtures
+  (`fl-server/tests/test_fl_server.py`, 8 tests, including two that would
+  have caught real bugs found while writing them -- see below), but has
+  never been exercised against an actual multi-process Flower cluster or
+  real network traffic, which this environment can't run. Similarly,
+  `auth.verify_supabase_token`'s real network round-trip against a live
+  Supabase Auth instance is untested from here (its *logic* -- fail on
+  non-200, extract `id` -- is real and covered by unit tests against a
+  stubbed transport, not a live call).
+- **Two more real bugs found while writing `test_fl_server.py` against
+  the live wiring (not found by inspection):** (1) the rate limiter
+  originally keyed only on `device_id`, shared between `aggregate_fit`
+  and `aggregate_evaluate` -- since a legitimately-participating device
+  submits once to each per round, the second (evaluate) submission always
+  tripped the "already submitted this window" rate limit and got
+  rejected as abuse. Fixed by keying on `f"{device_id}:{phase}"`. (2)
+  `PrivacyBudgetTracker.spend()`'s return value was silently discarded in
+  `aggregate_fit` -- a device whose *this-round* epsilon cost would
+  newly exceed its remaining budget was still admitted into aggregation
+  (the pre-check, `is_exhausted()`, only catches budgets already fully
+  spent by *prior* rounds, not the case where this round's cost is what
+  tips them over). Fixed by checking `spend()`'s return value and
+  excluding the client if it fails.
+- **Also honest/conservative by design, not a bug:** `privacy.compose_epsilon`
+  uses basic (linear) composition across rounds, documented in-code as
+  conservative -- a real privacy accountant (RDP/moments-accountant
+  composition, as in Abadi et al. 2016) would give a tighter, less
+  pessimistic multi-round epsilon bound. `GET /model/download/{version}`
+  still returns a JSON `download_url` pointer rather than streaming
+  actual file bytes (same shape as the original stub) -- real file
+  streaming/presigned URLs is a separate, explicitly out-of-scope piece.
+- **Suggested fix:** Build out `kavach_app`'s FL client for real (it
+  needs to actually call `POST /auth/register-device` once, using the
+  app's existing Supabase session, then include the returned
+  `device_key` in every `fit`/`evaluate` response's metrics) before any
+  of this can be verified end-to-end against real devices. Until then,
+  treat this sprint's work as "the server-side enforcement is real and
+  independently correct" rather than "verified against production FL
+  traffic."
+- **Discovered:** 2026-07-10, Sprint 11.
+- **Status:** Server-side security/ML infrastructure complete, unit-tested
+  (55 passing tests), and wired into both transports. End-to-end
+  verification against a live distributed training run blocked on the
+  pre-existing disconnected mobile FL client (separate, larger piece of
+  work, not attempted this sprint).
