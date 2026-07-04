@@ -107,6 +107,14 @@ jobs:
         env:
           PGPASSWORD: postgres
 
+      - name: Rights-request human-approval gate test (Sprint 12)
+        # Also runs inside its own rolled-back transaction.
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -f supabase/tests/rights_request_human_approval_gate.sql
+        env:
+          PGPASSWORD: postgres
+
       - name: Apply this sprint's down-migrations (reverse order)
         working-directory: supabase/migrations_down
         run: |

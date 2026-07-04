@@ -4,6 +4,8 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { hashPhone } from "../_shared/phone_hash.ts";
+import { createLogger } from "../_shared/logger.ts";
+import { PostgresRateLimiter } from "../_shared/rate_limiter.ts";
 
 const WEBHOOK_VERIFY_TOKEN = Deno.env.get("WEBHOOK_VERIFY_TOKEN")!;
 const WEBHOOK_SECRET = Deno.env.get("WHATSAPP_WEBHOOK_SECRET");
@@ -55,6 +57,18 @@ serve(async (req) => {
 
             // Normalize phone number
             const normalizedPhone = phone.replace(/[^0-9]/g, "");
+
+            // Rate limit per phone -- same fail-closed pattern used across
+            // this codebase's other public/webhook-facing endpoints.
+            const logger = createLogger(req);
+            const rateLimiter = new PostgresRateLimiter(supabase, logger);
+            const isAllowed = await rateLimiter.checkLimit(normalizedPhone, "whatsapp-webhook", 20, 600);
+            if (!isAllowed) {
+                return new Response(JSON.stringify({ status: "rate_limited" }), {
+                    status: 429,
+                    headers: { "Content-Type": "application/json", "Retry-After": "600" },
+                });
+            }
 
             // Parse user response
             const response = parseConsentResponse(messageText);
@@ -110,8 +124,19 @@ serve(async (req) => {
                 case "delete":
                     consentStatus = "revoked";
                     action = "consent_withdrawn";
-                    // Trigger erasure
-                    await triggerErasure(supabase, inventory.id, inventory.tenant_id);
+                    // Sprint 12: this used to call process-erasure directly --
+                    // a single keyword-matched WhatsApp reply ("delete", "no",
+                    // "reject", etc. via .includes(), so even a substring match
+                    // in an unrelated reply could trigger it) causing an
+                    // immediate, real, permanent deletion with zero OTP
+                    // verification and zero human review. That's exactly the
+                    // "keyword-based intent parsing feeding directly toward
+                    // rights fulfillment with no confirmed human-in-the-loop
+                    // step" pattern PRODUCT_OS.md forbids. Now it only queues
+                    // a rights request for the same human-approval gate every
+                    // other channel goes through (see
+                    // autonomous-compliance-agent and approve-rights-request).
+                    await queueErasureForReview(supabase, inventory, normalizedPhone);
                     break;
                 default:
                     consentStatus = "pending";
@@ -229,16 +254,41 @@ function parseConsentResponse(
     return null;
 }
 
-// Trigger data erasure
-async function triggerErasure(
+// Queue an erasure for human review rather than executing it directly.
+// This channel has no OTP proof of the requester's identity beyond
+// "replied to a consent message sent to this phone number" -- weaker
+// than the OTP-verified web/WhatsApp-agent paths -- so it's flagged with
+// source_channel: 'whatsapp_consent_reply' for reviewers to see and
+// weigh accordingly. Either way, it always lands in the same
+// approve-rights-request-gated queue; it can never execute on its own.
+async function queueErasureForReview(
     supabase: any,
-    inventoryId: string,
-    tenantId: string
+    inventory: { id: string; tenant_id: string; document_type?: string },
+    phone: string
 ) {
-    await supabase.functions.invoke("process-erasure", {
-        body: {
-            pii_inventory_id: inventoryId,
-            tenant_id: tenantId,
-        },
+    const { data: request, error } = await supabase
+        .from("rights_requests")
+        .insert({
+            tenant_id: inventory.tenant_id,
+            data_principal_phone: phone,
+            right_type: "erasure",
+            status: "verified",
+            details: { source: "whatsapp_consent_reply", pii_inventory_id: inventory.id },
+            source_channel: "whatsapp_consent_reply",
+        })
+        .select()
+        .single();
+
+    if (error || !request) {
+        console.error("Failed to queue erasure for review:", error);
+        return;
+    }
+
+    await supabase.from("compliance_events").insert({
+        tenant_id: inventory.tenant_id,
+        event_type: "RIGHTS_REQUEST_QUEUED_FOR_REVIEW",
+        subject_type: "rights_requests",
+        subject_id: request.id,
+        payload: { source: "whatsapp_consent_reply", pii_inventory_id: inventory.id },
     });
 }
