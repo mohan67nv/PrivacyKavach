@@ -3,7 +3,6 @@ import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/queued_upload.dart';
-import 'dart:convert';
 import 'package:flutter/foundation.dart';
 
 final uploadQueueServiceProvider = Provider<UploadQueueService>((ref) {

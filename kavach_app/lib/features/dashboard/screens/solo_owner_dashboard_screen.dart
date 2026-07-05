@@ -160,10 +160,10 @@ class _SoloOwnerDashboardScreenState
                           color: AppTheme.success.withOpacity(0.2),
                           borderRadius: BorderRadius.circular(20),
                         ),
-                        child: Row(
+                        child: const Row(
                           children: [
                             Icon(Icons.trending_up_rounded, size: 14, color: AppTheme.success),
-                            const SizedBox(width: 4),
+                            SizedBox(width: 4),
                             Text(
                               '+5pts',
                               style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppTheme.success),
@@ -362,22 +362,22 @@ class _SoloOwnerDashboardScreenState
       {
         'label': 'Documents',
         'value': '256',
-        'illustration': DocumentsEnhancedIllustration(),
+        'illustration': const DocumentsEnhancedIllustration(),
       },
       {
         'label': 'Consents',
         'value': '198',
-        'illustration': ConsentEnhancedIllustration(),
+        'illustration': const ConsentEnhancedIllustration(),
       },
       {
         'label': 'Pending',
         'value': '8',
-        'illustration': PendingEnhancedIllustration(),
+        'illustration': const PendingEnhancedIllustration(),
       },
       {
         'label': 'Erasure',
         'value': '2',
-        'illustration': ErasureEnhancedIllustration(),
+        'illustration': const ErasureEnhancedIllustration(),
       },
     ];
 
@@ -462,42 +462,42 @@ class _SoloOwnerDashboardScreenState
         'title': 'Team',
         'sub': 'Staff access & roles',
         'asset': 'assets/illus/kavach_team.svg',
-        'illustration': TeamEnhancedIllustration(),
+        'illustration': const TeamEnhancedIllustration(),
         'route': '/dashboard/team',
       },
       {
         'title': 'Analytics',
         'sub': 'Trends & KPIs',
         'asset': 'assets/illus/kavach_analytics.svg',
-        'illustration': AnalyticsEnhancedIllustration(),
+        'illustration': const AnalyticsEnhancedIllustration(),
         'route': '/dashboard/analytics',
       },
       {
         'title': 'Reports',
         'sub': 'DPDP compliance',
         'asset': 'assets/illus/kavach_reports.svg',
-        'illustration': ReportsEnhancedIllustration(),
+        'illustration': const ReportsEnhancedIllustration(),
         'route': '/dashboard/reports',
       },
       {
         'title': 'Erasure',
         'sub': 'Delete requests',
         'asset': 'assets/illus/kavach_erasure.svg',
-        'illustration': ErasureEnhancedIllustration(),
+        'illustration': const ErasureEnhancedIllustration(),
         'route': '/dashboard/erasure',
       },
       {
         'title': 'Consents',
         'sub': 'Approve & audit',
         'asset': 'assets/illus/kavach_consent.svg',
-        'illustration': ConsentEnhancedIllustration(),
+        'illustration': const ConsentEnhancedIllustration(),
         'route': '/dashboard/consents',
       },
       {
         'title': 'Badges',
         'sub': 'Verified status',
         'asset': 'assets/illus/kavach_badges.svg',
-        'illustration': BadgesEnhancedIllustration(),
+        'illustration': const BadgesEnhancedIllustration(),
         'route': '/certificates',
         'chip': 'DPDP'
       },
