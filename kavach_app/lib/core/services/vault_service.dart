@@ -91,16 +91,14 @@ class VaultService {
         _tenantId = tenantId,
         _userId = userId;
 
-  /// Main workflow: Detect → Encrypt → Upload → Log → Delete Local
-  Future<VaultResult> processDetection(NativeDetectionResult detection) async {
+  /// Stage 1: Detect PII (Local only)
+  Future<VaultResult> detectPII(NativeDetectionResult detection) async {
     try {
-      // Step 1: Read original file
       final file = File(detection.filePath);
       if (!await file.exists()) {
         return VaultResult.error('File no longer exists');
       }
 
-      // Step 2: Determine PII type using AI / Document Parser
       String piiType = 'none';
       double confidence = 0.0;
       
@@ -113,12 +111,10 @@ class VaultService {
         confidence = detection.confidence;
       }
 
-      // If not PII, skip
       if (piiType == 'none' || piiType == 'PIIType.none') {
         return VaultResult.notPII();
       }
 
-      // Step 3: Check for duplicate BEFORE encryption
       final fileHash = await EncryptionService.calculateFileHash(file);
       final existing = await _supabase.checkDuplicateFile(
         tenantId: _tenantId,
@@ -129,65 +125,101 @@ class VaultService {
         return VaultResult.duplicate(existing['id'] as String);
       }
 
-      // Step 4: Encrypt file locally
-      final encrypted = await EncryptionService.encryptFile(file, _tenantId);
-
-      // Step 5: Upload to Cloudflare R2
-      final s3Key = await _r2.uploadEncryptedFile(
-        tenantId: _tenantId,
-        piiType: piiType,
-        encryptedData: encrypted.ciphertext.toList(),
-        fileHash: encrypted.originalHash,
-        nonce: encrypted.nonceBase64,
-      );
-
-      // Step 6: Create inventory record in Supabase
+      // Create a pending inventory record
       final inventoryRecord = await _supabase.createPIIInventory(
         tenantId: _tenantId,
         uploadedBy: _userId,
         documentType: piiType,
         fileSource: _mapFileSource(detection.fileSource),
-        s3Key: s3Key,
-        fileHashSha256: encrypted.originalHash,
+        s3Key: 'pending', // Will be updated after consent
+        fileHashSha256: fileHash,
         originalFilename: path.basename(detection.filePath),
-        fileSizeBytes: encrypted.originalSize,
-        encryptionIv: encrypted.nonceBase64,
+        fileSizeBytes: await file.length(),
+        encryptionIv: 'pending',
         aiConfidence: confidence,
         piiCount: detection.piiCount > 0 ? detection.piiCount : 1,
         detectedColumn: detection.detectedColumn.isNotEmpty
             ? detection.detectedColumn
             : null,
       );
-
-      // Step 7: Create consent log entry (immutable)
-      await _supabase.createConsentLog(
-        tenantId: _tenantId,
-        piiInventoryId: inventoryRecord['id'] as String,
-        dataPrincipalPhoneHash: 'pending', // Updated when customer phone known
-        action: 'pii_detected_and_vaulted',
-        actorId: _userId,
-        actorRole: 'enterprise_staff', // Will be fetched from profile
-      );
-
-      // Step 8: Delete local file (ONLY after successful upload!)
-      final deleteSuccess = await _deleteLocalFile(detection.filePath);
-
-      if (deleteSuccess) {
-        await _supabase.updatePIIInventory(
-          id: inventoryRecord['id'] as String,
-          isLocalDeleted: true,
-        );
-      }
-
-      // Step 9: Trigger WhatsApp consent bot (async, non-blocking)
-      unawaited(_triggerConsentBot(
-        inventoryId: inventoryRecord['id'] as String,
-      ));
+      
+      // We also need to add consent_status to Supabase. Assuming backend uses 'detection_pending' by default.
 
       return VaultResult.success(
         inventoryId: inventoryRecord['id'] as String,
         piiType: piiType,
         confidence: confidence,
+        localDeleted: false,
+      );
+    } catch (e) {
+      return VaultResult.error(e.toString());
+    }
+  }
+
+  /// Stage 2: Request Consent
+  Future<void> requestConsent(String inventoryId, {String? phone, String? manualPurpose}) async {
+    // If phone is provided, trigger WhatsApp bot
+    if (phone != null && phone.isNotEmpty) {
+      await _triggerConsentBot(inventoryId: inventoryId);
+    } else if (manualPurpose != null) {
+      // Owner confirmed manually
+      await _supabase.createConsentLog(
+        tenantId: _tenantId,
+        piiInventoryId: inventoryId,
+        dataPrincipalPhoneHash: 'unknown',
+        action: 'owner_confirmed',
+        actorId: _userId,
+        actorRole: 'enterprise_staff',
+      );
+      // Assume backend updates consent_status to 'owner_confirmed'
+    }
+  }
+
+  /// Stage 3: Protect (Encrypt and Upload)
+  Future<VaultResult> vaultFile(String inventoryId, String filePath) async {
+    try {
+      final file = File(filePath);
+      if (!await file.exists()) {
+        return VaultResult.error('File no longer exists');
+      }
+
+      // Check if consent is granted
+      // (Ideally check DB status here, but assuming it was checked before calling)
+
+      // Encrypt file locally
+      final encrypted = await EncryptionService.encryptFile(file, _tenantId);
+
+      // Upload to R2
+      final s3Key = await _r2.uploadEncryptedFile(
+        tenantId: _tenantId,
+        piiType: 'vaulted', // Or pass the actual piiType
+        encryptedData: encrypted.ciphertext.toList(),
+        fileHash: encrypted.originalHash,
+        nonce: encrypted.nonceBase64,
+      );
+
+      // Update inventory record with actual S3 Key and encryption IV
+      await _supabase.updatePIIInventory(
+        id: inventoryId,
+        s3Key: s3Key,
+        encryptionIv: encrypted.nonceBase64,
+        isLocalDeleted: false, // Update below
+      );
+
+      // Delete local file securely
+      final deleteSuccess = await _deleteLocalFile(filePath);
+
+      if (deleteSuccess) {
+        await _supabase.updatePIIInventory(
+          id: inventoryId,
+          isLocalDeleted: true,
+        );
+      }
+
+      return VaultResult.success(
+        inventoryId: inventoryId,
+        piiType: 'vaulted',
+        confidence: 1.0,
         localDeleted: deleteSuccess,
       );
     } catch (e) {

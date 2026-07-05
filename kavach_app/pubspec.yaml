@@ -111,6 +111,9 @@ dependencies:
   google_mlkit_text_recognition: ^0.15.1
   syncfusion_flutter_pdf: ^25.2.7
   excel: ^4.0.6
+  workmanager: ^0.9.0+3
+  sqflite: ^2.4.2+1
+  sentry_flutter: ^8.14.2
 
 dev_dependencies:
   flutter_test:
@@ -128,6 +131,8 @@ dev_dependencies:
   # Testing
   mockito: ^5.4.4
   mocktail: ^1.0.1
+  sqflite_common_ffi: ^2.3.5
+  sqlite3_flutter_libs: ^0.6.0+eol
 
 flutter:
   uses-material-design: true

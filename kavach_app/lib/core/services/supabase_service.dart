@@ -163,6 +163,8 @@ class SupabaseService {
     required String id,
     String? consentStatus,
     bool? isLocalDeleted,
+    String? s3Key,
+    String? encryptionIv,
   }) async {
     final updates = <String, dynamic>{
       'updated_at': DateTime.now().toIso8601String(),
@@ -175,6 +177,12 @@ class SupabaseService {
     if (isLocalDeleted != null) {
       updates['is_local_deleted'] = isLocalDeleted;
       updates['local_deleted_at'] = DateTime.now().toIso8601String();
+    }
+    if (s3Key != null) {
+      updates['s3_key'] = s3Key;
+    }
+    if (encryptionIv != null) {
+      updates['encryption_iv'] = encryptionIv;
     }
 
     await client.from('pii_inventory').update(updates).eq('id', id);
