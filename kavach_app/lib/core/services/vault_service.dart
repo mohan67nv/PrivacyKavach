@@ -243,12 +243,12 @@ class VaultService {
         
         await file.delete();
 
-        // Trigger MediaStore scan to remove from gallery
+        // Trigger MediaStore wipe to completely remove from gallery
         try {
-          const platform = MethodChannel('com.privacykavach/media_scanner');
-          await platform.invokeMethod('scanFile', {'path': filePath});
+          const platform = MethodChannel('com.kavach.app/mediastore');
+          await platform.invokeMethod('removeFromMediaStore', {'filePath': filePath});
         } catch (e) {
-          debugPrint('VaultService: Failed to trigger media scanner - $e');
+          debugPrint('VaultService: Failed to trigger MediaStore wipe - $e');
         }
 
         return true;

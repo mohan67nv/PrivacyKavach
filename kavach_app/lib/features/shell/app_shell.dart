@@ -4,9 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../dashboard/providers/dashboard_controller.dart';
 import '../dashboard/screens/dashboard_router.dart';
 import '../dashboard/screens/home_screen.dart';
-import '../vault/screens/vault_screen.dart';
+import '../vault/screens/vault_overview_screen.dart';
 import '../settings/screens/settings_screen.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
+import '../nudge/nudge_notification_handler.dart';
 import 'dart:async';
 import '../../core/theme/app_theme.dart';
 
@@ -26,6 +27,10 @@ class _AppShellState extends ConsumerState<AppShell> {
   void initState() {
     super.initState();
     _initSharingIntent();
+    
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      NudgeNotificationHandler.checkInitialRoute(context);
+    });
   }
 
   void _initSharingIntent() {
@@ -55,7 +60,7 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   final List<Widget> _pages = [
     const HomeScreen(),      // 0: Home (Privacy Status)
-    const VaultScreen(),     // 1: Vault
+    const VaultOverviewScreen(),     // 1: Vault
     const SizedBox(),        // 2: Scanner (Placeholder)
     const DashboardRouter(), // 3: Dashboard (Business/Web Mirror)
     const SettingsScreen(),  // 4: Profile (Merged)
