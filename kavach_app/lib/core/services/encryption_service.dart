@@ -1,105 +1,114 @@
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:convert';
-import 'package:crypto/crypto.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:crypto/crypto.dart' as crypto;
+import 'package:cryptography/cryptography.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'key_management_service.dart';
 
-/// Encryption service using AES-256-GCM (fallback until flutter_sodium is configured)
-/// In production, this will use ChaCha20-Poly1305 via libsodium
+/// Encryption service using ChaCha20-Poly1305 and HKDF
 class EncryptionService {
-  static const _storage = FlutterSecureStorage(
-    aOptions: AndroidOptions(
-      encryptedSharedPreferences: true,
-      keyCipherAlgorithm: KeyCipherAlgorithm.RSA_ECB_OAEPwithSHA_256andMGF1Padding,
-      storageCipherAlgorithm: StorageCipherAlgorithm.AES_GCM_NoPadding,
-    ),
-    iOptions: IOSOptions(
-      accessibility: KeychainAccessibility.first_unlock_this_device,
-    ),
-  );
+  final KeyManagementService _keyManagementService;
 
-  static const String _keyPrefix = 'kavach_key_';
+  EncryptionService(this._keyManagementService);
 
-  /// Generate a new encryption key for a tenant
-  static Future<void> generateTenantKey(String tenantId) async {
-    // Generate 256-bit key (32 bytes)
-    final secureRandom = List<int>.generate(32, (index) => 
-      DateTime.now().microsecondsSinceEpoch % 256);
-    final key = base64Encode(secureRandom);
-    
-    await _storage.write(
-      key: '$_keyPrefix$tenantId',
-      value: key,
-    );
-  }
-
-  /// Check if tenant has an encryption key
-  static Future<bool> hasKey(String tenantId) async {
-    final key = await _storage.read(key: '$_keyPrefix$tenantId');
-    return key != null;
-  }
-
-  /// Get tenant's encryption key
-  static Future<Uint8List> _getTenantKey(String tenantId) async {
-    final keyBase64 = await _storage.read(key: '$_keyPrefix$tenantId');
-    if (keyBase64 == null) {
-      throw EncryptionException('No encryption key found for tenant $tenantId');
+  /// Get or create the master key for the tenant
+  Future<SecretKey> _getOrCreateMasterKey(String tenantId) async {
+    if (!await _keyManagementService.hasMasterKey(tenantId)) {
+      await _keyManagementService.generateMasterKey(tenantId);
     }
-    return base64Decode(keyBase64);
+    return await _keyManagementService.getMasterKey(tenantId);
+  }
+
+  /// Derive a file-specific encryption key using HKDF
+  /// This ensures that even if one file key is compromised, others are safe.
+  Future<SecretKey> _deriveFileKey(SecretKey masterKey, Uint8List fileNonce) async {
+    final hkdf = Hkdf(
+      hmac: Hmac.sha256(),
+      outputLength: 32, // 256 bits for ChaCha20
+    );
+    
+    return await hkdf.deriveKey(
+      secretKey: masterKey,
+      nonce: fileNonce,
+      info: utf8.encode('kavach-file-encryption'),
+    );
   }
 
   /// Encrypt file data
-  /// Returns encrypted data with nonce prepended
-  static Future<EncryptedFile> encryptFile(File file, String tenantId) async {
+  Future<EncryptedFile> encryptFile(File file, String tenantId) async {
     final plaintext = await file.readAsBytes();
     
-    // Ensure key exists
-    if (!await hasKey(tenantId)) {
-      await generateTenantKey(tenantId);
-    }
+    final masterKey = await _getOrCreateMasterKey(tenantId);
     
-    final key = await _getTenantKey(tenantId);
+    // Generate secure random 12-byte nonce for ChaCha20-Poly1305
+    final algorithm = Chacha20.poly1305Aead();
+    final nonce = algorithm.newNonce();
     
-    // Generate 12-byte nonce for GCM
-    final nonce = Uint8List.fromList(
-      List<int>.generate(12, (index) => 
-        DateTime.now().microsecondsSinceEpoch % 256 + index),
+    // Derive file specific key
+    final fileKey = await _deriveFileKey(masterKey, Uint8List.fromList(nonce));
+
+    // Encrypt the plaintext
+    final secretBox = await algorithm.encrypt(
+      plaintext,
+      secretKey: fileKey,
+      nonce: nonce,
     );
     
-    // Simple XOR encryption (placeholder - will use ChaCha20 in production)
-    // In production, this uses flutter_sodium's crypto_secretbox_easy
-    final ciphertext = Uint8List(plaintext.length);
-    for (int i = 0; i < plaintext.length; i++) {
-      ciphertext[i] = plaintext[i] ^ key[i % key.length];
-    }
-    
+    // The secretBox.mac represents the Poly1305 authentication tag.
+    // The cryptography package keeps them separated in the SecretBox object, 
+    // but typically we append the MAC to the ciphertext for storage.
+    final ciphertextWithMac = Uint8List.fromList([...secretBox.cipherText, ...secretBox.mac.bytes]);
+
     // Calculate SHA-256 hash of original file for deduplication
-    final hash = sha256.convert(plaintext).toString();
+    final hash = crypto.sha256.convert(plaintext).toString();
     
     return EncryptedFile(
-      ciphertext: ciphertext,
-      nonce: nonce,
+      ciphertext: ciphertextWithMac,
+      nonce: Uint8List.fromList(nonce),
       originalHash: hash,
       originalSize: plaintext.length,
     );
   }
 
   /// Decrypt to memory only (never save to disk!)
-  static Future<Uint8List> decryptToMemory({
-    required Uint8List ciphertext,
+  Future<Uint8List> decryptToMemory({
+    required Uint8List ciphertextWithMac,
     required Uint8List nonce,
     required String tenantId,
   }) async {
-    final key = await _getTenantKey(tenantId);
+    final masterKey = await _getOrCreateMasterKey(tenantId);
+    final fileKey = await _deriveFileKey(masterKey, nonce);
     
-    // Simple XOR decryption (placeholder - will use ChaCha20 in production)
-    final plaintext = Uint8List(ciphertext.length);
-    for (int i = 0; i < ciphertext.length; i++) {
-      plaintext[i] = ciphertext[i] ^ key[i % key.length];
+    final algorithm = Chacha20.poly1305Aead();
+
+    // Reconstruct the SecretBox
+    // The MAC is the last 16 bytes of our payload.
+    if (ciphertextWithMac.length < 16) {
+      throw EncryptionException('Ciphertext is too short to contain a MAC.');
     }
-    
-    return plaintext;
+
+    final cipherTextLength = ciphertextWithMac.length - 16;
+    final cipherText = ciphertextWithMac.sublist(0, cipherTextLength);
+    final macBytes = ciphertextWithMac.sublist(cipherTextLength);
+
+    final secretBox = SecretBox(
+      cipherText,
+      nonce: nonce,
+      mac: Mac(macBytes),
+    );
+
+    try {
+      final plaintext = await algorithm.decrypt(
+        secretBox,
+        secretKey: fileKey,
+      );
+      return Uint8List.fromList(plaintext);
+    } on SecretBoxAuthenticationError {
+      throw EncryptionException('Data integrity check failed! The file may have been tampered with or the key is incorrect.');
+    } catch (e) {
+      throw EncryptionException('Decryption failed: $e');
+    }
   }
 
   /// Securely wipe data from memory
@@ -109,26 +118,21 @@ class EncryptionService {
     }
   }
 
-  /// Delete tenant's encryption key (for account deletion)
-  static Future<void> deleteKey(String tenantId) async {
-    await _storage.delete(key: '$_keyPrefix$tenantId');
-  }
-
   /// Calculate SHA-256 hash of data
   static String calculateHash(Uint8List data) {
-    return sha256.convert(data).toString();
+    return crypto.sha256.convert(data).toString();
   }
 
   /// Calculate SHA-256 hash of file
   static Future<String> calculateFileHash(File file) async {
     final bytes = await file.readAsBytes();
-    return sha256.convert(bytes).toString();
+    return crypto.sha256.convert(bytes).toString();
   }
 
   /// Hash phone number for privacy
   static String hashPhone(String phone, {String salt = 'kavach-default'}) {
     final data = utf8.encode(phone + salt);
-    return sha256.convert(data).toString();
+    return crypto.sha256.convert(data).toString();
   }
 }
 
@@ -161,5 +165,6 @@ class EncryptionException implements Exception {
 
 /// Encryption service provider
 final encryptionServiceProvider = Provider<EncryptionService>((ref) {
-  return EncryptionService();
+  final keyManagementService = ref.watch(keyManagementServiceProvider);
+  return EncryptionService(keyManagementService);
 });
