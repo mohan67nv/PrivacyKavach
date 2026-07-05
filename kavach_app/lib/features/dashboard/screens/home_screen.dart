@@ -1,16 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../dashboard/providers/dashboard_controller.dart';
-import '../../../../core/providers/theme_provider.dart'; // Added
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:kavach_app/features/shared/widgets/action_grid.dart';
 import 'package:kavach_app/features/shared/widgets/feature_card.dart';
 import '../../shared/widgets/enhanced_illustrations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../shared/widgets/modern_card.dart';
 import '../../shared/widgets/feature_card.dart'; // Added
-import '../../shared/widgets/action_grid.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});

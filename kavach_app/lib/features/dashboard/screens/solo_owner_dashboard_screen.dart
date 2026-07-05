@@ -2,12 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/providers/theme_provider.dart';
 import 'package:kavach_app/core/theme/app_theme.dart';
 import 'package:kavach_app/features/shared/widgets/feature_card.dart';
 import '../../shared/widgets/enhanced_illustrations.dart';
-import '../../shared/widgets/modern_card.dart';
-import '../../shared/widgets/action_grid.dart';
 
 /// Simplified dashboard for Solo Business Owners
 /// Shows essential compliance status with easy actions

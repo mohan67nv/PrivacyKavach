@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/grid_background.dart';
-import '../../../core/providers/theme_provider.dart';
 
 /// Phone login screen - Enterprise-grade Supabase-inspired design
 class PhoneLoginScreen extends ConsumerStatefulWidget {
