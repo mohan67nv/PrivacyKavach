@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'package:crypto/crypto.dart' as crypto;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -182,6 +184,14 @@ class SupabaseService {
   // CONSENT LOG OPERATIONS
   // ============================================
 
+  /// Compute cryptographic hash for consent logs
+  static String computeConsentHash(String previousHash, String action, String timestamp) {
+    final dataToHash = '$previousHash$action$timestamp';
+    final bytes = utf8.encode(dataToHash);
+    final digest = crypto.sha256.convert(bytes);
+    return digest.toString();
+  }
+
   /// Create consent log entry
   Future<void> createConsentLog({
     required String tenantId,
@@ -193,6 +203,24 @@ class SupabaseService {
     String? consentMethod,
     String? languageCode,
   }) async {
+    // 1. Fetch previous hash for this tenant
+    final previousLogResponse = await client
+        .from('consent_logs')
+        .select('log_hash_sha256')
+        .eq('tenant_id', tenantId)
+        .order('created_at', ascending: false)
+        .limit(1)
+        .maybeSingle();
+
+    final previousHash = previousLogResponse != null
+        ? (previousLogResponse['log_hash_sha256'] as String?) ?? 'GENESIS'
+        : 'GENESIS';
+
+    final timestamp = DateTime.now().toUtc().toIso8601String();
+    
+    // 2. Compute SHA-256(prev_hash + action + timestamp)
+    final currentHash = computeConsentHash(previousHash, action, timestamp);
+
     await client.from('consent_logs').insert({
       'tenant_id': tenantId,
       'pii_inventory_id': piiInventoryId,
@@ -202,6 +230,9 @@ class SupabaseService {
       'actor_role': actorRole,
       'consent_method': consentMethod,
       'language_code': languageCode,
+      'previous_log_hash': previousHash,
+      'log_hash_sha256': currentHash,
+      'created_at': timestamp,
     });
   }
 
