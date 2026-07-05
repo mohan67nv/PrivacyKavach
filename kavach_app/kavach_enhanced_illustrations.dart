@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 void main() {
   runApp(const KavachEnhancedApp());
@@ -710,7 +709,7 @@ class ErasureEnhancedPainter extends CustomPainter {
     final shadowPaint = Paint()
       ..color = Colors.black.withOpacity(0.15)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
-    canvas.drawEllipse(
+    canvas.drawOval(
       Rect.fromLTWH(
         size.width * 0.34,
         size.height * 0.76,
@@ -1017,9 +1016,6 @@ class ConsentEnhancedPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
 
 // ============================================================================
 // 6. BADGES ILLUSTRATION - Enhanced with metallic effect
