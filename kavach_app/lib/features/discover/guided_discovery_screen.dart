@@ -5,10 +5,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:path/path.dart' as path;
 
 import '../../core/services/vault_service.dart';
-import '../../core/services/supabase_service.dart';
-import '../../core/services/r2_storage_service.dart';
-import '../../core/services/document_parser_service.dart';
-import '../../native/native_scanner.dart';
+import '../../core/native/native_scanner.dart';
 import '../../ui/widgets/consent_bottom_sheet.dart';
 
 class GuidedDiscoveryScreen extends ConsumerStatefulWidget {
@@ -27,17 +24,10 @@ class _GuidedDiscoveryScreenState extends ConsumerState<GuidedDiscoveryScreen> {
   @override
   void initState() {
     super.initState();
-    final supabase = SupabaseService();
-    final parser = DocumentParserService();
-    final r2 = R2StorageService('TODO_ACCESS', 'TODO_SECRET');
-    
-    _vaultService = VaultService(
-      supabase: supabase,
-      r2: r2,
-      parser: parser,
+    _vaultService = ref.read(vaultServiceProvider(VaultServiceConfig(
       tenantId: 'tenant_1',
       userId: 'user_1',
-    );
+    )));
   }
 
   Future<void> _pickFiles() async {
