@@ -6,7 +6,7 @@ import 'package:kavach_app/features/shared/widgets/feature_card.dart';
 import '../../shared/widgets/enhanced_illustrations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../shared/widgets/modern_card.dart';
-import '../../shared/widgets/feature_card.dart'; // Added
+// Added
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -121,7 +121,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
               Row(
                 children: [
-                   Icon(Icons.access_time_rounded, size: 12, color: AppTheme.textSecondary),
+                   const Icon(Icons.access_time_rounded, size: 12, color: AppTheme.textSecondary),
                    const SizedBox(width: 4),
                    Text(
                     'Last scan: 2m ago',
@@ -161,10 +161,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           color: AppTheme.success.withOpacity(0.1),
                           borderRadius: BorderRadius.circular(20),
                         ),
-                        child: Row(
+                        child: const Row(
                           children: [
                             Icon(Icons.trending_up_rounded, size: 14, color: AppTheme.success),
-                            const SizedBox(width: 4),
+                            SizedBox(width: 4),
                             Text(
                               '+2% this week',
                               style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppTheme.success),
@@ -305,7 +305,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _buildMiniStat(String label, String value, IconData icon, {bool isGood = false}) {
+  Widget _buildMiniStat(String label, String value, IconData icon) {
     return Row(
       children: [
         Icon(icon, size: 16, color: AppTheme.secondaryTextColor(context)),
@@ -342,21 +342,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         'title': 'Upload',
         'sub': 'Add documents',
         'asset': 'assets/illus/kavach_upload.svg', // Keep as fallback
-        'illustration': UploadEnhancedIllustration(),
+        'illustration': const UploadEnhancedIllustration(),
         'route': '/upload',
       },
       {
         'title': 'DigiLocker',
         'sub': 'Import docs',
         'asset': 'assets/illus/kavach_digilocker.svg',
-        'illustration': DigiLockerEnhancedIllustration(),
+        'illustration': const DigiLockerEnhancedIllustration(),
         'route': '/digilocker',
       },
       {
         'title': 'Certificates',
         'sub': 'Compliance certs',
         'asset': 'assets/illus/kavach_certificates.svg',
-        'illustration': CertificatesEnhancedIllustration(),
+        'illustration': const CertificatesEnhancedIllustration(),
         'route': '/certificates',
       },
       {
@@ -365,7 +365,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         'asset': 'assets/illus/kavach_scanner.svg',
          // No specific enhanced illustration for Scanner yet, fallback to SVG? 
          // Or use DocumentsEnhancedIllustration as closest fit
-        'illustration': DocumentsEnhancedIllustration(), 
+        'illustration': const DocumentsEnhancedIllustration(), 
         'route': '/scanner',
         'chip': 'New'
       },
@@ -501,7 +501,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ],
               ),
             ),
-            Icon(Icons.chevron_right, color: AppTheme.lightBorderHover, size: 20),
+            const Icon(Icons.chevron_right, color: AppTheme.lightBorderHover, size: 20),
           ],
         ),
       ),

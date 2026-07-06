@@ -79,7 +79,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           color: AppTheme.accent.withOpacity(0.1),
                           borderRadius: BorderRadius.circular(20),
                         ),
-                        child: Text(
+                        child: const Text(
                           'Solo Business Owner',
                           style: TextStyle(
                             fontSize: 12,
@@ -447,7 +447,7 @@ class _SwitchTile extends StatelessWidget {
       trailing: Switch(
         value: value,
         onChanged: onChanged,
-        activeColor: AppTheme.accent,
+        activeThumbColor: AppTheme.accent,
       ),
     );
   }

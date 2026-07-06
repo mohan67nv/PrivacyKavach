@@ -1,3 +1,4 @@
+import pytest_asyncio
 """
 ================================================================================
 KAVACH ROW-LEVEL SECURITY (RLS) POLICY TEST SUITE
@@ -60,14 +61,9 @@ class UserContext:
 # FIXTURES
 # ============================================================================
 
-@pytest.fixture(scope="session")
-def event_loop():
-    loop = asyncio.get_event_loop_policy().new_event_loop()
-    yield loop
-    loop.close()
 
 
-@pytest.fixture(scope="module")
+@pytest_asyncio.fixture
 async def admin_client():
     """Service role client for test setup"""
     async with httpx.AsyncClient(
@@ -81,16 +77,18 @@ async def admin_client():
         yield client
 
 
-@pytest.fixture(scope="module")
+@pytest_asyncio.fixture
 async def test_tenants(admin_client):
     """Create two separate tenants for isolation testing"""
     tenants = []
     
     for i in range(2):
         tenant_data = {
-            "gstin": f"29RLST{i}{datetime.now().strftime('%H%M%S')}Z5",
+            "gstin": f"29RLST{i}{uuid.uuid4().hex[:4]}Z5",
             "business_name": f"RLS Test Tenant {i+1}",
-            "industry": "diagnostic_lab"
+            "industry": "diagnostic_lab",
+            "primary_phone": f"+91900{i}{str(uuid.uuid4().int)[:6]}",
+            "primary_email": f"tenant{i}_{uuid.uuid4().hex[:8]}@example.com"
         }
         
         response = await admin_client.post(
@@ -99,8 +97,9 @@ async def test_tenants(admin_client):
             headers={"Prefer": "return=representation"}
         )
         
-        if response.status_code == 201:
-            tenants.append(response.json()[0])
+        if response.status_code != 201:
+            raise RuntimeError(f"Tenants failed: {response.text}")
+        tenants.append(response.json()[0])
             
     yield tenants
     
@@ -109,44 +108,68 @@ async def test_tenants(admin_client):
         await admin_client.delete(f"/rest/v1/tenants?id=eq.{tenant['id']}")
 
 
-@pytest.fixture(scope="module")
+@pytest_asyncio.fixture
 async def test_users(admin_client, test_tenants):
     """Create users in each tenant for RLS testing"""
     users = {
         "tenant1": {},
         "tenant2": {}
     }
-    
-    # Tenant 1 Users
+
     tenant1 = test_tenants[0]
-    
+
+    async def create_auth_user(email: str):
+        resp = await admin_client.post(
+            "/auth/v1/signup",
+            json={"email": email, "password": "password123!"},
+            headers={"apikey": SUPABASE_ANON_KEY}
+        )
+        resp.raise_for_status()
+        return resp.json()
+
     # CA for Tenant 1
+    import uuid
+    from datetime import datetime
+    ca1_email = f"ca1_{uuid.uuid4().hex[:8]}@example.com"
+    ca1_auth = await create_auth_user(ca1_email)
+    ca1_id = ca1_auth["user"]["id"]
+    ca1_token = ca1_auth["access_token"]
+
     ca1_data = {
-        "phone": f"+91987651{datetime.now().strftime('%M%S')}",
-        "user_type": "ca",
+        "id": ca1_id,
+        "phone": f"+91987{str(uuid.uuid4().int)[:7]}",
+        "role": "ca_partner",
         "full_name": "CA Tenant 1",
-        "tenant_id": tenant1["id"]
+        "tenant_id": tenant1["id"],
+        "email": ca1_email
     }
     ca1_resp = await admin_client.post(
         "/rest/v1/profiles",
         json=ca1_data,
         headers={"Prefer": "return=representation"}
     )
-    if ca1_resp.status_code == 201:
-        users["tenant1"]["ca"] = UserContext(
-            user_id=ca1_resp.json()[0]["id"],
-            tenant_id=tenant1["id"],
-            user_type="ca",
-            phone=ca1_data["phone"],
-            access_token=f"mock_token_ca1"
-        )
-        
+    ca1_resp.raise_for_status()
+    users["tenant1"]["ca"] = UserContext(
+        user_id=ca1_id,
+        tenant_id=tenant1["id"],
+        user_type="ca_partner",
+        phone=ca1_data["phone"],
+        access_token=ca1_token
+    )
+
     # Staff for Tenant 1 (under CA)
+    staff1_email = f"staff1_{uuid.uuid4().hex[:8]}@example.com"
+    staff1_auth = await create_auth_user(staff1_email)
+    staff1_id = staff1_auth["user"]["id"]
+    staff1_token = staff1_auth["access_token"]
+
     staff1_data = {
-        "phone": f"+91987652{datetime.now().strftime('%M%S')}",
-        "user_type": "staff",
+        "id": staff1_id,
+        "phone": f"+91987{str(uuid.uuid4().int)[:7]}",
+        "role": "enterprise_staff",
         "full_name": "Staff Tenant 1",
         "tenant_id": tenant1["id"],
+        "email": staff1_email,
         "parent_ca_id": users["tenant1"]["ca"].user_id,
         "rbac_role": "viewer"
     }
@@ -155,62 +178,85 @@ async def test_users(admin_client, test_tenants):
         json=staff1_data,
         headers={"Prefer": "return=representation"}
     )
-    if staff1_resp.status_code == 201:
-        users["tenant1"]["staff"] = UserContext(
-            user_id=staff1_resp.json()[0]["id"],
-            tenant_id=tenant1["id"],
-            user_type="staff",
-            phone=staff1_data["phone"],
-            access_token=f"mock_token_staff1",
-            parent_ca_id=users["tenant1"]["ca"].user_id,
-            rbac_role="viewer"
-        )
-        
+    staff1_resp.raise_for_status()
+    users["tenant1"]["staff"] = UserContext(
+        user_id=staff1_id,
+        tenant_id=tenant1["id"],
+        user_type="enterprise_staff",
+        phone=staff1_data["phone"],
+        access_token=staff1_token
+    )
+
     # Business Owner for Tenant 1
+    owner1_email = f"owner1_{uuid.uuid4().hex[:8]}@example.com"
+    owner1_auth = await create_auth_user(owner1_email)
+    owner1_id = owner1_auth["user"]["id"]
+    owner1_token = owner1_auth["access_token"]
+
     owner1_data = {
-        "phone": f"+91987653{datetime.now().strftime('%M%S')}",
-        "user_type": "business_owner",
+        "id": owner1_id,
+        "phone": f"+91987{str(uuid.uuid4().int)[:7]}",
+        "role": "enterprise_owner",
         "full_name": "Owner Tenant 1",
-        "tenant_id": tenant1["id"]
+        "tenant_id": tenant1["id"],
+        "email": owner1_email
     }
     owner1_resp = await admin_client.post(
         "/rest/v1/profiles",
         json=owner1_data,
         headers={"Prefer": "return=representation"}
     )
-    if owner1_resp.status_code == 201:
-        users["tenant1"]["owner"] = UserContext(
-            user_id=owner1_resp.json()[0]["id"],
-            tenant_id=tenant1["id"],
-            user_type="business_owner",
-            phone=owner1_data["phone"],
-            access_token=f"mock_token_owner1"
-        )
-        
+    owner1_resp.raise_for_status()
+    users["tenant1"]["owner"] = UserContext(
+        user_id=owner1_id,
+        tenant_id=tenant1["id"],
+        user_type="enterprise_owner",
+        phone=owner1_data["phone"],
+        access_token=owner1_token
+    )
+
     # Tenant 2 - Solo User (different tenant)
     tenant2 = test_tenants[1]
-    
+    solo2_email = f"solo2_{uuid.uuid4().hex[:8]}@example.com"
+    solo2_auth = await create_auth_user(solo2_email)
+    solo2_id = solo2_auth["user"]["id"]
+    solo2_token = solo2_auth["access_token"]
+
     solo2_data = {
-        "phone": f"+91987654{datetime.now().strftime('%M%S')}",
-        "user_type": "solo",
+        "id": solo2_id,
+        "phone": f"+91987{str(uuid.uuid4().int)[:7]}",
+        "role": "solo_owner",
         "full_name": "Solo Tenant 2",
-        "tenant_id": tenant2["id"]
+        "tenant_id": tenant2["id"],
+        "email": solo2_email
     }
     solo2_resp = await admin_client.post(
         "/rest/v1/profiles",
         json=solo2_data,
         headers={"Prefer": "return=representation"}
     )
-    if solo2_resp.status_code == 201:
-        users["tenant2"]["solo"] = UserContext(
-            user_id=solo2_resp.json()[0]["id"],
-            tenant_id=tenant2["id"],
-            user_type="solo",
-            phone=solo2_data["phone"],
-            access_token=f"mock_token_solo2"
-        )
-        
+    solo2_resp.raise_for_status()
+    users["tenant2"]["solo"] = UserContext(
+        user_id=solo2_id,
+        tenant_id=tenant2["id"],
+        user_type="solo_owner",
+        phone=solo2_data["phone"],
+        access_token=solo2_token
+    )
+
     yield users
+
+    # Cleanup (disabled for debug)
+    # pass
+
+    # Cleanup
+    for tenant_users in users.values():
+        for role, ctx in tenant_users.items():
+            if ctx:
+                try:
+                    await admin_client.delete(f"/auth/v1/admin/users/{ctx.user_id}")
+                except Exception:
+                    pass
     
     # Cleanup
     for tenant_users in users.values():
@@ -218,7 +264,7 @@ async def test_users(admin_client, test_tenants):
             await admin_client.delete(f"/rest/v1/profiles?id=eq.{user.user_id}")
 
 
-@pytest.fixture(scope="module")
+@pytest_asyncio.fixture
 async def test_pii_records(admin_client, test_tenants, test_users):
     """Create PII records for RLS testing"""
     records = {}
@@ -466,7 +512,7 @@ class TestCAAccess:
         # CA should see both staff_upload and owner_upload
         # RLS policy should allow CA to SELECT all pii_inventory in their tenant
         
-        assert ca.user_type == "ca"
+        assert ca.user_type == "ca_partner"
         
     @pytest.mark.asyncio
     async def test_kvh_rls_022_ca_access_logged(self, admin_client, test_users, test_pii_records):
@@ -578,7 +624,7 @@ class TestAuditLedgerImmutability:
         audit_data = {
             "actor_id": ca.user_id,
             "actor_type": "ca",
-            "action_type": "test_insert",
+            "action_type": "FILE_UPLOAD",
             "tenant_id": ca.tenant_id,
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "previous_hash": "0",
@@ -696,8 +742,9 @@ class TestConsentLogsImmutability:
             "tenant_id": owner.tenant_id,
             "action": "consent_granted",
             "actor_id": owner.user_id,
-            "actor_role": "business_owner",
+            "actor_role": "enterprise_owner",
             "consent_method": "whatsapp",
+            "data_principal_phone_hash": "test_hash_123456",
             "log_hash_sha256": hashlib.sha256(f"consent_{datetime.now().timestamp()}".encode()).hexdigest()
         }
         
