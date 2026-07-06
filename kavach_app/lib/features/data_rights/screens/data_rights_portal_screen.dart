@@ -32,7 +32,9 @@ class _DataRightsPortalScreenState extends ConsumerState<DataRightsPortalScreen>
       });
     } catch (e) {
       setState(() => _isLoading = false);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+      }
     }
   }
 
@@ -63,13 +65,19 @@ class _DataRightsPortalScreenState extends ConsumerState<DataRightsPortalScreen>
           ...additionalParams,
         },
       );
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Request Processed: ${response.data}')),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Request Processed: ${response.data}')),
+        );
+      }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed: $e')));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed: $e')));
+      }
     } finally {
-      setState(() => _isLoading = false);
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
