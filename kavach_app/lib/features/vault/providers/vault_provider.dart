@@ -41,10 +41,15 @@ final vaultStatsProvider = Provider.autoDispose<Map<String, int>>((ref) {
         final type = (doc['document_type'] as String?)?.toLowerCase() ?? 'other';
         if (type.contains('aadhaar')) {
           aadhaar++;
-        } else if (type.contains('pan')) pan++;
-        else if (type.contains('passport')) passport++;
-        else if (type.contains('bank')) bank++;
-        else other++;
+        } else if (type.contains('pan')) {
+          pan++;
+        } else if (type.contains('passport')) {
+          passport++;
+        } else if (type.contains('bank')) {
+          bank++;
+        } else {
+          other++;
+        }
         
         final hasConsent = doc['consent_granted'] == true;
         if (hasConsent) {

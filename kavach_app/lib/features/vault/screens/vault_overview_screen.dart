@@ -115,7 +115,7 @@ class _VaultOverviewScreenState extends ConsumerState<VaultOverviewScreen>
                       onSelected: (selected) {
                         setState(() => _filterType = option['id']!);
                       },
-                      selectedColor: AppTheme.accent.withOpacity(0.1),
+                      selectedColor: AppTheme.accent.withValues(alpha: 0.1),
                       checkmarkColor: AppTheme.accent,
                       labelStyle: TextStyle(
                         color: isSelected ? AppTheme.accent : AppTheme.secondaryTextColor(context),
@@ -249,7 +249,7 @@ class _VaultDocumentCard extends StatelessWidget {
                   width: 48,
                   height: 48,
                   decoration: BoxDecoration(
-                    color: AppTheme.accent.withOpacity(0.1),
+                    color: AppTheme.accent.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   alignment: Alignment.center,
