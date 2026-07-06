@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
-import 'package:path_provider/path_provider.dart';
 
 class FederatedLearningService {
   static const String _aggregationServerUrl = 'https://ai.privacykavach.com/api/federated/submit-weights';

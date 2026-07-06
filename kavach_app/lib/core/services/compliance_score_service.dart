@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -49,6 +48,22 @@ class ComplianceScoreService {
         status: 'CRITICAL'
       );
     }
+  }
+
+  Future<Map<String, dynamic>> getComplianceScore() async {
+    final response = await _supabase.functions.invoke('compute-compliance-score', method: HttpMethod.post);
+    if (response.status != 200) {
+      throw Exception('Failed to get score');
+    }
+    return response.data as Map<String, dynamic>;
+  }
+
+  Future<Map<String, dynamic>> generateRopaReport() async {
+    final response = await _supabase.functions.invoke('generate-ropa', method: HttpMethod.post);
+    if (response.status != 200) {
+      throw Exception('Failed to generate ropa report');
+    }
+    return response.data as Map<String, dynamic>;
   }
 }
 
