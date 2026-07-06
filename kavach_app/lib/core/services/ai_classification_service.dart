@@ -146,9 +146,9 @@ class AIClassificationService {
     }
   }
 
-  void dispose() {
+  Future<void> dispose() async {
     try {
-      _textRecognizer.close();
+      await _textRecognizer.close();
       _interpreter?.close();
     } catch (e) {
       // Ignore
