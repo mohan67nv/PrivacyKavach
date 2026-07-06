@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Link2, Copy, Send, Building2, Landmark, GraduationCap, Stethoscope, ShieldCheck, Plus, Trash2 } from 'lucide-react';
 
 type ProfileType = 'CA' | 'Hospital' | 'School' | 'Financier' | 'Custom';
