@@ -45,7 +45,7 @@ jobs:
       - name: Check coverage
         uses: VeryGoodOpenSource/very_good_coverage@v3
         with:
-          path: coverage/lcov.info
+          path: kavach_app/coverage/lcov.info
           min_coverage: 60
 
       - name: Upload coverage to Codecov
