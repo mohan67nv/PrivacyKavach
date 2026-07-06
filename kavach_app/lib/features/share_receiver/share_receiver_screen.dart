@@ -19,7 +19,6 @@ class ShareReceiverScreen extends ConsumerStatefulWidget {
 
 class _ShareReceiverScreenState extends ConsumerState<ShareReceiverScreen> {
   bool _isProcessing = false;
-  VaultResult? _vaultResult;
   String? _statusMessage;
   
   // Quick hack: get VaultService manually for now since we don't have a provider yet
@@ -58,15 +57,18 @@ class _ShareReceiverScreenState extends ConsumerState<ShareReceiverScreen> {
         filePath: file.path,
         piiType: 0, // Unknown initially
         confidence: 0.0,
-        fileSource: 3, // Other/Shared
+        fileSource: 3, // WhatsApp Documents/External
         requiresAI: true,
         piiCount: 1,
+        detectedColumn: '',
+        fileType: 'UNKNOWN',
+        detectedAt: DateTime.now().millisecondsSinceEpoch,
       );
 
       final result = await _vaultService.detectPII(detection);
       
       setState(() {
-        _vaultResult = result;
+
         _isProcessing = false;
         if (result.isSuccess) {
           _statusMessage = '✅ ${result.piiType} Detected (${(result.confidence! * 100).toStringAsFixed(1)}%)';

@@ -94,6 +94,9 @@ class _GuidedDiscoveryScreenState extends ConsumerState<GuidedDiscoveryScreen> {
         fileSource: 2, // File picker/Folder
         requiresAI: true,
         piiCount: 1,
+        detectedColumn: '',
+        fileType: 'UNKNOWN',
+        detectedAt: DateTime.now().millisecondsSinceEpoch,
       );
 
       final result = await _vaultService.detectPII(detection);
@@ -121,14 +124,16 @@ class _GuidedDiscoveryScreenState extends ConsumerState<GuidedDiscoveryScreen> {
         await _vaultService.requestConsent(result.inventoryId!, manualPurpose: purpose);
         final finalResult = await _vaultService.vaultFile(result.inventoryId!, originalFile.path!);
         
-        if (finalResult.isSuccess) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('File secured!')),
-          );
-        } else {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Vault failed: \${finalResult.error}')),
-          );
+        if (mounted) {
+          if (finalResult.isSuccess) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('File secured!')),
+            );
+          } else {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Vault failed: ${finalResult.error}')),
+            );
+          }
         }
       },
     );
@@ -144,7 +149,7 @@ class _GuidedDiscoveryScreenState extends ConsumerState<GuidedDiscoveryScreen> {
         children: [
           Container(
             padding: const EdgeInsets.all(24),
-            color: Colors.blue.withOpacity(0.05),
+            color: Colors.blue.withValues(alpha: 0.05),
             child: Column(
               children: [
                 const Icon(Icons.manage_search, size: 64, color: Colors.blue),
