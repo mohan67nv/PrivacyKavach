@@ -129,7 +129,7 @@ class _SecureShareScreenState extends ConsumerState<SecureShareScreen> {
                     Container(
                       width: 48, height: 48,
                       decoration: BoxDecoration(
-                        color: AppTheme.accent.withOpacity(0.12),
+                        color: AppTheme.accent.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: const Icon(Icons.lock_rounded, color: AppTheme.accent, size: 24),
@@ -197,7 +197,7 @@ class _SecureShareScreenState extends ConsumerState<SecureShareScreen> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 10),
                           decoration: BoxDecoration(
-                            color: isSelected ? AppTheme.accent.withOpacity(0.12) : AppTheme.surfaceColor(context),
+                            color: isSelected ? AppTheme.accent.withValues(alpha: 0.12) : AppTheme.surfaceColor(context),
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(color: isSelected ? AppTheme.accent : AppTheme.borderColor(context)),
                           ),
@@ -237,7 +237,7 @@ class _SecureShareScreenState extends ConsumerState<SecureShareScreen> {
                             child: Container(
                               width: 42, height: 36,
                               decoration: BoxDecoration(
-                                color: _maxViews == v ? AppTheme.accent.withOpacity(0.12) : AppTheme.surfaceColor(context),
+                                color: _maxViews == v ? AppTheme.accent.withValues(alpha: 0.12) : AppTheme.surfaceColor(context),
                                 borderRadius: BorderRadius.circular(8),
                                 border: Border.all(color: _maxViews == v ? AppTheme.accent : AppTheme.borderColor(context)),
                               ),
@@ -305,7 +305,7 @@ class _SecureShareScreenState extends ConsumerState<SecureShareScreen> {
                       Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: AppTheme.accent.withOpacity(0.08),
+                          color: AppTheme.accent.withValues(alpha: 0.08),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Row(
@@ -391,9 +391,9 @@ class _SecureShareScreenState extends ConsumerState<SecureShareScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: AppTheme.accent.withOpacity(0.08),
+        color: AppTheme.accent.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppTheme.accent.withOpacity(0.25)),
+        border: Border.all(color: AppTheme.accent.withValues(alpha: 0.25)),
       ),
       child: Text(label, style: const TextStyle(fontSize: 12, color: AppTheme.accent, fontWeight: FontWeight.w600)),
     );
