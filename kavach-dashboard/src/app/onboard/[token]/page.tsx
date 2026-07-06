@@ -6,6 +6,7 @@ import ZeroTrustBadge from '@/components/onboard/ZeroTrustBadge';
 import DocumentUploader from '@/components/onboard/DocumentUploader';
 import GlassSignaturePad from '@/components/onboard/GlassSignaturePad';
 import { Shield, ChevronRight, CheckCircle, Database, Key, Sparkles } from 'lucide-react';
+import Image from 'next/image';
 
 export default function RemoteOnboardingPage({ params }: { params: { token: string } }) {
     const [aadhaarUploaded, setAadhaarUploaded] = useState(false);
@@ -57,9 +58,11 @@ export default function RemoteOnboardingPage({ params }: { params: { token: stri
                 
                 {/* Header Section */}
                 <div className="flex items-center gap-3 mb-4">
-                    <div className="w-10 h-10 rounded-xl bg-primary-600 text-white flex items-center justify-center shadow-glow-primary">
-                        <Shield className="w-6 h-6" />
-                    </div>
+                    <motion.div 
+                        className="w-12 h-12 rounded-xl shadow-sm border border-gray-200 flex items-center justify-center overflow-hidden relative"
+                    >
+                        <Image src="/surety_logo_v4.png" alt="Surety Logo" width={48} height={48} className="object-cover w-full h-full scale-[1.3]" />
+                    </motion.div>
                     <h1 className="text-xl font-bold text-gray-900 tracking-tight">Surety</h1>
                 </div>
 
@@ -82,22 +85,20 @@ export default function RemoteOnboardingPage({ params }: { params: { token: stri
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: 0.1 }}
-                            className="bg-gray-900 rounded-2xl p-5 border-2 border-indigo-500/30 relative overflow-hidden group shadow-2xl"
+                            className="bg-white rounded-2xl p-5 border-2 border-emerald-500 shadow-glow-primary relative overflow-hidden group"
                         >
-                            {/* Animated Background Glow */}
-                            <div className="absolute -top-10 -right-10 w-40 h-40 bg-indigo-500/20 rounded-full blur-3xl group-hover:bg-indigo-500/30 transition-colors duration-700" />
-                            <div className="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-indigo-500/0 via-indigo-500/50 to-indigo-500/0" />
+                            <div className="absolute top-0 left-0 w-full h-1 bg-emerald-500" />
                             
                             <div className="flex items-start gap-4 relative z-10">
-                                <div className="p-2.5 rounded-xl bg-gray-800 border border-gray-700 text-indigo-400 shadow-inner">
+                                <div className="p-2.5 rounded-xl bg-emerald-100 text-emerald-600 shadow-inner">
                                     <Database className="w-6 h-6" />
                                 </div>
                                 <div>
-                                    <h4 className="text-sm font-bold text-white flex items-center gap-1.5">
+                                    <h4 className="text-sm font-bold text-gray-900 flex items-center gap-1.5">
                                         Unhackable Storage Vault
-                                        <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
+                                        <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
                                     </h4>
-                                    <p className="text-xs text-gray-400 mt-1.5 leading-relaxed">
+                                    <p className="text-xs text-gray-600 mt-1.5 leading-relaxed">
                                         Your CA Firm holds the exclusive decryption keys. Even if our servers are fully compromised, attackers find only mathematically useless noise.
                                     </p>
                                 </div>
