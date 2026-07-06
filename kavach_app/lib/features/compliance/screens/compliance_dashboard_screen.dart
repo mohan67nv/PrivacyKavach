@@ -119,7 +119,7 @@ class ComplianceDashboardScreen extends ConsumerWidget {
         },
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, st) => Center(
-          child: Text('Error loading compliance data: $e', style: TextStyle(color: AppTheme.error)),
+          child: Text('Error loading compliance data: $e', style: const TextStyle(color: AppTheme.error)),
         ),
       ),
     );
@@ -144,7 +144,7 @@ class ComplianceDashboardScreen extends ConsumerWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.info_outline, size: 20, color: AppTheme.warning),
+          const Icon(Icons.info_outline, size: 20, color: AppTheme.warning),
           const SizedBox(width: 12),
           Expanded(
             child: Text(rec, style: AppTheme.bodyMd.copyWith(color: AppTheme.primaryTextColor(context))),

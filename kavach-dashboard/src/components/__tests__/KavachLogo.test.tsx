@@ -1,5 +1,6 @@
 import React from 'react'
 import { render } from '@testing-library/react'
+import '@testing-library/jest-dom'
 import KavachLogo from '../KavachLogo'
 
 // Mock the theme context hook
@@ -10,6 +11,6 @@ jest.mock('@/lib/theme-context', () => ({
 describe('KavachLogo', () => {
   it('renders without crashing', () => {
     const { container } = render(<KavachLogo />)
-    expect(container).toBeInTheDocument()
+    expect(container.firstChild).toBeTruthy()
   })
 })

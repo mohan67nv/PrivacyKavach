@@ -291,10 +291,10 @@ class _VaultDocumentCard extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
                     color: isPending
-                        ? AppTheme.warning.withOpacity(0.1)
-                        : AppTheme.success.withOpacity(0.1),
+                        ? AppTheme.warning.withValues(alpha: 0.1)
+                        : AppTheme.success.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: isPending ? AppTheme.warning.withOpacity(0.3) : AppTheme.success.withOpacity(0.3)),
+                    border: Border.all(color: isPending ? AppTheme.warning.withValues(alpha: 0.3) : AppTheme.success.withValues(alpha: 0.3)),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
