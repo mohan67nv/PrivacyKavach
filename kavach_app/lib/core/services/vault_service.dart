@@ -75,6 +75,7 @@ class VaultResult {
 class VaultService {
   final SupabaseService _supabase;
   final R2StorageService _r2;
+  final EncryptionService _encryption;
   final DocumentParserService _parser;
   final String _tenantId;
   final String _userId;
@@ -82,11 +83,13 @@ class VaultService {
   VaultService({
     required SupabaseService supabase,
     required R2StorageService r2,
+    required EncryptionService encryption,
     required DocumentParserService parser,
     required String tenantId,
     required String userId,
   })  : _supabase = supabase,
         _r2 = r2,
+        _encryption = encryption,
         _parser = parser,
         _tenantId = tenantId,
         _userId = userId;
@@ -187,7 +190,7 @@ class VaultService {
       // (Ideally check DB status here, but assuming it was checked before calling)
 
       // Encrypt file locally
-      final encrypted = await EncryptionService.encryptFile(file, _tenantId);
+      final encrypted = await _encryption.encryptFile(file, _tenantId);
 
       // Upload to R2
       final s3Key = await _r2.uploadEncryptedFile(
@@ -311,14 +314,11 @@ class VaultService {
 /// Vault service provider
 final vaultServiceProvider = Provider.family<VaultService, VaultServiceConfig>(
   (ref, config) {
-    final supabase = ref.watch(supabaseServiceProvider);
-    final r2 = ref.watch(r2StorageServiceProvider);
-    final parser = ref.watch(documentParserServiceProvider);
-
     return VaultService(
-      supabase: supabase,
-      r2: r2,
-      parser: parser,
+      supabase: ref.watch(supabaseServiceProvider),
+      r2: ref.watch(r2StorageServiceProvider),
+      encryption: ref.watch(encryptionServiceProvider),
+      parser: ref.watch(documentParserServiceProvider),
       tenantId: config.tenantId,
       userId: config.userId,
     );
