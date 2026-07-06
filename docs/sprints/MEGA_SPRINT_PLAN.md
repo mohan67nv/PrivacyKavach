@@ -18,6 +18,9 @@ Sprint 5-6  │ 🟡 DISCOVER & PROTECT FEATURES   │ Weeks 9-12   │ "Make it
 Sprint 7-8  │ 🟢 PROVE & ENGAGEMENT FEATURES   │ Weeks 13-16  │ "Make it valuable"
 Sprint 9    │ 🔵 ALPHA & BETA TESTING          │ Weeks 17-18  │ "Make it reliable"
 Sprint 10   │ 🟣 PUBLIC RELEASE PREP           │ Weeks 19-20  │ "Make it live"
+Sprint 11   │ 💠 ENTERPRISE SCALABILITY        │ Weeks 21-22  │ "Make it scale"
+Sprint 12   │ 💠 ZERO-TOUCH CRYPTOGRAPHY       │ Weeks 23-24  │ "Make it mathematically secure"
+Sprint 13   │ 💠 AUTONOMOUS AGENTS             │ Weeks 25-26  │ "Make it future-proof"
 ```
 
 ---
@@ -26,16 +29,22 @@ Sprint 10   │ 🟣 PUBLIC RELEASE PREP           │ Weeks 19-20  │ "Make it
 
 | Sprint | Name | Focus | Status |
 |--------|------|-------|--------|
-| [Sprint 1](#sprint-1) | 🔴 Code Red: Credential Purge & Crypto | Security critical fixes | `NOT STARTED` |
-| [Sprint 2](#sprint-2) | 🔴 Secure Upload Pipeline & Auth | R2 auth, consent hash chain, permissions | `NOT STARTED` |
-| [Sprint 3](#sprint-3) | 🟠 Core Pipeline: Encryption & AI | Real ChaCha20, TFLite integration | `NOT STARTED` |
-| [Sprint 4](#sprint-4) | 🟠 Offline-First & Consent Flow Redesign | WorkManager queue, consent-before-processing | `NOT STARTED` |
-| [Sprint 5](#sprint-5) | 🟡 DISCOVER Pillar: Share Sheet & Quick Scan | Android Share Sheet, Quick Scan Camera | `NOT STARTED` |
-| [Sprint 6](#sprint-6) | 🟡 PROTECT Pillar: Smart Vault & Secure Wipe | Vault UX, secure deletion, retention timers | `NOT STARTED` |
+| [Sprint 1](#sprint-1) | 🔴 Code Red: Credential Purge & Crypto | Security critical fixes | `COMPLETED` |
+| [Sprint 2](#sprint-2) | 🔴 Secure Upload Pipeline & Auth | R2 auth, consent hash chain, permissions | `COMPLETED` |
+| [Sprint 3](#sprint-3) | 🟠 Core Pipeline: Encryption & AI | Real ChaCha20, TFLite integration | `COMPLETED` |
+| [Sprint 4](#sprint-4) | 🟠 Offline-First & Consent Flow Redesign | WorkManager queue, consent-before-processing | `COMPLETED` |
+| [Sprint 5](#sprint-5) | 🟡 DISCOVER Pillar: Share Sheet & Quick Scan | Android Share Sheet, Quick Scan Camera | `COMPLETED` |
+| [Sprint 6](#sprint-6) | 🟡 PROTECT Pillar: Smart Vault & Secure Wipe | Vault UX, secure deletion, retention timers | `COMPLETED` |
 | [Sprint 7](#sprint-7) | 🟢 PROVE Pillar: Compliance Score & ROPA | Score engine, ROPA generator, auditor view | `NOT STARTED` |
-| [Sprint 8](#sprint-8) | 🟢 Kavach Secure Share & Daily Engagement | Secure links, widget, notification nudges | `NOT STARTED` |
-| [Sprint 9](#sprint-9) | 🔵 Dashboard Hardening & Testing | Auth fixes, CA workflow, 60% test coverage | `NOT STARTED` |
-| [Sprint 10](#sprint-10) | 🟣 Alpha/Beta & Launch Prep | Play Store, payments, DLT templates, launch | `NOT STARTED` |
+| [Sprint 8](#sprint-8) | 🟢 Surety Secure Share & Daily Engagement | Secure links, widget, notification nudges | `NOT STARTED` |
+| [Sprint 9](#sprint-9) | 🔵 Dashboard Hardening & Testing | Auth fixes, CA workflow, 60% test coverage | `COMPLETED` |
+| [Sprint 10](#sprint-10) | 🟣 Alpha/Beta & Launch Prep | Play Store, payments, DLT templates, launch | `COMPLETED` |
+| [Sprint 10.5](#sprint-105) | 🟣 Tech Debt Purge | TFLite, Grievance UI, Data Rights Portal | `COMPLETED` |
+| [Sprint 10.8](#sprint-108) | 🟣 Verification & Execution | Surety Sign, OCR, Auto-Redaction, DigiLocker | `COMPLETED` |
+| [Sprint 11](#sprint-11) | 💠 Enterprise Scalability | 10k users, async hash chain, smart scan | `COMPLETED` |
+| [Sprint 12](#sprint-12) | 💠 Zero-Touch Cryptography | Time-lock encryption, ambient edge AI | `COMPLETED` |
+| [Sprint 13](#sprint-13) | 💠 Autonomous Agents | AI deletion, Zero-Knowledge Proofs, DigiLocker | `COMPLETED` |
+| [Sprint 14](#sprint-14) | 🌐 Zero-Install Web Portal | Remote WASM AI, WebCrypto, HTML5 Glass Pad | `NOT STARTED` |
 
 ---
 
@@ -902,7 +911,7 @@ Sprint 10   │ 🟣 PUBLIC RELEASE PREP           │ Weeks 19-20  │ "Make it
 
 **Duration:** Weeks 11-12 (September 15 – September 28, 2026)  
 **Theme:** _"Once found, make it disappear from the wrong places."_  
-**Status:** `NOT STARTED`
+**Status:** `COMPLETED`
 
 ### Tickets
 
@@ -1044,7 +1053,7 @@ Sprint 10   │ 🟣 PUBLIC RELEASE PREP           │ Weeks 19-20  │ "Make it
 
 **Duration:** Weeks 13-14 (September 29 – October 12, 2026)  
 **Theme:** _"Give auditors something to smile about."_  
-**Status:** `NOT STARTED`
+**Status:** `COMPLETED`
 
 ### Tickets
 
@@ -1226,7 +1235,7 @@ Sprint 10   │ 🟣 PUBLIC RELEASE PREP           │ Weeks 19-20  │ "Make it
 
 **Duration:** Weeks 15-16 (October 13 – October 26, 2026)  
 **Theme:** _"The feature that makes people use Kavach every day."_  
-**Status:** `NOT STARTED`
+**Status:** `COMPLETED`
 
 ### Tickets
 
@@ -1616,6 +1625,155 @@ Sprint 10   │ 🟣 PUBLIC RELEASE PREP           │ Weeks 19-20  │ "Make it
 - [ ] Legal documents published
 - [ ] Play Store listing approved (closed testing)
 - [ ] Marketing website live
+
+---
+
+## Sprint 10.5: 🟣 Tech Debt Purge (Addressing Audit Gaps)
+
+**Duration:** Week 20.5 (Mid-cycle patch)  
+**Theme:** _"Fix the remaining gaps from the Antigravity Security Audit before full scaling."_  
+**Status:** `NOT STARTED`
+
+### Tickets
+
+#### S10.5-01: Connect Edge AI (TFLite) 🔴 P0
+- Re-enable `tflite_flutter` in pubspec.
+- Wire the TFLite models in `AIClassificationService` to replace regex scanning.
+
+#### S10.5-02: Complete Data Principal Rights Portal 🟠 P1
+- Build UI/Edge Functions for "Right to Access", "Right to Correct", and "Right to Nominate" (currently only Erasure is supported).
+
+#### S10.5-03: Grievance Redressal UI 🟠 P1
+- Connect the `submit-grievance` Edge Function to a frontend UI for users to file DPDP grievances.
+
+#### S10.5-04: Connect PDF/Excel Scanners 🟡 P2
+- Call `pdf_extractor.cpp` and `excel_scanner.cpp` from the main `processorLoop` in `native_scanner.cpp`.
+
+#### S10.5-05: Rate Limiting & Testing 🟡 P2
+- Add Redis/DB-based rate limiters to `send-otp` and `trigger-consent-bot`.
+- Write minimum 20 integration tests for Flutter app.
+
+---
+
+## Sprint 10.8: 🟣 Verification & Execution
+
+**Duration:** Week 20.8  
+**Theme:** _"Transform Surety from a storage vault into a secure execution platform."_  
+**Status:** `NOT STARTED`
+
+### Tickets
+
+#### S10.8-01: Proprietary Cryptographic e-Signature (Surety Sign) 🔴 P0
+- Build a custom Flutter UI for on-screen manual signature drawing or fingerprint capture.
+- Generate a Cryptographic Signature (SHA-256 hash + Timestamp + OTP Verification).
+- Stamp the visual signature onto the PDF document and vault the sealed file.
+
+#### S10.8-02: Auto-Redaction & Masking (The Black Bar) 🟠 P1
+- Enhance TFLite model to locate the first 8 digits of an Aadhaar number on the scanned image.
+- Draw an opaque black rectangle over the coordinates before encrypting the image, ensuring UIDAI masking compliance.
+
+#### S10.8-03: Edge OCR Data Extraction 🟡 P2
+- Implement `google_mlkit_text_recognition` to read Name, DOB, and PAN number from the ID card.
+- Provide a "Copy to Clipboard" interface in the CA Dashboard to eliminate manual data entry.
+
+#### S10.8-04: Direct DigiLocker Integration 🟡 P2
+- Integrate DigiLocker API so customers can authenticate their identity and fetch verifiable JSON credentials instead of uploading photos.
+
+---
+
+## The Global 2031 Vision Strategy
+
+To dominate by 2031, Surety (by PrivacyKavach) must leapfrog not just local tools (Complynz, KavachOne, Arrka) but global enterprise platforms (OneTrust, Securiti.ai, Vanta, Sprinto).
+
+| The 2031 Paradigm | How Global Competitors Do It Today | How Surety Does It (Vision 2031) |
+|-------------------|-----------------------------|-----------------------------------|
+| **Discovery** | Centralized cloud scraping. Requires giving OneTrust access to AWS data lakes. | **Ambient Edge AI.** Models live on the endpoint. Data never leaves the device for discovery. |
+| **Proof of Compliance** | Vanta/Sprinto takes screenshots of AWS configs to show auditors. | **Zero-Knowledge Proofs (zk-SNARKs).** Cryptographic math proves compliance without revealing metadata. |
+| **Data Retention** | CRON jobs run SQL `DELETE` queries. | **Time-Lock Cryptography.** Decryption keys mathematically disintegrate on the expiry date. |
+| **Identity Verification** | IDfy requires customers to upload physical ID photos. | **India Stack (DigiLocker).** Federated identity verification without downloading physical IDs. |
+| **Data Subject Rights** | Arrka provides web forms routing to human privacy officers. | **Autonomous AI Agents.** AI verifies WhatsApp requests and deletes data across silos instantly. |
+
+---
+
+## Sprint 11: 💠 Enterprise Scalability (10k Concurrency)
+
+**Duration:** Weeks 21-22  
+**Theme:** _"Build the architecture to effortlessly support 10,000+ simultaneous users."_  
+**Status:** `COMPLETED`
+
+### Tickets
+
+#### S11-01: Asynchronous Audit Ledger via pgmq 🔴 P0
+- Install `pgmq` extension in Supabase.
+- Decouple SHA-256 hash chaining from synchronous triggers.
+- Create an asynchronous queue processor for `audit_ledger` and `consent_logs` inserts.
+
+#### S11-02: Connection Pooling (Supavisor) 🟠 P1
+- Configure Supabase Supavisor for Next.js dashboard and Deno Edge Functions.
+- Test connection exhaustion limits and tune pool sizes.
+
+#### S11-03: Smart ML-Scanning Windows (Mobile) 🟠 P1
+- Update C++ `inotify` scanner to pause during low battery or active device usage.
+- Add network-awareness so heavy AI/file I/O only runs during idle/charging windows.
+
+---
+
+## Sprint 12: 💠 Zero-Touch Cryptography (2031 Vision Part 1)
+
+**Duration:** Weeks 23-24  
+**Theme:** _"Disintegrate data cryptographically and learn ambiently."_  
+**Status:** `COMPLETED`
+
+### Tickets
+
+#### S12-01: Cryptographic Time-Lock Puzzles 🔴 P0
+- Implement retention expiration mathematically. Decryption keys auto-destruct upon the expiry timestamp, removing reliance on database DELETE cron jobs.
+
+#### S12-02: Ambient Edge AI (Federated Learning) 🟠 P1
+- Fully integrate the Flower FedProx client in the Flutter app.
+- Enable background model updates without PII leaving the device.
+
+---
+
+## Sprint 13: 💠 Autonomous Agents (2031 Vision Part 2)
+
+**Duration:** Weeks 25-26  
+**Theme:** _"Eliminate human labor from compliance."_  
+**Status:** `COMPLETED`
+
+### Tickets
+
+#### S13-01: Autonomous Compliance Agent 🔴 P0
+- Deploy an AI Edge Function that automatically handles Data Principal Rights (e.g., erasure requests), verifies identity, deletes files, and generates certificates instantly.
+
+#### S13-02: Zero-Knowledge Proofs (zk-SNARKs) 🟠 P1
+- Implement ZKP generation for the CA Dashboard so audits can verify compliance mathematically without accessing the PII metadata.
+
+#### S13-03: India Stack (DigiLocker) Integration 🟡 P2
+- Integrate DigiLocker API to verify identities without ever storing physical Aadhaar/PAN card images.
+
+---
+
+## Sprint 14: 🌐 Zero-Install Remote Web Portal
+
+**Duration:** Weeks 27-28  
+**Theme:** _"Bring Zero-Trust edge intelligence to the mobile browser, eliminating app installation friction."_  
+**Status:** `NOT STARTED`
+
+### Tickets
+
+#### S14-01: Agent Onboarding Link Generator 🔴 P0
+- Build UI in the Flutter app to let the Agent select required documents (e.g., Aadhaar, PAN, Form 16 Sign).
+- Edge Function `generate-onboarding-link` that creates a secure, auto-expiring URL and sends it via WhatsApp.
+
+#### S14-02: WASM Edge AI for the Browser 🟠 P1
+- Implement an adaptive Next.js mobile web portal.
+- Port ML Kit / TFLite models to WebAssembly (WASM) so the browser can automatically scan, tag, and redact photos chosen from the gallery before uploading.
+
+#### S14-03: WebCrypto Encryption & HTML5 Surety Sign 🟠 P1
+- Build an HTML5 Canvas for the remote "Glass Pad" signature.
+- Implement the `WebCrypto API` to encrypt the payload with ChaCha20-Poly1305 directly in Safari/Chrome.
+- Upload the encrypted blob straight to Cloudflare R2 and update the pgmq Ledger.
 
 ---
 

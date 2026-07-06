@@ -5,9 +5,18 @@ const nextConfig = {
         serverActions: {
             bodySizeLimit: '2mb',
         },
+        serverComponentsExternalPackages: ['pdfjs-dist'],
+    },
+    webpack: (config) => {
+        config.resolve.alias.canvas = false;
+        config.module.rules.push({
+            test: /pdf\.mjs$/,
+            type: 'javascript/auto',
+        });
+        return config;
     },
     images: {
-        domains: ['ikgkjrewowhpomohrory.supabase.co'],
+        domains: ['wdfcnjhvfhabxewsnwvs.supabase.co'],
     },
 }
 

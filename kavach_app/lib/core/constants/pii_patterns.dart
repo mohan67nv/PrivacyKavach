@@ -32,7 +32,7 @@ class PIIPatterns {
   /// First letter: A, B, C, D, E, F, G, H, J, K, L, M, N, P, R, S, T, U, V, W, X, Y, Z
   /// (excluding I, O, Q)
   static final RegExp passport = RegExp(
-    r'\b[A-PR-WY][0-9]{7}\b',
+    r'\b[A-HJ-NPR-Z][0-9]{7}\b',
     caseSensitive: false,
   );
 

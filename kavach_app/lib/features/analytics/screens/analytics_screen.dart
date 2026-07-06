@@ -110,9 +110,9 @@ class AnalyticsScreen extends StatelessWidget {
         Container(
           width: 24,
           height: 150 * heightPct,
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             color: AppTheme.accent,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(4)),
           ),
         ),
         const SizedBox(height: 8),
