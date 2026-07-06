@@ -31,7 +31,7 @@ dependencies:
   # AI/ML (On-Device Inference)
   # ============================================
   image: ^4.1.3
-  tflite_flutter: ^0.10.4
+  tflite_flutter: ^0.12.1
   
   # ============================================
   # ENCRYPTION
