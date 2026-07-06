@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
-
+import '../../../core/services/document_scanner_service.dart';
 /// Staff-only dashboard with limited features
 class StaffDashboardScreen extends ConsumerWidget {
   const StaffDashboardScreen({super.key});
@@ -143,7 +144,21 @@ class StaffDashboardScreen extends ConsumerWidget {
                   _ActionCard(
                     icon: Icons.camera_alt,
                     label: 'Scan Document',
-                    onTap: () {},
+                    onTap: () async {
+                      final scanner = ref.read(documentScannerProvider);
+                      final result = await scanner.scanDocument();
+                      
+                      if (result != null && result.pdf != null) {
+                         // Forward the resulting PDF path to the scanner result screen
+                         if (context.mounted) {
+                            context.push('/scanner/result', extra: result.pdf!.uri);
+                         }
+                      } else if (result != null && result.images.isNotEmpty) {
+                         if (context.mounted) {
+                            context.push('/scanner/result', extra: result.images.first);
+                         }
+                      }
+                    },
                   ),
                   _ActionCard(
                     icon: Icons.folder,

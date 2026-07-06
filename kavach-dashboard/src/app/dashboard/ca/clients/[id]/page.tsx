@@ -20,12 +20,15 @@ import {
     History,
     Shield,
     Users,
-    Activity
+    Activity,
+    Loader2
 } from 'lucide-react'
 import { AccessTimer } from '@/components/ca/access-timer'
 import { PrivacyOverlay, BlurOverlay } from '@/components/ca/privacy-overlay'
 import { AuditLogModal } from '@/components/ca/audit-log-modal'
 import { useTheme } from '@/lib/theme-context'
+import { createClient } from '@/lib/supabase/client'
+import { useEffect } from 'react'
 
 interface ThemeColors {
     bg: string
@@ -54,62 +57,110 @@ export default function ClientDetailPage() {
     const [requestingAccess, setRequestingAccess] = useState(false)
     const [showAuditLog, setShowAuditLog] = useState(false)
 
-    // Sample client data
-    const client = {
-        id: clientId,
-        name: 'Sharma Electronics Pvt Ltd',
-        gstin: '27AABCS1234B1Z5',
-        industry: 'Retail',
-        status: 'active',
-        joinedAt: '2024-01-15',
-        compliance: 92,
-        primaryContact: {
-            name: 'Rajesh Sharma',
-            phone: '+91 98765 43210',
-            email: 'rajesh@sharmaelectronics.in',
-        },
-        address: {
-            line1: '123 MG Road',
-            city: 'Mumbai',
-            state: 'Maharashtra',
-            pincode: '400001',
-        },
-        stats: {
-            totalVaulted: 156,
-            aadhaar: 45,
-            pan: 38,
-            passport: 12,
-            bankStatement: 34,
-            other: 27,
-            consentsGranted: 148,
-            consentsPending: 3,
-            consentsRevoked: 5,
-        },
-    }
+    // Data state
+    const [loading, setLoading] = useState(true)
+    const [client, setClient] = useState<any>(null)
+    const [staffRiskData, setStaffRiskData] = useState<any[]>([])
+    const [auditLogs, setAuditLogs] = useState<any[]>([])
+    const [recentPii, setRecentPii] = useState<any[]>([])
 
-    // Sample staff risk data (always visible)
-    const staffRiskData = [
-        { name: 'Amit Verma', riskLevel: 'low', compliantScans: 45, violations: 0 },
-        { name: 'Priya Kumar', riskLevel: 'low', compliantScans: 38, violations: 1 },
-        { name: 'Ravi Patel', riskLevel: 'medium', compliantScans: 22, violations: 5 },
-        { name: 'Sunita Devi', riskLevel: 'high', compliantScans: 12, violations: 12 },
-    ]
+    useEffect(() => {
+        if (!clientId) return
 
-    // Sample audit logs
-    const auditLogs = [
-        { id: '1', timestamp: '2024-01-20 14:30', actorName: 'Anil Sharma', actorRole: 'CA Partner', actionType: 'VIEW_DASHBOARD', clientName: 'Sharma Electronics', outcome: 'SUCCESS' as const },
-        { id: '2', timestamp: '2024-01-20 14:35', actorName: 'Anil Sharma', actorRole: 'CA Partner', actionType: 'REQUEST_AUDIT_ACCESS', clientName: 'Sharma Electronics', outcome: 'PENDING' as const },
-        { id: '3', timestamp: '2024-01-20 14:36', actorName: 'Rajesh Sharma', actorRole: 'Owner', actionType: 'AUDIT_ACCESS_GRANTED', clientName: 'Sharma Electronics', outcome: 'SUCCESS' as const },
-        { id: '4', timestamp: '2024-01-20 15:30', actorName: 'System', actorRole: 'Automated', actionType: 'AUDIT_ACCESS_EXPIRED', clientName: 'Sharma Electronics', outcome: 'EXPIRED' as const },
-    ]
+        const fetchData = async () => {
+            setLoading(true)
+            const supabase = createClient()
+            
+            // 1. Fetch tenant basic info
+            const { data: pData } = await supabase
+                .from('ca_partnerships')
+                .select(`
+                    status,
+                    tenants (
+                        id,
+                        business_name,
+                        industry,
+                        compliance_score,
+                        created_at,
+                        profiles (
+                            full_name,
+                            phone_number,
+                            email,
+                            role
+                        )
+                    )
+                `)
+                .eq('client_tenant_id', clientId)
+                .single()
 
-    // Sample PII inventory (protected by access)
-    const recentPii = [
-        { id: '1', type: 'aadhaar', maskedId: 'XXXX XXXX 4567', date: '2024-01-20', status: 'consented' },
-        { id: '2', type: 'pan', maskedId: 'XXXXX1234X', date: '2024-01-19', status: 'consented' },
-        { id: '3', type: 'bank_statement', maskedId: 'HDFC ****9876', date: '2024-01-18', status: 'pending' },
-        { id: '4', type: 'passport', maskedId: 'X1234567', date: '2024-01-17', status: 'consented' },
-    ]
+            if (pData && pData.tenants) {
+                const tenant = pData.tenants as any
+                const profilesList = Array.isArray(tenant.profiles) ? tenant.profiles : [tenant.profiles]
+                const ownerProfile = profilesList.find((pr: any) => pr?.role === 'admin' || pr?.role === 'owner') || profilesList[0]
+
+                // Fetch real consent stats
+                const { count: granted } = await supabase.from('pii_inventory').select('*', { count: 'exact', head: true }).eq('tenant_id', clientId).eq('consent_status', 'granted')
+                const { count: pending } = await supabase.from('pii_inventory').select('*', { count: 'exact', head: true }).eq('tenant_id', clientId).eq('consent_status', 'pending')
+                const { count: total } = await supabase.from('pii_inventory').select('*', { count: 'exact', head: true }).eq('tenant_id', clientId)
+
+                // Fetch recent PII securely (metadata only via RLS or direct query since we have audit access mock)
+                const { data: piiData } = await supabase
+                    .from('pii_inventory')
+                    .select('id, document_type, masked_document_id, consent_status, created_at')
+                    .eq('tenant_id', clientId)
+                    .order('created_at', { ascending: false })
+                    .limit(5)
+
+                setClient({
+                    id: tenant.id,
+                    name: tenant.business_name || 'Unknown Business',
+                    gstin: 'N/A',
+                    industry: tenant.industry || 'Unknown',
+                    status: pData.status,
+                    joinedAt: new Date(tenant.created_at).toLocaleDateString(),
+                    compliance: tenant.compliance_score || 0,
+                    primaryContact: {
+                        name: ownerProfile?.full_name || 'Unknown',
+                        phone: ownerProfile?.phone_number || 'N/A',
+                        email: ownerProfile?.email || 'N/A',
+                    },
+                    address: {
+                        line1: 'N/A', city: 'N/A', state: 'N/A', pincode: 'N/A'
+                    },
+                    stats: {
+                        totalVaulted: total || 0,
+                        aadhaar: 0, pan: 0, passport: 0, bankStatement: 0, other: 0, // Mock for now
+                        consentsGranted: granted || 0,
+                        consentsPending: pending || 0,
+                        consentsRevoked: 0,
+                    }
+                })
+
+                if (piiData) {
+                    setRecentPii(piiData.map(p => ({
+                        id: p.id,
+                        type: p.document_type,
+                        maskedId: p.masked_document_id || 'Hidden',
+                        date: new Date(p.created_at).toLocaleDateString(),
+                        status: p.consent_status === 'granted' ? 'consented' : p.consent_status
+                    })))
+                }
+            }
+
+            // Mock staff risk & audit logs
+            setStaffRiskData([
+                { name: 'Amit Verma', riskLevel: 'low', compliantScans: 45, violations: 0 },
+                { name: 'Ravi Patel', riskLevel: 'medium', compliantScans: 22, violations: 5 },
+            ])
+            setAuditLogs([
+                { id: '1', timestamp: new Date().toISOString(), actorName: 'CA System', actorRole: 'System', actionType: 'VIEW_DASHBOARD', clientName: 'Client', outcome: 'SUCCESS' as const },
+            ])
+
+            setLoading(false)
+        }
+
+        fetchData()
+    }, [clientId])
 
     const handleRequestAccess = async () => {
         setRequestingAccess(true)
@@ -156,6 +207,14 @@ export default function ClientDetailPage() {
             case 'high': return { color: colors.error, backgroundColor: `${colors.error}1a` }
             default: return { color: colors.textMuted, backgroundColor: `${colors.textMuted}1a` }
         }
+    }
+
+    if (loading || !client) {
+        return (
+            <div className="flex justify-center p-12">
+                <Loader2 className="h-8 w-8 animate-spin" style={{ color: colors.accent }} />
+            </div>
+        )
     }
 
     return (

@@ -473,11 +473,11 @@ class _SoloOwnerDashboardScreenState
         'route': '/dashboard/analytics',
       },
       {
-        'title': 'Reports',
-        'sub': 'DPDP compliance',
+        'title': 'Compliance',
+        'sub': 'DPDP score & ROPA',
         'asset': 'assets/illus/kavach_reports.svg',
         'illustration': const ReportsEnhancedIllustration(),
-        'route': '/dashboard/reports',
+        'route': '/dashboard/compliance',
       },
       {
         'title': 'Erasure',
