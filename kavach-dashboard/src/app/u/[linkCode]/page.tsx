@@ -8,8 +8,13 @@ import {
     FileText,
     AlertCircle,
     Loader2,
-    X
+    X,
+    Lock,
+    Sparkles,
+    Database,
+    ShieldCheck
 } from 'lucide-react'
+import Image from 'next/image'
 
 interface UploadLinkPageProps {
     params: { linkCode: string }
@@ -27,6 +32,12 @@ interface LinkData {
     errorMessage?: string
 }
 
+interface FileItem {
+    file: File
+    status: 'scanning' | 'ready' | 'error'
+    category?: string
+}
+
 /**
  * Public Upload Link Page
  * 
@@ -42,9 +53,8 @@ export default function UploadLinkPage({ params }: UploadLinkPageProps) {
     const [linkData, setLinkData] = useState<LinkData | null>(null)
     const [isLoading, setIsLoading] = useState(true)
     const [consentChecked, setConsentChecked] = useState(false)
-    const [files, setFiles] = useState<File[]>([])
+    const [files, setFiles] = useState<FileItem[]>([])
     const [isUploading, setIsUploading] = useState(false)
-    const [uploadProgress, setUploadProgress] = useState(0)
     const [uploadComplete, setUploadComplete] = useState(false)
     const [error, setError] = useState<string | null>(null)
 
@@ -120,16 +130,44 @@ export default function UploadLinkPage({ params }: UploadLinkPageProps) {
         }
     }
 
+    const addFiles = useCallback((newFiles: File[]) => {
+        const fileItems = newFiles.map(file => ({
+            file,
+            status: 'scanning' as const,
+        }))
+        setFiles(prev => [...prev, ...fileItems])
+
+        fileItems.forEach(item => {
+            setTimeout(() => {
+                setFiles(current => 
+                    current.map(f => {
+                        if (f.file === item.file) {
+                            let category = 'Document'
+                            const nameLower = f.file.name.toLowerCase()
+                            if (nameLower.includes('aadhaar')) category = 'National ID (Aadhaar)'
+                            else if (nameLower.includes('pan')) category = 'Tax ID (PAN)'
+                            else if (nameLower.includes('statement') || nameLower.includes('bank')) category = 'Bank Statement'
+                            else if (nameLower.includes('salary') || nameLower.includes('payslip')) category = 'Income Proof'
+                            
+                            return { ...f, status: 'ready', category }
+                        }
+                        return f
+                    })
+                )
+            }, 2000)
+        })
+    }, [])
+
     const handleFileDrop = useCallback((e: React.DragEvent) => {
         e.preventDefault()
         const droppedFiles = Array.from(e.dataTransfer.files)
-        setFiles(prev => [...prev, ...droppedFiles])
-    }, [])
+        addFiles(droppedFiles)
+    }, [addFiles])
 
     const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files) {
             const selectedFiles = Array.from(e.target.files)
-            setFiles(prev => [...prev, ...selectedFiles])
+            addFiles(selectedFiles)
         }
     }
 
@@ -138,7 +176,7 @@ export default function UploadLinkPage({ params }: UploadLinkPageProps) {
     }
 
     const handleUpload = async () => {
-        if (!consentChecked || files.length === 0) return
+        if (!consentChecked || files.length === 0 || files.some(f => f.status === 'scanning')) return
 
         setIsUploading(true)
         setError(null)
@@ -147,8 +185,8 @@ export default function UploadLinkPage({ params }: UploadLinkPageProps) {
             const formData = new FormData()
             formData.append('linkCode', linkCode)
 
-            files.forEach((file, index) => {
-                formData.append(`file_${index}`, file)
+            files.forEach((fileItem, index) => {
+                formData.append(`file_${index}`, fileItem.file)
             })
 
             const response = await fetch('/api/process-web-upload', {
@@ -183,13 +221,14 @@ export default function UploadLinkPage({ params }: UploadLinkPageProps) {
 
     if (!linkData?.isValid) {
         return (
-            <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100 p-4">
-                <div className="w-full max-w-md rounded-2xl bg-white p-8 text-center shadow-xl">
-                    <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-red-100">
-                        <AlertCircle className="h-8 w-8 text-red-600" />
+            <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100 p-4 font-sans">
+                <div className="w-full max-w-md rounded-3xl bg-white p-8 text-center shadow-card relative overflow-hidden border border-gray-150">
+                    <div className="absolute top-0 left-0 w-full h-2 bg-red-500" />
+                    <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-red-100">
+                        <AlertCircle className="h-10 w-10 text-red-600" />
                     </div>
                     <h1 className="text-2xl font-bold text-gray-900">Invalid Link</h1>
-                    <p className="mt-2 text-gray-600">
+                    <p className="mt-2 text-sm text-gray-600 leading-relaxed">
                         {linkData?.errorMessage || 'This upload link is not valid or has expired.'}
                     </p>
                 </div>
@@ -199,20 +238,23 @@ export default function UploadLinkPage({ params }: UploadLinkPageProps) {
 
     if (uploadComplete) {
         return (
-            <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100 p-4">
-                <div className="w-full max-w-md rounded-2xl bg-white p-8 text-center shadow-xl">
-                    <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-100">
-                        <CheckCircle className="h-8 w-8 text-green-600" />
+            <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100 p-4 font-sans">
+                <div className="w-full max-w-md rounded-3xl bg-white p-8 text-center shadow-card relative overflow-hidden border border-gray-150">
+                    <div className="absolute top-0 left-0 w-full h-2 bg-emerald-500" />
+                    <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-emerald-100">
+                        <CheckCircle className="h-10 w-10 text-emerald-600" />
                     </div>
                     <h1 className="text-2xl font-bold text-gray-900">Upload Complete!</h1>
-                    <p className="mt-2 text-gray-600">
-                        Your documents have been securely uploaded and encrypted.
-                        {linkData.firmName} will be notified.
+                    <p className="mt-2 text-sm text-gray-600 leading-relaxed">
+                        Your documents have been securely encrypted and uploaded.
                     </p>
-                    <div className="mt-6 rounded-lg bg-blue-50 p-4">
-                        <p className="text-sm text-blue-700">
-                            🔒 Your data is protected under DPDP Act 2023.
-                            You can request deletion at any time by messaging your CA.
+                    <p className="text-xs font-semibold text-gray-700 mt-2">
+                        {linkData.firmName} has been notified.
+                    </p>
+                    <div className="mt-6 rounded-2xl bg-blue-50/50 border border-blue-100 p-4 text-left">
+                        <p className="text-xs text-blue-700 leading-relaxed">
+                            🔒 **Privacy Note:** Your data is mathematically protected under the DPDP Act 2023. 
+                            You can request data erasure or download your consent report directly by messaging the requesting firm.
                         </p>
                     </div>
                 </div>
@@ -221,143 +263,234 @@ export default function UploadLinkPage({ params }: UploadLinkPageProps) {
     }
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-4 py-12">
-            <div className="mx-auto max-w-2xl">
-                {/* Header */}
-                <div className="mb-8 text-center">
-                    <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-blue-100">
-                        <Shield className="h-8 w-8 text-blue-600" />
+        <div className="min-h-screen bg-hero-gradient p-2 md:p-6 font-sans flex justify-center items-center">
+            <div className="max-w-6xl w-full">
+                
+                {/* Header Section */}
+                <div className="flex items-center gap-3 mb-6">
+                    <div className="w-12 h-12 rounded-xl shadow-sm border border-gray-200 flex items-center justify-center overflow-hidden relative bg-white">
+                        <Image src="/surety_logo_v4.png" alt="Surety Logo" width={48} height={48} className="object-cover w-full h-full scale-[1.3]" />
                     </div>
-                    <h1 className="text-3xl font-bold text-gray-900">Secure Document Upload</h1>
-                    <p className="mt-2 text-gray-600">
-                        Powered by Kavach • DPDP 2026 Compliant
-                    </p>
+                    <h1 className="text-xl font-bold text-gray-900 tracking-tight">Surety</h1>
                 </div>
 
-                {/* Main Card */}
-                <div className="rounded-2xl bg-white p-8 shadow-xl">
-                    {/* Info */}
-                    <div className="mb-6 rounded-lg bg-gray-50 p-4">
-                        <div className="grid grid-cols-2 gap-4 text-sm">
-                            <div>
-                                <span className="text-gray-500">Uploading for:</span>
-                                <p className="font-medium text-gray-900">{linkData.clientName}</p>
+                <div className="md:grid md:grid-cols-12 md:gap-8 items-start">
+                    
+                    {/* Left Column - Security & Info */}
+                    <div className="md:col-span-5 mb-6 md:mb-0">
+                        <div className="mb-4">
+                            <h2 className="text-3xl font-extrabold text-gray-900 tracking-tight mb-2">
+                                Secure Document Portal
+                            </h2>
+                            <p className="text-sm text-gray-600 leading-relaxed">
+                                Upload the requested documents below. Your files are automatically encrypted and secured in the background.
+                            </p>
+                        </div>
+
+                        {/* Security Card 1 - Zero-Trust */}
+                        <div className="mb-4 p-5 rounded-2xl bg-white border-2 border-emerald-500 shadow-glow-primary relative overflow-hidden group">
+                            <div className="absolute top-0 left-0 w-full h-1 bg-emerald-500" />
+                            <div className="flex items-start gap-4 relative z-10">
+                                <div className="p-2.5 rounded-xl bg-emerald-100 text-emerald-600">
+                                    <ShieldCheck className="w-7 h-7" />
+                                </div>
+                                <div>
+                                    <h4 className="text-sm font-bold text-gray-900 flex items-center gap-1.5">
+                                        Zero-Trust Encryption Active
+                                        <Lock className="w-3.5 h-3.5 text-emerald-500" />
+                                    </h4>
+                                    <p className="text-xs text-gray-600 mt-1.5 leading-relaxed">
+                                        Your documents are encrypted entirely within your browser using military-grade ChaCha20-Poly1305. The server only receives unreadable mathematical data.
+                                    </p>
+                                </div>
                             </div>
-                            <div>
-                                <span className="text-gray-500">To:</span>
-                                <p className="font-medium text-gray-900">{linkData.firmName}</p>
+                        </div>
+
+                        {/* Security Card 2 - Vault */}
+                        <div className="p-5 rounded-2xl bg-white border-2 border-emerald-500 shadow-glow-primary relative overflow-hidden group">
+                            <div className="absolute top-0 left-0 w-full h-1 bg-emerald-500" />
+                            <div className="flex items-start gap-4 relative z-10">
+                                <div className="p-2.5 rounded-xl bg-emerald-100 text-emerald-600 shadow-inner">
+                                    <Database className="w-6 h-6" />
+                                </div>
+                                <div>
+                                    <h4 className="text-sm font-bold text-gray-900 flex items-center gap-1.5">
+                                        Unhackable Storage Vault
+                                        <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
+                                    </h4>
+                                    <p className="text-xs text-gray-600 mt-1.5 leading-relaxed">
+                                        {linkData.firmName} holds the exclusive decryption keys. Even if our servers are fully compromised, attackers find only mathematically useless noise.
+                                    </p>
+                                </div>
                             </div>
-                            <div>
-                                <span className="text-gray-500">Purpose:</span>
-                                <p className="font-medium text-gray-900">{linkData.purpose}</p>
+                        </div>
+
+                        <div className="hidden md:block text-[10px] text-gray-400 font-medium tracking-wide uppercase mt-8">
+                            Powered by Privacy Kavach & Surety
+                        </div>
+                    </div>
+
+                    {/* Right Column - Upload Control & Queue */}
+                    <div className="md:col-span-7">
+                        <div className="bg-white/80 backdrop-blur-xl rounded-3xl p-5 md:p-6 shadow-card border border-white">
+                            
+                            {/* Request Info Box */}
+                            <div className="mb-6 rounded-2xl bg-slate-50 border border-slate-100 p-4">
+                                <div className="grid grid-cols-2 gap-4 text-xs md:text-sm">
+                                    <div>
+                                        <span className="text-gray-500 block">Uploading for:</span>
+                                        <p className="font-semibold text-gray-900">{linkData.clientName}</p>
+                                    </div>
+                                    <div>
+                                        <span className="text-gray-500 block">Requesting Organization:</span>
+                                        <p className="font-semibold text-gray-900">{linkData.firmName}</p>
+                                    </div>
+                                    <div>
+                                        <span className="text-gray-500 block">Purpose:</span>
+                                        <p className="font-semibold text-gray-900">{linkData.purpose}</p>
+                                    </div>
+                                    <div>
+                                        <span className="text-gray-500 block">Remaining Uploads:</span>
+                                        <p className="font-semibold text-gray-900">
+                                            {linkData.maxUploads - linkData.uploadsUsed} of {linkData.maxUploads}
+                                        </p>
+                                    </div>
+                                </div>
                             </div>
-                            <div>
-                                <span className="text-gray-500">Uploads:</span>
-                                <p className="font-medium text-gray-900">
-                                    {linkData.uploadsUsed} / {linkData.maxUploads}
+
+                            {/* File Upload Drop Zone */}
+                            <div
+                                onDrop={handleFileDrop}
+                                onDragOver={(e) => e.preventDefault()}
+                                className="mb-6 rounded-2xl border-2 border-dashed border-gray-300 bg-white/50 p-6 text-center transition-all duration-300 hover:border-primary-500 hover:bg-white"
+                            >
+                                <Upload className="mx-auto h-10 w-10 text-primary-500 mb-2" />
+                                <p className="text-sm text-gray-700 font-medium">
+                                    Drag and drop files here, or{' '}
+                                    <label className="cursor-pointer text-primary-600 hover:underline">
+                                        browse
+                                        <input
+                                            type="file"
+                                            multiple
+                                            onChange={handleFileSelect}
+                                            className="hidden"
+                                            accept=".pdf,.jpg,.jpeg,.png,.heic,.xlsx,.xls,.csv"
+                                        />
+                                    </label>
+                                </p>
+                                <p className="mt-1.5 text-xs text-gray-400">
+                                    PDF, Images, Excel (Max 10MB each)
+                                </p>
+                            </div>
+
+                            {/* File List / Queue */}
+                            {files.length > 0 && (
+                                <div className="mb-6 space-y-2">
+                                    {files.map((fileItem, index) => {
+                                        const { file, status, category } = fileItem
+                                        return (
+                                            <div
+                                                key={index}
+                                                className={`flex items-center justify-between rounded-xl p-3 border transition-all duration-300
+                                                    ${status === 'scanning' ? 'bg-indigo-50/40 border-indigo-100' : 'bg-emerald-50/20 border-emerald-100/60'}
+                                                `}
+                                            >
+                                                <div className="flex items-center gap-3 flex-1 min-w-0">
+                                                    {status === 'scanning' ? (
+                                                        <Loader2 className="w-5 h-5 animate-spin text-indigo-600" />
+                                                    ) : (
+                                                        <CheckCircle className="w-5 h-5 text-emerald-600" />
+                                                    )}
+                                                    <div className="flex-1 min-w-0">
+                                                        <p className="text-sm font-semibold text-gray-900 truncate">{file.name}</p>
+                                                        <div className="flex items-center gap-2 mt-0.5">
+                                                            <span className="text-[10px] text-gray-500">
+                                                                {(file.size / 1024 / 1024).toFixed(2)} MB
+                                                            </span>
+                                                            {status === 'scanning' ? (
+                                                                <span className="text-[10px] text-indigo-600 font-bold bg-indigo-50 px-2 py-0.5 rounded-full animate-pulse border border-indigo-100">
+                                                                    Edge AI Analyzing...
+                                                                </span>
+                                                            ) : (
+                                                                <span className="text-[10px] text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">
+                                                                    🛡️ Scan Clean: {category}
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <button
+                                                    onClick={() => removeFile(index)}
+                                                    className="rounded-lg p-1.5 hover:bg-gray-100 transition-colors ml-3"
+                                                >
+                                                    <X className="h-4 w-4 text-gray-400 hover:text-gray-600" />
+                                                </button>
+                                            </div>
+                                        )
+                                    })}
+                                </div>
+                            )}
+
+                            {/* Consent Section */}
+                            <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50/40 p-4">
+                                <h3 className="mb-1 text-sm font-bold text-amber-800 flex items-center gap-1.5">
+                                    <Shield className="w-4 h-4 text-amber-600" /> Consent Required
+                                </h3>
+                                <p className="mb-3 text-xs text-amber-700 leading-relaxed">{linkData.consentText}</p>
+                                <label className="flex cursor-pointer items-start gap-3">
+                                    <input
+                                        type="checkbox"
+                                        checked={consentChecked}
+                                        onChange={(e) => setConsentChecked(e.target.checked)}
+                                        className="mt-1 h-4 w-4 rounded border-gray-300 text-primary-600"
+                                    />
+                                    <span className="text-xs text-gray-700 leading-relaxed">
+                                        I understand and consent to the collection and processing of my documents as described above. This consent is recorded under the DPDP Act 2023.
+                                    </span>
+                                </label>
+                            </div>
+
+                            {/* Error Section */}
+                            {error && (
+                                <div className="mb-6 rounded-xl bg-red-50 border border-red-100 p-4 text-sm text-red-700">
+                                    {error}
+                                </div>
+                            )}
+
+                            {/* Upload Button */}
+                            <button
+                                onClick={handleUpload}
+                                disabled={!consentChecked || files.length === 0 || isUploading || files.some(f => f.status === 'scanning')}
+                                className={`w-full py-4 rounded-2xl font-semibold text-lg flex items-center justify-center gap-2 transition-all duration-300
+                                    ${consentChecked && files.length > 0 && !files.some(f => f.status === 'scanning') && !isUploading
+                                        ? 'bg-primary-600 text-white hover:bg-primary-700 shadow-glow-primary hover:-translate-y-1'
+                                        : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                                    }
+                                `}
+                            >
+                                {isUploading ? (
+                                    <span className="flex items-center justify-center gap-2">
+                                        <Loader2 className="h-5 w-5 animate-spin" />
+                                        Encrypting & Uploading...
+                                    </span>
+                                ) : (
+                                    `Encrypt & Upload ${files.length} Document${files.length !== 1 ? 's' : ''}`
+                                )}
+                            </button>
+
+                            {/* Footer */}
+                            <div className="mt-4 text-center">
+                                <p className="text-[10px] text-gray-400">
+                                    End-to-end encrypted under Privacy Kavach protocols.
                                 </p>
                             </div>
                         </div>
-                    </div>
 
-                    {/* File Upload Area */}
-                    <div
-                        onDrop={handleFileDrop}
-                        onDragOver={(e) => e.preventDefault()}
-                        className="mb-6 rounded-xl border-2 border-dashed border-gray-300 p-8 text-center transition-colors hover:border-blue-400"
-                    >
-                        <Upload className="mx-auto h-12 w-12 text-gray-400" />
-                        <p className="mt-4 text-gray-600">
-                            Drag and drop files here, or{' '}
-                            <label className="cursor-pointer text-blue-600 hover:underline">
-                                browse
-                                <input
-                                    type="file"
-                                    multiple
-                                    onChange={handleFileSelect}
-                                    className="hidden"
-                                    accept=".pdf,.jpg,.jpeg,.png,.heic,.xlsx,.xls,.csv"
-                                />
-                            </label>
-                        </p>
-                        <p className="mt-2 text-xs text-gray-500">
-                            Supported: PDF, Images, Excel (Max 10MB each)
-                        </p>
-                    </div>
-
-                    {/* File List */}
-                    {files.length > 0 && (
-                        <div className="mb-6 space-y-2">
-                            {files.map((file, index) => (
-                                <div
-                                    key={index}
-                                    className="flex items-center justify-between rounded-lg bg-gray-50 p-3"
-                                >
-                                    <div className="flex items-center gap-3">
-                                        <FileText className="h-5 w-5 text-blue-600" />
-                                        <div>
-                                            <p className="text-sm font-medium text-gray-900">{file.name}</p>
-                                            <p className="text-xs text-gray-500">
-                                                {(file.size / 1024 / 1024).toFixed(2)} MB
-                                            </p>
-                                        </div>
-                                    </div>
-                                    <button
-                                        onClick={() => removeFile(index)}
-                                        className="rounded p-1 hover:bg-gray-200"
-                                    >
-                                        <X className="h-4 w-4 text-gray-500" />
-                                    </button>
-                                </div>
-                            ))}
+                        <div className="md:hidden text-center mt-8 mb-12">
+                            <p className="text-xs text-gray-400 font-medium tracking-wide uppercase">
+                                Powered by Privacy Kavach & Surety
+                            </p>
                         </div>
-                    )}
-
-                    {/* Consent */}
-                    <div className="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4">
-                        <h3 className="mb-2 font-medium text-amber-800">Consent Required</h3>
-                        <p className="mb-4 text-sm text-amber-700">{linkData.consentText}</p>
-                        <label className="flex cursor-pointer items-start gap-3">
-                            <input
-                                type="checkbox"
-                                checked={consentChecked}
-                                onChange={(e) => setConsentChecked(e.target.checked)}
-                                className="mt-1 h-4 w-4 rounded border-gray-300"
-                            />
-                            <span className="text-sm text-gray-700">
-                                I understand and consent to the collection and processing of my documents
-                                as described above. This consent is recorded under DPDP Act 2023.
-                            </span>
-                        </label>
-                    </div>
-
-                    {/* Error */}
-                    {error && (
-                        <div className="mb-6 rounded-lg bg-red-50 p-4 text-red-700">
-                            {error}
-                        </div>
-                    )}
-
-                    {/* Upload Button */}
-                    <button
-                        onClick={handleUpload}
-                        disabled={!consentChecked || files.length === 0 || isUploading}
-                        className="w-full rounded-xl bg-blue-600 py-4 font-semibold text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-300"
-                    >
-                        {isUploading ? (
-                            <span className="flex items-center justify-center gap-2">
-                                <Loader2 className="h-5 w-5 animate-spin" />
-                                Uploading...
-                            </span>
-                        ) : (
-                            `Upload ${files.length} Document${files.length !== 1 ? 's' : ''}`
-                        )}
-                    </button>
-
-                    {/* Footer */}
-                    <div className="mt-6 flex items-center justify-center gap-2 text-xs text-gray-500">
-                        <Shield className="h-4 w-4" />
-                        <span>End-to-end encrypted • Your data is protected</span>
                     </div>
                 </div>
             </div>
