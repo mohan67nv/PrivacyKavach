@@ -466,8 +466,6 @@ sequenceDiagram
 
 This diagram outlines the intelligent document collection path. The system dynamically queries app presence via FCM to bypass WhatsApp messaging charges for registered clients (Scenario A), while cleanly falling back to a secure, browser-based Web Crypto upload portal (Scenario B).
 
-![Zero-Trust Remote Upload Routing Flow](secure_upload_flow.png)
-
 ```mermaid
 graph TD
     Agent[Agent Requests Documents] --> CheckApp{Surety App Installed?}
