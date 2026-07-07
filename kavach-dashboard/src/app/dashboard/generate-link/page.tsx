@@ -68,7 +68,8 @@ export default function GenerateLinkPage() {
         // In reality, this would call an Edge Function to create a short, expiring token
         // and store the requested requirements in Supabase.
         const fakeToken = Math.random().toString(36).substring(2, 10);
-        setGeneratedLink(`http://localhost:3001/onboard/${fakeToken}`);
+        const origin = typeof window !== 'undefined' ? window.location.origin : 'https://privacykavach.com';
+        setGeneratedLink(`${origin}/onboard/${fakeToken}`);
         setCopied(false);
     };
 
