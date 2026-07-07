@@ -1,91 +1,162 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
-    User, Mail, Phone, Building2, MapPin, Shield, Award, 
-    Calendar, CheckCircle, Clock, FileText,
-    Users, FileStack, TrendingUp, BarChart3, Edit3,
-    BadgeCheck, GraduationCap
+    Mail, Phone, Building2, MapPin, Shield,
+    Calendar, FileText,
+    Users, FileStack, TrendingUp, Award, Edit3,
+    BadgeCheck, Clock
 } from 'lucide-react'
 import { useTheme } from '@/lib/theme-context'
+import { createClient } from '@/lib/supabase/client'
 
 /**
- * CA PARTNER PROFILE PAGE
- * Displays comprehensive profile with compliance score
+ * PROFILE PAGE
+ * Displays the real signed-in profile, tenant details, and real
+ * compliance/activity numbers -- no fabricated identity, credentials,
+ * or metrics.
  */
-
-interface ComplianceMetric {
-    label: string
-    value: number
-    max: number
-    status: 'good' | 'warning' | 'critical'
-}
 
 interface ActivityItem {
     id: string
     action: string
-    target: string
     time: string
-    type: 'audit' | 'client' | 'document' | 'certificate'
+    type: 'consent' | 'erasure' | 'vault' | 'access'
+}
+
+const ACTION_LABEL: Record<string, string> = {
+    pii_detected_and_vaulted: 'Document auto-vaulted',
+    consent_requested: 'Consent request sent',
+    consent_granted: 'Consent received',
+    consent_denied: 'Consent denied',
+    consent_withdrawn: 'Consent withdrawn',
+    data_accessed: 'Data accessed',
+    data_deleted: 'Data deleted',
+    erasure_requested: 'Erasure request submitted',
+    erasure_completed: 'Erasure completed',
+    audit_access_granted: 'Audit access granted',
+    audit_access_denied: 'Audit access denied',
+}
+
+const ACTION_TYPE: Record<string, ActivityItem['type']> = {
+    pii_detected_and_vaulted: 'vault',
+    erasure_requested: 'erasure',
+    erasure_completed: 'erasure',
+    data_deleted: 'erasure',
+    audit_access_granted: 'access',
+    audit_access_denied: 'access',
+    data_accessed: 'access',
+}
+
+const ROLE_LABEL: Record<string, string> = {
+    ca: 'CA Partner',
+    staff: 'Staff Member',
+    business_owner: 'Business Owner',
+    solo: 'Solo Owner',
+}
+
+function timeAgo(isoDate: string): string {
+    const seconds = Math.floor((Date.now() - new Date(isoDate).getTime()) / 1000)
+    if (seconds < 60) return 'just now'
+    const minutes = Math.floor(seconds / 60)
+    if (minutes < 60) return `${minutes} min${minutes === 1 ? '' : 's'} ago`
+    const hours = Math.floor(minutes / 60)
+    if (hours < 24) return `${hours} hour${hours === 1 ? '' : 's'} ago`
+    const days = Math.floor(hours / 24)
+    return `${days} day${days === 1 ? '' : 's'} ago`
 }
 
 export default function ProfilePage() {
     const { colors } = useTheme()
-    const [activeTab, setActiveTab] = useState<'overview' | 'activity' | 'credentials'>('overview')
+    const [activeTab, setActiveTab] = useState<'overview' | 'activity'>('overview')
+    const [loading, setLoading] = useState(true)
 
-    // CA Partner Profile Data
-    const profile = {
-        name: 'Anil Sharma',
-        role: 'CA Partner',
-        email: 'anil.sharma@kavach.in',
-        phone: '+91 98765 43210',
-        firmName: 'Sharma & Associates',
-        firmAddress: '123 MG Road, Koramangala, Bangalore 560034',
-        membershipNumber: 'MRN/CA/2018/12345',
-        registrationDate: 'March 15, 2023',
-        avatar: 'AS',
-        verified: true,
-    }
+    const [profile, setProfile] = useState<{
+        name: string
+        email: string
+        phone: string
+        role: string
+    } | null>(null)
+    const [tenant, setTenant] = useState<{
+        businessName: string
+        address: string
+        gstin: string | null
+        registeredSince: string
+        complianceScore: number
+        totalPiiVaulted: number
+        totalConsentsCollected: number
+    } | null>(null)
+    const [activeClients, setActiveClients] = useState(0)
+    const [certificatesIssued, setCertificatesIssued] = useState(0)
+    const [activities, setActivities] = useState<ActivityItem[]>([])
 
-    // Compliance Score Breakdown
-    const complianceScore = 92
-    const complianceMetrics: ComplianceMetric[] = [
-        { label: 'Client Data Security', value: 98, max: 100, status: 'good' },
-        { label: 'Consent Compliance', value: 94, max: 100, status: 'good' },
-        { label: 'Audit Frequency', value: 88, max: 100, status: 'good' },
-        { label: 'Response Time', value: 85, max: 100, status: 'warning' },
-        { label: 'Documentation', value: 95, max: 100, status: 'good' },
-    ]
+    useEffect(() => {
+        const supabase = createClient()
 
-    // Stats
-    const stats = [
-        { label: 'Active Clients', value: 47, icon: <Users className="h-4 w-4" />, trend: '+5 this month' },
-        { label: 'Documents Secured', value: 2458, icon: <FileStack className="h-4 w-4" />, trend: '+128 this week' },
-        { label: 'Audits Completed', value: 156, icon: <BarChart3 className="h-4 w-4" />, trend: '12 this quarter' },
-        { label: 'Certificates Issued', value: 89, icon: <Award className="h-4 w-4" />, trend: '3 pending' },
-    ]
+        async function load() {
+            const { data: userData } = await supabase.auth.getUser()
+            const user = userData?.user
+            if (!user) {
+                setLoading(false)
+                return
+            }
 
-    // Recent Activity
-    const activities: ActivityItem[] = [
-        { id: '1', action: 'Completed audit for', target: 'Patel Steel Works', time: '2 hours ago', type: 'audit' },
-        { id: '2', action: 'Issued certificate to', target: 'Kumar Traders', time: '5 hours ago', type: 'certificate' },
-        { id: '3', action: 'Onboarded new client', target: 'Sharma Electronics', time: 'Yesterday', type: 'client' },
-        { id: '4', action: 'Reviewed consent for', target: 'Gupta Healthcare', time: 'Yesterday', type: 'document' },
-        { id: '5', action: 'Generated ROPA for', target: 'Singh Motors', time: '2 days ago', type: 'document' },
-    ]
+            const { data: profileRow } = await supabase
+                .from('profiles')
+                .select('full_name, email, phone, user_type, tenant_id')
+                .eq('id', user.id)
+                .single()
 
-    // Credentials
-    const credentials = [
-        { title: 'Chartered Accountant', issuer: 'ICAI', year: '2015', verified: true },
-        { title: 'DPDP Compliance Specialist', issuer: 'Privacy Kavach Academy', year: '2023', verified: true },
-        { title: 'Information Security Auditor', issuer: 'ISACA', year: '2020', verified: true },
-    ]
+            if (!profileRow) {
+                setLoading(false)
+                return
+            }
 
-    const tabs = [
-        { id: 'overview', label: 'Overview' },
-        { id: 'activity', label: 'Activity' },
-        { id: 'credentials', label: 'Credentials' },
-    ]
+            setProfile({
+                name: profileRow.full_name || user.email || 'Kavach User',
+                email: profileRow.email || user.email || '',
+                phone: profileRow.phone || '',
+                role: profileRow.user_type || 'solo',
+            })
+
+            const tenantId = profileRow.tenant_id
+            if (tenantId) {
+                const [tenantRes, clientsRes, certsRes, activityRes] = await Promise.all([
+                    supabase.from('tenants').select('business_name, city, state, pincode, gstin, compliance_score, total_pii_vaulted, total_consents_collected, created_at').eq('id', tenantId).single(),
+                    supabase.from('ca_partnerships').select('id', { count: 'exact', head: true }).eq('ca_profile_id', user.id).eq('status', 'active'),
+                    supabase.from('compliance_reports').select('id', { count: 'exact', head: true }).eq('tenant_id', tenantId),
+                    supabase.from('consent_logs').select('action, created_at').eq('tenant_id', tenantId).order('created_at', { ascending: false }).limit(8),
+                ])
+
+                if (tenantRes.data) {
+                    const t = tenantRes.data as any
+                    setTenant({
+                        businessName: t.business_name,
+                        address: [t.city, t.state, t.pincode].filter(Boolean).join(', ') || 'Not specified',
+                        gstin: t.gstin,
+                        registeredSince: new Date(t.created_at).toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' }),
+                        complianceScore: Number(t.compliance_score) || 0,
+                        totalPiiVaulted: t.total_pii_vaulted || 0,
+                        totalConsentsCollected: t.total_consents_collected || 0,
+                    })
+                }
+                setActiveClients(clientsRes.count || 0)
+                setCertificatesIssued(certsRes.count || 0)
+                setActivities(
+                    (activityRes.data || []).map((row: any, i: number) => ({
+                        id: String(i),
+                        action: ACTION_LABEL[row.action] || row.action,
+                        time: timeAgo(row.created_at),
+                        type: ACTION_TYPE[row.action] || 'vault',
+                    }))
+                )
+            }
+
+            setLoading(false)
+        }
+
+        load()
+    }, [])
 
     const getScoreColor = (score: number) => {
         if (score >= 90) return colors.success
@@ -93,28 +164,34 @@ export default function ProfilePage() {
         return colors.error
     }
 
-    const getStatusColor = (status: 'good' | 'warning' | 'critical') => {
-        switch (status) {
-            case 'good': return colors.success
-            case 'warning': return colors.warning
-            case 'critical': return colors.error
-        }
-    }
-
-    const getActivityIcon = (type: string) => {
+    const getActivityIcon = (type: ActivityItem['type']) => {
         switch (type) {
-            case 'audit': return <BarChart3 className="h-3.5 w-3.5" />
-            case 'certificate': return <Award className="h-3.5 w-3.5" />
-            case 'client': return <Users className="h-3.5 w-3.5" />
-            case 'document': return <FileText className="h-3.5 w-3.5" />
+            case 'erasure': return <FileText className="h-3.5 w-3.5" />
+            case 'access': return <Shield className="h-3.5 w-3.5" />
+            case 'vault': return <FileStack className="h-3.5 w-3.5" />
             default: return <Clock className="h-3.5 w-3.5" />
         }
     }
 
+    const tabs = [
+        { id: 'overview', label: 'Overview' },
+        { id: 'activity', label: 'Activity' },
+    ]
+
+    const initials = (profile?.name || '?').split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()
+    const complianceScore = tenant?.complianceScore ?? 0
+
+    const stats = [
+        { label: 'Client Partnerships', value: activeClients, icon: <Users className="h-4 w-4" /> },
+        { label: 'Documents Vaulted', value: tenant?.totalPiiVaulted ?? 0, icon: <FileStack className="h-4 w-4" /> },
+        { label: 'Consents Collected', value: tenant?.totalConsentsCollected ?? 0, icon: <BadgeCheck className="h-4 w-4" /> },
+        { label: 'Certificates Issued', value: certificatesIssued, icon: <Award className="h-4 w-4" /> },
+    ]
+
     return (
         <div className="space-y-5">
             {/* Profile Header */}
-            <div 
+            <div
                 style={{
                     backgroundColor: colors.surface,
                     border: `1px solid ${colors.border}`,
@@ -126,7 +203,7 @@ export default function ProfilePage() {
                 <div className="flex flex-col md:flex-row md:items-start gap-5">
                     {/* Avatar & Basic Info */}
                     <div className="flex items-start gap-4">
-                        <div 
+                        <div
                             style={{
                                 width: 80,
                                 height: 80,
@@ -140,36 +217,39 @@ export default function ProfilePage() {
                                 fontWeight: 600,
                             }}
                         >
-                            {profile.avatar}
+                            {loading ? '…' : initials}
                         </div>
                         <div>
-                            <div className="flex items-center gap-2">
-                                <h1 style={{ fontSize: 20, fontWeight: 600, color: colors.textPrimary }}>
-                                    {profile.name}
-                                </h1>
-                                {profile.verified && (
-                                    <BadgeCheck style={{ color: colors.accent }} className="h-5 w-5" />
-                                )}
-                            </div>
-                            <p style={{ fontSize: 13, color: colors.accent, marginTop: 2 }}>{profile.role}</p>
-                            <p style={{ fontSize: 12, color: colors.textSecondary, marginTop: 4 }}>
-                                {profile.firmName}
+                            <h1 style={{ fontSize: 20, fontWeight: 600, color: colors.textPrimary }}>
+                                {loading ? 'Loading…' : profile?.name}
+                            </h1>
+                            <p style={{ fontSize: 13, color: colors.accent, marginTop: 2 }}>
+                                {profile ? ROLE_LABEL[profile.role] || profile.role : ''}
                             </p>
+                            {tenant && (
+                                <p style={{ fontSize: 12, color: colors.textSecondary, marginTop: 4 }}>
+                                    {tenant.businessName}
+                                </p>
+                            )}
                             <div className="flex flex-wrap items-center gap-4 mt-3">
-                                <span style={{ fontSize: 11, color: colors.textMuted, display: 'flex', alignItems: 'center', gap: 4 }}>
-                                    <Mail className="h-3 w-3" />
-                                    {profile.email}
-                                </span>
-                                <span style={{ fontSize: 11, color: colors.textMuted, display: 'flex', alignItems: 'center', gap: 4 }}>
-                                    <Phone className="h-3 w-3" />
-                                    {profile.phone}
-                                </span>
+                                {profile?.email && (
+                                    <span style={{ fontSize: 11, color: colors.textMuted, display: 'flex', alignItems: 'center', gap: 4 }}>
+                                        <Mail className="h-3 w-3" />
+                                        {profile.email}
+                                    </span>
+                                )}
+                                {profile?.phone && (
+                                    <span style={{ fontSize: 11, color: colors.textMuted, display: 'flex', alignItems: 'center', gap: 4 }}>
+                                        <Phone className="h-3 w-3" />
+                                        {profile.phone}
+                                    </span>
+                                )}
                             </div>
                         </div>
                     </div>
 
                     {/* Compliance Score */}
-                    <div 
+                    <div
                         className="md:ml-auto"
                         style={{
                             backgroundColor: colors.surfaceAlt,
@@ -183,19 +263,19 @@ export default function ProfilePage() {
                         <p style={{ fontSize: 10, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.5 }}>
                             Compliance Score
                         </p>
-                        <div 
-                            style={{ 
-                                fontSize: 36, 
-                                fontWeight: 700, 
+                        <div
+                            style={{
+                                fontSize: 36,
+                                fontWeight: 700,
                                 color: getScoreColor(complianceScore),
                                 lineHeight: 1.2,
                                 marginTop: 4,
                             }}
                         >
-                            {complianceScore}
+                            {loading ? '…' : complianceScore.toFixed(0)}
                             <span style={{ fontSize: 14, color: colors.textMuted }}>/100</span>
                         </div>
-                        <div 
+                        <div
                             style={{
                                 display: 'flex',
                                 alignItems: 'center',
@@ -203,11 +283,11 @@ export default function ProfilePage() {
                                 gap: 4,
                                 marginTop: 6,
                                 fontSize: 10,
-                                color: colors.success,
+                                color: colors.textMuted,
                             }}
                         >
                             <TrendingUp className="h-3 w-3" />
-                            +3 from last month
+                            Live score
                         </div>
                     </div>
                 </div>
@@ -231,6 +311,7 @@ export default function ProfilePage() {
                         cursor: 'pointer',
                     }}
                     className="hover:opacity-80 transition-opacity hidden md:flex"
+                    onClick={() => { window.location.href = '/dashboard/settings' }}
                 >
                     <Edit3 className="h-3.5 w-3.5" />
                     Edit Profile
@@ -250,7 +331,7 @@ export default function ProfilePage() {
                         }}
                     >
                         <div className="flex items-center gap-2 mb-2">
-                            <div 
+                            <div
                                 style={{
                                     width: 28,
                                     height: 28,
@@ -266,8 +347,9 @@ export default function ProfilePage() {
                             </div>
                             <span style={{ fontSize: 11, color: colors.textMuted }}>{stat.label}</span>
                         </div>
-                        <p style={{ fontSize: 24, fontWeight: 600, color: colors.textPrimary }}>{stat.value.toLocaleString()}</p>
-                        <p style={{ fontSize: 10, color: colors.textMuted, marginTop: 2 }}>{stat.trend}</p>
+                        <p style={{ fontSize: 24, fontWeight: 600, color: colors.textPrimary }}>
+                            {loading ? '…' : stat.value.toLocaleString()}
+                        </p>
                     </div>
                 ))}
             </div>
@@ -299,94 +381,53 @@ export default function ProfilePage() {
 
             {/* Tab Content */}
             {activeTab === 'overview' && (
-                <div className="grid gap-5 lg:grid-cols-2">
-                    {/* Compliance Breakdown */}
-                    <div
-                        style={{
-                            backgroundColor: colors.surface,
-                            border: `1px solid ${colors.border}`,
-                            borderRadius: 8,
-                            padding: 16,
-                        }}
-                    >
-                        <h3 style={{ fontSize: 14, fontWeight: 500, color: colors.textPrimary, marginBottom: 16 }}>
-                            Compliance Breakdown
-                        </h3>
-                        <div className="space-y-4">
-                            {complianceMetrics.map((metric, i) => (
-                                <div key={i}>
-                                    <div className="flex items-center justify-between mb-1">
-                                        <span style={{ fontSize: 12, color: colors.textSecondary }}>{metric.label}</span>
-                                        <span style={{ fontSize: 12, fontWeight: 500, color: getStatusColor(metric.status) }}>
-                                            {metric.value}%
-                                        </span>
-                                    </div>
-                                    <div 
-                                        style={{
-                                            width: '100%',
-                                            height: 6,
-                                            backgroundColor: colors.surfaceAlt,
-                                            borderRadius: 3,
-                                            overflow: 'hidden',
-                                        }}
-                                    >
-                                        <div 
-                                            style={{
-                                                width: `${metric.value}%`,
-                                                height: '100%',
-                                                backgroundColor: getStatusColor(metric.status),
-                                                borderRadius: 3,
-                                            }}
-                                        />
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-
-                    {/* Firm Details */}
-                    <div
-                        style={{
-                            backgroundColor: colors.surface,
-                            border: `1px solid ${colors.border}`,
-                            borderRadius: 8,
-                            padding: 16,
-                        }}
-                    >
-                        <h3 style={{ fontSize: 14, fontWeight: 500, color: colors.textPrimary, marginBottom: 16 }}>
-                            Firm Details
-                        </h3>
+                <div
+                    style={{
+                        backgroundColor: colors.surface,
+                        border: `1px solid ${colors.border}`,
+                        borderRadius: 8,
+                        padding: 16,
+                    }}
+                >
+                    <h3 style={{ fontSize: 14, fontWeight: 500, color: colors.textPrimary, marginBottom: 16 }}>
+                        Business Details
+                    </h3>
+                    {tenant ? (
                         <div className="space-y-4">
                             <div className="flex items-start gap-3">
                                 <Building2 style={{ color: colors.textMuted }} className="h-4 w-4 mt-0.5" />
                                 <div>
-                                    <p style={{ fontSize: 10, color: colors.textMuted, textTransform: 'uppercase' }}>Firm Name</p>
-                                    <p style={{ fontSize: 13, color: colors.textPrimary }}>{profile.firmName}</p>
+                                    <p style={{ fontSize: 10, color: colors.textMuted, textTransform: 'uppercase' }}>Business Name</p>
+                                    <p style={{ fontSize: 13, color: colors.textPrimary }}>{tenant.businessName}</p>
                                 </div>
                             </div>
                             <div className="flex items-start gap-3">
                                 <MapPin style={{ color: colors.textMuted }} className="h-4 w-4 mt-0.5" />
                                 <div>
-                                    <p style={{ fontSize: 10, color: colors.textMuted, textTransform: 'uppercase' }}>Address</p>
-                                    <p style={{ fontSize: 13, color: colors.textPrimary }}>{profile.firmAddress}</p>
+                                    <p style={{ fontSize: 10, color: colors.textMuted, textTransform: 'uppercase' }}>Location</p>
+                                    <p style={{ fontSize: 13, color: colors.textPrimary }}>{tenant.address}</p>
                                 </div>
                             </div>
-                            <div className="flex items-start gap-3">
-                                <Shield style={{ color: colors.textMuted }} className="h-4 w-4 mt-0.5" />
-                                <div>
-                                    <p style={{ fontSize: 10, color: colors.textMuted, textTransform: 'uppercase' }}>Membership Number</p>
-                                    <p style={{ fontSize: 13, color: colors.textPrimary }}>{profile.membershipNumber}</p>
+                            {tenant.gstin && (
+                                <div className="flex items-start gap-3">
+                                    <Shield style={{ color: colors.textMuted }} className="h-4 w-4 mt-0.5" />
+                                    <div>
+                                        <p style={{ fontSize: 10, color: colors.textMuted, textTransform: 'uppercase' }}>GSTIN</p>
+                                        <p style={{ fontSize: 13, color: colors.textPrimary }}>{tenant.gstin}</p>
+                                    </div>
                                 </div>
-                            </div>
+                            )}
                             <div className="flex items-start gap-3">
                                 <Calendar style={{ color: colors.textMuted }} className="h-4 w-4 mt-0.5" />
                                 <div>
                                     <p style={{ fontSize: 10, color: colors.textMuted, textTransform: 'uppercase' }}>Registered Since</p>
-                                    <p style={{ fontSize: 13, color: colors.textPrimary }}>{profile.registrationDate}</p>
+                                    <p style={{ fontSize: 13, color: colors.textPrimary }}>{tenant.registeredSince}</p>
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    ) : (
+                        <p style={{ fontSize: 12, color: colors.textMuted }}>{loading ? 'Loading…' : 'No business profile found.'}</p>
+                    )}
                 </div>
             )}
 
@@ -403,76 +444,28 @@ export default function ProfilePage() {
                         Recent Activity
                     </h3>
                     <div className="space-y-3">
-                        {activities.map((activity) => (
-                            <div 
-                                key={activity.id}
-                                style={{
-                                    backgroundColor: colors.surfaceAlt,
-                                    borderRadius: 6,
-                                    padding: 12,
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: 12,
-                                }}
-                            >
-                                <div 
+                        {loading ? (
+                            <p style={{ fontSize: 12, color: colors.textMuted }}>Loading…</p>
+                        ) : activities.length === 0 ? (
+                            <p style={{ fontSize: 12, color: colors.textMuted }}>No recent activity yet.</p>
+                        ) : (
+                            activities.map((activity) => (
+                                <div
+                                    key={activity.id}
                                     style={{
-                                        width: 32,
-                                        height: 32,
+                                        backgroundColor: colors.surfaceAlt,
                                         borderRadius: 6,
-                                        backgroundColor: colors.surface,
-                                        border: `1px solid ${colors.border}`,
+                                        padding: 12,
                                         display: 'flex',
                                         alignItems: 'center',
-                                        justifyContent: 'center',
-                                        color: colors.accent,
+                                        gap: 12,
                                     }}
                                 >
-                                    {getActivityIcon(activity.type)}
-                                </div>
-                                <div className="flex-1">
-                                    <p style={{ fontSize: 12, color: colors.textPrimary }}>
-                                        {activity.action} <strong>{activity.target}</strong>
-                                    </p>
-                                    <p style={{ fontSize: 10, color: colors.textMuted, marginTop: 2 }}>{activity.time}</p>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            )}
-
-            {activeTab === 'credentials' && (
-                <div
-                    style={{
-                        backgroundColor: colors.surface,
-                        border: `1px solid ${colors.border}`,
-                        borderRadius: 8,
-                        padding: 16,
-                    }}
-                >
-                    <h3 style={{ fontSize: 14, fontWeight: 500, color: colors.textPrimary, marginBottom: 16 }}>
-                        Professional Credentials
-                    </h3>
-                    <div className="space-y-3">
-                        {credentials.map((cred, i) => (
-                            <div 
-                                key={i}
-                                style={{
-                                    backgroundColor: colors.surfaceAlt,
-                                    borderRadius: 6,
-                                    padding: 14,
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'space-between',
-                                }}
-                            >
-                                <div className="flex items-center gap-3">
-                                    <div 
+                                    <div
                                         style={{
-                                            width: 40,
-                                            height: 40,
-                                            borderRadius: 8,
+                                            width: 32,
+                                            height: 32,
+                                            borderRadius: 6,
                                             backgroundColor: colors.surface,
                                             border: `1px solid ${colors.border}`,
                                             display: 'flex',
@@ -481,32 +474,15 @@ export default function ProfilePage() {
                                             color: colors.accent,
                                         }}
                                     >
-                                        <GraduationCap className="h-4 w-4" />
+                                        {getActivityIcon(activity.type)}
                                     </div>
-                                    <div>
-                                        <p style={{ fontSize: 13, fontWeight: 500, color: colors.textPrimary }}>{cred.title}</p>
-                                        <p style={{ fontSize: 11, color: colors.textMuted }}>{cred.issuer} • {cred.year}</p>
+                                    <div className="flex-1">
+                                        <p style={{ fontSize: 12, color: colors.textPrimary }}>{activity.action}</p>
+                                        <p style={{ fontSize: 10, color: colors.textMuted, marginTop: 2 }}>{activity.time}</p>
                                     </div>
                                 </div>
-                                {cred.verified && (
-                                    <span 
-                                        style={{
-                                            backgroundColor: `${colors.success}15`,
-                                            color: colors.success,
-                                            fontSize: 10,
-                                            padding: '4px 8px',
-                                            borderRadius: 4,
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            gap: 4,
-                                        }}
-                                    >
-                                        <CheckCircle className="h-3 w-3" />
-                                        Verified
-                                    </span>
-                                )}
-                            </div>
-                        ))}
+                            ))
+                        )}
                     </div>
                 </div>
             )}

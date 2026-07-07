@@ -14,8 +14,16 @@ import { createClient } from '@/lib/supabase/client'
 import SessionIdleGuard, { KEEP_SIGNED_IN_STORAGE_KEY } from '@/components/SessionIdleGuard'
 import { SkipLink } from '@/components/a11y/SkipLink'
 
-// Role types - matches V2 spec
+// Role types - matches V2 spec (profiles.user_type, auto-synced from
+// profiles.role by the sync_user_type trigger in 015_v2_schema_upgrades.sql)
 type UserRole = 'ca' | 'staff' | 'business_owner' | 'solo'
+
+const roleLabels: Record<UserRole, string> = {
+    ca: 'CA Partner',
+    staff: 'Staff Member',
+    business_owner: 'Business Owner',
+    solo: 'Solo Owner',
+}
 
 export default function PortalLayout({
     children,
@@ -36,41 +44,48 @@ export default function PortalLayout({
     // Sidebar state
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-    
+
     // Profile dropdown state
     const [profileOpen, setProfileOpen] = useState(false)
     const profileRef = useRef<HTMLDivElement>(null)
-    
-    // Demo role switcher - persisted in localStorage
-    const [userRole, setUserRole] = useState<UserRole>('ca')
-    
-    // Load saved role from localStorage
+
+    // Real signed-in profile -- this used to be a demo role switcher with
+    // four hardcoded fake identities (Anil Sharma/Priya Patel/Rajesh Kumar/
+    // Amit Singh) persisted in localStorage. user_type is auto-synced from
+    // profiles.role by a DB trigger (sync_user_type in
+    // 015_v2_schema_upgrades.sql) and already matches this file's UserRole
+    // type exactly ('ca' | 'staff' | 'business_owner' | 'solo').
+    const [profile, setProfile] = useState<{ name: string; label: string; email: string; role: UserRole } | null>(null)
+
     useEffect(() => {
-        if (typeof window !== 'undefined') {
-            const savedRole = localStorage.getItem('kavach-demo-role') as UserRole | null
-            if (savedRole && ['ca', 'staff', 'business_owner', 'solo'].includes(savedRole)) {
-                setUserRole(savedRole)
+        let cancelled = false
+        async function loadProfile() {
+            const { data: { user } } = await supabase.auth.getUser()
+            if (!user) {
+                router.push('/login')
+                return
             }
+            const { data } = await supabase
+                .from('profiles')
+                .select('full_name, email, user_type')
+                .eq('id', user.id)
+                .single()
+            if (cancelled) return
+            const role = (data?.user_type as UserRole) || 'solo'
+            setProfile({
+                name: data?.full_name || user.email || 'Kavach User',
+                email: data?.email || user.email || '',
+                role,
+                label: roleLabels[role],
+            })
         }
+        loadProfile()
+        return () => { cancelled = true }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
-    
-    // Save role when it changes
-    const handleRoleChange = (newRole: UserRole) => {
-        setUserRole(newRole)
-        if (typeof window !== 'undefined') {
-            localStorage.setItem('kavach-demo-role', newRole)
-        }
-        // Navigate to the role's default dashboard
-        const roleDefaultPaths: Record<UserRole, string> = {
-            ca: '/dashboard/ca',
-            staff: '/dashboard/staff',
-            business_owner: '/dashboard/owner',
-            solo: '/dashboard/solo',
-        }
-        router.push(roleDefaultPaths[newRole])
-        setProfileOpen(false)
-    }
-    
+
+    const userRole = profile?.role || 'solo'
+
     // Close profile dropdown on outside click
     useEffect(() => {
         function handleClickOutside(event: MouseEvent) {
@@ -83,14 +98,7 @@ export default function PortalLayout({
         return () => document.removeEventListener('mousedown', handleClickOutside)
     }, [])
 
-    const roleNames: Record<UserRole, { name: string; label: string; email: string }> = {
-        ca: { name: 'Anil Sharma', label: 'CA Partner', email: 'anil.sharma@kavach.in' },
-        staff: { name: 'Priya Patel', label: 'Staff Member', email: 'priya.patel@kavach.in' },
-        business_owner: { name: 'Rajesh Kumar', label: 'Business Owner', email: 'rajesh@business.in' },
-        solo: { name: 'Amit Singh', label: 'Solo Owner', email: 'amit@solo.in' },
-    }
-    
-    const currentUser = roleNames[userRole]
+    const currentUser = profile || { name: 'Loading...', email: '', label: roleLabels[userRole] }
     const navigation = getNavigationForRole(userRole)
 
     const themeOptions: { value: Theme; label: string; icon: React.ReactNode }[] = [
@@ -503,36 +511,6 @@ export default function PortalLayout({
                                                 >
                                                     {opt.icon}
                                                     {opt.label}
-                                                </button>
-                                            ))}
-                                        </div>
-                                    </div>
-
-                                    {/* Demo Role Switcher */}
-                                    <div style={{ padding: 8, borderBottom: `1px solid ${colors.border}` }}>
-                                        <p style={{ fontSize: 10, color: colors.textMuted, padding: '4px 8px', textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                                            Switch Role (Demo)
-                                        </p>
-                                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4, marginTop: 4 }}>
-                                            {(['ca', 'staff', 'business_owner', 'solo'] as UserRole[]).map((role) => (
-                                                <button
-                                                    key={role}
-                                                    onClick={() => handleRoleChange(role)}
-                                                    className="hover:opacity-80 transition-all"
-                                                    style={{
-                                                        backgroundColor: userRole === role ? `${colors.accent}15` : 'transparent',
-                                                        border: userRole === role ? `2px solid ${colors.accent}` : `1px solid ${colors.border}`,
-                                                        borderRadius: 6,
-                                                        padding: '8px 10px',
-                                                        fontSize: 11,
-                                                        color: userRole === role ? colors.accent : colors.textSecondary,
-                                                        display: 'flex',
-                                                        alignItems: 'center',
-                                                        gap: 6,
-                                                        cursor: 'pointer',
-                                                    }}
-                                                >
-                                                    {roleNames[role].label}
                                                 </button>
                                             ))}
                                         </div>

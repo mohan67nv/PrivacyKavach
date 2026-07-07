@@ -75,18 +75,29 @@ COMMENT ON COLUMN rights_requests.source_channel IS
     'WhatsApp message. Reviewers should treat these with extra scrutiny '
     'versus web/whatsapp_agent requests, which did complete OTP verification.';
 
--- 3. Enforcement trigger: verified -> completed requires reviewed_by.
--- This is the actual, DB-level "no code path bypasses this" guarantee --
--- not just an application-layer convention every future caller has to
--- remember. service_role (used internally by process-erasure /
--- process-access-request once approve-rights-request has already set
--- reviewed_by) is unaffected; a direct client-side UPDATE via PostgREST
--- (e.g. the old dashboard status dropdown) cannot flip status to
--- 'completed' without reviewed_by already being set.
+-- 3. Enforcement trigger: verified -> completed requires reviewed_by, for
+-- the three PRODUCT_OS-mandated destructive/rights-affecting types only
+-- (access, correction, erasure). This is the actual, DB-level "no code
+-- path bypasses this" guarantee -- not just an application-layer
+-- convention every future caller has to remember. service_role (used
+-- internally by process-erasure/process-access-request once
+-- approve-rights-request has already set reviewed_by) is unaffected; a
+-- direct client-side UPDATE via PostgREST (e.g. the old dashboard status
+-- dropdown) cannot flip status to 'completed' without reviewed_by
+-- already being set.
+--
+-- 'nomination' (DPDP S14) is deliberately excluded: process-nomination
+-- registers a nominee contact the principal themselves supplied after
+-- their own OTP verification -- no data is exposed or destroyed, so it
+-- doesn't carry the same risk profile PRODUCT_OS's human-review
+-- requirement exists for, and correctly auto-completes today. Scoping
+-- the gate to right_type here (rather than gating nomination too) keeps
+-- that a deliberate distinction instead of an accidental gap.
 CREATE OR REPLACE FUNCTION enforce_rights_request_human_approval()
 RETURNS TRIGGER AS $$
 BEGIN
-    IF OLD.status = 'verified' AND NEW.status = 'completed' AND NEW.reviewed_by IS NULL THEN
+    IF OLD.status = 'verified' AND NEW.status = 'completed' AND NEW.reviewed_by IS NULL
+       AND OLD.right_type IN ('access', 'correction', 'erasure') THEN
         RAISE EXCEPTION 'rights_requests cannot move from verified to completed without a reviewed_by (human approval) -- use approve-rights-request'
             USING ERRCODE = 'check_violation';
     END IF;

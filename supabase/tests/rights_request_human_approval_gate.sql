@@ -71,6 +71,25 @@ BEGIN
         v_failed := true;
     END IF;
 
+    -- Attempt 3: 'nomination' is deliberately exempt from this gate (see
+    -- the migration's own comment) -- process-nomination auto-completes
+    -- after OTP verification, with no reviewed_by, and that must keep
+    -- working.
+    DECLARE
+        v_nomination_id UUID := gen_random_uuid();
+    BEGIN
+        INSERT INTO rights_requests (id, tenant_id, data_principal_phone, right_type, status)
+        VALUES (v_nomination_id, v_tenant_id, '9000000000', 'nomination', 'verified');
+
+        BEGIN
+            UPDATE rights_requests SET status = 'completed' WHERE id = v_nomination_id;
+            RAISE NOTICE 'ok 6 - nomination auto-completes without reviewed_by (deliberately exempt)';
+        EXCEPTION WHEN check_violation THEN
+            RAISE NOTICE 'not ok 6 - nomination was incorrectly blocked by the human-approval gate';
+            v_failed := true;
+        END;
+    END;
+
     IF v_failed THEN
         RAISE EXCEPTION 'rights_request_human_approval_gate test FAILED -- see NOTICE output above';
     END IF;

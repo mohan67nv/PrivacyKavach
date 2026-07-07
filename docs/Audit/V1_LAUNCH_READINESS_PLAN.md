@@ -139,6 +139,8 @@ Nothing here can be closed by engineering alone. Each row states exactly what un
 | External penetration test | Vendor engagement/budget approval | SPRINT_PLAN_V4 Sprint 9 (kickoff done — engagement itself is external) |
 | SOC 2 Type II certification | External audit process (gap assessment already done, Sprint 9) | SPRINT_PLAN_V4 Sprint 9 |
 | Consent Manager (DPDP S6(7)) registration | A founder/legal decision on whether to actually file, informed by the Sprint 9 scoping note | SPRINT_PLAN_V4 Sprint 9 |
+| Real 2Factor.in SMS OTP template for the public rights portal | Confirm/register a DLT-approved `TWOFACTOR_OTP_TEMPLATE_NAME` on the existing 2Factor account (code defaults to `'OTP1'`, not guaranteed to exist on your account) | KNOWN_GAPS — Phase 1 Story 1.6 |
+| Cloudflare Turnstile site for the public rights portal's captcha | Create a Turnstile site, set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (dashboard) + `TURNSTILE_SECRET_KEY` (edge function secret) — fails closed until set | KNOWN_GAPS — Phase 1 Story 1.6 |
 | `dpdp_rules` qualified legal sign-off | A qualified legal reviewer's actual review pass (the `legal_reviewed_at`/`reviewed_by` tracking field already exists — Sprint 3) | SPRINT_PLAN_V4 Sprint 3 |
 
 ---

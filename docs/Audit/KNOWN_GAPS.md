@@ -1036,6 +1036,126 @@ the fix in the relevant commit instead of leaving a stale entry here).
 
 ---
 
+## V1 Launch Readiness Phase 1, Story 1.6: rights portal now wired to the real flow -- needs two external services provisioned before it's fully live
+
+- **Where:** `kavach-dashboard/src/app/rights/[tenantSlug]/page.tsx`,
+  `supabase/functions/submit-rights-request/index.ts`,
+  `supabase/functions/submit-grievance/index.ts`.
+- **What was wrong (three separate real bugs found wiring this one page):**
+  1. The page called `submit-grievance` for DPDP rights requests instead
+     of `submit-rights-request`, so rights requests were never
+     OTP-verified, never SLA-tracked as rights requests, and never
+     reached the Sprint 12 human-approval queue at `/dashboard/rights`.
+  2. `submit-grievance` (and by extension, this page even after pointing
+     it at the right function) used the **anon-key** Supabase client for
+     both its `tenant_gstin` → `tenant_id` lookup and its
+     `grievance_tickets` insert. Both tables have RLS enabled with **zero**
+     anon-accessible policies -- confirmed against a live local replay:
+     `SET LOCAL ROLE anon; SELECT ... FROM tenants` and the equivalent
+     insert on `grievance_tickets` both return `permission denied`, not
+     an empty/RLS-filtered result. This means `submit-grievance` has
+     never successfully completed a submission from a real anonymous
+     public caller. Fixed by switching to the service-role client
+     (matching every other public submission function in this codebase)
+     and adding the rate limiting it was also missing.
+  3. `submit-rights-request`'s OTP delivery was `// Send OTP (Mock for
+     Sprint 2)` -- `console.log` only, never an actual SMS. A real user
+     could complete every step of the form correctly and still never
+     receive a code. Fixed to send via 2Factor.in (same provider as
+     `send-otp`/`verify-otp`), using a custom-OTP template call that
+     keeps this function's own hash-and-verify session model rather than
+     delegating to `verify-otp`'s Supabase-Auth-session-creating flow
+     (wrong fit -- a data principal submitting a rights request isn't
+     signing up for a Kavach account).
+  Also replaced the captcha check, which only verified
+  `captcha_token` was a non-empty string that wasn't literally
+  `'invalid'` -- not real verification against any provider -- with real
+  Cloudflare Turnstile server-side verification.
+- **Also found and fixed in the same pass:** Sprint 12's
+  `enforce_rights_request_human_approval` trigger was scoped too broadly
+  -- it would have blocked `process-nomination`'s legitimate
+  verified→completed auto-transition (nomination is a low-risk
+  administrative registration, not a destructive/rights-affecting action,
+  so PRODUCT_OS's human-review requirement doesn't apply to it the same
+  way). Narrowed the trigger to `right_type IN ('access', 'correction',
+  'erasure')`; added a 6th assertion to the CI gate test confirming
+  nomination still auto-completes.
+- **What's needed from you before this is fully live** (external service
+  accounts this environment can't provision):
+  - `TWOFACTOR_API_KEY` (likely already configured, shared with
+    `send-otp`) and a real, DLT-approved `TWOFACTOR_OTP_TEMPLATE_NAME` on
+    that 2Factor account -- defaults to `'OTP1'`, a common default, but
+    not guaranteed to exist/be approved on your account. Confirm or
+    register the real template name.
+  - `TURNSTILE_SITE_KEY` (public, frontend -- set as
+    `NEXT_PUBLIC_TURNSTILE_SITE_KEY`) and `TURNSTILE_SECRET_KEY` (private,
+    backend edge function secret) from a real Cloudflare Turnstile site.
+    Until these are set, the captcha check fails closed (rejects every
+    submission) rather than silently allowing them through.
+- **Discovered:** 2026-07-10, `V1_LAUNCH_READINESS_PLAN.md` Phase 1,
+  Story 1.6.
+- **Status:** Code fixed and verified (build clean, SQL gate test passing
+  6/6 assertions against a live local replay). Blocked on the two
+  external service provisioning items above before the flow is usable by
+  a real data principal end-to-end.
+
+---
+
+## V1 Launch Readiness Phase 1: a completely non-functional "onboarding" flow gave real users a false success confirmation for KYC document upload
+
+- **Where:** `kavach-dashboard/src/app/dashboard/generate-link/page.tsx`,
+  `kavach-dashboard/src/app/onboard/[token]/page.tsx`, and their supporting
+  components `components/onboard/{ZeroTrustBadge,DocumentUploader,GlassSignaturePad}.tsx`
+  (all removed by this fix).
+- **What was wrong, found while fixing a narrower "false encryption claim"
+  story (Phase 1, Story 1.2) and then following the thread further:**
+  `dashboard/generate-link/page.tsx` was a **self-admittedly fake** link
+  generator — its own code comment read `// In reality, this would call an
+  Edge Function to create a short, expiring token...`, and it generated a
+  literal `fakeToken` via `Math.random()` with zero backend call, pointing
+  users at `/onboard/{fakeToken}`. That page *did* correctly validate
+  against the real `upload_links` table when reached with a genuine
+  `link_code` (via `/api/upload-link/[linkCode]`, shared with the real
+  `/u/[linkCode]` flow) -- so it looked legitimate. But its actual document
+  collection (`DocumentUploader.tsx`) never uploaded anything anywhere --
+  `processFile()` was a 2-second `setTimeout` with no `fetch` call at all --
+  and its final submission (`handleSubmit`) was explicitly
+  `// Simulate WebCrypto in-browser encryption and upload` followed by a
+  3-second `setTimeout`. After that fake delay, the success screen told a
+  real user: **"Vaulted Successfully -- Your documents and signature were
+  encrypted directly in your browser. {firmName} has been notified."**
+  None of that was true. A real Aadhaar card, PAN card, and signature
+  collected through this flow were held only in browser memory and
+  discarded when the page closed -- never persisted, never sent to the
+  requesting firm, while both the end user and (if they checked) the firm
+  would have reasonably believed the exchange succeeded.
+- **Why it matters:** this is the most severe finding across every sprint
+  and gap so far in this project -- not a missing feature or a
+  misleading marketing line, but an active false confirmation of receipt
+  for real government-ID documents with silent, total data loss. If any
+  CA/business had already generated and sent one of these links to a real
+  client, that client's KYC documents were never actually collected.
+- **Also found and fixed in the same pass:** `dashboard/generate-link` was
+  listed as a public (no-auth) route in `middleware.ts` despite living
+  under `/dashboard/`, and `/onboard/` was similarly public -- both
+  removed from the public-routes bypass along with the pages themselves.
+- **Suggested fix:** both fake pages and their three orphaned-after-removal
+  components are deleted; `/u/[linkCode]` (the real, working upload flow,
+  now the sole canonical one per the same Phase 1 pass) is what any future
+  "generate a client upload link" UI should point to. If a richer
+  onboarding experience (multi-document checklist, in-browser signature
+  capture, PDF preview -- the real UX work `DocumentUploader.tsx` /
+  `GlassSignaturePad.tsx` had already done well) is wanted later, it should
+  be rebuilt as a real feature with an actual submission endpoint, not
+  revived from the deleted version.
+- **Discovered:** 2026-07-10, `V1_LAUNCH_READINESS_PLAN.md` Phase 1, Story
+  1.2 (following the false-encryption-claim thread further than originally
+  scoped once the pattern kept recurring).
+- **Status:** Fixed (both fake pages and all three orphaned components
+  removed; `middleware.ts` public-route list cleaned up to match).
+
+---
+
 ## Sprint 12 (Autonomous Compliance Agent): a more severe auto-execution bug was found in `whatsapp-webhook`, not just `autonomous-compliance-agent`
 
 - **Where:** `supabase/functions/whatsapp-webhook/index.ts` (the older,

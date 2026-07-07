@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
     FileStack,
@@ -7,47 +8,153 @@ import {
     CheckCircle,
     AlertTriangle,
     Trash2,
-    TrendingUp,
     BarChart3,
     Send,
     Award
 } from 'lucide-react'
 import { useTheme } from '@/lib/theme-context'
+import { createClient } from '@/lib/supabase/client'
+
+interface ActivityItem {
+    id: string
+    description: string
+    time: string
+    icon: string
+}
+
+const ACTION_ICON: Record<string, string> = {
+    pii_detected_and_vaulted: '🔒',
+    consent_requested: '📤',
+    consent_granted: '✅',
+    consent_denied: '❌',
+    consent_withdrawn: '↩️',
+    data_accessed: '👁️',
+    data_deleted: '🗑️',
+    erasure_requested: '🗑️',
+    erasure_completed: '🗑️',
+    audit_access_granted: '🔎',
+    audit_access_denied: '🚫',
+}
+
+const ACTION_LABEL: Record<string, string> = {
+    pii_detected_and_vaulted: 'Document auto-vaulted',
+    consent_requested: 'Consent request sent',
+    consent_granted: 'Consent received',
+    consent_denied: 'Consent denied',
+    consent_withdrawn: 'Consent withdrawn',
+    data_accessed: 'Data accessed',
+    data_deleted: 'Data deleted',
+    erasure_requested: 'Erasure request submitted',
+    erasure_completed: 'Erasure completed',
+    audit_access_granted: 'Audit access granted',
+    audit_access_denied: 'Audit access denied',
+}
+
+function timeAgo(isoDate: string): string {
+    const seconds = Math.floor((Date.now() - new Date(isoDate).getTime()) / 1000)
+    if (seconds < 60) return 'just now'
+    const minutes = Math.floor(seconds / 60)
+    if (minutes < 60) return `${minutes} min${minutes === 1 ? '' : 's'} ago`
+    const hours = Math.floor(minutes / 60)
+    if (hours < 24) return `${hours} hour${hours === 1 ? '' : 's'} ago`
+    const days = Math.floor(hours / 24)
+    return `${days} day${days === 1 ? '' : 's'} ago`
+}
 
 export default function SoloDashboardPage() {
     const { colors } = useTheme()
     const router = useRouter()
 
-    // Sample compliance data
-    const complianceScore = 91
+    const [loading, setLoading] = useState(true)
+    const [complianceScore, setComplianceScore] = useState(0)
+    const [stats, setStats] = useState({
+        totalDocuments: 0,
+        consentsCollected: 0,
+        pendingConsents: 0,
+        customers: 0,
+        erasureRequests: 0,
+    })
+    const [recentActivity, setRecentActivity] = useState<ActivityItem[]>([])
 
-    const stats = {
-        totalDocuments: 256,
-        consentsCollected: 198,
-        pendingConsents: 8,
-        customers: 45,
-        erasureRequests: 2
-    }
+    useEffect(() => {
+        const supabase = createClient()
 
-    // Recent activity
-    const recentActivity = [
-        { id: '1', type: 'consent', description: 'Consent received from +91 98765 XXXXX', time: '5 mins ago', icon: '✅' },
-        { id: '2', type: 'vault', description: 'Bank statement auto-vaulted', time: '1 hour ago', icon: '🔒' },
-        { id: '3', type: 'erasure', description: 'Erasure request submitted', time: '3 hours ago', icon: '🗑️' },
-        { id: '4', type: 'consent', description: 'Consent reminder sent', time: '1 day ago', icon: '📤' },
-    ]
+        async function load() {
+            const { data: userData } = await supabase.auth.getUser()
+            const user = userData?.user
+            if (!user) {
+                setLoading(false)
+                return
+            }
 
-    // Pending actions
+            const { data: profile } = await supabase
+                .from('profiles')
+                .select('tenant_id')
+                .eq('id', user.id)
+                .single()
+
+            const tenantId = profile?.tenant_id
+            if (!tenantId) {
+                setLoading(false)
+                return
+            }
+
+            const [
+                tenantRes,
+                totalDocsRes,
+                grantedRes,
+                pendingRes,
+                erasureRes,
+                allPhonesRes,
+                activityRes,
+            ] = await Promise.all([
+                supabase.from('tenants').select('compliance_score').eq('id', tenantId).single(),
+                supabase.from('pii_inventory').select('id', { count: 'exact', head: true }).eq('tenant_id', tenantId).is('deleted_at', null),
+                supabase.from('pii_inventory').select('id', { count: 'exact', head: true }).eq('tenant_id', tenantId).is('deleted_at', null).eq('consent_status', 'granted'),
+                supabase.from('pii_inventory').select('id', { count: 'exact', head: true }).eq('tenant_id', tenantId).is('deleted_at', null).eq('consent_status', 'pending'),
+                supabase.from('rights_requests').select('id', { count: 'exact', head: true }).eq('tenant_id', tenantId).eq('right_type', 'erasure').not('status', 'in', '(completed,rejected)'),
+                supabase.from('pii_inventory').select('data_principal_phone').eq('tenant_id', tenantId).is('deleted_at', null),
+                supabase.from('consent_logs').select('action, created_at').eq('tenant_id', tenantId).order('created_at', { ascending: false }).limit(6),
+            ])
+
+            setComplianceScore(Number(tenantRes.data?.compliance_score) || 0)
+            setStats({
+                totalDocuments: totalDocsRes.count || 0,
+                consentsCollected: grantedRes.count || 0,
+                pendingConsents: pendingRes.count || 0,
+                customers: new Set((allPhonesRes.data || []).map((r: any) => r.data_principal_phone).filter(Boolean)).size,
+                erasureRequests: erasureRes.count || 0,
+            })
+            setRecentActivity(
+                (activityRes.data || []).map((row: any, i: number) => ({
+                    id: String(i),
+                    description: ACTION_LABEL[row.action] || row.action,
+                    time: timeAgo(row.created_at),
+                    icon: ACTION_ICON[row.action] || 'ℹ️',
+                }))
+            )
+            setLoading(false)
+        }
+
+        load()
+    }, [])
+
     const pendingActions = [
-        { id: '1', type: 'consent', title: '8 pending consents', description: 'Documents awaiting customer consent', priority: 'medium' },
-        { id: '2', type: 'erasure', title: '2 erasure requests', description: 'Pending data deletion approvals', priority: 'high' },
-    ]
+        stats.pendingConsents > 0 && { id: 'consents', title: `${stats.pendingConsents} pending consent${stats.pendingConsents === 1 ? '' : 's'}`, description: 'Documents awaiting customer consent', href: '/dashboard/solo/consent' },
+        stats.erasureRequests > 0 && { id: 'erasure', title: `${stats.erasureRequests} erasure request${stats.erasureRequests === 1 ? '' : 's'}`, description: 'Pending data deletion approvals', href: '/dashboard/rights' },
+    ].filter(Boolean) as { id: string; title: string; description: string; href: string }[]
 
     const getScoreColor = (score: number) => {
         if (score >= 90) return colors.success
         if (score >= 70) return colors.warning
         return colors.error
     }
+
+    const scoreMessage = complianceScore >= 90
+        ? 'Excellent! Your business is highly compliant with DPDP 2023.'
+        : complianceScore >= 70
+        ? 'Good progress -- a few items still need attention.'
+        : 'Your compliance score needs attention -- review pending items below.'
 
     return (
         <div className="space-y-5">
@@ -111,14 +218,7 @@ export default function SoloDashboardPage() {
                 <div className="flex items-center gap-6">
                     <div style={{ position: 'relative', width: 80, height: 80 }}>
                         <svg className="h-20 w-20 -rotate-90">
-                            <circle
-                                cx="40"
-                                cy="40"
-                                r="32"
-                                fill="none"
-                                stroke={colors.border}
-                                strokeWidth="6"
-                            />
+                            <circle cx="40" cy="40" r="32" fill="none" stroke={colors.border} strokeWidth="6" />
                             <circle
                                 cx="40"
                                 cy="40"
@@ -140,40 +240,25 @@ export default function SoloDashboardPage() {
                             fontWeight: 700,
                             color: getScoreColor(complianceScore),
                         }}>
-                            {complianceScore}%
+                            {loading ? '…' : `${complianceScore.toFixed(0)}%`}
                         </span>
                     </div>
                     <div>
                         <h2 style={{ color: colors.textPrimary, fontSize: 16, fontWeight: 600 }}>Compliance Score</h2>
                         <p style={{ color: colors.textSecondary, fontSize: 13, marginTop: 2 }}>
-                            Excellent! Your business is highly compliant with DPDP 2026.
+                            {loading ? 'Loading…' : scoreMessage}
                         </p>
-                        <button
-                            onClick={() => router.push('/dashboard/solo/compliance')}
-                            style={{
-                                marginTop: 10,
-                                backgroundColor: `${colors.accent}15`,
-                                border: `1px solid ${colors.accent}`,
-                                borderRadius: 6,
-                                padding: '6px 12px',
-                                fontSize: 12,
-                                color: colors.accent,
-                            }}
-                            className="hover:opacity-80 transition-opacity"
-                        >
-                            View Details →
-                        </button>
                     </div>
                 </div>
             </div>
 
             {/* Overview Stats */}
             <div className="grid gap-4 grid-cols-2 md:grid-cols-5">
-                <StatCard colors={colors} icon={<FileStack className="h-4 w-4" />} value={stats.totalDocuments} label="Documents Vaulted" />
-                <StatCard colors={colors} icon={<CheckCircle className="h-4 w-4" />} value={stats.consentsCollected} label="Consents Collected" />
-                <StatCard colors={colors} icon={<AlertTriangle className="h-4 w-4" />} value={stats.pendingConsents} label="Pending Consents" warning />
-                <StatCard colors={colors} icon={<Users className="h-4 w-4" />} value={stats.customers} label="Customers" />
-                <StatCard colors={colors} icon={<Trash2 className="h-4 w-4" />} value={stats.erasureRequests} label="Erasure Requests" error />
+                <StatCard colors={colors} icon={<FileStack className="h-4 w-4" />} value={loading ? '…' : stats.totalDocuments} label="Documents Vaulted" />
+                <StatCard colors={colors} icon={<CheckCircle className="h-4 w-4" />} value={loading ? '…' : stats.consentsCollected} label="Consents Collected" />
+                <StatCard colors={colors} icon={<AlertTriangle className="h-4 w-4" />} value={loading ? '…' : stats.pendingConsents} label="Pending Consents" warning />
+                <StatCard colors={colors} icon={<Users className="h-4 w-4" />} value={loading ? '…' : stats.customers} label="Customers" />
+                <StatCard colors={colors} icon={<Trash2 className="h-4 w-4" />} value={loading ? '…' : stats.erasureRequests} label="Erasure Requests" error />
             </div>
 
             {/* Pending Actions Alert */}
@@ -195,15 +280,17 @@ export default function SoloDashboardPage() {
                                             <p style={{ color: colors.textPrimary, fontSize: 12, fontWeight: 500 }}>{action.title}</p>
                                             <p style={{ color: colors.textSecondary, fontSize: 11 }}>{action.description}</p>
                                         </div>
-                                        <button style={{
-                                            backgroundColor: `${colors.warning}15`,
-                                            border: `1px solid ${colors.warning}`,
-                                            borderRadius: 6,
-                                            padding: '4px 10px',
-                                            fontSize: 11,
-                                            color: colors.warning,
-                                        }}
-                                        className="hover:opacity-80 transition-opacity"
+                                        <button
+                                            onClick={() => router.push(action.href)}
+                                            style={{
+                                                backgroundColor: `${colors.warning}15`,
+                                                border: `1px solid ${colors.warning}`,
+                                                borderRadius: 6,
+                                                padding: '4px 10px',
+                                                fontSize: 11,
+                                                color: colors.warning,
+                                            }}
+                                            className="hover:opacity-80 transition-opacity"
                                         >
                                             Review
                                         </button>
@@ -236,7 +323,7 @@ export default function SoloDashboardPage() {
                     icon={<Trash2 className="h-5 w-5" />}
                     title="Erasure Requests"
                     description="Handle deletion requests"
-                    onClick={() => router.push('/dashboard/solo/erasure')}
+                    onClick={() => router.push('/dashboard/rights')}
                     warning
                 />
                 <QuickAction
@@ -253,7 +340,7 @@ export default function SoloDashboardPage() {
                 <div style={{ borderBottom: `1px solid ${colors.border}`, padding: '12px 16px' }} className="flex items-center justify-between">
                     <h2 style={{ color: colors.textPrimary, fontSize: 14, fontWeight: 500 }}>Recent Activity</h2>
                     <button
-                        onClick={() => router.push('/dashboard/solo/activity')}
+                        onClick={() => router.push('/dashboard/timeline')}
                         style={{ color: colors.accent, fontSize: 12 }}
                         className="hover:opacity-80"
                     >
@@ -261,22 +348,28 @@ export default function SoloDashboardPage() {
                     </button>
                 </div>
                 <div>
-                    {recentActivity.map((activity, i) => (
-                        <div 
-                            key={activity.id} 
-                            style={{ 
-                                borderBottom: i < recentActivity.length - 1 ? `1px solid ${colors.border}` : 'none',
-                                padding: '12px 16px',
-                            }}
-                            className="flex items-center justify-between"
-                        >
-                            <div className="flex items-center gap-3">
-                                <span style={{ fontSize: 18 }}>{activity.icon}</span>
-                                <p style={{ color: colors.textPrimary, fontSize: 13 }}>{activity.description}</p>
+                    {loading ? (
+                        <div style={{ padding: '12px 16px', fontSize: 12, color: colors.textMuted }}>Loading…</div>
+                    ) : recentActivity.length === 0 ? (
+                        <div style={{ padding: '12px 16px', fontSize: 12, color: colors.textMuted }}>No recent activity yet.</div>
+                    ) : (
+                        recentActivity.map((activity, i) => (
+                            <div
+                                key={activity.id}
+                                style={{
+                                    borderBottom: i < recentActivity.length - 1 ? `1px solid ${colors.border}` : 'none',
+                                    padding: '12px 16px',
+                                }}
+                                className="flex items-center justify-between"
+                            >
+                                <div className="flex items-center gap-3">
+                                    <span style={{ fontSize: 18 }}>{activity.icon}</span>
+                                    <p style={{ color: colors.textPrimary, fontSize: 13 }}>{activity.description}</p>
+                                </div>
+                                <span style={{ color: colors.textMuted, fontSize: 11 }}>{activity.time}</span>
                             </div>
-                            <span style={{ color: colors.textMuted, fontSize: 11 }}>{activity.time}</span>
-                        </div>
-                    ))}
+                        ))
+                    )}
                 </div>
             </div>
         </div>
