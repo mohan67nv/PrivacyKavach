@@ -51,6 +51,7 @@ kavach_app/build/
 kavach_app/*.g.dart
 kavach_app/*.freezed.dart
 kavach_app/*.gr.dart
+kavach_app/dart_define.json
 *.iml
 *.log
 
