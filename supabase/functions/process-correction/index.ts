@@ -73,7 +73,7 @@ serve(async (req) => {
     }
 
     // Log the correction request via the immutable audit ledger.
-    await supabaseClient.rpc('log_to_audit_ledger', {
+    const { error: ledgerError } = await supabaseClient.rpc('log_to_audit_ledger', {
       p_actor_id: null,
       p_actor_type: 'end_customer',
       p_action_type: 'PII_CORRECTED',
@@ -84,6 +84,7 @@ serve(async (req) => {
       p_purpose_code: 'RIGHT_TO_CORRECT',
       p_purpose_description: 'Data principal exercised right to correction'
     })
+    if (ledgerError) console.error('Failed to log PII_CORRECTED audit entry:', ledgerError)
 
     // Close out the rights request.
     await supabaseClient

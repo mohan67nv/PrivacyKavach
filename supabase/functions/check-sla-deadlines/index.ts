@@ -38,7 +38,7 @@ serve(async (req) => {
             
             // Log SLA breaches to the immutable ledger
             for (const req of overdueRights) {
-                await supabase.rpc('log_to_audit_ledger', {
+                const { error: ledgerErr } = await supabase.rpc('log_to_audit_ledger', {
                     p_actor_id: null,
                     p_actor_type: 'system',
                     p_action_type: 'SLA_BREACH',
@@ -49,6 +49,7 @@ serve(async (req) => {
                     p_purpose_code: 'COMPLIANCE',
                     p_purpose_description: 'Rights request breached DPDP 72-hour SLA'
                 });
+                if (ledgerErr) console.error('Failed to log SLA_BREACH audit entry for rights_request', req.id, ledgerErr);
             }
             totalOverdue += ids.length;
         }
@@ -71,7 +72,7 @@ serve(async (req) => {
             
             // Log SLA breaches to the immutable ledger
             for (const req of overdueGrievances) {
-                await supabase.rpc('log_to_audit_ledger', {
+                const { error: ledgerErr } = await supabase.rpc('log_to_audit_ledger', {
                     p_actor_id: null,
                     p_actor_type: 'system',
                     p_action_type: 'SLA_BREACH',
@@ -82,6 +83,7 @@ serve(async (req) => {
                     p_purpose_code: 'COMPLIANCE',
                     p_purpose_description: 'Grievance ticket breached DPDP 30-day SLA'
                 });
+                if (ledgerErr) console.error('Failed to log SLA_BREACH audit entry for grievance_ticket', req.id, ledgerErr);
             }
             totalOverdue += ids.length;
         }
@@ -100,7 +102,7 @@ serve(async (req) => {
 
         if (overdueBreaches && overdueBreaches.length > 0) {
             for (const breach of overdueBreaches) {
-                await supabase.rpc('log_to_audit_ledger', {
+                const { error: ledgerErr } = await supabase.rpc('log_to_audit_ledger', {
                     p_actor_id: null,
                     p_actor_type: 'system',
                     p_action_type: 'SLA_BREACH',
@@ -111,6 +113,7 @@ serve(async (req) => {
                     p_purpose_code: 'COMPLIANCE',
                     p_purpose_description: 'Breach notification deadline (DPDP S8(6)) passed without notifying affected parties'
                 });
+                if (ledgerErr) console.error('Failed to log SLA_BREACH audit entry for breach_event', breach.id, ledgerErr);
             }
             totalOverdue += overdueBreaches.length;
         }
