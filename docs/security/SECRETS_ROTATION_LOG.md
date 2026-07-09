@@ -100,3 +100,9 @@ Tracks credential-exposure findings and their remediation status. No secret valu
 ### Finding: `npm run build` fails outright, unrelated to this change
 
 - Verified before and after the Sentry work — same failure either way. Full details in `docs/Audit/KNOWN_GAPS.md`. Flagging here too since it means there's no working production build to smoke-test *any* of this against yet.
+
+### Change: Sentry forwarding added to the shared edge function logger
+
+- `supabase/functions/_shared/logger.ts`'s `StdoutLogger.error()` now also forwards to Sentry when `SENTRY_DSN` is set, using a hand-rolled call to Sentry's plain envelope HTTP endpoint rather than importing an SDK -- no local Deno toolchain exists here to verify a remote esm.sh import resolves and typechecks, and a bad import in a module this widely shared (imported by many functions) would take down every one of them at cold start. The envelope POST is wrapped in try/catch and uses `EdgeRuntime.waitUntil()` when available so it can never break or block the actual response, and a malformed envelope is simply dropped by Sentry rather than erroring.
+- Set the **same** `SENTRY_DSN` Supabase secret used for the dashboard's server-side init (outstanding action #11) to enable this for edge functions too -- no separate secret needed.
+- Only functions that call `createLogger()`/`StdoutLogger` benefit from this; most existing functions still use raw inline `console.error`/`try-catch` and were not retrofitted (out of scope for this pass -- would be a large, mechanical, low-value change without a real Sentry account to verify against yet).
