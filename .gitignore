@@ -22,6 +22,17 @@ google-services.json
 GoogleService-Info.plist
 
 # ============================================
+# DATABASE DUMPS & BACKUPS
+# ============================================
+*.backup.gz
+*.backup
+*.dump
+*.sql.gz
+db_cluster-*
+restore_log.txt
+temp_restore.log
+
+# ============================================
 # FLUTTER / DART
 # ============================================
 kavach_app/.dart_tool/
