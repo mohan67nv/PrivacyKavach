@@ -33,6 +33,7 @@ export default function SessionIdleGuard() {
     const [secondsLeft, setSecondsLeft] = useState(60)
 
     const signOutIdle = useCallback(async () => {
+        localStorage.removeItem(KEEP_SIGNED_IN_STORAGE_KEY)
         await supabase.auth.signOut()
         router.push('/login?reason=idle')
     }, [supabase, router])
