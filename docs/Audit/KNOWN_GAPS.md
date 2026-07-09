@@ -297,6 +297,52 @@ the fix in the relevant commit instead of leaving a stale entry here).
 
 ---
 
+## Accessibility (WCAG AA) fixed on high-priority pages only, not all ~75
+
+- **Where:** `kavach-dashboard/src/lib/theme-context.tsx` now has verified
+  WCAG-AA-passing contrast tokens (`accentContrast`, `warningContrast`,
+  `errorContrast`, `infoContrast`) and they're applied on login, register,
+  dashboard layout (sidebar + both profile avatars), settings, alerts,
+  copilot, and both error boundaries. **~29 more files** still use the
+  failing `color: '#fff'` / `text-white` pattern on a `colors.accent`
+  background -- get the current list with:
+  `grep -rl "colors.accent" src/app --include=*.tsx | xargs grep -l "color: '#fff'\|text-white"`
+  (run from `kavach-dashboard/`). Known ones include most of the public
+  marketing pages (`page.tsx`, `pricing`, `faq`, `about-kavach`, `blog`,
+  `careers`, `partners`, `docs`, `developers`, `product`, `privacy-policy`,
+  `terms-of-service`, `impressum`, `contact-us`, `data-principal-rights`,
+  `grievance-redressal`, `sla`, `trust-center`) and several more dashboard
+  pages (`profile`, `vault`, `certificates`, `onboarding`, `team`,
+  `clients/[id]`, `ca/*`).
+- **What's wrong:** Same issue as the ones already fixed -- white text on
+  the brand accent green fails WCAG AA contrast (as low as 2.0:1 in the
+  default dark theme; needs 4.5:1).
+- **Why it matters:** Real, verified accessibility failure (computed via
+  actual WCAG relative-luminance contrast ratio, not guessed) on every
+  primary CTA button on the pages that haven't been touched yet.
+- **Suggested fix:** Same mechanical fix as the commits already made --
+  replace `color: '#fff'`/`text-white` with `color: colors.accentContrast`
+  (or `warningContrast`/`errorContrast`/`infoContrast` for those specific
+  backgrounds) wherever it's paired with a semantic color background.
+- **Also out of scope this pass:** a full manual accessibility review
+  (keyboard nav, ARIA roles, icon-only buttons with no accessible name --
+  found and fixed one real instance in `dashboard/settings/page.tsx` this
+  way, worth checking the rest) across all ~75 pages. Lighthouse
+  accessibility audits (real, verified, not simulated) were only run
+  against `/login` and `/register` (both public, unauthenticated, score
+  1.0/1.0) -- auditing authenticated dashboard pages the same way would
+  require either creating real test users/sessions against the live
+  Supabase project (declined -- this project's `.env.local` points at the
+  real project, not a local/sandboxed one, and creating throwaway auth
+  data there for a test run isn't something to do without asking first)
+  or a proper local/staging Supabase instance to test against.
+- **Discovered:** 2026-07-09, Sprint 7 (Dashboard & Mobile UX Hardening).
+  Founder confirmed this scoping (representative sample + reusable
+  components, not all 75 pages) explicitly.
+- **Status:** Open, partially fixed.
+
+---
+
 ## Dashboard layout runs on a fake role switcher, not the real authenticated user
 
 - **Where:** `kavach-dashboard/src/app/dashboard/layout.tsx`
