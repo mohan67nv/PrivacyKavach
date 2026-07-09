@@ -12,8 +12,8 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { S3Client, DeleteObjectCommand } from "https://esm.sh/@aws-sdk/client-s3";
+import { hashPhone } from "../_shared/phone_hash.ts";
 
-const HASH_SALT = Deno.env.get("HASH_SALT") || "kavach-default-salt";
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
 const corsHeaders = {
@@ -164,7 +164,7 @@ serve(async (req) => {
 
         // Create consent log for erasure
         const phoneHash = inventory.data_principal_phone
-            ? await hashPhone(inventory.data_principal_phone)
+            ? await hashPhone(inventory.data_principal_phone, tenant_id)
             : "unknown";
 
         await supabase.from("consent_logs").insert({
@@ -219,12 +219,3 @@ serve(async (req) => {
         });
     }
 });
-
-async function hashPhone(phone: string): Promise<string> {
-    const encoder = new TextEncoder();
-    const data = encoder.encode(phone + HASH_SALT);
-    const hashBuffer = await crypto.subtle.digest("SHA-256", data);
-    return Array.from(new Uint8Array(hashBuffer))
-        .map((b) => b.toString(16).padStart(2, "0"))
-        .join("");
-}
