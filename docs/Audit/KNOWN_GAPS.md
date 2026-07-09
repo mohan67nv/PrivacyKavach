@@ -541,3 +541,35 @@ the fix in the relevant commit instead of leaving a stale entry here).
   live on-load computation was happening; it isn't, the dashboard just
   shows fake numbers, so the story doesn't apply as written.
 - **Status:** Open, deferred to a future dedicated dashboard-UI pass.
+
+---
+
+## 23 migration files (Sprints 6-18) were never committed to git before Sprint 8
+
+- **Where:** `supabase/migrations/` — `20260708204000_consent_hash_trigger.sql`
+  through `20260721000000_sprint_18_scanner_findings.sql` (23 files spanning
+  roughly Sprint 6 through Sprint 18) showed up as untracked (`git status`)
+  when this Sprint 8 commit was staged, despite being live, tested files
+  already relied on throughout this session's local-Postgres migration
+  replays.
+- **What's wrong:** Whatever local checkout this work has been running in
+  had these files on disk and applied to the local Supabase Docker Postgres
+  instance, but they were never `git add`'d/committed in any prior sprint.
+  Each sprint's commit only staged the specific new migration file(s) that
+  sprint's story added (e.g. `099050d` only added the Sprint 8 hot-path
+  index file), so files created as groundwork/scaffolding between named
+  sprint stories were silently left out of every commit.
+- **Why it matters:** A migration file that isn't in git can't be tested by
+  CI, can't be code-reviewed, and isn't guaranteed to be what's actually
+  running in any real deployed environment (local disk state and git state
+  diverged silently). This directly undermines Sprint 8 Story 4's CI
+  migration testing goal if left as-is — CI would only ever see the subset
+  of migrations someone remembered to `git add`.
+- **Suggested fix:** Done as part of this commit — all 23 files are now
+  tracked. Going forward, verify `git status --short supabase/migrations/`
+  is clean before ending any sprint that touches migrations, not just
+  before committing the sprint's headline file.
+- **Discovered:** 2026-07-10, staging the Sprint 8 `public.users` RLS bug
+  fixes for commit and finding far more untracked files than were edited.
+- **Status:** Fixed (files committed); process gap flagged for future
+  sprints.
