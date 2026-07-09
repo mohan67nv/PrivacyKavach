@@ -64,6 +64,8 @@ Tracks credential-exposure findings and their remediation status. No secret valu
 | 8 | If purge approved: run `git filter-repo` + force-push all three branches | Assistant (on confirmation) | ✅ Done (2026-07-09) |
 | 9 | Set a new `WHATSAPP_WEBHOOK_SECRET` Supabase secret, and configure the WhatsApp BSP (Gupshup/Meta) to send it back on every webhook POST (custom header `x-webhook-secret`, or a `?secret=` query param on the registered callback URL) | Founder | ⬜ **Blocking** — `whatsapp-webhook` and `autonomous-compliance-agent` now return 401 on POST without it (Sprint 1) |
 | 10 | Set a new `HASH_SALT_SECRET` Supabase secret (any long random string) | Founder | ⬜ **Blocking** — `process-erasure`, `trigger-consent-bot`, `whatsapp-webhook` now throw if unset; replaces the old global `HASH_SALT` var (Sprint 1) |
+| 11 | Create a Sentry project (dashboard) and set `NEXT_PUBLIC_SENTRY_DSN` + `SENTRY_DSN` in Vercel env vars | Founder | ⬜ Not blocking — dashboard Sentry init is env-gated no-op until set (Sprint 2) |
+| 12 | Set `SENTRY_ORG` / `SENTRY_PROJECT` / `SENTRY_AUTH_TOKEN` in Vercel env vars (build-time only, for source map upload) | Founder | ⬜ Not blocking — source map upload is skipped entirely without `SENTRY_AUTH_TOKEN` (Sprint 2) |
 
 ---
 
@@ -83,3 +85,18 @@ Tracks credential-exposure findings and their remediation status. No secret valu
 ### Finding: pre-existing broken import
 
 - `process-access-request`, `process-correction`, `process-nomination`, and `submit-rights-request` all imported `corsHeaders` from `../_shared/cors.ts`, a file that doesn't exist anywhere in the repo. Fixed by inlining `corsHeaders`, matching every other function.
+
+---
+
+## 2026-07-09 — Sprint 2 observability
+
+### Change: Sentry added to the dashboard (`kavach-dashboard`)
+
+- `instrumentation-client.ts` (browser), `instrumentation.ts` `register()` (server + edge runtime) — both guarded on `SENTRY_DSN`/`NEXT_PUBLIC_SENTRY_DSN` being set; no-op otherwise, same pattern as the mobile app's existing Sentry hook.
+- `src/app/global-error.tsx` — new App Router root error boundary, reports to Sentry via `captureException`.
+- `next.config.js` wrapped with `withSentryConfig`; source map upload is skipped entirely unless `SENTRY_AUTH_TOKEN` is set (no build-time behavior change without it).
+- See outstanding actions #11–12 above for the env vars needed to actually turn this on.
+
+### Finding: `npm run build` fails outright, unrelated to this change
+
+- Verified before and after the Sentry work — same failure either way. Full details in `docs/Audit/KNOWN_GAPS.md`. Flagging here too since it means there's no working production build to smoke-test *any* of this against yet.

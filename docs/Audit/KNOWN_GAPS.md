@@ -9,6 +9,42 @@ the fix in the relevant commit instead of leaving a stale entry here).
 
 ---
 
+## `npm run build` fails outright -- dashboard cannot currently be deployed to production
+
+- **Where:** `kavach-dashboard/`. Confirmed via both `next build` and
+  `tsc --noEmit`.
+- **What's wrong:** A production build fails on missing modules. At least:
+  - `@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner` -- not installed,
+    used by `src/app/api/r2-upload/route.ts`.
+  - `@supabase/auth-helpers-nextjs` -- not installed (this package is
+    deprecated upstream in favor of `@supabase/ssr`, which the rest of the
+    app already uses), referenced by `dashboard/ca/upload-links`,
+    `dashboard/consent`, `dashboard/dead-letter`, `dashboard/evidence`,
+    `dashboard/owner/consent`, `dashboard/processing`,
+    `dashboard/remediation`, `dashboard/rights/nominees`,
+    `dashboard/settings/notifications`, `dashboard/timeline`,
+    `dashboard/vault/review`, `dashboard/vendors`,
+    `surety/upload/[linkCode]`.
+  - `@/lib/supabaseClient`, `@/components/ui/{card,button,input,scroll-area}`
+    -- don't exist, referenced by `dashboard/copilot`, `scanner`,
+    `scanner/results`.
+- **Why it matters:** This isn't a lint nitpick -- `next build` exits
+  non-zero. Whatever CI/deploy pipeline exists for this app cannot
+  currently produce a deployable production build at all. Every commit
+  landing on `dev`/`main` right now is unverified against a real build.
+- **Suggested fix:** Either install the missing packages (and for
+  `@supabase/auth-helpers-nextjs`, migrate those pages to `@supabase/ssr`
+  like the rest of the app instead of reviving a deprecated package) or
+  remove/stub the pages that reference them if they're abandoned. Add a
+  build check to CI so this can't silently regress again.
+- **Discovered:** 2026-07-09, while verifying the new Sentry integration
+  (`next.config.js`, `instrumentation(.client).ts`) didn't break the
+  build -- it didn't; this failure is pre-existing and unrelated.
+- **Status:** Open. Not caused by Sprint 2 work, but blocks verifying any
+  future dashboard change against a real production build until fixed.
+
+---
+
 ## Dashboard layout runs on a fake role switcher, not the real authenticated user
 
 - **Where:** `kavach-dashboard/src/app/dashboard/layout.tsx`
