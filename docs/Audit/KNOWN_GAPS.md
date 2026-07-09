@@ -9,6 +9,27 @@ the fix in the relevant commit instead of leaving a stale entry here).
 
 ---
 
+## Terraform scaffold under `infra/terraform/` is unverified
+
+- **Where:** `infra/terraform/`.
+- **What's wrong:** Sprint 2 Story 5 asks for a Terraform "start" (finishes
+  Sprint 10). The scaffold (provider/backend/variables + a `supabase_settings`
+  resource) was written with no Terraform CLI and no Supabase Personal
+  Access Token available in the environment it was written in, so it has
+  never been `terraform init`'d, `plan`'d, `import`'d, or `apply`'d. The
+  `auth`/`database` setting blocks are deliberately left commented out
+  rather than guessed, because a wrong `auth` JSON payload applied to the
+  live project could break sessions/signups/redirects.
+- **Why it matters:** Don't treat this as tested infrastructure. It's
+  structure and documentation, not a verified config.
+- **Suggested fix:** Follow `infra/terraform/README.md`'s import-then-plan
+  procedure before ever running `apply` against the real project.
+- **Discovered:** 2026-07-09, while scaffolding it.
+- **Status:** Open, by design until someone with real Terraform CLI +
+  Supabase PAT access runs the import/plan steps.
+
+---
+
 ## `npm run build` fails outright -- dashboard cannot currently be deployed to production
 
 - **Where:** `kavach-dashboard/`. Confirmed via both `next build` and
