@@ -30,3 +30,24 @@ the fix in the relevant commit instead of leaving a stale entry here).
 - **Discovered:** 2026-07-09, while wiring the real `signOut()` call into
   this same file's Sign Out button (commit `6659e7a`).
 - **Status:** Open.
+
+---
+
+## No point-in-time recovery (PITR) / proven backup restore
+
+- **Where:** Supabase project settings (not code).
+- **What's wrong:** Sprint 2 (`SPRINT_PLAN_V4.md`) calls for enabling
+  Supabase PITR, documenting RPO 24h / RTO 4h, and performing a real test
+  restore. PITR is a paid-plan feature; the project isn't on a plan that
+  has it yet.
+- **Why it matters:** Right now there's no proven disaster-recovery path
+  — a restore is assumed to work, not demonstrated. If the primary
+  database is lost or corrupted, recovery time/data-loss window is
+  unknown.
+- **Suggested fix:** Once on a plan with PITR: enable it in Supabase
+  project settings, write the RPO/RTO runbook, and actually perform +
+  document a test restore (not just describe the theoretical procedure).
+- **Discovered:** 2026-07-09, scoping Sprint 2 (Reliability &
+  Observability). Founder confirmed: no Pro plan yet, planned within the
+  next few weeks.
+- **Status:** Open, blocked on plan upgrade.
