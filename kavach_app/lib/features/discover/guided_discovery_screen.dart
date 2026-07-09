@@ -28,6 +28,9 @@ class _GuidedDiscoveryScreenState extends ConsumerState<GuidedDiscoveryScreen> {
       tenantId: 'tenant_1',
       userId: 'user_1',
     )));
+    // Opportunistic retry: if connectivity is back by the time this screen
+    // opens, get any previously-queued uploads out the door.
+    _vaultService.retryQueuedUploads();
   }
 
   Future<void> _pickFiles() async {

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -40,6 +41,9 @@ class _QuickScanResultScreenState extends ConsumerState<QuickScanResultScreen> {
         tenantId: 'tenant_1', // TODO: User Auth State
         userId: 'user_1',
       )));
+      // Opportunistic retry: if connectivity is back by the time this
+      // screen opens, get any previously-queued uploads out the door.
+      unawaited(_vaultService.retryQueuedUploads());
 
       final detection = NativeDetectionResult(
         filePath: widget.imagePath,
