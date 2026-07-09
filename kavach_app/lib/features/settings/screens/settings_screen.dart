@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/providers/theme_provider.dart';
+import '../../../core/services/authenticator_service.dart';
 
 /// Settings screen with app preferences
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -20,6 +21,41 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _notificationsEnabled = true;
   double _detectionThreshold = 0.80;
   String _selectedLanguage = 'hi';
+
+  bool _pushLoginEnabled = false;
+  bool _pushLoginLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPushLoginStatus();
+  }
+
+  Future<void> _loadPushLoginStatus() async {
+    final enabled = await ref.read(authenticatorServiceProvider).isEnabled();
+    if (mounted) {
+      setState(() {
+        _pushLoginEnabled = enabled;
+        _pushLoginLoading = false;
+      });
+    }
+  }
+
+  Future<void> _togglePushLogin(bool value) async {
+    setState(() => _pushLoginLoading = true);
+    final service = ref.read(authenticatorServiceProvider);
+    if (value) {
+      await service.enable();
+    } else {
+      await service.disable();
+    }
+    if (mounted) {
+      setState(() {
+        _pushLoginEnabled = value;
+        _pushLoginLoading = false;
+      });
+    }
+  }
 
   final List<Map<String, String>> _languages = [
     {'code': 'hi', 'name': 'हिंदी (Hindi)'},
@@ -168,6 +204,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const _SectionHeader(title: 'Security'),
           _SettingsCard(
             children: [
+              _SwitchTile(
+                icon: Icons.phonelink_lock,
+                title: 'Push Login for Dashboard',
+                subtitle: _pushLoginLoading
+                    ? 'Loading...'
+                    : 'Approve dashboard sign-ins from this phone instead of typing an SMS code',
+                value: _pushLoginEnabled,
+                onChanged: _pushLoginLoading ? (_) {} : _togglePushLogin,
+              ),
+              Divider(height: 1, color: AppTheme.borderColor(context)),
               _SwitchTile(
                 icon: Icons.fingerprint,
                 title: 'Biometric Lock',

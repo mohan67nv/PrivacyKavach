@@ -6,6 +6,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:workmanager/workmanager.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:flutter/foundation.dart';
+import 'package:firebase_core/firebase_core.dart';
 
 import 'app/app.dart';
 import 'core/constants/app_constants.dart';
@@ -48,6 +49,18 @@ void main() async {
 
   // Initialize Hive for local encrypted storage
   await Hive.initFlutter();
+
+  // Initialize Firebase (push notifications for login approval, biometric 2FA).
+  // Android reads config automatically from android/app/google-services.json via
+  // the Gradle plugin; no equivalent iOS config exists yet, so this is guarded --
+  // a missing/misconfigured platform should degrade push features, not crash the app.
+  if (!kIsWeb) {
+    try {
+      await Firebase.initializeApp();
+    } catch (e) {
+      debugPrint('Firebase initialization failed (push login/2FA will be unavailable): $e');
+    }
+  }
 
   // Initialize Supabase
   await Supabase.initialize(
