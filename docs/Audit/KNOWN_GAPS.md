@@ -162,6 +162,56 @@ the fix in the relevant commit instead of leaving a stale entry here).
 
 ---
 
+## No trained on-device PII model -- genuine ML dependency, not an engineering gap
+
+- **Where:** `kavach_app/lib/core/services/ai_classification_service.dart`
+  (`TFLitePiiClassifierModel`), `kavach_app/assets/models/pii_model.tflite`
+  (doesn't exist -- only `labels.txt` and `.gitkeep` are present).
+- **What's wrong:** Sprint 5 ("AI/ML Foundation") asked for two things this
+  environment genuinely cannot produce: (1) a trained TFLite document-image
+  classifier, and (2) Platt/isotonic confidence calibration fit against a
+  labeled dataset. Both need real labeled training data (document images by
+  class) and a training pipeline -- neither exists here, and fabricating a
+  placeholder `.tflite` file or a made-up calibration curve would be
+  actively dishonest (a file that satisfies an "exists" check while
+  classifying nothing correctly is worse than no file).
+- **What *was* done instead** (everything achievable without training data):
+  - Extracted a pluggable `PiiClassifierModel` interface so a real trained
+    model can be swapped in later without touching the regex/keyword
+    fallback logic at all (constructor-injected into `AIClassificationService`).
+  - `PIIType` now covers all 16 `pii_document_type` DB values (was 12);
+    added `insurance_card`/`student_id`/`biodata`/`income_proof`.
+  - Fixed `TFLitePiiClassifierModel._mapLabelToType` to map all 12 label
+    strings (was 7/12 -- `phone_number`, `email_address`, `address_proof`,
+    `bulk_pii_list` fell through to `PIIType.none` even when the model
+    *did* classify them correctly).
+  - Structured regex added for passport, voter ID, phone, email (ported
+    from `redact-pii`'s server-side patterns for phone/email so client and
+    server agree), plus a provisional driving-license pattern. Keyword
+    scoring added for the document types with no fixed ID format at all
+    (bank statement, medical report, address proof, insurance card,
+    student ID, biodata, income proof) -- explicitly lower confidence than
+    a structured-format match, not the same flat number.
+  - Confidence is no longer a single flat `0.95` for every match --
+    differentiated by tier (regex-structured vs. keyword-scored) and
+    documented as provisional pending real calibration, not asserted as
+    correct.
+  - `ModelStatus`/`ClassificationSource` now surfaced on every
+    `PIIDetectionResult` so "no model available, this is a regex/keyword
+    guess" is explicit and machine-readable, not just a debug-log line.
+- **Suggested fix:** Commission or license a labeled Indian-document
+  training set (Aadhaar/PAN/passport/etc. sample images, properly
+  consented/synthetic), train a real TFLite classifier against it, and fit
+  real calibration curves against held-out validation data. Until then,
+  classification stays OCR+regex/keyword, which is what's actually shipped
+  and correct today, not a stub pretending to be more.
+- **Discovered:** 2026-07-09, scoping Sprint 5. Founder confirmed: do the
+  architecture/integration work, log the model-training need as a genuine
+  dependency rather than blocking or faking it.
+- **Status:** Open, blocked on acquiring labeled training data.
+
+---
+
 ## Dashboard layout runs on a fake role switcher, not the real authenticated user
 
 - **Where:** `kavach-dashboard/src/app/dashboard/layout.tsx`

@@ -10,6 +10,7 @@ import 'supabase_service.dart';
 import 'r2_storage_service.dart';
 import 'encryption_service.dart';
 import 'document_parser_service.dart';
+import 'ai_classification_service.dart' show PIITypeDbValue;
 import 'dart:math';
 
 /// Vault result status
@@ -107,7 +108,12 @@ class VaultService {
       
       if (detection.requiresAI) {
         final aiResult = await _parser.processFile(file);
-        piiType = aiResult.piiType.name;
+        // dbValue, not .name -- pii_document_type is snake_case
+        // ('voter_id'), but several PIIType identifiers are necessarily
+        // camelCase Dart enum names ('voterId'). .name previously sent the
+        // camelCase form straight to the DB, which only ever silently
+        // worked for the single-word values (aadhaar/pan/none/passport).
+        piiType = aiResult.piiType.dbValue;
         confidence = aiResult.confidence;
       } else {
         piiType = _mapPIIType(detection.piiType);
