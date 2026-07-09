@@ -139,11 +139,14 @@ serve(async (req) => {
                 userId = newUser.user.id
                 isNewUser = true
 
-                // Create profile
+                // Create a bare placeholder profile. 'individual' is not a valid
+                // user_role enum value (this insert would have failed for every new
+                // user) -- default to 'solo_owner'; complete-registration overwrites
+                // this with the real role once the user picks one and creates a tenant.
                 await supabase.from('profiles').insert({
                     id: userId,
                     phone: '+' + formattedPhone,
-                    role: 'individual',
+                    role: 'solo_owner',
                     created_at: new Date().toISOString(),
                 })
             }
