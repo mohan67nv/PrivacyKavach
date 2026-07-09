@@ -355,8 +355,8 @@ function LoginContent() {
                     <button
                         type="submit"
                         disabled={loading || phone.length !== 10}
-                        className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold text-white transition-all duration-200 disabled:opacity-50"
-                        style={{ backgroundColor: colors.accent }}
+                        className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold transition-all duration-200 disabled:opacity-50"
+                        style={{ backgroundColor: colors.accent, color: colors.accentContrast }}
                     >
                         {loading ? 'Continuing...' : (
                             <>Continue <ArrowRight className="h-4 w-4" /></>
@@ -422,8 +422,8 @@ function LoginContent() {
                     <button
                         type="button"
                         onClick={() => { setStep('phone'); setPushStatus('pending'); setError('') }}
-                        className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold text-white transition-all duration-200"
-                        style={{ backgroundColor: colors.accent }}
+                        className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold transition-all duration-200"
+                        style={{ backgroundColor: colors.accent, color: colors.accentContrast }}
                     >
                         Try Again
                     </button>
@@ -468,8 +468,8 @@ function LoginContent() {
                     <button
                         type="submit"
                         disabled={loading || otp.length !== 6}
-                        className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold text-white transition-all duration-200 disabled:opacity-50"
-                        style={{ backgroundColor: colors.accent }}
+                        className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold transition-all duration-200 disabled:opacity-50"
+                        style={{ backgroundColor: colors.accent, color: colors.accentContrast }}
                     >
                         {loading ? 'Verifying...' : (
                             <><CheckCircle className="h-4 w-4" /> Verify & Login</>
@@ -517,8 +517,8 @@ function LoginContent() {
                     <button
                         type="submit"
                         disabled={loading || mfaCode.length !== 6}
-                        className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold text-white transition-all duration-200 disabled:opacity-50"
-                        style={{ backgroundColor: colors.accent }}
+                        className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold transition-all duration-200 disabled:opacity-50"
+                        style={{ backgroundColor: colors.accent, color: colors.accentContrast }}
                     >
                         {loading ? 'Verifying...' : (
                             <><Shield className="h-4 w-4" /> Verify & Continue</>

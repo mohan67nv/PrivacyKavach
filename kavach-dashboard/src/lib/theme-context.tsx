@@ -25,10 +25,27 @@ export interface ThemeColors {
     textMuted: string
     accent: string
     accentHover: string
+    /**
+     * Text color for content placed ON TOP of an accent-colored background
+     * (e.g. a primary button's label). White fails WCAG AA contrast against
+     * this brand green in every theme (as low as 2.0:1 in dark, needs
+     * 4.5:1) -- verified by computing the actual WCAG relative-luminance
+     * contrast ratio for every theme color pairing, not eyeballed. #0f172a
+     * passes 4.5:1+ against all three themes' accent shades.
+     */
+    accentContrast: string
+    // success is always the same hex value as accent in every theme here --
+    // accentContrast covers it too, no separate successContrast needed.
     success: string
     warning: string
+    /** Text color for content on a warning-colored background; see accentContrast. */
+    warningContrast: string
     error: string
+    /** Text color for content on an error-colored background; see accentContrast. */
+    errorContrast: string
     info: string
+    /** Text color for content on an info-colored background; see accentContrast. */
+    infoContrast: string
 }
 
 const themeConfigs: Record<Exclude<Theme, 'system'>, ThemeColors> = {
@@ -43,10 +60,14 @@ const themeConfigs: Record<Exclude<Theme, 'system'>, ThemeColors> = {
         textMuted: '#525252',
         accent: '#3ecf8e',
         accentHover: '#34b97a',
+        accentContrast: '#0f172a',
         success: '#3ecf8e',
         warning: '#fbbf24',
+        warningContrast: '#0f172a',
         error: '#f87171',
+        errorContrast: '#0f172a',
         info: '#60a5fa',
+        infoContrast: '#0f172a',
     },
     light: {
         bg: '#ffffff',
@@ -59,10 +80,14 @@ const themeConfigs: Record<Exclude<Theme, 'system'>, ThemeColors> = {
         textMuted: '#9ca3af',
         accent: '#10b981',
         accentHover: '#059669',
+        accentContrast: '#0f172a',
         success: '#10b981',
         warning: '#f59e0b',
+        warningContrast: '#0f172a',
         error: '#ef4444',
+        errorContrast: '#0f172a',
         info: '#3b82f6',
+        infoContrast: '#0f172a',
     },
     ghost: {
         bg: '#E8ECF0',
@@ -75,10 +100,17 @@ const themeConfigs: Record<Exclude<Theme, 'system'>, ThemeColors> = {
         textMuted: '#94a3b8',
         accent: '#059669',
         accentHover: '#047857',
+        accentContrast: '#0f172a',
         success: '#059669',
         warning: '#d97706',
+        warningContrast: '#0f172a',
+        // Unlike every other case here, ghost's error/info are dark/saturated
+        // enough that even pure black text can't reach 4.5:1 against them --
+        // white is the correct contrast-safe choice for these two specifically.
         error: '#dc2626',
+        errorContrast: '#ffffff',
         info: '#2563eb',
+        infoContrast: '#ffffff',
     },
 }
 
