@@ -10,6 +10,8 @@ import {
     FileCheck, Trash2, BarChart3, Award, Eye, Upload, MessageSquare
 } from 'lucide-react'
 import { useTheme, type Theme } from '@/lib/theme-context'
+import { createClient } from '@/lib/supabase/client'
+import SessionIdleGuard from '@/components/SessionIdleGuard'
 
 // Role types - matches V2 spec
 type UserRole = 'ca' | 'staff' | 'business_owner' | 'solo'
@@ -22,7 +24,13 @@ export default function PortalLayout({
     const { theme, setTheme, colors } = useTheme()
     const pathname = usePathname()
     const router = useRouter()
-    
+    const supabase = createClient()
+
+    const handleSignOut = async () => {
+        await supabase.auth.signOut()
+        router.push('/login')
+    }
+
     // Sidebar state
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -94,6 +102,7 @@ export default function PortalLayout({
 
     return (
         <div style={{ backgroundColor: colors.bg, minHeight: '100vh' }}>
+            <SessionIdleGuard />
             {/* Fixed Sidebar */}
             <aside
                 style={{
@@ -579,8 +588,8 @@ export default function PortalLayout({
                                         <div style={{ height: 1, backgroundColor: colors.border, margin: '4px 0' }} />
                                         <button
                                             onClick={() => {
-                                                /* TODO: Sign out */
-                                                router.push('/login')
+                                                setProfileOpen(false)
+                                                handleSignOut()
                                             }}
                                             className="hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
                                             style={{
