@@ -2,22 +2,21 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { requireAuth } from "../_shared/auth.ts";
 
 serve(async (req) => {
     try {
+        // Resolve tenant_id from the caller's own JWT/profile, never from the body.
+        const { tenant_id } = await requireAuth(req);
+        const { report_type = "full", format = "json" } = await req.json();
+
+        // compliance_reports INSERT is service-role-only by RLS; tenant_id above is
+        // already trustworthy (derived from the authenticated caller), so it's safe
+        // to use the service-role client for the rest of this report generation.
         const supabase = createClient(
             Deno.env.get("SUPABASE_URL")!,
             Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
         );
-
-        const { tenant_id, report_type = "full", format = "json" } = await req.json();
-
-        if (!tenant_id) {
-            return new Response(
-                JSON.stringify({ error: "Missing tenant_id" }),
-                { status: 400, headers: { "Content-Type": "application/json" } }
-            );
-        }
 
         // Get tenant info
         const { data: tenant, error: tenantError } = await supabase

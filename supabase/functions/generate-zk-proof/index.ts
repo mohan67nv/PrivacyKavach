@@ -1,5 +1,6 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.38.4'
+import { requireAuth } from '../_shared/auth.ts'
 // In production, we would use a robust ZK library like snarkjs or o1js
 // import * as snarkjs from "snarkjs";
 
@@ -14,11 +15,14 @@ serve(async (req) => {
   }
 
   try {
+    // Resolve tenant_id and the caller's own id from their JWT, never from the body.
+    const { tenant_id, user_id: auditor_id } = await requireAuth(req)
+
+    // audit_ledger INSERT is service-role-only by RLS; tenant_id/auditor_id above are
+    // already trustworthy, so it's safe to use the service-role client for the rest.
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
     const supabase = createClient(supabaseUrl, supabaseServiceKey)
-
-    const { tenant_id, auditor_id } = await req.json()
 
     console.log(`Generating Zero-Knowledge Proof for Tenant: ${tenant_id}`)
 
