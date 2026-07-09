@@ -298,7 +298,7 @@ export default function AlertsPage() {
                                             onClick={() => handleTakeAction(alert)}
                                             style={{
                                                 backgroundColor: colors.accent,
-                                                color: '#fff',
+                                                color: colors.accentContrast,
                                                 borderRadius: 4,
                                                 padding: '4px 8px',
                                                 fontSize: 10,

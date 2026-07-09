@@ -130,7 +130,7 @@ export default function SessionIdleGuard() {
                         style={{
                             flex: 1,
                             backgroundColor: colors.accent,
-                            color: '#fff',
+                            color: colors.accentContrast,
                             borderRadius: 8,
                             padding: '10px 12px',
                             fontSize: 13,

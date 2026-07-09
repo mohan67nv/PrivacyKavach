@@ -262,7 +262,7 @@ export default function SettingsPage() {
                         <button
                             style={{
                                 backgroundColor: colors.accent,
-                                color: '#fff',
+                                color: colors.accentContrast,
                                 borderRadius: 6,
                                 padding: '8px 14px',
                                 fontSize: 12,
@@ -501,7 +501,7 @@ function MfaSetting({ colors }: { colors: any }) {
                         disabled={busy}
                         style={{
                             backgroundColor: colors.accent,
-                            color: '#fff',
+                            color: colors.accentContrast,
                             borderRadius: 6,
                             padding: '6px 12px',
                             fontSize: 12,
@@ -570,7 +570,7 @@ function MfaSetting({ colors }: { colors: any }) {
                         disabled={busy || code.length !== 6}
                         style={{
                             backgroundColor: colors.accent,
-                            color: '#fff',
+                            color: colors.accentContrast,
                             borderRadius: 6,
                             padding: '8px 12px',
                             fontSize: 12,
@@ -838,7 +838,7 @@ function ApiKeysSetting({ colors }: { colors: any }) {
                     disabled={creating}
                     style={{
                         backgroundColor: colors.accent,
-                        color: '#fff',
+                        color: colors.accentContrast,
                         borderRadius: 6,
                         padding: '8px 14px',
                         fontSize: 12,

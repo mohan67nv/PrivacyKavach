@@ -239,7 +239,7 @@ export default function CopilotPage() {
                         disabled={loading || !question.trim()}
                         style={{
                             backgroundColor: colors.accent,
-                            color: '#fff',
+                            color: colors.accentContrast,
                             borderRadius: 8,
                             padding: '10px 16px',
                         }}

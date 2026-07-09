@@ -262,8 +262,8 @@ function RegisterContent() {
 
                     <button
                         onClick={handleRoleContinue}
-                        className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold text-white transition-all"
-                        style={{ backgroundColor: colors.accent }}
+                        className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold transition-all"
+                        style={{ backgroundColor: colors.accent, color: colors.accentContrast }}
                     >
                         Continue <ArrowRight className="h-4 w-4" />
                     </button>
@@ -377,8 +377,8 @@ function RegisterContent() {
 
                     <button
                         onClick={handlePlanContinue}
-                        className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold text-white"
-                        style={{ backgroundColor: selectedPlan === 'premium' ? colors.warning : colors.accent }}
+                        className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold"
+                        style={{ backgroundColor: selectedPlan === 'premium' ? colors.warning : colors.accent, color: selectedPlan === 'premium' ? colors.warningContrast : colors.accentContrast }}
                     >
                         Continue with {selectedPlan === 'premium' ? 'Premium' : 'Basic'} <ArrowRight className="h-4 w-4" />
                     </button>
@@ -494,8 +494,8 @@ function RegisterContent() {
                         <button
                             type="submit"
                             disabled={loading || !businessName || phone.length !== 10}
-                            className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold text-white disabled:opacity-50"
-                            style={{ backgroundColor: colors.accent }}
+                            className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold disabled:opacity-50"
+                            style={{ backgroundColor: colors.accent, color: colors.accentContrast }}
                         >
                             {loading ? 'Sending OTP...' : <>Send OTP <ArrowRight className="h-4 w-4" /></>}
                         </button>
@@ -545,8 +545,8 @@ function RegisterContent() {
                         <button
                             type="submit"
                             disabled={loading || otp.length !== 6}
-                            className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold text-white disabled:opacity-50"
-                            style={{ backgroundColor: colors.accent }}
+                            className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold disabled:opacity-50"
+                            style={{ backgroundColor: colors.accent, color: colors.accentContrast }}
                         >
                             {loading ? 'Creating Account...' : <><CheckCircle className="h-4 w-4" /> Verify & Create Account</>}
                         </button>
@@ -585,8 +585,8 @@ function RegisterContent() {
                     </div>
                     <button
                         onClick={() => router.push('/dashboard')}
-                        className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold text-white"
-                        style={{ backgroundColor: colors.accent }}
+                        className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold"
+                        style={{ backgroundColor: colors.accent, color: colors.accentContrast }}
                     >
                         Go to Dashboard <ArrowRight className="h-4 w-4" />
                     </button>
