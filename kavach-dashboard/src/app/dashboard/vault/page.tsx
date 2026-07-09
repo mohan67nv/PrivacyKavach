@@ -1,13 +1,16 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import {
     Search, Plus, Download, Filter, ArrowUpDown,
-    Clock, CheckCircle, XCircle, AlertTriangle, 
+    Clock, CheckCircle, XCircle, AlertTriangle,
     Send, RefreshCw, User
 } from 'lucide-react'
 import { useTheme } from '@/lib/theme-context'
+import { createClient } from '@/lib/supabase/client'
+import { usePresence, type PresenceUser } from '@/lib/supabase/usePresence'
+import { PresenceIndicator } from '@/components/PresenceIndicator'
 
 /**
  * KAVACH VAULT PAGE - Enterprise Theme 2 Style (Table Layout)
@@ -35,6 +38,41 @@ export default function VaultPage() {
     const [activeTab, setActiveTab] = useState('all')
     const [notifying, setNotifying] = useState<string | null>(null)
     const [searchQuery, setSearchQuery] = useState('')
+
+    // Real-time presence: who else is currently viewing this tenant's
+    // vault (e.g. a CA and their client's staff looking at the same
+    // vault at once). Independent of whether the document list below is
+    // wired to real data -- presence only needs a real signed-in identity,
+    // which this resolves the same way copilot-query and other pages
+    // already do (profiles.tenant_id lookup, not the dashboard layout's
+    // demo role switcher).
+    const [presenceUser, setPresenceUser] = useState<PresenceUser | null>(null)
+    const [presenceChannel, setPresenceChannel] = useState<string | null>(null)
+
+    useEffect(() => {
+        const supabase = createClient()
+        supabase.auth.getUser().then(async ({ data: userData }) => {
+            const user = userData?.user
+            if (!user) return
+
+            const { data: profile } = await supabase
+                .from('profiles')
+                .select('tenant_id, full_name')
+                .eq('id', user.id)
+                .single()
+
+            if (!profile?.tenant_id) return
+
+            setPresenceUser({
+                id: user.id,
+                name: profile.full_name || user.email || 'Team member',
+                onlineAt: new Date().toISOString(),
+            })
+            setPresenceChannel(`vault-presence:${profile.tenant_id}`)
+        })
+    }, [])
+
+    const presentUsers = usePresence(presenceChannel, presenceUser)
 
     // Tab counts
     const tabs = [
@@ -133,8 +171,9 @@ export default function VaultPage() {
                         Encrypted PII storage with consent tracking
                     </p>
                 </div>
-                <div className="flex items-center gap-2">
-                    <button 
+                <div className="flex items-center gap-3">
+                    <PresenceIndicator users={presentUsers} />
+                    <button
                         style={{
                             display: 'flex',
                             alignItems: 'center',
