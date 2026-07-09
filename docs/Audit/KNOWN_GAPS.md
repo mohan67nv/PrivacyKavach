@@ -343,6 +343,83 @@ the fix in the relevant commit instead of leaving a stale entry here).
 
 ---
 
+## Mobile vault flows use hardcoded fake tenant/user IDs, not real auth state
+
+- **Where:** `kavach_app/lib/features/share_receiver/share_receiver_screen.dart`,
+  `guided_discovery_screen.dart`, `quick_scan_result_screen.dart` -- all
+  three construct `VaultServiceConfig(tenantId: 'tenant_1', userId:
+  'user_1')`, with `// TODO: Get from auth state` / `// TODO: User Auth
+  State` comments already in the code acknowledging it.
+- **What's wrong:** Every vault write from these three screens is
+  attributed to a literal placeholder tenant/user, not whoever is actually
+  signed in. Real DB writes (if RLS even permits an insert under a
+  nonexistent tenant/user id at all) would be mis-attributed; more likely
+  they fail outright against RLS.
+- **Why it matters:** Found while wiring the offline upload queue (Sprint
+  7 Story 3) into these same three files -- the queue/retry logic itself
+  is correct and self-consistent (whatever id was used to enqueue is the
+  same one used to retry), but it's built on top of this pre-existing
+  stub. Not fixed here: the real tenant_id requires an async `profiles`
+  lookup (not just a sync `Supabase.instance.client.auth.currentUser?.id`),
+  which means restructuring these screens' `initState` -- a real, separate
+  fix, riskier to make blind without a device to verify against.
+- **Suggested fix:** Thread real auth state through (there's already an
+  `authStateProvider` used correctly in `vault_provider.dart` -- these
+  three screens should use the same pattern instead of hardcoding).
+- **Discovered:** 2026-07-10, Sprint 7 (offline parity audit).
+- **Status:** Open.
+
+---
+
+## Mobile offline queue has no background/connectivity-triggered retry
+
+- **Where:** `kavach_app/lib/main.dart:15-29,76-79` (WorkManager
+  `callbackDispatcher` is a literal stub -- "Process offline queue... But
+  for this sprint, we just prove the framework works," just returns
+  `true`; also confirmed no code anywhere ever calls
+  `registerOneOffTask`/`registerPeriodicTask`, so the background isolate
+  never runs at all today). `connectivity_plus: ^5.0.2` is a declared
+  `pubspec.yaml` dependency with zero imports anywhere in `lib/`.
+- **What's wrong:** Sprint 7 wired a real upload queue + retry
+  (`VaultService.retryQueuedUploads()`, see the commits from
+  2026-07-10) and calls it opportunistically when the three vault
+  screens open -- but there's no trigger for the case where the app is
+  already open and connectivity comes back mid-session, and no
+  background retry for when the app isn't open at all.
+- **Why it matters:** A file that fails to upload while the user is
+  actively in the app, then regains connectivity without navigating away
+  and back, sits queued until the next screen open. Not lost (the queue
+  is durable), just not as prompt as it could be.
+- **Suggested fix:** Wire `connectivity_plus`'s connectivity-change stream
+  at the app-shell level to call `retryQueuedUploads()` for the signed-in
+  tenant, and/or register a periodic WorkManager task
+  (`registerPeriodicTask`, Android's minimum interval is 15 minutes) that
+  reconstructs the needed services inside `callbackDispatcher`'s separate
+  isolate and calls the same method. Deliberately not attempted in this
+  pass -- background-isolate service reconstruction and real
+  connectivity-transition behavior both need a real device/emulator to
+  verify, which isn't available in this environment.
+- **Discovered:** 2026-07-10, Sprint 7 (offline parity audit).
+- **Status:** Open.
+
+---
+
+## Two mobile screens are literal stubs: Vault Explorer, Secure Viewer
+
+- **Where:** `kavach_app/lib/features/vault/screens/vault_explorer_screen.dart`
+  and `secure_viewer_screen.dart` -- both just render a single
+  `Text('... Screen Stub')`.
+- **Why it matters:** Checked both are reachable: `VaultOverviewScreen`
+  is the main bottom-nav Vault tab (`app_shell.dart:66`, the primary,
+  highest-traffic entry point -- confirmed this is the one Sprint 7's
+  Hive-caching fix correctly targeted), `VaultExplorerScreen` is a
+  secondary route (`router.dart:200`). Lower priority than it first
+  looked, but still a dead screen on a real route.
+- **Discovered:** 2026-07-10, Sprint 7 (offline parity audit).
+- **Status:** Open.
+
+---
+
 ## Dashboard layout runs on a fake role switcher, not the real authenticated user
 
 - **Where:** `kavach-dashboard/src/app/dashboard/layout.tsx`
