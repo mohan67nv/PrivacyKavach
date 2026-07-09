@@ -3,6 +3,7 @@
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { sendFCMNotification } from '../_shared/fcm.ts'
 
 const corsHeaders = {
     'Access-Control-Allow-Origin': '*',
@@ -87,13 +88,18 @@ serve(async (req) => {
 
         // Send FCM push notification to trigger immediate wipe
         if (staffProfile.fcm_token) {
+            // Flat type/action fields (not nested under `data`) -- matches
+            // the flat-fields convention _shared/fcm.ts's FCMPayload uses,
+            // and how the mobile app's FCM listener reads message.data['type']
+            // for the push-login flow. Not currently load-bearing here: the
+            // actual wipe trigger is the polled remote_wipe_pending flag on
+            // profiles (see kavach_app/lib/core/services/remote_wipe_service.dart),
+            // this push is only a best-effort "wake up sooner" nudge.
             await sendFCMNotification(staffProfile.fcm_token, {
                 title: 'Security Action Required',
                 body: 'Your device data is being remotely cleared.',
-                data: {
-                    type: 'remote_wipe',
-                    action: 'execute',
-                },
+                type: 'remote_wipe',
+                action: 'execute',
             })
         }
 
@@ -156,36 +162,3 @@ async function logToAuditLedger(supabase: any, params: any) {
     })
 }
 
-/**
- * Send FCM push notification
- */
-async function sendFCMNotification(fcmToken: string, payload: any) {
-    const fcmServerKey = Deno.env.get('FCM_SERVER_KEY')
-    if (!fcmServerKey) {
-        console.log('FCM_SERVER_KEY not configured')
-        return
-    }
-
-    try {
-        await fetch('https://fcm.googleapis.com/fcm/send', {
-            method: 'POST',
-            headers: {
-                'Authorization': `key=${fcmServerKey}`,
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                to: fcmToken,
-                notification: {
-                    title: payload.title,
-                    body: payload.body,
-                    sound: 'default',
-                    priority: 'high',
-                },
-                data: payload.data,
-                priority: 'high',
-            }),
-        })
-    } catch (error) {
-        console.error('FCM error:', error)
-    }
-}

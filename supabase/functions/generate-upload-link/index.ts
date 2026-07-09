@@ -3,6 +3,7 @@
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { sendFCMNotification } from '../_shared/fcm.ts'
 
 const corsHeaders = {
     'Access-Control-Allow-Origin': '*',
@@ -274,39 +275,3 @@ async function sendLinkNotification(phone: string, linkCode: string, clientName:
     console.log(`Sending link notification to ${phone}: ${linkCode}`)
 }
 
-/**
- * Send FCM push notification (Scenario A)
- */
-async function sendFCMNotification(fcmToken: string, payload: { title: string; body: string; [key: string]: string }) {
-    const fcmServerKey = Deno.env.get('FCM_SERVER_KEY')
-    if (!fcmServerKey) {
-        console.log('FCM_SERVER_KEY not configured, skipping push')
-        return { success: false, error: 'FCM not configured' }
-    }
-
-    try {
-        const response = await fetch('https://fcm.googleapis.com/fcm/send', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `key=${fcmServerKey}`,
-            },
-            body: JSON.stringify({
-                to: fcmToken,
-                notification: {
-                    title: payload.title,
-                    body: payload.body,
-                    sound: 'default',
-                },
-                data: payload,
-            }),
-        });
-
-        const result = await response.json();
-        console.log('FCM response:', result);
-        return { success: response.ok, result };
-    } catch (error) {
-        console.error('FCM error:', error);
-        return { success: false, error: String(error) };
-    }
-}
