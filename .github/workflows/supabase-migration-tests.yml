@@ -1,0 +1,109 @@
+name: Supabase Migration Tests
+
+# Sprint 8 Story 4: prove the migration chain applies cleanly, and that
+# this sprint's down-migrations actually reverse and re-apply cleanly,
+# before anything reaches deploy-migrations in supabase-deploy.yml.
+#
+# Runs the full supabase/migrations/*.sql chain against a disposable
+# Postgres service container (same image tag as the local dev stack this
+# was developed and verified against: public.ecr.aws/supabase/postgres:
+# 15.6.1.115), then this sprint's down-migrations in reverse order, then
+# re-applies the same up-migrations to prove a clean round-trip. Plain
+# `psql -v ON_ERROR_STOP=1`, not `supabase db reset` / `supabase start`:
+# supabase/config.toml doesn't have [db]/[api]/project_id sections
+# checked in (see docs/Audit/KNOWN_GAPS.md), and a raw Postgres container
+# is lighter-weight for CI than the full CLI stack (Auth/Storage/
+# Realtime/Studio) that migration testing doesn't need anyway.
+#
+# 20260707_pgmq_ledger.sql is deliberately skipped: the pgmq extension
+# isn't available in this Postgres image (confirmed locally, not a code
+# bug in that migration -- see docs/Audit/KNOWN_GAPS.md). If that image
+# ever ships pgmq, remove the skip below.
+
+on:
+  push:
+    paths:
+      - 'supabase/migrations/**'
+      - 'supabase/migrations_down/**'
+  pull_request:
+    paths:
+      - 'supabase/migrations/**'
+      - 'supabase/migrations_down/**'
+  workflow_call:
+
+jobs:
+  test-migrations:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: public.ecr.aws/supabase/postgres:15.6.1.115
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Wait for Postgres
+        run: |
+          for i in $(seq 1 30); do
+            PGPASSWORD=postgres pg_isready -h localhost -U postgres && break
+            sleep 2
+          done
+        env:
+          PGPASSWORD: postgres
+
+      - name: Apply full up-migration chain
+        working-directory: supabase/migrations
+        run: |
+          set -e
+          for f in $(ls *.sql | sort); do
+            if [[ "$f" == *pgmq* ]]; then
+              echo "Skipping $f (pgmq extension unavailable in this Postgres image)"
+              continue
+            fi
+            echo "Applying $f"
+            PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f "$f"
+          done
+        env:
+          PGPASSWORD: postgres
+
+      - name: Apply this sprint's down-migrations (reverse order)
+        working-directory: supabase/migrations_down
+        run: |
+          set -e
+          for f in \
+            20260802000001_sprint_8_fix_public_users_rls_bugs.sql \
+            20260802000000_sprint_8_fix_remediation_tasks_rls.sql \
+            20260801000000_sprint_8_hot_path_indexes.sql \
+            20260721000000_sprint_18_scanner_findings.sql \
+            20260715000000_sprint_9_vendors_processing.sql \
+            20260714000000_sprint_8_remediation_tasks.sql; do
+            echo "Applying down: $f"
+            PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f "$f"
+          done
+        env:
+          PGPASSWORD: postgres
+
+      - name: Re-apply the same up-migrations (round-trip check)
+        working-directory: supabase/migrations
+        run: |
+          set -e
+          for f in \
+            20260714000000_sprint_8_remediation_tasks.sql \
+            20260715000000_sprint_9_vendors_processing.sql \
+            20260721000000_sprint_18_scanner_findings.sql \
+            20260801000000_sprint_8_hot_path_indexes.sql \
+            20260802000000_sprint_8_fix_remediation_tasks_rls.sql \
+            20260802000001_sprint_8_fix_public_users_rls_bugs.sql; do
+            echo "Re-applying: $f"
+            PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f "$f"
+          done
+        env:
+          PGPASSWORD: postgres

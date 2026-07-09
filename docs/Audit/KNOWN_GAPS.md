@@ -573,3 +573,35 @@ the fix in the relevant commit instead of leaving a stale entry here).
   fixes for commit and finding far more untracked files than were edited.
 - **Status:** Fixed (files committed); process gap flagged for future
   sprints.
+
+---
+
+## `supabase/config.toml` has no `[db]`/`[api]`/`project_id` sections
+
+- **Where:** `supabase/config.toml` — currently only has two
+  `[functions.*]` blocks, nothing else.
+- **What's wrong:** A fresh `supabase start` / `supabase db reset` from
+  this checkout alone would have no `[db]` port, `[api]` port, or
+  `project_id` to work from. The local Postgres stack used throughout
+  Sprint 8's migration-replay work (`supabase_db_PrivacyKavach`, etc. —
+  container names the Supabase CLI only generates from a `project_id` it
+  read from *some* config) is clearly already running with a real
+  configuration, so a fuller config existed at some point and either
+  isn't checked in or was trimmed since. Not something to guess-fix by
+  fabricating db/api port numbers or a project_id without knowing what
+  was actually used to start the running stack.
+- **Why it matters:** Anyone cloning this repo fresh and running
+  `supabase start` cannot reproduce the local dev stack this session
+  relied on. It doesn't block the Sprint 8 Story 4 CI migration-testing
+  work specifically — that CI uses a plain Postgres service container +
+  direct `psql` replay of `supabase/migrations/*.sql`, matching exactly
+  what was verified locally, and needs none of this — but it's a real gap
+  for local onboarding / any workflow that does need the full Supabase
+  CLI stack (Auth, Storage, Realtime, Studio).
+- **Suggested fix:** Whoever has the original local setup (or Supabase
+  Cloud project settings to mirror) should add real `[db]`/`[api]`/
+  `project_id` sections, ideally generated via `supabase init` /
+  `supabase link` against the actual project rather than hand-typed.
+- **Discovered:** 2026-07-10, scoping Sprint 8 Story 4's CI migration
+  testing.
+- **Status:** Open, does not block current CI work.
