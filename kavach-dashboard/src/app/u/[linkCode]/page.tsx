@@ -53,6 +53,9 @@ export default function UploadLinkPage({ params }: UploadLinkPageProps) {
     const [linkData, setLinkData] = useState<LinkData | null>(null)
     const [isLoading, setIsLoading] = useState(true)
     const [consentChecked, setConsentChecked] = useState(false)
+    const [isMinor, setIsMinor] = useState(false)
+    const [guardianPhone, setGuardianPhone] = useState('')
+    const [guardianConsentChecked, setGuardianConsentChecked] = useState(false)
     const [files, setFiles] = useState<FileItem[]>([])
     const [isUploading, setIsUploading] = useState(false)
     const [uploadComplete, setUploadComplete] = useState(false)
@@ -177,6 +180,10 @@ export default function UploadLinkPage({ params }: UploadLinkPageProps) {
 
     const handleUpload = async () => {
         if (!consentChecked || files.length === 0 || files.some(f => f.status === 'scanning')) return
+        if (isMinor && (!/^\d{10}$/.test(guardianPhone) || !guardianConsentChecked)) {
+            setError('A valid guardian phone number and guardian consent are required for a minor\'s documents.')
+            return
+        }
 
         setIsUploading(true)
         setError(null)
@@ -184,6 +191,11 @@ export default function UploadLinkPage({ params }: UploadLinkPageProps) {
         try {
             const formData = new FormData()
             formData.append('linkCode', linkCode)
+            if (isMinor) {
+                formData.append('isMinor', 'true')
+                formData.append('guardianPhone', guardianPhone)
+                formData.append('guardianConsentChecked', 'true')
+            }
 
             files.forEach((fileItem, index) => {
                 formData.append(`file_${index}`, fileItem.file)
@@ -261,6 +273,11 @@ export default function UploadLinkPage({ params }: UploadLinkPageProps) {
             </div>
         )
     }
+
+    const canUpload = consentChecked
+        && files.length > 0
+        && !files.some(f => f.status === 'scanning')
+        && (!isMinor || (/^\d{10}$/.test(guardianPhone) && guardianConsentChecked))
 
     return (
         <div className="min-h-screen bg-hero-gradient p-2 md:p-6 font-sans flex justify-center items-center">
@@ -448,6 +465,46 @@ export default function UploadLinkPage({ params }: UploadLinkPageProps) {
                                         I understand and consent to the collection and processing of my documents as described above. This consent is recorded under the DPDP Act 2023.
                                     </span>
                                 </label>
+
+                                <label className="mt-3 flex cursor-pointer items-start gap-3 border-t border-amber-200 pt-3">
+                                    <input
+                                        type="checkbox"
+                                        checked={isMinor}
+                                        onChange={(e) => setIsMinor(e.target.checked)}
+                                        className="mt-1 h-4 w-4 rounded border-gray-300 text-primary-600"
+                                    />
+                                    <span className="text-xs text-gray-700 leading-relaxed">
+                                        These documents belong to a minor (under 18). DPDP Act 2023, Section 9 requires a parent/legal guardian's consent.
+                                    </span>
+                                </label>
+
+                                {isMinor && (
+                                    <div className="mt-3 space-y-3 rounded-xl border border-amber-300 bg-white/60 p-3">
+                                        <div>
+                                            <label className="mb-1 block text-xs font-semibold text-amber-800">
+                                                Parent / Legal Guardian&apos;s Phone Number
+                                            </label>
+                                            <input
+                                                type="tel"
+                                                value={guardianPhone}
+                                                onChange={(e) => setGuardianPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                                                placeholder="10-digit mobile number"
+                                                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                                            />
+                                        </div>
+                                        <label className="flex cursor-pointer items-start gap-3">
+                                            <input
+                                                type="checkbox"
+                                                checked={guardianConsentChecked}
+                                                onChange={(e) => setGuardianConsentChecked(e.target.checked)}
+                                                className="mt-1 h-4 w-4 rounded border-gray-300 text-primary-600"
+                                            />
+                                            <span className="text-xs text-gray-700 leading-relaxed">
+                                                I am the parent or legal guardian of the minor whose documents are being uploaded, and I consent to their collection and processing under the DPDP Act 2023.
+                                            </span>
+                                        </label>
+                                    </div>
+                                )}
                             </div>
 
                             {/* Error Section */}
@@ -460,9 +517,9 @@ export default function UploadLinkPage({ params }: UploadLinkPageProps) {
                             {/* Upload Button */}
                             <button
                                 onClick={handleUpload}
-                                disabled={!consentChecked || files.length === 0 || isUploading || files.some(f => f.status === 'scanning')}
+                                disabled={!canUpload || isUploading}
                                 className={`w-full py-4 rounded-2xl font-semibold text-lg flex items-center justify-center gap-2 transition-all duration-300
-                                    ${consentChecked && files.length > 0 && !files.some(f => f.status === 'scanning') && !isUploading
+                                    ${canUpload && !isUploading
                                         ? 'bg-primary-600 text-white hover:bg-primary-700 shadow-glow-primary hover:-translate-y-1'
                                         : 'bg-gray-200 text-gray-400 cursor-not-allowed'
                                     }

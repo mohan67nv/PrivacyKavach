@@ -40,14 +40,23 @@ serve(async (req: Request) => {
       { data: consentLogs },
       { data: vendors },
       { data: processingActivities },
-      { data: childrenData }
+      { data: childrenData },
+      { data: guardianConsentLogs }
     ] = await Promise.all([
       supabase.from('pii_inventory').select('*').eq('tenant_id', tenant_id),
       supabase.from('consent_artifacts').select('*').eq('tenant_id', tenant_id),
       supabase.from('vendors').select('*').eq('tenant_id', tenant_id),
       supabase.from('processing_activities').select('*').eq('tenant_id', tenant_id),
-      // Mock for children data detection logic (since we don't have a specific column yet, let's assume it's part of sensitivity_level or a future flag)
-      supabase.from('pii_inventory').select('*').eq('tenant_id', tenant_id).eq('sensitivity_level', 'child_data')
+      // pii_inventory.is_minor is the real column (added in
+      // 20260706000001_guardian_consent.sql); the old query filtered on
+      // 'sensitivity_level', a column that has never existed, so this always
+      // silently errored and childrenData was always empty -- the rule below
+      // passed unconditionally regardless of actual minor data in the vault.
+      supabase.from('pii_inventory').select('*').eq('tenant_id', tenant_id).eq('is_minor', true),
+      // consent_logs (not consent_artifacts, despite the confusingly similar
+      // name of the variable above) is where process-web-upload links a
+      // guardian's consent to a specific pii_inventory row.
+      supabase.from('consent_logs').select('pii_inventory_id').eq('tenant_id', tenant_id).eq('is_guardian_consent', true)
     ]);
 
     const results: RuleResult[] = [];
@@ -66,10 +75,13 @@ serve(async (req: Request) => {
 
         case 'consent_missing':
           const graceHours = rule.condition_config?.grace_hours || 24;
-          // Calculate records created > graceHours ago without active consent
+          // Calculate records created > graceHours ago without granted consent.
+          // pii_inventory.consent_status is pending|granted|denied|expired|revoked
+          // -- 'active' was never a valid value here, so this previously
+          // flagged every aged record regardless of its real consent state.
           count = inventory?.filter(i => {
             const ageHours = (new Date().getTime() - new Date(i.created_at).getTime()) / (1000 * 60 * 60);
-            return ageHours > graceHours && i.consent_status !== 'active';
+            return ageHours > graceHours && i.consent_status !== 'granted';
           }).length || 0;
           passed = count === 0;
           break;
@@ -98,7 +110,13 @@ serve(async (req: Request) => {
           break;
 
         case 'children_consent_missing':
-          count = childrenData?.filter(i => i.consent_status !== 'active').length || 0;
+          // A minor's pii_inventory row having consent_status='granted' only
+          // means the general upload consent was captured -- it says nothing
+          // about a guardian specifically. The actual signal is a linked,
+          // guardian-attributed consent_logs row for that exact record.
+          count = childrenData?.filter(i =>
+            !guardianConsentLogs?.some((c: any) => c.pii_inventory_id === i.id)
+          ).length || 0;
           passed = count === 0;
           break;
 

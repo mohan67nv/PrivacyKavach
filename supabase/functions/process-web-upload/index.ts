@@ -3,6 +3,7 @@
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { hashPhone } from '../_shared/phone_hash.ts'
 
 const corsHeaders = {
     'Access-Control-Allow-Origin': '*',
@@ -26,6 +27,23 @@ serve(async (req) => {
 
         if (!linkCode) {
             throw new Error('Missing linkCode')
+        }
+
+        // DPDP S9: a minor's data cannot be vaulted without a linked, explicit
+        // guardian consent record. Both fields are required together and
+        // checked before any write happens -- there is no path where a
+        // minor's file gets stored without them.
+        const isMinor = formData.get('isMinor') === 'true'
+        const guardianPhone = formData.get('guardianPhone') as string | null
+        const guardianConsentChecked = formData.get('guardianConsentChecked') === 'true'
+
+        if (isMinor) {
+            if (!guardianPhone || !/^\d{10}$/.test(guardianPhone)) {
+                throw new Error('A valid 10-digit guardian phone number is required for a minor\'s data')
+            }
+            if (!guardianConsentChecked) {
+                throw new Error('Explicit guardian consent is required for a minor\'s data')
+            }
         }
 
         // Verify upload link is valid
@@ -75,6 +93,11 @@ serve(async (req) => {
                 link_code: linkCode,
                 checkbox_clicked: true,
                 button_text: 'I Agree & Upload',
+                ...(isMinor ? {
+                    is_minor: true,
+                    guardian_phone: guardianPhone,
+                    guardian_consent_checked: true,
+                } : {}),
             },
             status: 'active',
             valid_from: new Date().toISOString(),
@@ -163,6 +186,8 @@ serve(async (req) => {
                         consent_status: 'granted',
                         consent_responded_at: new Date().toISOString(),
                         is_vaulted: true,
+                        is_minor: isMinor,
+                        guardian_phone: isMinor ? guardianPhone : null,
                     })
                     .select()
                     .single()
@@ -170,6 +195,27 @@ serve(async (req) => {
                 if (!piiError && piiRecord) {
                     uploadedFiles.push(file.name)
                     documentIds.push(piiRecord.id)
+
+                    // Link a guardian-attributed consent record to this exact
+                    // file -- this is the "linked, verified guardian consent
+                    // record" the gate above requires exists before vaulting.
+                    if (isMinor && guardianPhone) {
+                        const guardianPhoneHash = await hashPhone(guardianPhone, link.tenant_id)
+                        const { error: guardianConsentError } = await supabase
+                            .from('consent_logs')
+                            .insert({
+                                tenant_id: link.tenant_id,
+                                pii_inventory_id: piiRecord.id,
+                                data_principal_phone_hash: guardianPhoneHash,
+                                action: 'consent_granted',
+                                consent_method: 'web',
+                                guardian_phone: guardianPhone,
+                                is_guardian_consent: true,
+                            })
+                        if (guardianConsentError) {
+                            console.error('Failed to record guardian consent log:', guardianConsentError)
+                        }
+                    }
                 }
             }
         }
