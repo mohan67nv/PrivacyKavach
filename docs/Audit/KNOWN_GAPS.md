@@ -420,6 +420,34 @@ the fix in the relevant commit instead of leaving a stale entry here).
 
 ---
 
+## Dashboard vault page (`/dashboard/vault`) is entirely hardcoded mock data
+
+- **Where:** `kavach-dashboard/src/app/dashboard/vault/page.tsx` -- the
+  `documents: VaultDocument[]` array is a literal hardcoded list (comment
+  directly above it reads "Real vault documents from Kavach," which is
+  false). Tab counts (`{ id: 'all', label: 'All', count: 128 }` etc.) are
+  hardcoded too, not derived from the (fake) document list.
+- **Why it matters:** This is the main Vault page in the dashboard nav --
+  a business owner or CA looking at "their" vault today is looking at
+  fabricated Rajesh Sharma/Priya Patel/Dr. Vinay Gupta records, not their
+  real `pii_inventory`. Blocks Sprint 7 Story 4's other half (real-time
+  document sync -- "two sessions see each other's updates without a
+  manual refresh"): real-time presence (who's viewing) was wired up for
+  real since it only needs real signed-in identities, but subscribing to
+  live document changes on top of a hardcoded array would be
+  meaningless -- there's no live fetch state for a Postgres Changes
+  event to invalidate.
+- **Suggested fix:** Wire this page to a real `pii_inventory` fetch
+  (RLS-scoped, matching the pattern `vault_provider.dart` already uses
+  correctly on the mobile side), then add a `postgres_changes`
+  subscription on `pii_inventory` scoped to the tenant to invalidate/
+  refetch on remote insert/update -- completing Sprint 7 Story 4.
+- **Discovered:** 2026-07-10, Sprint 7 (real-time presence), while wiring
+  `usePresence`/`PresenceIndicator` into this exact page.
+- **Status:** Open.
+
+---
+
 ## Dashboard layout runs on a fake role switcher, not the real authenticated user
 
 - **Where:** `kavach-dashboard/src/app/dashboard/layout.tsx`
