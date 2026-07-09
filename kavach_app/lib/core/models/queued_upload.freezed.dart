@@ -25,6 +25,7 @@ mixin _$QueuedUpload {
   String get tenantId => throw _privateConstructorUsedError;
   String get documentType => throw _privateConstructorUsedError;
   String get fileHash => throw _privateConstructorUsedError;
+  String get nonce => throw _privateConstructorUsedError;
   int get retryCount => throw _privateConstructorUsedError;
   DateTime get queuedAt => throw _privateConstructorUsedError;
   UploadStatus get status => throw _privateConstructorUsedError;
@@ -47,6 +48,7 @@ abstract class $QueuedUploadCopyWith<$Res> {
       String tenantId,
       String documentType,
       String fileHash,
+      String nonce,
       int retryCount,
       DateTime queuedAt,
       UploadStatus status});
@@ -70,6 +72,7 @@ class _$QueuedUploadCopyWithImpl<$Res, $Val extends QueuedUpload>
     Object? tenantId = null,
     Object? documentType = null,
     Object? fileHash = null,
+    Object? nonce = null,
     Object? retryCount = null,
     Object? queuedAt = null,
     Object? status = null,
@@ -94,6 +97,10 @@ class _$QueuedUploadCopyWithImpl<$Res, $Val extends QueuedUpload>
       fileHash: null == fileHash
           ? _value.fileHash
           : fileHash // ignore: cast_nullable_to_non_nullable
+              as String,
+      nonce: null == nonce
+          ? _value.nonce
+          : nonce // ignore: cast_nullable_to_non_nullable
               as String,
       retryCount: null == retryCount
           ? _value.retryCount
@@ -125,6 +132,7 @@ abstract class _$$QueuedUploadImplCopyWith<$Res>
       String tenantId,
       String documentType,
       String fileHash,
+      String nonce,
       int retryCount,
       DateTime queuedAt,
       UploadStatus status});
@@ -146,6 +154,7 @@ class __$$QueuedUploadImplCopyWithImpl<$Res>
     Object? tenantId = null,
     Object? documentType = null,
     Object? fileHash = null,
+    Object? nonce = null,
     Object? retryCount = null,
     Object? queuedAt = null,
     Object? status = null,
@@ -170,6 +179,10 @@ class __$$QueuedUploadImplCopyWithImpl<$Res>
       fileHash: null == fileHash
           ? _value.fileHash
           : fileHash // ignore: cast_nullable_to_non_nullable
+              as String,
+      nonce: null == nonce
+          ? _value.nonce
+          : nonce // ignore: cast_nullable_to_non_nullable
               as String,
       retryCount: null == retryCount
           ? _value.retryCount
@@ -196,6 +209,7 @@ class _$QueuedUploadImpl implements _QueuedUpload {
       required this.tenantId,
       required this.documentType,
       required this.fileHash,
+      required this.nonce,
       this.retryCount = 0,
       required this.queuedAt,
       this.status = UploadStatus.pending});
@@ -214,6 +228,8 @@ class _$QueuedUploadImpl implements _QueuedUpload {
   @override
   final String fileHash;
   @override
+  final String nonce;
+  @override
   @JsonKey()
   final int retryCount;
   @override
@@ -224,7 +240,7 @@ class _$QueuedUploadImpl implements _QueuedUpload {
 
   @override
   String toString() {
-    return 'QueuedUpload(id: $id, localEncryptedPath: $localEncryptedPath, tenantId: $tenantId, documentType: $documentType, fileHash: $fileHash, retryCount: $retryCount, queuedAt: $queuedAt, status: $status)';
+    return 'QueuedUpload(id: $id, localEncryptedPath: $localEncryptedPath, tenantId: $tenantId, documentType: $documentType, fileHash: $fileHash, nonce: $nonce, retryCount: $retryCount, queuedAt: $queuedAt, status: $status)';
   }
 
   @override
@@ -241,6 +257,7 @@ class _$QueuedUploadImpl implements _QueuedUpload {
                 other.documentType == documentType) &&
             (identical(other.fileHash, fileHash) ||
                 other.fileHash == fileHash) &&
+            (identical(other.nonce, nonce) || other.nonce == nonce) &&
             (identical(other.retryCount, retryCount) ||
                 other.retryCount == retryCount) &&
             (identical(other.queuedAt, queuedAt) ||
@@ -251,7 +268,7 @@ class _$QueuedUploadImpl implements _QueuedUpload {
   @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, id, localEncryptedPath, tenantId,
-      documentType, fileHash, retryCount, queuedAt, status);
+      documentType, fileHash, nonce, retryCount, queuedAt, status);
 
   @JsonKey(ignore: true)
   @override
@@ -274,6 +291,7 @@ abstract class _QueuedUpload implements QueuedUpload {
       required final String tenantId,
       required final String documentType,
       required final String fileHash,
+      required final String nonce,
       final int retryCount,
       required final DateTime queuedAt,
       final UploadStatus status}) = _$QueuedUploadImpl;
@@ -291,6 +309,8 @@ abstract class _QueuedUpload implements QueuedUpload {
   String get documentType;
   @override
   String get fileHash;
+  @override
+  String get nonce;
   @override
   int get retryCount;
   @override
