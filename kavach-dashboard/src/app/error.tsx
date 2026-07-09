@@ -49,7 +49,7 @@ export default function ErrorBoundary({
                     onClick={reset}
                     style={{
                         backgroundColor: colors.accent,
-                        color: '#fff',
+                        color: colors.accentContrast,
                         borderRadius: 8,
                         padding: '10px 18px',
                         fontSize: 14,
