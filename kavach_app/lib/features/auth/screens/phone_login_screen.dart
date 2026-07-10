@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -207,21 +208,29 @@ class _PhoneLoginScreenState extends ConsumerState<PhoneLoginScreen> {
                               ),
                             ),
                             
-                            const SizedBox(height: 16),
-                            
-                            // Dev Bypass
-                            Center(
-                              child: TextButton(
-                                onPressed: () => context.go('/dashboard'),
-                                style: TextButton.styleFrom(
-                                  foregroundColor: AppTheme.secondaryTextColor(context),
-                                ),
-                                child: const Text(
-                                  'Developer Bypass',
-                                  style: TextStyle(fontSize: 12),
+                            // Dev Bypass -- kDebugMode-gated. This was
+                            // previously rendered unconditionally in
+                            // every build, including release: anyone
+                            // running the real app could skip
+                            // authentication entirely and land on
+                            // /dashboard. Found and fixed while writing
+                            // this screen's widget test (Sprint 10
+                            // Story 4).
+                            if (kDebugMode) ...[
+                              const SizedBox(height: 16),
+                              Center(
+                                child: TextButton(
+                                  onPressed: () => context.go('/dashboard'),
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: AppTheme.secondaryTextColor(context),
+                                  ),
+                                  child: const Text(
+                                    'Developer Bypass',
+                                    style: TextStyle(fontSize: 12),
+                                  ),
                                 ),
                               ),
-                            ),
+                            ],
                           ],
                         ),
                       ),
