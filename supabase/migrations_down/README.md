@@ -34,6 +34,8 @@ decision -- see `docs/Audit/SPRINT_PLAN_V4.md` Sprint 8 Story 4 and
 | `20260801000000_sprint_8_hot_path_indexes.sql` | Drops the 3 composite indexes |
 | `20260802000000_sprint_8_fix_remediation_tasks_rls.sql` | **Deliberate no-op** -- see file |
 | `20260802000001_sprint_8_fix_public_users_rls_bugs.sql` | **Deliberate no-op** -- see file |
+| `20260803000000_sprint_8_fix_consent_logs_insert_bugs.sql` | **Deliberate no-op** -- see file |
+| `20260803000001_sprint_8_bulk_consent_batching.sql` | Drops `consent_send_batches`, `claim_delivery_jobs()`, `delivery_queues.batch_id` |
 
 The two `_fix_` migrations are policy/trigger *remediations*, not new
 schema. They don't create any object that didn't already exist in some
@@ -51,6 +53,8 @@ Down-migrations must run in **reverse chronological order** of their
 up-migrations (newest first), same as any migration rollback:
 
 ```
+20260803000001 down (drop consent_send_batches, claim_delivery_jobs, batch_id)
+20260803000000 down (no-op)
 20260802000001 down (no-op)
 20260802000000 down (no-op)
 20260801000000 down (drop indexes)
