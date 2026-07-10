@@ -20,7 +20,7 @@ export async function middleware(request: NextRequest) {
     const { pathname } = request.nextUrl
 
     // Skip public routes
-    if (publicRoutes.some(route => pathname === route || pathname.startsWith('/api/') || pathname.startsWith('/onboard/') || pathname.startsWith('/u/') || pathname.startsWith('/error/') || pathname.startsWith('/dashboard/generate-link'))) {
+    if (publicRoutes.some(route => pathname === route || pathname.startsWith('/api/') || pathname.startsWith('/u/') || pathname.startsWith('/error/'))) {
         return NextResponse.next()
     }
 

@@ -258,15 +258,16 @@ export default function UploadLinkPage({ params }: UploadLinkPageProps) {
                     </div>
                     <h1 className="text-2xl font-bold text-gray-900">Upload Complete!</h1>
                     <p className="mt-2 text-sm text-gray-600 leading-relaxed">
-                        Your documents have been securely encrypted and uploaded.
+                        Your documents have been securely uploaded.
                     </p>
                     <p className="text-xs font-semibold text-gray-700 mt-2">
                         {linkData.firmName} has been notified.
                     </p>
                     <div className="mt-6 rounded-2xl bg-blue-50/50 border border-blue-100 p-4 text-left">
                         <p className="text-xs text-blue-700 leading-relaxed">
-                            🔒 **Privacy Note:** Your data is mathematically protected under the DPDP Act 2023. 
-                            You can request data erasure or download your consent report directly by messaging the requesting firm.
+                            🔒 **Privacy Note:** Your data is handled under the DPDP Act 2023 and stored in our
+                            access-controlled vault. You can request data erasure or download your consent
+                            report directly by messaging the requesting firm.
                         </p>
                     </div>
                 </div>
@@ -300,11 +301,11 @@ export default function UploadLinkPage({ params }: UploadLinkPageProps) {
                                 Secure Document Portal
                             </h2>
                             <p className="text-sm text-gray-600 leading-relaxed">
-                                Upload the requested documents below. Your files are automatically encrypted and secured in the background.
+                                Upload the requested documents below. Your files are transmitted over an encrypted connection and stored in our access-controlled vault.
                             </p>
                         </div>
 
-                        {/* Security Card 1 - Zero-Trust */}
+                        {/* Security Card 1 - Transport security */}
                         <div className="mb-4 p-5 rounded-2xl bg-white border-2 border-emerald-500 shadow-glow-primary relative overflow-hidden group">
                             <div className="absolute top-0 left-0 w-full h-1 bg-emerald-500" />
                             <div className="flex items-start gap-4 relative z-10">
@@ -313,11 +314,11 @@ export default function UploadLinkPage({ params }: UploadLinkPageProps) {
                                 </div>
                                 <div>
                                     <h4 className="text-sm font-bold text-gray-900 flex items-center gap-1.5">
-                                        Zero-Trust Encryption Active
+                                        Encrypted Transfer
                                         <Lock className="w-3.5 h-3.5 text-emerald-500" />
                                     </h4>
                                     <p className="text-xs text-gray-600 mt-1.5 leading-relaxed">
-                                        Your documents are encrypted entirely within your browser using military-grade ChaCha20-Poly1305. The server only receives unreadable mathematical data.
+                                        Your documents are sent to us over a TLS-encrypted connection, the same standard used for online banking, so they can&apos;t be intercepted in transit.
                                     </p>
                                 </div>
                             </div>
@@ -332,11 +333,11 @@ export default function UploadLinkPage({ params }: UploadLinkPageProps) {
                                 </div>
                                 <div>
                                     <h4 className="text-sm font-bold text-gray-900 flex items-center gap-1.5">
-                                        Unhackable Storage Vault
+                                        Access-Controlled Storage Vault
                                         <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
                                     </h4>
                                     <p className="text-xs text-gray-600 mt-1.5 leading-relaxed">
-                                        {linkData.firmName} holds the exclusive decryption keys. Even if our servers are fully compromised, attackers find only mathematically useless noise.
+                                        Only {linkData.firmName} and authorized Kavach staff can access your documents. Every access is logged to an immutable audit trail.
                                     </p>
                                 </div>
                             </div>

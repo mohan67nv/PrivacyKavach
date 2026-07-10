@@ -109,18 +109,24 @@ serve(async (req) => {
             throw new Error('Failed to create upload link')
         }
 
-        // Log to audit ledger
-        await logToAuditLedger(supabaseClient, {
-            actorId: user.id,
-            actorType: profile.user_type,
-            actionType: 'CLIENT_ADDED',
-            tenantId: profile.tenant_id,
-            targetPhone: normalizedPhone,
-            targetMetadata: {
-                link_code: linkCode,
-                purpose: body.purposeCode,
-            },
+        // Log to audit ledger via the real log_to_audit_ledger() RPC (see
+        // note on the removed local helper below -- this function used to
+        // hand-roll its own hash chain without scoping the "previous hash"
+        // lookup by tenant_id, which could corrupt/cross-pollinate the
+        // chain across tenants under concurrent link creation).
+        const { error: auditError } = await supabaseClient.rpc('log_to_audit_ledger', {
+            p_actor_id: user.id,
+            p_actor_type: profile.user_type,
+            p_action_type: 'CLIENT_ADDED',
+            p_target_type: 'consent',
+            p_target_id: null,
+            p_target_phone: normalizedPhone,
+            p_target_metadata: { link_code: linkCode, purpose: body.purposeCode },
+            p_tenant_id: profile.tenant_id,
         })
+        if (auditError) {
+            console.error('log_to_audit_ledger failed:', auditError)
+        }
 
         // Check if there is an active profile with this phone number and has Surety app installed
         const { data: clientProfile } = await supabaseClient
@@ -213,59 +219,6 @@ function getDefaultConsentText(purposeCode: string, clientName: string): string 
     return texts[purposeCode] || `I, ${clientName}, consent to the collection and processing of my documents for ${purposeCode} purposes under DPDP Act 2023.`
 }
 
-/**
- * Log action to audit ledger
- */
-async function logToAuditLedger(
-    supabase: any,
-    params: {
-        actorId: string
-        actorType: string
-        actionType: string
-        tenantId: string
-        targetPhone?: string
-        targetMetadata?: Record<string, any>
-    }
-) {
-    // Get previous hash
-    const { data: lastLog } = await supabase
-        .from('audit_ledger')
-        .select('current_hash')
-        .order('sequence_number', { ascending: false })
-        .limit(1)
-        .single()
-
-    const previousHash = lastLog?.current_hash || 'GENESIS_BLOCK'
-
-    // Calculate current hash
-    const hashData = JSON.stringify({
-        actor_id: params.actorId,
-        action_type: params.actionType,
-        timestamp: new Date().toISOString(),
-        previous_hash: previousHash,
-    })
-
-    const encoder = new TextEncoder()
-    const data = encoder.encode(hashData)
-    const hashBuffer = await crypto.subtle.digest('SHA-256', data)
-    const hashArray = Array.from(new Uint8Array(hashBuffer))
-    const currentHash = hashArray.map(b => b.toString(16).padStart(2, '0')).join('')
-
-    await supabase.from('audit_ledger').insert({
-        actor_id: params.actorId,
-        actor_type: params.actorType,
-        action_type: params.actionType,
-        device_type: 'web_portal',
-        timestamp: new Date().toISOString(),
-        target_type: 'consent',
-        target_phone: params.targetPhone,
-        target_metadata: params.targetMetadata,
-        previous_hash: previousHash,
-        current_hash: currentHash,
-        tenant_id: params.tenantId,
-        action_status: 'success',
-    })
-}
 
 /**
  * Send notification to client about upload link

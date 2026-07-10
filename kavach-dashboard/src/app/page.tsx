@@ -514,7 +514,7 @@ export default function HomeDesign2() {
               {
                 icon: Lock,
                 title: 'Encrypted Vault',
-                desc: 'ChaCha20-Poly1305 encryption at rest and transit. Bank-level security for sensitive documents.',
+                desc: 'Documents scanned via the Kavach app are encrypted on-device with ChaCha20-Poly1305 before upload. All transfers use TLS in transit.',
                 color: '#60a5fa',
                 link: '/docs/vault'
               },

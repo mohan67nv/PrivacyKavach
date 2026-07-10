@@ -4,12 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:workmanager/workmanager.dart';
-import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:flutter/foundation.dart';
 import 'package:firebase_core/firebase_core.dart';
 
 import 'app/app.dart';
 import 'core/constants/app_constants.dart';
+import 'core/services/telemetry_service.dart';
 
 @pragma('vm:entry-point')
 void callbackDispatcher() {
@@ -22,7 +22,7 @@ void callbackDispatcher() {
       return true;
     } catch (e) {
       debugPrint('WorkManager: Failed task $task - $e');
-      Sentry.captureException(e, stackTrace: null);
+      await TelemetryService.captureException(e, context: {'task': task});
       return false;
     }
   });
@@ -78,19 +78,23 @@ void main() async {
     );
   }
 
-  // Initialize Sentry for crash reporting
-  const sentryDsn = String.fromEnvironment('SENTRY_DSN', defaultValue: '');
-  
-  if (sentryDsn.isNotEmpty) {
-    await SentryFlutter.init(
-      (options) {
-        options.dsn = sentryDsn;
-        options.tracesSampleRate = 1.0;
-        options.enableAutoSessionTracking = true;
-      },
-      appRunner: () => runApp(const ProviderScope(child: KavachApp())),
+  // Crash reporting: see TelemetryService -- reports go to Kavach's own
+  // kavach-telemetry edge function rather than to a third-party service
+  // (sentry_flutter, previously used here, sent device identifiers and
+  // crash metadata directly to Sentry's US-hosted servers from every
+  // device, unconditionally -- see docs/Audit/KNOWN_GAPS.md).
+  FlutterError.onError = (FlutterErrorDetails details) {
+    FlutterError.presentError(details);
+    TelemetryService.captureException(
+      details.exceptionAsString(),
+      stackTrace: details.stack,
+      context: {'library': details.library},
     );
-  } else {
-    runApp(const ProviderScope(child: KavachApp()));
-  }
+  };
+  PlatformDispatcher.instance.onError = (error, stack) {
+    TelemetryService.captureException(error, stackTrace: stack, context: {'source': 'platform_dispatcher'});
+    return true;
+  };
+
+  runApp(const ProviderScope(child: KavachApp()));
 }

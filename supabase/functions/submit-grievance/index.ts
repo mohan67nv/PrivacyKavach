@@ -1,5 +1,7 @@
 import { serve } from "https://deno.land/std@0.192.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
+import { createLogger } from "../_shared/logger.ts";
+import { PostgresRateLimiter } from "../_shared/rate_limiter.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -7,15 +9,37 @@ const corsHeaders = {
 };
 
 serve(async (req: Request) => {
+  const logger = createLogger(req);
+  const ipAddress = req.headers.get('x-forwarded-for') || '127.0.0.1';
+
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
   }
 
   try {
+    // Sprint: was created with the ANON_KEY client. grievance_tickets has
+    // RLS enabled with zero policies (confirmed against a live local
+    // replay: "permission denied for table grievance_tickets" under
+    // `SET LOCAL ROLE anon`), and the tenant_gstin resolution lookup
+    // below hit the same wall on the tenants table -- so this function
+    // has never successfully completed a submission from a real
+    // anonymous public caller. Every other public submission function in
+    // this codebase (submit-rights-request, send-otp, ...) uses the
+    // service-role client plus its own rate limiting/validation instead
+    // of relying on anon-key RLS; this now matches that pattern.
     const supabaseClient = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_ANON_KEY') ?? ''
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     );
+
+    const rateLimiter = new PostgresRateLimiter(supabaseClient, logger);
+    const isAllowed = await rateLimiter.checkLimit(ipAddress, 'submit-grievance', 5, 600);
+    if (!isAllowed) {
+      return new Response(JSON.stringify({ error: 'Too Many Requests' }), {
+        status: 429,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Retry-After': '600' },
+      });
+    }
 
     const body = await req.json();
     const { tenant_id, tenant_gstin, principal_email, principal_phone, subject, description } = body;
