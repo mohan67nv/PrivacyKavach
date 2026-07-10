@@ -20,16 +20,18 @@
 -- giving `psql -v ON_ERROR_STOP=1` a real nonzero exit code on failure,
 -- the same signal this project's other CI SQL checks already rely on.
 --
--- Scope: 10 curated, PII/sensitive tables -- not all ~45 RLS-enabled
+-- Scope: 15 curated, PII/sensitive tables -- not all ~45 RLS-enabled
 -- tenant-scoped tables in the schema. Hand-writing valid seed data for
 -- every table (satisfying each one's specific NOT NULL columns, enum
 -- types, and FK chains) for the full set is real effort beyond this
--- story's budget; these 10 are the ones that actually hold PII or
+-- story's budget; these are the ones that actually hold PII or
 -- tenant-sensitive data (pii_inventory, consent_logs, consent_artifacts,
 -- rights_requests, audit_ledger, tenant_api_keys, vendors,
--- remediation_tasks, grievance_tickets, evidence_items). Expanding
--- coverage to the remaining tables is logged in docs/Audit/KNOWN_GAPS.md
--- as a follow-up, not silently dropped.
+-- remediation_tasks, grievance_tickets, evidence_items, plus a V1
+-- Launch Readiness Phase 2 Story 2.7 follow-up batch: scanner_findings,
+-- knowledge_nodes, knowledge_edges, secure_links, upload_links).
+-- Expanding coverage to the remaining tables is logged in
+-- docs/Audit/KNOWN_GAPS.md as a follow-up, not silently dropped.
 --
 -- Safety: the entire file runs inside one transaction that is ALWAYS
 -- rolled back at the end (including the canary test's deliberately
@@ -114,6 +116,30 @@ BEGIN
 
     INSERT INTO evidence_items (tenant_id, evidence_type)
     VALUES (t, 'manual');
+
+    -- Phase 2 Story 2.7 batch: scanner_findings, knowledge_nodes,
+    -- knowledge_edges, secure_links, upload_links.
+
+    INSERT INTO scanner_findings (tenant_id, source_type, source_uri, detected_class, confidence_score)
+    VALUES (t, 's3', 'fuzz://' || i || '/finding', 'aadhaar', 0.9);
+
+    -- knowledge_edges needs two existing nodes to link -- seed both
+    -- before the edge; ref_id is not a real FK (ref_table names which
+    -- table it logically points at), so any UUID satisfies it here.
+    INSERT INTO knowledge_nodes (id, tenant_id, node_type, ref_id, ref_table, label)
+    VALUES
+      (('c0000000-0000-4000-8000-00000000000' || i)::uuid, t, 'vendor', gen_random_uuid(), 'vendors', 'Fuzz Node A' || i),
+      (('c0000000-0000-4000-8000-00000000001' || i)::uuid, t, 'obligation', gen_random_uuid(), 'dpdp_obligations', 'Fuzz Node B' || i);
+
+    INSERT INTO knowledge_edges (tenant_id, from_node_id, to_node_id, relationship)
+    VALUES (t, ('c0000000-0000-4000-8000-00000000000' || i)::uuid, ('c0000000-0000-4000-8000-00000000001' || i)::uuid, 'REQUIRES');
+
+    INSERT INTO secure_links (pii_inventory_id, tenant_id, created_by, recipient_phone, expires_at)
+    SELECT id, t, u, '900000004' || i, now() + interval '1 day'
+    FROM pii_inventory WHERE tenant_id = t LIMIT 1;
+
+    INSERT INTO upload_links (link_code, full_url, created_by, tenant_id, client_name, client_phone, purpose_code, expires_at, consent_text)
+    VALUES ('fuzz-link-' || i, 'kavach.test/u/fuzz-link-' || i, u, t, 'Fuzz Client ' || i, '900000005' || i, 'GST_FILING', now() + interval '7 days', 'Fuzz consent text');
   END LOOP;
 END $$;
 
@@ -148,7 +174,7 @@ DECLARE
   v_user_a UUID := 'b0000000-0000-4000-8000-000000000001';
   v_user_b UUID := 'b0000000-0000-4000-8000-000000000002';
   v_user_c UUID := 'b0000000-0000-4000-8000-000000000003';
-  v_tables TEXT[] := ARRAY['pii_inventory','consent_logs','consent_artifacts','rights_requests','audit_ledger','tenant_api_keys','vendors','remediation_tasks','grievance_tickets','evidence_items'];
+  v_tables TEXT[] := ARRAY['pii_inventory','consent_logs','consent_artifacts','rights_requests','audit_ledger','tenant_api_keys','vendors','remediation_tasks','grievance_tickets','evidence_items','scanner_findings','knowledge_nodes','knowledge_edges','secure_links','upload_links'];
   v_pairs UUID[][] := ARRAY[
     ARRAY[v_user_a, v_tenant_b], ARRAY[v_user_a, v_tenant_c],
     ARRAY[v_user_b, v_tenant_a], ARRAY[v_user_b, v_tenant_c],
