@@ -26,6 +26,8 @@ import { checkPromptInjection } from '../_shared/prompt_guard.ts'
 import { hashPhone } from '../_shared/phone_hash.ts'
 import { classifyIntent, RIGHTS_INTENTS, SAFE_AUTO_HANDLE_INTENTS, type AgentIntent } from '../_shared/intent_classifier.ts'
 import { verifyWebhookSignature } from '../_shared/webhook_hmac.ts'
+import { parseJsonValue, ValidationError, validationErrorResponse } from '../_shared/validation.ts'
+import { autonomousComplianceAgentSchema } from '../_shared/schemas.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -83,14 +85,16 @@ serve(async (req) => {
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
     const supabase = createClient(supabaseUrl, supabaseServiceKey)
 
-    const { from_phone, message, tenant_id } = JSON.parse(rawBody)
-
-    if (!from_phone || !message || !tenant_id) {
-      return new Response(JSON.stringify({ error: 'Missing required fields' }), {
+    let parsedBody: unknown
+    try {
+      parsedBody = JSON.parse(rawBody)
+    } catch {
+      return new Response(JSON.stringify({ error: 'Request body is not valid JSON' }), {
         status: 400,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       })
     }
+    const { from_phone, message, tenant_id } = parseJsonValue(parsedBody, autonomousComplianceAgentSchema)
 
     // Supervised rollout gate (docs/product/AUTONOMOUS_AGENT_ROLLOUT_PLAN.md)
     // -- only tenants explicitly opted in are served by this agent.
@@ -280,6 +284,9 @@ serve(async (req) => {
     }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
 
   } catch (error: any) {
+    if (error instanceof ValidationError) {
+      return validationErrorResponse(error, corsHeaders)
+    }
     logger.error('whatsapp_agent_error', error)
     return new Response(JSON.stringify({ error: error.message }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },

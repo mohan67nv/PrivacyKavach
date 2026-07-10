@@ -2,6 +2,8 @@ import { serve } from "https://deno.land/std@0.177.0/http/server.ts"
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { createLogger } from "../_shared/logger.ts"
 import { PostgresRateLimiter } from "../_shared/rate_limiter.ts"
+import { parseJsonBody, ValidationError, validationErrorResponse } from "../_shared/validation.ts"
+import { verifyOtpSchema } from "../_shared/schemas.ts"
 
 const corsHeaders = {
     'Access-Control-Allow-Origin': '*',
@@ -33,14 +35,7 @@ serve(async (req) => {
             })
         }
 
-        const { phone, otp, sessionId } = await req.json()
-
-        if (!phone || !otp) {
-            return new Response(
-                JSON.stringify({ error: 'Phone and OTP are required' }),
-                { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-            )
-        }
+        const { phone, otp, sessionId } = await parseJsonBody(req, verifyOtpSchema)
 
         // Format phone number
         let formattedPhone = phone.replace(/\+/g, '').replace(/\s/g, '')
@@ -194,6 +189,9 @@ serve(async (req) => {
         }
 
     } catch (error) {
+        if (error instanceof ValidationError) {
+            return validationErrorResponse(error, corsHeaders)
+        }
         console.error('Error:', error)
         return new Response(
             JSON.stringify({ error: 'Internal server error' }),

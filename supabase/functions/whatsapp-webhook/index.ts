@@ -7,6 +7,8 @@ import { hashPhone } from "../_shared/phone_hash.ts";
 import { createLogger } from "../_shared/logger.ts";
 import { PostgresRateLimiter } from "../_shared/rate_limiter.ts";
 import { verifyWebhookSignature } from "../_shared/webhook_hmac.ts";
+import { parseJsonValue, ValidationError, validationErrorResponse } from "../_shared/validation.ts";
+import { whatsappWebhookPayloadSchema } from "../_shared/schemas.ts";
 
 const WEBHOOK_VERIFY_TOKEN = Deno.env.get("WEBHOOK_VERIFY_TOKEN")!;
 const WEBHOOK_SECRET = Deno.env.get("WHATSAPP_WEBHOOK_SECRET");
@@ -55,7 +57,16 @@ serve(async (req) => {
                 });
             }
 
-            const payload = JSON.parse(rawBody);
+            let rawPayload: unknown;
+            try {
+                rawPayload = JSON.parse(rawBody);
+            } catch {
+                return new Response(JSON.stringify({ error: "Request body is not valid JSON" }), {
+                    status: 400,
+                    headers: { "Content-Type": "application/json" },
+                });
+            }
+            const payload = parseJsonValue(rawPayload, whatsappWebhookPayloadSchema);
             console.log("Webhook payload:", JSON.stringify(payload));
 
             // Gupshup webhook format
@@ -200,6 +211,9 @@ serve(async (req) => {
                 }
             );
         } catch (error) {
+            if (error instanceof ValidationError) {
+                return validationErrorResponse(error);
+            }
             console.error("Webhook error:", error);
             return new Response(JSON.stringify({ error: String(error) }), {
                 status: 500,
