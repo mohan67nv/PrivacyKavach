@@ -84,7 +84,20 @@ class _VaultOverviewScreenState extends ConsumerState<VaultOverviewScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Text('Your Vault', style: AppTheme.h1.copyWith(color: AppTheme.primaryTextColor(context))),
+                    Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Text('Your Vault', style: AppTheme.h1.copyWith(color: AppTheme.primaryTextColor(context))),
+                        Positioned(
+                          right: 0,
+                          child: IconButton(
+                            icon: Icon(Icons.grid_view_rounded, color: AppTheme.secondaryTextColor(context)),
+                            tooltip: 'Browse by category',
+                            onPressed: () => context.push('/vault'),
+                          ),
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: 8),
                     Text(
                       '${stats['total'] ?? 0} documents encrypted & secured',

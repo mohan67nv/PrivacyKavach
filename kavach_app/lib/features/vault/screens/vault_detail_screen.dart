@@ -30,7 +30,11 @@ class _VaultDetailScreenState extends ConsumerState<VaultDetailScreen> with Secu
   Widget build(BuildContext context) {
     final document = widget.document;
     final typeStr = (document['document_type'] as String?)?.toUpperCase() ?? 'UNKNOWN';
-    final isPending = document['consent_granted'] != true;
+    // pii_inventory has no 'consent_granted' boolean column -- the real
+    // column is consent_status. This previously always read null != true
+    // (always true), so this screen always showed "Consent Granted: No"
+    // regardless of the document's actual status.
+    final isPending = document['consent_status'] != 'granted';
     final dateStr = document['created_at'] != null 
         ? DateTime.parse(document['created_at']).toLocal().toString()
         : 'Unknown Date';
@@ -81,8 +85,8 @@ class _VaultDetailScreenState extends ConsumerState<VaultDetailScreen> with Secu
                   _buildMetaRow('Type', typeStr),
                   _buildMetaRow('Detected On', dateStr),
                   _buildMetaRow('AI Confidence', '$confidence%'),
-                  _buildMetaRow('File Name', document['file_name'] ?? 'encrypted_blob.enc'),
-                  _buildMetaRow('File Path (Original)', document['file_path'] ?? 'N/A'),
+                  _buildMetaRow('File Name', document['original_filename'] ?? 'encrypted_blob.enc'),
+                  _buildMetaRow('Vault Storage Key', document['s3_key'] ?? 'N/A'),
                 ],
               ),
             ),
@@ -154,6 +158,21 @@ class _VaultDetailScreenState extends ConsumerState<VaultDetailScreen> with Secu
               ),
             ),
             
+            // View Document button
+            ElevatedButton.icon(
+              onPressed: document['id'] == null
+                  ? null
+                  : () => context.push('/vault/view/${document['id']}'),
+              icon: const Icon(Icons.visibility_rounded, color: Colors.white),
+              label: const Text('View Document', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppTheme.primary,
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+            ),
+            const SizedBox(height: 12),
+
             // Share Securely button
             ElevatedButton.icon(
               onPressed: () {
