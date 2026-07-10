@@ -100,7 +100,7 @@ next-env.d.ts
 # ============================================
 # PYTHON / FEDERATED LEARNING
 # ============================================
-fl-server/__pycache__/
+fl-server/**/__pycache__/
 fl-server/*.py[cod]
 fl-server/*$py.class
 fl-server/.Python
@@ -116,8 +116,10 @@ fl-server/build/
 fl-server/.mypy_cache/
 fl-server/.pytest_cache/
 fl-server/.hypothesis/
+fl-server/*.db
 fl-server/models/checkpoints/*.pt
 fl-server/models/checkpoints/*.tflite
+fl-server/models/checkpoints/*.npz
 !fl-server/models/checkpoints/.gitkeep
 
 # ============================================
