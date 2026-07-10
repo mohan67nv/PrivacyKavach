@@ -9,9 +9,15 @@
 .env.local
 .env.*.local
 .env.development
-.env.test
 .env.production
 .env.securepasswords
+# kavach-dashboard/.env.test is deliberately NOT ignored -- it only
+# contains the well-known, non-secret local Supabase CLI demo
+# credentials (same for every local Supabase instance), and CI needs it
+# committed to run Playwright E2E tests against the local stack without
+# ever touching .env.local's real production credentials. See that
+# file's own header comment.
+.env.test.local
 CREDENTIALS.md
 *.pem
 *.key
