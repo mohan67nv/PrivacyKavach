@@ -1,5 +1,5 @@
 /**
- * Kavach Consent Widget v1
+ * Kavach Consent Widget
  * https://github.com/privacykavach/kavach-consent-widget (placeholder repo)
  *
  * A drop-in <kavach-consent> web component that captures DPDP Act 2023
@@ -22,10 +22,17 @@
  * Emits a "kavach-consent:complete" CustomEvent on the element itself when
  * the flow finishes, with detail: { status, consentRequestId, purposeCode }.
  * status is "active" (granted) or "denied".
+ *
+ * Versioning: this file is versioned independently of the backend API it
+ * talks to. See docs/api/CONSENT_SDK_VERSIONING.md for the full policy --
+ * short version: pin production embeds to /sdk/v1/kavach-consent.js (a
+ * fixed, non-breaking major version) rather than the unversioned
+ * /sdk/kavach-consent.js path, which always serves the latest release.
  */
 (function () {
   'use strict';
 
+  const SDK_VERSION = '1.0.0';
   const DEFAULT_API_BASE = 'https://wdfcnjhvfhabxewsnwvs.supabase.co/functions/v1';
 
   const STYLE = `
@@ -86,9 +93,26 @@
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${this._apiKey}`,
+          'X-Kavach-SDK-Version': SDK_VERSION,
         },
         body: JSON.stringify(body || {}),
       });
+
+      // Surface a Deprecation notice (RFC 8594 Sunset + a deprecation Link)
+      // as a console warning the integrator will actually see, rather than
+      // something only visible if they happen to inspect response headers.
+      // No-op today -- nothing is deprecated yet -- but wired in so a
+      // future deprecation doesn't need a widget release to announce itself.
+      if (res.headers.get('deprecation')) {
+        const sunset = res.headers.get('sunset');
+        const link = res.headers.get('link');
+        console.warn(
+          `[kavach-consent] This SDK version (${SDK_VERSION}) is deprecated` +
+          (sunset ? ` and will stop working after ${sunset}` : '') +
+          '. See ' + (link || 'https://privacykavach.com/docs/sdk-versioning') + ' for the upgrade path.'
+        );
+      }
+
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         throw new Error(data.error || 'Something went wrong. Please try again.');

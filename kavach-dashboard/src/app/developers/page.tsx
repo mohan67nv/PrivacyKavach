@@ -27,7 +27,7 @@ export default function DevelopersPage() {
             icon: Code2,
             href: '/sdk/demo.html',
             language: 'html',
-            code: `<script src="https://wdfcnjhvfhabxewsnwvs.supabase.co/storage/v1/object/public/sdk/kavach-consent.js"></script>
+            code: `<script src="https://wdfcnjhvfhabxewsnwvs.supabase.co/storage/v1/object/public/sdk/v1/kavach-consent.js"></script>
 <kavach-consent
   data-api-key="pk_live_..."
   data-purpose-code="MARKETING"

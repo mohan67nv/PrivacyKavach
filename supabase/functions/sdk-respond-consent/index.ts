@@ -15,10 +15,16 @@ import { PostgresRateLimiter } from "../_shared/rate_limiter.ts";
 import { requireApiKey } from "../_shared/sdk_auth.ts";
 import { UnauthorizedError } from "../_shared/auth.ts";
 import { hashPhone } from "../_shared/phone_hash.ts";
+import { sdkVersionHeaders, readClientSdkVersion } from "../_shared/sdk_version.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-kavach-sdk-version',
+  // See sdk-create-consent-request/index.ts for why this is needed --
+  // without it, the widget's res.headers.get('deprecation') would always
+  // read null cross-origin even when the header is really on the wire.
+  'Access-Control-Expose-Headers': 'Deprecation, Sunset, Link, X-Kavach-SDK-Api-Version',
+  ...sdkVersionHeaders(),
 };
 
 serve(async (req: Request) => {
@@ -28,6 +34,7 @@ serve(async (req: Request) => {
 
   const logger = createLogger(req);
   const ipAddress = req.headers.get('x-forwarded-for') || '127.0.0.1';
+  const clientSdkVersion = readClientSdkVersion(req);
 
   try {
     const supabase = createClient(
@@ -98,7 +105,7 @@ serve(async (req: Request) => {
       });
     }
 
-    logger.info('sdk_respond_consent', { tenant_id: tenantId, consent_id: consentRequestId, decision });
+    logger.info('sdk_respond_consent', { tenant_id: tenantId, consent_id: consentRequestId, decision, sdk_version: clientSdkVersion });
 
     return new Response(JSON.stringify({
       consentRequestId: consent.id,

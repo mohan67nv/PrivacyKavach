@@ -11,10 +11,17 @@ import { createLogger } from "../_shared/logger.ts";
 import { PostgresRateLimiter } from "../_shared/rate_limiter.ts";
 import { requireApiKey } from "../_shared/sdk_auth.ts";
 import { UnauthorizedError } from "../_shared/auth.ts";
+import { sdkVersionHeaders, readClientSdkVersion } from "../_shared/sdk_version.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-kavach-sdk-version',
+  // Cross-origin fetch only exposes a small default set of response
+  // headers to JS (Cache-Control, Content-Type, etc.) unless explicitly
+  // listed here -- without this, the widget's res.headers.get('deprecation')
+  // check would always read null even when the header is really on the wire.
+  'Access-Control-Expose-Headers': 'Deprecation, Sunset, Link, X-Kavach-SDK-Api-Version',
+  ...sdkVersionHeaders(),
 };
 
 serve(async (req: Request) => {
@@ -24,6 +31,7 @@ serve(async (req: Request) => {
 
   const logger = createLogger(req);
   const ipAddress = req.headers.get('x-forwarded-for') || '127.0.0.1';
+  const clientSdkVersion = readClientSdkVersion(req);
 
   try {
     const supabase = createClient(
@@ -111,6 +119,7 @@ serve(async (req: Request) => {
           language_code: languageCode,
           origin: req.headers.get('origin') || null,
           ip_address: ipAddress,
+          sdk_version: clientSdkVersion,
         },
       })
       .select('id, status, purpose_code, created_at')
@@ -121,7 +130,7 @@ serve(async (req: Request) => {
       throw new Error('Failed to create consent request');
     }
 
-    logger.info('sdk_create_consent_request', { tenant_id: tenantId, consent_id: consent.id });
+    logger.info('sdk_create_consent_request', { tenant_id: tenantId, consent_id: consent.id, sdk_version: clientSdkVersion });
 
     return new Response(JSON.stringify({
       consentRequestId: consent.id,
