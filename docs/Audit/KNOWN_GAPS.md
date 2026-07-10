@@ -769,13 +769,18 @@ the fix in the relevant commit instead of leaving a stale entry here).
   authenticated queries via `SET ROLE authenticated` + `SET request.jwt.claims`)
   against the replayed schema and assert real reads/writes succeed for a
   seeded test user -- not just that the migration files themselves parse.
-  Out of scope to build reactively while writing k6 scripts; a real,
-  deliberate follow-up.
 - **Discovered:** 2026-07-10, building and running Sprint 8 Story 1's
   k6 load-test scripts against a clean local migration replay.
-- **Status:** Open. The three RLS bugs that exposed this are fixed
-  (`20260804000000_sprint_8_fix_profiles_rls_recursion.sql`); the CI gap
-  itself is not.
+- **Status:** Partially fixed in Sprint 9 Story 2: a real, CI-wired
+  tenant-isolation fuzz test (`supabase/tests/rls_fuzz/tenant_isolation_fuzz.sql`,
+  run as a step in `supabase-migration-tests.yml`) now exercises real
+  `SET ROLE authenticated` + `SET request.jwt.claims` queries against 10
+  curated tables after every migration replay -- this is exactly the
+  "meaningfully stronger CI check" suggested above, and building its
+  seed data immediately found two more real bugs the same way (see the
+  fuzz-suite-scope entry below). Coverage is 10 of ~45 RLS-enabled
+  tenant-scoped tables, not exhaustive -- see that entry for the
+  remaining gap.
 
 ---
 
@@ -813,4 +818,79 @@ the fix in the relevant commit instead of leaving a stale entry here).
   Sprint 8 Story 1 against a clean local replay -- the fixed policies
   still failed with unrelated `permission denied` errors until these
   grants were restored by hand.
-- **Status:** Open.
+- **Status:** Fixed for CI specifically -- `supabase-migration-tests.yml`
+  now has a "Restore standard Supabase role grants" step (Sprint 9 Story
+  2) running the exact statements below before the new tenant-isolation
+  fuzz test. Still open for local development: a from-scratch local
+  `DROP SCHEMA public CASCADE` replay still needs these run by hand;
+  they aren't a migration (deliberately -- see the "suggested fix" above
+  on why this probably shouldn't be a replayable migration either).
+
+---
+
+## Tenant-isolation fuzz suite covers 10 of ~45 RLS-enabled tenant-scoped tables
+
+- **Where:** `supabase/tests/rls_fuzz/tenant_isolation_fuzz.sql` (Sprint
+  9 Story 2).
+- **What's wrong:** The suite hand-seeds and checks 10 curated,
+  PII/sensitive tables (`pii_inventory`, `consent_logs`,
+  `consent_artifacts`, `rights_requests`, `audit_ledger`,
+  `tenant_api_keys`, `vendors`, `remediation_tasks`, `grievance_tickets`,
+  `evidence_items`) rather than all ~45 RLS-enabled tables with a
+  `tenant_id` column (or the further ~7 tables that are tenant-scoped
+  indirectly via a join, e.g. `access_requests` via `client_id`).
+  Building valid seed data for every table -- satisfying each one's
+  specific NOT NULL columns, enum types, and FK chains -- is real,
+  table-by-table effort beyond this story's budget.
+- **Why it matters:** A regression in one of the ~35 uncovered tables'
+  RLS policies would not be caught by this suite. The 10 covered tables
+  were chosen as the highest-value/most-sensitive, not because the rest
+  are low-risk by any measured criteria.
+- **Suggested fix:** Expand the seed/check pattern already established
+  in the file (it's mechanical: seed one row per tenant satisfying the
+  table's NOT NULL/FK constraints, add the table name to `v_tables`) to
+  the remaining tables, prioritizing by what actually holds PII next
+  (candidates: `scanner_findings`, `knowledge_nodes`/`knowledge_edges`,
+  `secure_links`, `upload_links`).
+- **Discovered:** 2026-07-10, scoping Sprint 9 Story 2.
+- **Status:** Open, by explicit scoping decision.
+
+---
+
+## Two more real, previously-unknown trigger bugs found building Sprint 9's fuzz-test seed data
+
+- **Where:** `supabase/migrations/006_create_audit_ledger.sql` /
+  `017_security_triggers.sql`, and `20260709000001_evidence_engine.sql`.
+- **What's wrong:** (1) `audit_ledger.device_type`'s CHECK constraint
+  never allowed `'system'`, the value `log_to_audit_ledger()` hardcodes
+  for every trigger-initiated audit entry -- meaning all four of this
+  codebase's "non-bypassable" audit triggers (`auto_audit_pii_vault` on
+  every vault upload/update/delete, `gallery_wipe_audit`,
+  `consent_artifact_hash_audit`, `erasure_status_audit`) have always
+  aborted the write they were attached to, on any environment, since
+  creation. (2) `trg_log_rights_compliance_event()` referenced
+  `NEW.request_type`, a column that has never existed on
+  `rights_requests` (real column: `right_type`) -- every insert or
+  status-update on `rights_requests` has always failed the same way.
+  Both found for real: building this sprint's fuzz-test seed data hit
+  both on the very first insert attempt against a clean local replay,
+  not from static analysis.
+- **Why it matters:** These are unrelated to RLS/tenant isolation (the
+  actual subject of Story 2) but are more severe in a different way --
+  they don't leak data, they block the core vault-upload and
+  rights-request workflows from ever completing at all, on every
+  environment, silently (Postgres trigger exceptions abort the whole
+  statement with no partial-success state, so this wasn't "logging
+  failed but the upload succeeded" -- the upload itself has always
+  failed).
+- **Suggested fix:** Already fixed at source
+  (`006_create_audit_ledger.sql`, `20260709000001_evidence_engine.sql`)
+  plus a production remediation migration
+  (`20260805000000_sprint_9_fix_audit_trigger_bugs.sql`). No further
+  action needed unless production investigation reveals additional
+  fallout from vault uploads having silently never succeeded before this
+  fix -- worth a real production data check by whoever has DB access,
+  not something inferable from this repo alone.
+- **Discovered:** 2026-07-10, building Sprint 9 Story 2's fuzz test seed
+  data.
+- **Status:** Fixed (source + production remediation migration).

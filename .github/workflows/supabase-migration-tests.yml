@@ -25,10 +25,12 @@ on:
     paths:
       - 'supabase/migrations/**'
       - 'supabase/migrations_down/**'
+      - 'supabase/tests/rls_fuzz/**'
   pull_request:
     paths:
       - 'supabase/migrations/**'
       - 'supabase/migrations_down/**'
+      - 'supabase/tests/rls_fuzz/**'
   workflow_call:
 
 jobs:
@@ -71,6 +73,37 @@ jobs:
             echo "Applying $f"
             PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f "$f"
           done
+        env:
+          PGPASSWORD: postgres
+
+      - name: Restore standard Supabase role grants
+        # A raw psql migration replay (as opposed to `supabase start`,
+        # which config.toml can't drive here -- see KNOWN_GAPS.md) does
+        # not include the anon/authenticated/service_role grants a real
+        # Supabase project bootstraps automatically. The tenant-isolation
+        # fuzz test below runs real queries AS the authenticated role, so
+        # it needs these -- without them every query fails with
+        # "permission denied", not a useful signal either way.
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "
+            GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+            GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated, service_role;
+            GRANT ALL ON ALL ROUTINES IN SCHEMA public TO anon, authenticated, service_role;
+            GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated, service_role;
+            ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon, authenticated, service_role;
+            ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON ROUTINES TO anon, authenticated, service_role;
+            ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO anon, authenticated, service_role;
+          "
+        env:
+          PGPASSWORD: postgres
+
+      - name: Tenant-isolation fuzz test (Sprint 9 Story 2)
+        # Runs inside its own rolled-back transaction (see the file's own
+        # header) -- doesn't affect the down-migration testing that
+        # follows.
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -f supabase/tests/rls_fuzz/tenant_isolation_fuzz.sql
         env:
           PGPASSWORD: postgres
 
