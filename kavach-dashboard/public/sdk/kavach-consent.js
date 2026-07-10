@@ -216,7 +216,10 @@
 
       const phoneInput = this.shadowRoot.getElementById('kc-phone');
       if (phoneInput) {
-        phoneInput.addEventListener('input', (e) => { this._state.phone = e.target.value.replace(/\D/g, '').slice(0, 10); });
+        phoneInput.addEventListener('input', (e) => {
+          this._state.phone = e.target.value.replace(/\D/g, '').slice(0, 10);
+          e.target.value = this._state.phone;
+        });
         phoneInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') this._submitPhone(this._state.phone); });
       }
       const continueBtn = this.shadowRoot.getElementById('kc-continue');

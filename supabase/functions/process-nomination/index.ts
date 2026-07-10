@@ -67,7 +67,7 @@ serve(async (req) => {
     if (error) throw error
 
     // Log the nomination request via the immutable audit ledger.
-    await supabaseClient.rpc('log_to_audit_ledger', {
+    const { error: ledgerError } = await supabaseClient.rpc('log_to_audit_ledger', {
       p_actor_id: null,
       p_actor_type: 'end_customer',
       p_action_type: 'NOMINEE_REGISTERED',
@@ -78,6 +78,7 @@ serve(async (req) => {
       p_purpose_code: 'RIGHT_TO_NOMINATE',
       p_purpose_description: 'Data principal exercised right to nominate'
     })
+    if (ledgerError) console.error('Failed to log NOMINEE_REGISTERED audit entry:', ledgerError)
 
     // Close out the rights request.
     await supabaseClient
