@@ -65,8 +65,13 @@ serve(async (req) => {
 
     if (error) throw error
 
-    // Log the access request in the audit ledger using the RPC function
-    await supabaseClient.rpc('log_to_audit_ledger', {
+    // Log the access request in the audit ledger using the RPC function.
+    // Sprint 12: this call previously went unchecked -- p_actor_id: null
+    // relies on log_to_audit_ledger's COALESCE to a well-known system
+    // profile row that, until this sprint's migration, never actually
+    // existed, so this insert always failed a foreign-key check and this
+    // function silently reported success anyway. Now checked for real.
+    const { error: auditError } = await supabaseClient.rpc('log_to_audit_ledger', {
       p_actor_id: null,
       p_actor_type: 'end_customer',
       p_action_type: 'VAULT_ACCESS',
@@ -77,6 +82,9 @@ serve(async (req) => {
       p_purpose_code: 'RIGHT_TO_ACCESS',
       p_purpose_description: 'Data principal exercised right to access'
     })
+    if (auditError) {
+      console.error('log_to_audit_ledger failed for access request:', auditError)
+    }
 
     // Close out the rights request.
     await supabaseClient

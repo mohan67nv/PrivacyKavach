@@ -1033,3 +1033,90 @@ the fix in the relevant commit instead of leaving a stale entry here).
   verification against a live distributed training run blocked on the
   pre-existing disconnected mobile FL client (separate, larger piece of
   work, not attempted this sprint).
+
+---
+
+## Sprint 12 (Autonomous Compliance Agent): a more severe auto-execution bug was found in `whatsapp-webhook`, not just `autonomous-compliance-agent`
+
+- **Where:** `supabase/functions/whatsapp-webhook/index.ts` (the older,
+  pre-existing consent-reply handler -- distinct from
+  `autonomous-compliance-agent`), `supabase/functions/process-access-request/index.ts`,
+  `supabase/migrations/20260810000000_sprint_12_agent_human_approval_gate.sql`,
+  `supabase/functions/approve-rights-request/` (new),
+  `supabase/functions/_shared/intent_classifier.ts` (new).
+- **What was wrong, found by investigating the real code before rebuilding
+  it (not assumed from the sprint plan's description):** the sprint plan's
+  framing -- "keyword-based intent parsing feeding directly toward rights
+  fulfillment with no confirmed human-in-the-loop step" -- undersold the
+  actual severity. `autonomous-compliance-agent` (the named target) already
+  had an OTP step before fulfillment, added in an earlier sprint. But
+  `whatsapp-webhook`'s `triggerErasure`, triggered by a reply to an
+  unrelated bulk consent-request WhatsApp message, had **zero** OTP or
+  review step: any reply matching `.includes('delete'|'remove'|'deny'|
+  'reject'|'no'|...)` (broad substring matching -- e.g. the word "know"
+  contains "no") called `process-erasure` directly, causing real,
+  permanent, irreversible deletion (R2 file + DB row) from a single
+  ambiguous inbound message with no identity confirmation beyond a static
+  shared webhook secret proving the message came from the real BSP relay.
+  This was almost certainly the actual worst instance of the audit's
+  concern, just not in the function the plan named.
+- **What was fixed:** Both WhatsApp entry points (`autonomous-compliance-agent`
+  and `whatsapp-webhook`) now only ever create/queue a `rights_requests`
+  row -- neither calls `process-erasure`/`process-access-request` directly
+  anymore. A new `approve-rights-request` function, requiring a real
+  authenticated staff session (`requireAuth` + an owner-tier role or the
+  existing, previously-dormant `can_approve_audit` permission), is the
+  only path that can execute fulfillment. This is backstopped at the DB
+  level, not just in application code: a new trigger
+  (`enforce_rights_request_human_approval`) raises an exception if any
+  `UPDATE` ever tries to move a request from `verified` to `completed`
+  without `reviewed_by` already set -- verified for real against a live
+  local Postgres (both the bypass-rejected and legitimate-approval paths),
+  and covered by a repeatable CI test
+  (`supabase/tests/rights_request_human_approval_gate.sql`, wired into
+  `.github/workflows/supabase-migration-tests.yml`).
+- **Second real, previously-unknown bug found in the same investigation:**
+  `log_to_audit_ledger()`'s documented fallback for a NULL actor
+  (`COALESCE(p_actor_id, '00000000-...-0000'::UUID)`, used by
+  `process-access-request` for every single right-to-access request) has
+  always thrown a foreign-key violation, because no `profiles` row with
+  that well-known id ever existed -- confirmed for real against a local
+  replay (`Key (actor_id)=(00000000-...) is not present in table
+  "profiles"`), and `process-access-request` never checked the RPC's
+  `.error`, so every access-fulfillment call has silently "succeeded" while
+  its own audit-ledger entry never actually wrote. Fixed by seeding a real
+  system service account (`auth.users` + `profiles`, same well-known id,
+  no password so it can't sign in through any normal flow) in the same
+  migration, and by checking `.error` in `process-access-request` now.
+- **Real, honest boundaries not fixed this sprint:**
+  - `_shared/intent_classifier.ts`'s real network calls to Cohere/DeepSeek
+    (same Azure-hosted endpoints `copilot-query` already uses) are
+    untested end-to-end from this environment -- no live API keys are
+    configured here. The deterministic logic (JSON parsing, confidence
+    thresholding, the safe "unknown" fallback on any failure mode) is
+    covered by `supabase/tests/intent_classifier.test.ts`. Same boundary
+    already documented for `auth.verify_supabase_token` in Sprint 11.
+  - No Deno test runner is wired into any CI workflow in this repo at all
+    (checked -- `rules.test.ts`/`prompt_guard.test.ts`/`trend_forecast.test.ts`
+    predate this sprint and are in the same position: real, correct test
+    code that has never actually been executed by CI). `intent_classifier.test.ts`
+    follows the same pre-existing convention rather than introducing a new
+    one; wiring `deno test` into CI would benefit all four files equally,
+    not just this sprint's addition.
+  - `approve-rights-request`'s `correction` branch has no automated
+    fulfillment (unlike erasure/access) -- there's no existing
+    `process-correction` function to call, and safely automating an
+    arbitrary field edit isn't the same shape of problem as delete-this-
+    row/read-these-rows. Approving a correction marks it `in_progress` and
+    expects a staff member to make the actual data change manually, then
+    mark it `completed` separately.
+  - The WhatsApp agent's supervised rollout (`tenants.agent_enabled`,
+    default `false`) means it serves zero tenants until someone opts one
+    in -- by design (see `docs/product/AUTONOMOUS_AGENT_ROLLOUT_PLAN.md`),
+    not a gap, but noted here so it's not mistaken for "deployed and
+    live" without that explicit step.
+- **Discovered:** 2026-07-10, Sprint 12.
+- **Status:** Fixed (both auto-execution paths gated, system-actor FK bug
+  fixed, DB-level enforcement verified against a live local replay).
+  Network-dependent LLM classification and repo-wide Deno CI test
+  execution remain open, pre-existing/parallel boundaries, not blocking.
