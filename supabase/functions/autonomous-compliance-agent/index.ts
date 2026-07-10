@@ -25,6 +25,7 @@ import { PostgresRateLimiter } from '../_shared/rate_limiter.ts'
 import { checkPromptInjection } from '../_shared/prompt_guard.ts'
 import { hashPhone } from '../_shared/phone_hash.ts'
 import { classifyIntent, RIGHTS_INTENTS, SAFE_AUTO_HANDLE_INTENTS, type AgentIntent } from '../_shared/intent_classifier.ts'
+import { verifyWebhookSignature } from '../_shared/webhook_hmac.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -64,12 +65,25 @@ serve(async (req) => {
     })
   }
 
+  // The shared secret above proves the caller knows a static value --
+  // it doesn't prove this specific request body came from the BSP
+  // unmodified. Require a real HMAC-SHA256 signature over the raw body
+  // too (WEBHOOK_SECRET doubles as the HMAC key), so a valid shared
+  // secret with a missing or wrong signature is still rejected.
+  const { valid: signatureValid, rawBody } = await verifyWebhookSignature(req, WEBHOOK_SECRET)
+  if (!signatureValid) {
+    return new Response(JSON.stringify({ error: 'Invalid signature' }), {
+      status: 401,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    })
+  }
+
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
     const supabase = createClient(supabaseUrl, supabaseServiceKey)
 
-    const { from_phone, message, tenant_id } = await req.json()
+    const { from_phone, message, tenant_id } = JSON.parse(rawBody)
 
     if (!from_phone || !message || !tenant_id) {
       return new Response(JSON.stringify({ error: 'Missing required fields' }), {
