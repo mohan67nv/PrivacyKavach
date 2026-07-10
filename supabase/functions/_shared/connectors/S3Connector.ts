@@ -29,33 +29,19 @@ export class S3Connector implements ConnectorInterface {
   }
 
   async listFiles(): Promise<FileInfo[]> {
-    // In a full implementation, we'd use AWS SDK v3 or raw fetch to ListObjectsV2
-    // Here we simulate the API call response
-    console.log(`[S3/R2] Listing objects in ${this.config.bucket}/${this.config.prefix} at ${this.config.endpoint}`);
-    
-    return [
-      {
-        file_id: `${this.config.prefix}/sample1.csv`,
-        name: 'sample1.csv',
-        path: `s3://${this.config.bucket}/${this.config.prefix}/sample1.csv`,
-        size: 1024,
-        mime_type: 'text/csv'
-      },
-      {
-        file_id: `${this.config.prefix}/report2.pdf`,
-        name: 'report2.pdf',
-        path: `s3://${this.config.bucket}/${this.config.prefix}/report2.pdf`,
-        size: 2048,
-        mime_type: 'application/pdf'
-      }
-    ];
+    // Real credentials aren't wired up yet (connect() above mocks
+    // access_key/secret_key) -- returning fabricated file listings here
+    // would let connector-worker insert fake pii_inventory rows that a
+    // tenant would see in the real Vault UI as if they were genuinely
+    // discovered files. Throwing (matching TallyConnector's established
+    // pattern) fails the scan_jobs row closed instead of lying about
+    // what was found. Replace this with a real ListObjectsV2 call once
+    // vault_credential_id resolves to real AWS/R2 credentials.
+    throw new Error('S3Connector.listFiles: not yet implemented -- real AWS SDK/ListObjectsV2 integration pending real credentials');
   }
 
-  async downloadSample(file_id: string): Promise<Uint8Array> {
-    // Simulate downloading an object from S3/R2
-    console.log(`[S3/R2] Downloading ${file_id} from ${this.config.endpoint}`);
-    const encoder = new TextEncoder();
-    return encoder.encode("simulated data from S3/R2");
+  async downloadSample(_file_id: string): Promise<Uint8Array> {
+    throw new Error('S3Connector.downloadSample: not yet implemented');
   }
 
   disconnect(): void {

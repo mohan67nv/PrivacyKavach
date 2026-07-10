@@ -22,32 +22,20 @@ export class EmailConnector implements ConnectorInterface {
   }
 
   async listFiles(): Promise<FileInfo[]> {
-    // In a full implementation, we'd query IMAP or Gmail API
-    // for messages with attachments, and treat each attachment as a file.
-    console.log(`[Email] Searching for attachments in ${this.config.email_account} / ${this.config.folder}`);
-    
-    return [
-      {
-        file_id: `email_attach_101`,
-        name: 'Employee_Data_Export.pdf',
-        path: `email://${this.config.email_account}/${this.config.folder}/msg123/Employee_Data_Export.pdf`,
-        size: 1048576, // 1MB
-        mime_type: 'application/pdf'
-      },
-      {
-        file_id: `email_attach_102`,
-        name: 'customer_list.csv',
-        path: `email://${this.config.email_account}/${this.config.folder}/msg456/customer_list.csv`,
-        size: 51200,
-        mime_type: 'text/csv'
-      }
-    ];
+    // Real IMAP/Gmail API connectivity isn't wired up yet (connect()
+    // above never actually authenticates) -- returning a fabricated
+    // attachment listing here would let connector-worker insert fake
+    // pii_inventory rows that a tenant would see in the real Vault UI
+    // as if they were genuinely discovered attachments in their own
+    // inbox. Throwing (matching TallyConnector's established pattern)
+    // fails the scan_jobs row closed instead of lying about what was
+    // found. Replace this with a real IMAP/Gmail API call once
+    // vault_credential_id/imap_password resolves to a real credential.
+    throw new Error('EmailConnector.listFiles: not yet implemented -- real IMAP/Gmail API integration pending real credentials');
   }
 
-  async downloadSample(file_id: string): Promise<Uint8Array> {
-    console.log(`[Email] Downloading attachment ${file_id}`);
-    const encoder = new TextEncoder();
-    return encoder.encode("simulated attachment data from email inbox");
+  async downloadSample(_file_id: string): Promise<Uint8Array> {
+    throw new Error('EmailConnector.downloadSample: not yet implemented');
   }
 
   disconnect(): void {
