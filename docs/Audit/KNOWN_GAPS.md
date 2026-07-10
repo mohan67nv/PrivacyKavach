@@ -1392,3 +1392,55 @@ the fix in the relevant commit instead of leaving a stale entry here).
 - **Status:** Done for the current live project (`wdfcnjhvfhabxewsnwvs`)
   -- open as a documentation gap for reproducing this on a future
   fresh project.
+
+---
+
+## Mobile offline-queue retry (Phase 3 Story 3.5): built correctly by static reasoning, not verified on a real device/emulator
+
+- **Where:** `kavach_app/lib/core/services/background_upload_retry.dart`
+  (new), `main.dart`'s `callbackDispatcher`/`registerPeriodicTask`,
+  `features/shell/app_shell.dart`'s `connectivity_plus` listener.
+- **What's true:** `WorkManager`'s `callbackDispatcher` was a stub that
+  returned `true` without processing anything; nothing ever called
+  `registerPeriodicTask`; `connectivity_plus` was a declared-but-unused
+  dependency. All three gaps are now real, wired code: a periodic
+  (hourly, network-constrained) WorkManager task and a connectivity-
+  regained listener both call `retryAllQueuedUploads()`, a new
+  standalone function (deliberately not a `VaultService` method --
+  retrying only re-uploads already-encrypted ciphertext, so it needs
+  none of `VaultService`'s AI-classifier/encryption dependencies, just
+  `UploadQueueService`/`R2StorageService`/`SupabaseService`) that
+  re-initializes Supabase if needed (a WorkManager background isolate
+  does not run `main()`, only `callbackDispatcher()`) and retries every
+  tenant's queued uploads found in local storage.
+- **Why it's a gap, not just "done":** This environment has no Android
+  SDK/emulator (confirmed earlier bootstrapping this project -- `flutter
+  doctor` shows the Android toolchain incomplete, and `flutter build
+  web`/`flutter build linux` both fail for unrelated native-dependency
+  reasons before ever reaching this code path). Every piece was verified
+  by real static analysis (`flutter analyze`, zero issues across every
+  touched file) and by reading the `workmanager`/`connectivity_plus`
+  package source directly to confirm exact API signatures (initially
+  wrote the `connectivity_plus` code against its v6+ List-based
+  `onConnectivityChanged` API by mistake -- the installed version is
+  5.0.2, whose stream returns a single `ConnectivityResult`; caught by
+  checking the actual pub-cache source, not by running the app). None of
+  that substitutes for the acceptance criterion this story itself states
+  ("verified on a real device/emulator") -- specifically unverified:
+  whether `flutter_secure_storage` (used transitively if a queued item's
+  tenant needs key access) and `sqflite` behave correctly from inside a
+  WorkManager background isolate on a real device, and whether a
+  persisted Supabase session actually restores correctly when
+  `Supabase.initialize()` is called fresh in that isolate.
+- **Suggested fix:** Run on a real Android device/emulator: queue an
+  upload while offline (e.g. airplane mode), confirm it retries (a)
+  within a few seconds of reconnecting (the `app_shell.dart` listener)
+  and (b) after force-closing the app and advancing past WorkManager's
+  next scheduled window (the periodic task) -- ideally via `adb shell
+  cmd jobscheduler run` to trigger it on demand rather than waiting an
+  hour.
+- **Discovered:** 2026-07-11, building Phase 3 Story 3.5.
+- **Status:** Built and statically verified; real-device verification
+  blocked on tooling this environment doesn't have (same class of gap as
+  the FL server's "built and unit-tested, never exercised against a live
+  distributed training run" entry above).
