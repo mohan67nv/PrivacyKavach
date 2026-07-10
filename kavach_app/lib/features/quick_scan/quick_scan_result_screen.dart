@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/services/vault_service.dart';
+import '../../core/services/auth_service.dart';
 import '../../core/native/native_scanner.dart';
 import '../../ui/widgets/consent_bottom_sheet.dart';
 
@@ -37,9 +38,18 @@ class _QuickScanResultScreenState extends ConsumerState<QuickScanResultScreen> {
     });
 
     try {
+      final user = ref.read(authStateProvider).valueOrNull;
+      if (user == null) {
+        setState(() {
+          _statusMessage = 'You must be signed in to vault this image.';
+          _isProcessing = false;
+        });
+        return;
+      }
+      final tenantId = user.appMetadata['tenant_id'] as String? ?? user.id;
       _vaultService = ref.read(vaultServiceProvider(VaultServiceConfig(
-        tenantId: 'tenant_1', // TODO: User Auth State
-        userId: 'user_1',
+        tenantId: tenantId,
+        userId: user.id,
       )));
       // Opportunistic retry: if connectivity is back by the time this
       // screen opens, get any previously-queued uploads out the door.

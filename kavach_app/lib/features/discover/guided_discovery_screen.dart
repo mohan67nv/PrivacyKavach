@@ -5,6 +5,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:path/path.dart' as path;
 
 import '../../core/services/vault_service.dart';
+import '../../core/services/auth_service.dart';
 import '../../core/native/native_scanner.dart';
 import '../../ui/widgets/consent_bottom_sheet.dart';
 
@@ -19,21 +20,31 @@ class _GuidedDiscoveryScreenState extends ConsumerState<GuidedDiscoveryScreen> {
   bool _isScanning = false;
   List<PlatformFile> _selectedFiles = [];
   final List<VaultResult> _results = [];
-  late VaultService _vaultService;
+  VaultService? _vaultService;
 
   @override
   void initState() {
     super.initState();
-    _vaultService = ref.read(vaultServiceProvider(VaultServiceConfig(
-      tenantId: 'tenant_1',
-      userId: 'user_1',
-    )));
-    // Opportunistic retry: if connectivity is back by the time this screen
-    // opens, get any previously-queued uploads out the door.
-    _vaultService.retryQueuedUploads();
+    final user = ref.read(authStateProvider).valueOrNull;
+    if (user != null) {
+      final tenantId = user.appMetadata['tenant_id'] as String? ?? user.id;
+      _vaultService = ref.read(vaultServiceProvider(VaultServiceConfig(
+        tenantId: tenantId,
+        userId: user.id,
+      )));
+      // Opportunistic retry: if connectivity is back by the time this screen
+      // opens, get any previously-queued uploads out the door.
+      _vaultService!.retryQueuedUploads();
+    }
   }
 
   Future<void> _pickFiles() async {
+    if (_vaultService == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('You must be signed in to scan and vault files.')),
+      );
+      return;
+    }
     try {
       final result = await FilePicker.platform.pickFiles(
         allowMultiple: true,
@@ -54,6 +65,12 @@ class _GuidedDiscoveryScreenState extends ConsumerState<GuidedDiscoveryScreen> {
   }
 
   Future<void> _pickFolder() async {
+    if (_vaultService == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('You must be signed in to scan and vault files.')),
+      );
+      return;
+    }
     try {
       final String? directoryPath = await FilePicker.platform.getDirectoryPath();
       if (directoryPath == null) return;
@@ -102,7 +119,7 @@ class _GuidedDiscoveryScreenState extends ConsumerState<GuidedDiscoveryScreen> {
         detectedAt: DateTime.now().millisecondsSinceEpoch,
       );
 
-      final result = await _vaultService.detectPII(detection);
+      final result = await _vaultService!.detectPII(detection);
       setState(() {
         _results.add(result);
       });
@@ -124,8 +141,8 @@ class _GuidedDiscoveryScreenState extends ConsumerState<GuidedDiscoveryScreen> {
           const SnackBar(content: Text('Vaulting file...')),
         );
         
-        await _vaultService.requestConsent(result.inventoryId!, manualPurpose: purpose);
-        final finalResult = await _vaultService.vaultFile(result.inventoryId!, originalFile.path!);
+        await _vaultService!.requestConsent(result.inventoryId!, manualPurpose: purpose);
+        final finalResult = await _vaultService!.vaultFile(result.inventoryId!, originalFile.path!);
         
         if (mounted) {
           if (finalResult.isSuccess) {
