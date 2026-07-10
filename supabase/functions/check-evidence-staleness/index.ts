@@ -5,17 +5,25 @@ import { createLogger } from "../_shared/logger.ts";
 serve(async (req: Request) => {
   const logger = createLogger(req);
 
+  // Dashboard-configured Cron Trigger auth -- same x-cron-secret/CRON_SECRET
+  // pattern as compute-daily-trend-snapshot and consent-notification-worker.
+  // Previously this checked authHeader against SUPABASE_ANON_KEY inside an
+  // empty if-block that did nothing regardless of the result -- a dead
+  // check that left this function's writes (marking evidence_items as
+  // missing/stale) reachable by anyone, unauthenticated.
+  const cronSecret = Deno.env.get('CRON_SECRET');
+  const providedSecret = req.headers.get('x-cron-secret');
+  if (!cronSecret || providedSecret !== cronSecret) {
+    return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+      status: 401, headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
   try {
     const supabaseClient = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     );
-
-    // CRON Auth check (usually relying on pg_cron executing via HTTP, secured by network or secret header)
-    const authHeader = req.headers.get('Authorization');
-    if (authHeader !== `Bearer ${Deno.env.get('SUPABASE_ANON_KEY')}`) {
-       // In a real env, use a specific CRON_SECRET. For now, we allow anon for simplicity of demo.
-    }
 
     logger.info('check_evidence_staleness_started');
 

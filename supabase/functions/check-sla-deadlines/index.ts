@@ -25,7 +25,7 @@ serve(async (req) => {
             .from('rights_requests')
             .select('id, tenant_id')
             .lt('due_at', now)
-            .not('status', 'in', '("completed", "rejected", "overdue")');
+            .not('status', 'in', '(completed,rejected,overdue)');
 
         if (rightsErr) throw rightsErr;
 
@@ -59,7 +59,7 @@ serve(async (req) => {
             .from('grievance_tickets')
             .select('id, tenant_id')
             .lt('due_at', now)
-            .not('status', 'in', '("RESOLVED", "CLOSED", "OVERDUE")');
+            .not('status', 'in', '(RESOLVED,CLOSED,OVERDUE)');
         
         if (grievanceErr) throw grievanceErr;
 
