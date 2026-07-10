@@ -1237,3 +1237,75 @@ the fix in the relevant commit instead of leaving a stale entry here).
   fixed, DB-level enforcement verified against a live local replay).
   Network-dependent LLM classification and repo-wide Deno CI test
   execution remain open, pre-existing/parallel boundaries, not blocking.
+
+---
+
+## New Supabase project (`wdfcnjhvfhabxewsnwvs`) had zero Storage buckets -- every file upload had silently been going nowhere
+
+- **Where:** Supabase Storage, project-level (not a code/migration
+  issue -- buckets aren't created by SQL migrations in this codebase).
+- **What was wrong:** Bootstrapping the new project (migrations,
+  secrets, edge functions, dashboard/mobile/Vercel config) never
+  provisioned any Storage buckets -- confirmed via `GET
+  /storage/v1/bucket` returning `[]`. Four buckets are referenced across
+  the codebase (`pii-vault`, `documents`, `kavach-vault`,
+  `compliance-docs`) and none existed. Found while live-testing V1
+  Launch Readiness Phase 2 Story 2.5 (virus scanning): a "successful"
+  upload of a clean test file returned `filesUploaded: 0` with no error
+  surfaced anywhere -- `process-web-upload`'s storage-upload and
+  `pii_inventory`-insert failure paths only `console.error`'d and moved
+  on, never reporting the failure back to the caller. This means no
+  file upload has actually persisted anything on the new project since
+  it was bootstrapped, for any function using Supabase Storage, and the
+  UI/API response gave zero indication of that.
+- **Why it matters:** A core product function (document vaulting --
+  literally the product's reason to exist) was completely non-functional
+  end-to-end, and would have stayed that way indefinitely with no error
+  surfaced to a real user, a real support ticket, or this session,
+  had virus-scan testing not incidentally exercised the actual upload path.
+- **Fix:** Created all four buckets (private, not public) via the
+  Storage API. Also fixed `process-web-upload`'s two silent-failure
+  paths (storage upload error, `pii_inventory` insert error) to push
+  into the same `rejectedFiles` response array the virus-scan rejection
+  path already uses, so a caller can always tell what happened to each
+  file instead of inferring success from an empty error field.
+- **Discovered:** 2026-07-11, live-testing Phase 2 Story 2.5.
+- **Status:** Fixed -- verified with a real EICAR-file rejection and a
+  real clean-file upload against the live project (`filesUploaded: 1`
+  on retest), all test data cleaned up afterward. Other functions that
+  read/write these buckets (`get-vault-file`, `generate-download-url`,
+  `remote-wipe`, etc.) were not individually re-tested here -- worth a
+  broader smoke pass if further upload/download issues surface.
+
+---
+
+## Virus scanning (Phase 2 Story 2.5): EICAR detection is real and always active; unknown-malware scanning needs a real cloud AV account
+
+- **Where:** `supabase/functions/_shared/virus_scan.ts`, wired into
+  `process-web-upload` (the only function that receives raw file bytes
+  through an edge function -- other upload paths hand the client a
+  signed URL and upload directly to Storage, bypassing any edge
+  function code entirely, so they aren't covered here).
+- **What's wrong:** No Cloudmersive (or any cloud AV vendor) account
+  exists in this environment to provision a real `CLOUDMERSIVE_API_KEY`
+  -- same class of gap as Turnstile/2Factor before those were
+  configured. Without that key, only the EICAR industry-standard
+  self-test signature is checked; a real, novel malicious file that
+  doesn't contain the EICAR string would currently pass. An earlier
+  version of this fix failed closed on a missing key (rejected every
+  upload, not just malicious ones) -- reverted after a live test showed
+  it broke the entire upload feature with no cloud AV account
+  provisioned; see `virus_scan.ts`'s own header comment for the full
+  reasoning.
+- **Why it matters:** Real unknown-malware protection is not yet live.
+  The EICAR check is real and does work (verified live: an EICAR test
+  file is rejected end-to-end through `process-web-upload`), but it
+  only catches that one standardized test signature, not actual novel
+  malware.
+- **Suggested fix:** Provision a real Cloudmersive (or equivalent) API
+  key and set it as `CLOUDMERSIVE_API_KEY` -- `scanWithCloudmersive()`
+  is already wired up and ready, no code changes needed once a key
+  exists.
+- **Discovered:** 2026-07-11, V1 Launch Readiness Phase 2 Story 2.5.
+- **Status:** Open -- blocked on an external cloud AV vendor account,
+  same as the other "blocked on you" external-service gaps.
