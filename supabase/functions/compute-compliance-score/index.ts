@@ -7,7 +7,6 @@
 
 import { serve } from "https://deno.land/std@0.192.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
-import { requireAuth } from "../_shared/auth.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -20,11 +19,67 @@ serve(async (req: Request) => {
   }
 
   try {
-    const { authClient: supabaseClient, tenant_id: tenantId } = await requireAuth(req);
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader) {
+      return new Response(JSON.stringify({ error: 'Missing Authorization header' }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 401,
+      });
+    }
 
-    // Call the new Rules Engine
-    const { data: ruleResults, error: rulesError } = await supabaseClient.functions.invoke('evaluate-rules', {
-      body: { tenant_id: tenantId }
+    // Service-role client, same reasoning as evaluate-rules: a CA viewing
+    // a client's score breakdown needs to read that client's
+    // compliance_snapshot_history, which the CA's own RLS-scoped session
+    // can't see. Authorization is enforced explicitly below instead.
+    const supabase = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+    );
+
+    const { data: { user }, error: authError } = await supabase.auth.getUser(
+      authHeader.replace('Bearer ', '')
+    );
+    if (authError || !user) {
+      return new Response(JSON.stringify({ error: 'Invalid or expired token' }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 401,
+      });
+    }
+
+    const { data: profile, error: profileError } = await supabase
+      .from('profiles')
+      .select('tenant_id, role')
+      .eq('id', user.id)
+      .single();
+    if (profileError || !profile) {
+      return new Response(JSON.stringify({ error: 'Profile not found' }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 401,
+      });
+    }
+
+    const body = await req.json().catch(() => ({}));
+    const requestedTenantId = (body?.tenant_id as string | undefined) || profile.tenant_id;
+
+    if (requestedTenantId !== profile.tenant_id) {
+      const { data: partnership } = await supabase
+        .from('ca_partnerships')
+        .select('id')
+        .eq('ca_profile_id', user.id)
+        .eq('client_tenant_id', requestedTenantId)
+        .eq('status', 'active')
+        .maybeSingle();
+      if (!partnership) {
+        return new Response(JSON.stringify({ error: 'Forbidden: no active partnership with this tenant' }), {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 403,
+        });
+      }
+    }
+    const tenantId = requestedTenantId;
+
+    // Call the Rules Engine, forwarding the same caller identity (so
+    // evaluate-rules' own auth+authorization check runs against the same
+    // JWT) plus the now-authorized tenant_id.
+    const { data: ruleResults, error: rulesError } = await supabase.functions.invoke('evaluate-rules', {
+      body: { tenant_id: tenantId },
+      headers: { Authorization: authHeader },
     });
 
     if (rulesError) {
@@ -60,7 +115,7 @@ serve(async (req: Request) => {
     };
 
     // Save snapshot to history (Compliance Memory)
-    const { error: snapshotError } = await supabaseClient
+    const { error: snapshotError } = await supabase
       .from('compliance_snapshot_history')
       .insert({
         tenant_id: tenantId,
@@ -77,7 +132,7 @@ serve(async (req: Request) => {
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 
-    const { data: history } = await supabaseClient
+    const { data: history } = await supabase
       .from('compliance_snapshot_history')
       .select('score, created_at')
       .eq('tenant_id', tenantId)
@@ -102,6 +157,7 @@ serve(async (req: Request) => {
       score: score,
       breakdown: breakdown,
       recommendations: recommendations,
+      rules: ruleResults ?? [],
       status: score >= 80 ? 'EXCELLENT' : score >= 50 ? 'NEEDS_ATTENTION' : 'CRITICAL',
       trend: trendMessage,
       timestamp: new Date().toISOString()

@@ -9,6 +9,7 @@ import {
 } from 'lucide-react'
 import { useTheme } from '@/lib/theme-context'
 import { createClient } from '@/lib/supabase/client'
+import { ComplianceScoreBreakdown } from '@/components/ComplianceScoreBreakdown'
 
 /**
  * PROFILE PAGE
@@ -86,6 +87,7 @@ export default function ProfilePage() {
         totalPiiVaulted: number
         totalConsentsCollected: number
     } | null>(null)
+    const [tenantId, setTenantId] = useState<string | null>(null)
     const [activeClients, setActiveClients] = useState(0)
     const [certificatesIssued, setCertificatesIssued] = useState(0)
     const [activities, setActivities] = useState<ActivityItem[]>([])
@@ -120,6 +122,7 @@ export default function ProfilePage() {
             })
 
             const tenantId = profileRow.tenant_id
+            setTenantId(tenantId)
             if (tenantId) {
                 const [tenantRes, clientsRes, certsRes, activityRes] = await Promise.all([
                     supabase.from('tenants').select('business_name, city, state, pincode, gstin, compliance_score, total_pii_vaulted, total_consents_collected, created_at').eq('id', tenantId).single(),
@@ -289,6 +292,7 @@ export default function ProfilePage() {
                             <TrendingUp className="h-3 w-3" />
                             Live score
                         </div>
+                        {!loading && tenantId && <ComplianceScoreBreakdown tenantId={tenantId} />}
                     </div>
                 </div>
 
