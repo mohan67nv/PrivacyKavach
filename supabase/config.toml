@@ -210,6 +210,10 @@ verify_jwt = true
 enabled = true
 verify_jwt = true
 
+[functions.generate-privacy-policy]
+enabled = true
+verify_jwt = true
+
 [functions.generate-remediations]
 enabled = true
 verify_jwt = true
