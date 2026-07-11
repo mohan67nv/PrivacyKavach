@@ -1444,3 +1444,14 @@ the fix in the relevant commit instead of leaving a stale entry here).
   blocked on tooling this environment doesn't have (same class of gap as
   the FL server's "built and unit-tested, never exercised against a live
   distributed training run" entry above).
+
+---
+
+## `dpdp_rules.obligation_id` backfill matched zero rows since Sprint 10 -- found building the DPDP Readiness Assessment
+
+- **Where:** `supabase/migrations/20260716000000_sprint_10_dpdp_rules.sql`, lines 41-48.
+- **What was wrong:** The backfill `UPDATE ... WHERE (r.code = 'DPDP-S8-01' AND o.code = 'DPDP-8-RETENTION') OR ...` referenced `dpdp_obligations.code` values (`DPDP-8-RETENTION`, `DPDP-11-ERASURE`, `DPDP-12-GRIEVANCE`, `DPDP-17-CHILDREN`) that don't match any real seeded row -- the actual codes (from `20260711000000_sprint_6_evidence_seeds.sql`) all have an `S` before the section number and different suffixes (`DPDP-S8-DATA-FIDUCIARY`, `DPDP-S11-ERASURE`, `DPDP-S12-GRIEVANCE`, `DPDP-S9-CHILD-DATA`). Confirmed live against the deployed project: `SELECT code, obligation_id FROM dpdp_rules` showed `obligation_id` NULL for all 10 rows, from the day this migration first ran through V1 Launch Readiness Phase 4.
+- **Why it matters:** Nothing in this codebase actually consumed `dpdp_rules.obligation_id` before this story (confirmed -- `evaluate-rules` didn't even select it), so this sat latent with no visible symptom. It became load-bearing the moment a UI needed to group rule results by obligation (the Readiness Assessment's checklist).
+- **Fix:** New migration (`20260813000000_v1_phase4_fix_dpdp_rules_obligation_backfill.sql`) with corrected `o.code` values, mapped by what each rule's `condition_type` actually checks rather than by the rule's own code suffix -- two rule codes (`DPDP-S9-01`, `DPDP-S17-01`) were themselves seeded with a section number that doesn't match their real subject matter (`DPDP-S9-01` checks correction-request SLA, a Section 11 rights matter, not Section 9 children's data; `DPDP-S17-01` checks children's-consent-missing, which is Section 9, not Section 17 exemptions). Left those rule codes as-is -- renaming them has its own blast radius (anything that might match on the literal string) and is a separate concern from the FK being wrong. Also added `obligation_id` to `evaluate-rules`' `RuleResult` response shape (it computed the value but never returned it). Verified live: all 10 rules now have a real non-null `obligation_id`, confirmed via a fresh signed-in test session hitting `compute-compliance-score`.
+- **Discovered:** 2026-07-11, building Phase 4 Story 4.2.
+- **Status:** Fixed and verified live.
