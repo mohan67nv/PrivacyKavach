@@ -819,12 +819,27 @@ the fix in the relevant commit instead of leaving a stale entry here).
   at all, every query on that table is `permission denied`, full stop,
   regardless of policy correctness). On a real Supabase project (hosted
   or `supabase start`), the platform sets these up automatically once,
-  outside of migrations. But a fully from-scratch schema replay via raw
-  `psql` against a clean Postgres instance -- exactly what this sprint's
-  CI migration testing does, and what a `DROP SCHEMA public CASCADE`
-  reset (used repeatedly this sprint for clean verification) produces
-  locally -- does **not** include them, because nothing in this repo
-  defines them.
+  outside of migrations. A `DROP SCHEMA public CASCADE` reset (used
+  repeatedly this sprint for clean verification) wipes them locally,
+  because nothing in this repo re-defines them.
+  **Correction (2026-07-11):** re-verified against a truly
+  from-scratch `public.ecr.aws/supabase/postgres:15.6.1.115` container
+  running the *actual* full `supabase/migrations/*.sql` chain (not a
+  `DROP SCHEMA public CASCADE` reset first) -- this image bakes
+  `ALTER DEFAULT PRIVILEGES ... GRANT ALL ON TABLES/ROUTINES/SEQUENCES
+  TO anon, authenticated, service_role` (plus schema `USAGE`) into
+  `public` at container-bootstrap time, owned by `postgres`. Since no
+  migration in this repo drops or recreates the `public` schema, those
+  defaults survive the entire chain untouched -- the full 90-check
+  tenant-isolation fuzz suite (`tenant_isolation_fuzz.sql`) passes
+  clean with `grant_local_dev_roles.sql` never run. So CI's own replay
+  scenario does **not** actually need this step; only a manual
+  `DROP SCHEMA public CASCADE` local-dev reset does (confirmed by
+  reproducing that exact scenario in the same container). The CI step
+  is being kept anyway as a harmless, idempotent safety net (protects
+  against a future base-image change silently dropping these defaults)
+  and to keep one script as the single source of truth for the
+  genuinely-needed local-dev case.
 - **Why it matters:** Verifying the Story 1 RLS bug fixes required
   manually re-running the standard Supabase grant statements by hand
   after every clean-slate replay in this session -- they're not
@@ -841,13 +856,17 @@ the fix in the relevant commit instead of leaving a stale entry here).
   Sprint 8 Story 1 against a clean local replay -- the fixed policies
   still failed with unrelated `permission denied` errors until these
   grants were restored by hand.
-- **Status:** Fixed for CI specifically -- `supabase-migration-tests.yml`
-  now has a "Restore standard Supabase role grants" step (Sprint 9 Story
-  2) running the exact statements below before the new tenant-isolation
-  fuzz test. Still open for local development: a from-scratch local
-  `DROP SCHEMA public CASCADE` replay still needs these run by hand;
-  they aren't a migration (deliberately -- see the "suggested fix" above
-  on why this probably shouldn't be a replayable migration either).
+- **Status:** V1 Phase 5 Story 5.3 (2026-07-11) added
+  `supabase/scripts/grant_local_dev_roles.sql` as the single documented
+  source of truth for these grants, used both by
+  `supabase-migration-tests.yml`'s "Restore standard Supabase role
+  grants" step and by local devs after a manual `DROP SCHEMA public
+  CASCADE` reset. Per the correction above, the CI step itself turned
+  out to be a no-op against the current base image (which already bakes
+  the defaults in for a from-scratch chain replay that never drops
+  `public`) -- kept as defense-in-depth, not because it's currently
+  load-bearing. The local-dev `DROP SCHEMA public CASCADE` case remains
+  genuinely load-bearing and is what the script exists for.
 
 ---
 
@@ -1466,3 +1485,14 @@ the fix in the relevant commit instead of leaving a stale entry here).
 - **Fix:** Pass the token explicitly: `authClient.auth.getUser(authHeader.replace('Bearer ', ''))`. Confirmed the root cause directly (not just inferred) by calling GoTrue's raw `/auth/v1/user` endpoint with the identical token -- 200 OK, real user -- immediately before it failed through the SDK's no-argument call. Redeployed all 17 affected functions. Re-verified live with the same real signed-in session: `generate-privacy-policy` (200, real data) and `bulk-consent-send` (a real 400 business-logic rejection, not an auth failure, proving the auth layer now passes through to real logic) both now behave correctly.
 - **Discovered:** 2026-07-11, building Phase 4 Story 4.1.
 - **Status:** Fixed and verified live across multiple affected functions.
+
+---
+
+## CI's "Supabase Migration Tests" workflow silently broken since Sprint 12 merged -- found verifying Phase 5 Story 5.3
+
+- **Where:** `.github/workflows/supabase-migration-tests.yml`, "Apply full up-migration chain" step; `supabase/migrations/20260810000000_sprint_12_agent_human_approval_gate.sql`, lines 32-45.
+- **What was wrong:** That migration seeds a system service account by inserting into `auth.users` using an `email_confirmed_at` column. That's correct against a real Supabase target (hosted or `supabase start`, both of which run GoTrue's own schema migrations on top of the base image) -- but `public.ecr.aws/supabase/postgres:15.6.1.115`, the raw Postgres image CI tests against, ships an older GoTrue `auth.users` schema that only has `confirmed_at` (a plain column in this older schema; in the modern schema `confirmed_at` becomes a GENERATED column derived from `email_confirmed_at`/`phone_confirmed_at`). Every CI run of this workflow since the Sprint 12 commit merged (`b74038a`, 2026-07-10) failed at this exact step with `column "email_confirmed_at" of relation "users" does not exist` -- confirmed both by reproducing it locally against the identical image tag and by pulling the actual failed CI run logs (`gh run view`), which fail at the same "Apply full up-migration chain" step. Two pushes went out with this red: the Sprint 12 commit itself and the subsequent Phase 1 v1-readiness commit (`bc6659a`) -- neither was caught because Secret Scan (the other required check) still passed, and nothing in this session's workflow checked CI status on every push.
+- **Why it matters:** This is a raw-image test-harness gap, not a bug in the migration itself (which is correct for every real deployment target) -- same category as the already-documented pgmq extension-unavailability skip in this same workflow. But left unfixed, it meant the migration-chain regression test (round-trip up/down migrations, the tenant-isolation fuzz suite, the Sprint 12 human-approval-gate test) hadn't actually run at all for two commits, silently losing the safety net those tests exist for.
+- **Fix:** Added a "Shim auth.users to modern GoTrue schema" step before "Apply full up-migration chain" that runs `ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS email_confirmed_at timestamptz;` -- brings this raw image's `auth.users` in line with what a real Supabase deployment target already has, without touching the migration itself. Verified live: full chain (all non-pgmq migrations), the 90-check tenant-isolation fuzz suite, and the down/up round-trip all pass clean against a fresh container with this shim applied.
+- **Discovered:** 2026-07-11, verifying Phase 5 Story 5.3's grants script against a from-scratch migration replay -- the chain wouldn't even complete far enough to test the grants question until this was found and fixed.
+- **Status:** Fixed; pending a push to confirm the actual CI job goes green.

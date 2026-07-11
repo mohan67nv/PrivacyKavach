@@ -61,6 +61,28 @@ jobs:
         env:
           PGPASSWORD: postgres
 
+      - name: Shim auth.users to modern GoTrue schema
+        # public.ecr.aws/supabase/postgres:15.6.1.115 ships an auth.users
+        # table from an older GoTrue schema version (has `confirmed_at`
+        # only) than what a real Supabase project (hosted or `supabase
+        # start`, both of which run GoTrue's own migrations on top of this
+        # image) actually has (`email_confirmed_at` as a real column, with
+        # `confirmed_at` becoming a GENERATED column derived from it).
+        # 20260810000000_sprint_12_agent_human_approval_gate.sql inserts
+        # into auth.users using email_confirmed_at -- correct against a
+        # real Supabase target, but fails here with "column
+        # email_confirmed_at does not exist" since this raw image's schema
+        # predates that GoTrue migration. Confirmed live: this exact error
+        # is what broke this job on every push since Sprint 12 merged. Add
+        # the missing column so the replay matches what a real deployment
+        # target actually looks like -- same spirit as the pgmq skip below
+        # (a raw-image test-harness gap, not a bug in our own migration).
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c \
+            "ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS email_confirmed_at timestamptz;"
+        env:
+          PGPASSWORD: postgres
+
       - name: Apply full up-migration chain
         working-directory: supabase/migrations
         run: |
@@ -84,16 +106,12 @@ jobs:
         # fuzz test below runs real queries AS the authenticated role, so
         # it needs these -- without them every query fails with
         # "permission denied", not a useful signal either way.
+        # supabase/scripts/grant_local_dev_roles.sql is the single
+        # source of truth for these grants (also documented there for
+        # reproducing this same replay locally, outside CI).
         run: |
-          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "
-            GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
-            GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated, service_role;
-            GRANT ALL ON ALL ROUTINES IN SCHEMA public TO anon, authenticated, service_role;
-            GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated, service_role;
-            ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon, authenticated, service_role;
-            ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON ROUTINES TO anon, authenticated, service_role;
-            ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO anon, authenticated, service_role;
-          "
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -f supabase/scripts/grant_local_dev_roles.sql
         env:
           PGPASSWORD: postgres
 
