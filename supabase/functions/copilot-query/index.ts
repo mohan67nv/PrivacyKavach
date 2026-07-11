@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { createLogger } from "../_shared/logger.ts";
 import { PostgresRateLimiter } from "../_shared/rate_limiter.ts";
 import { checkPromptInjection } from "../_shared/prompt_guard.ts";
+import { checkGrounding } from "../_shared/hallucination_guard.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -91,7 +92,7 @@ serve(async (req: Request) => {
 
     const { data: cached } = await supabase
       .from('copilot_query_cache')
-      .select('answer, context_used')
+      .select('answer, context_used, flagged, flag_reasons')
       .eq('tenant_id', tenant_id)
       .eq('question_hash', questionHash)
       .gt('expires_at', new Date().toISOString())
@@ -104,6 +105,8 @@ serve(async (req: Request) => {
         intent,
         answer: cached.answer,
         context_used: cached.context_used,
+        flagged: cached.flagged ?? false,
+        flag_reasons: cached.flag_reasons ?? [],
         cached: true,
       }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -111,59 +114,68 @@ serve(async (req: Request) => {
       });
     }
     let contextData: any = null;
+    let contextFetchFailed = false;
 
     switch (intent) {
-      case 'compliance_state':
+      case 'compliance_state': {
         // Fetch latest snapshot
-        const { data: snapshots } = await supabase
+        const { data: snapshots, error: snapshotsError } = await supabase
           .from('compliance_snapshot_history')
           .select('*')
           .eq('tenant_id', tenant_id)
           .order('created_at', { ascending: false })
           .limit(1);
-        
+
         // Fetch failing rules
-        const { data: failedRules } = await supabase.functions.invoke('evaluate-rules', {
+        const { data: failedRules, error: rulesError } = await supabase.functions.invoke('evaluate-rules', {
           body: { tenant_id }
         });
-        
+
+        contextFetchFailed = Boolean(snapshotsError || rulesError);
         contextData = {
           latest_score: snapshots && snapshots.length > 0 ? snapshots[0] : null,
           failing_rules: (failedRules || []).filter((r: any) => !r.passed)
         };
         break;
+      }
 
-      case 'data_location':
+      case 'data_location': {
         // Query the graph
-        const { data: graphData } = await supabase.functions.invoke('graph-query', {
+        const { data: graphData, error: graphError } = await supabase.functions.invoke('graph-query', {
           body: { tenant_id, query_type: 'vendors_processing_pii', params: {} }
         });
+        contextFetchFailed = Boolean(graphError);
         contextData = {
           graph_findings: graphData
         };
         break;
+      }
 
-      case 'rights':
+      case 'rights': {
         // Fetch pending rights requests
-        const { data: requests } = await supabase
+        const { data: requests, error: requestsError } = await supabase
           .from('rights_requests')
           .select('*')
           .eq('tenant_id', tenant_id)
           .in('status', ['pending', 'verified', 'in_progress', 'overdue']);
+        contextFetchFailed = Boolean(requestsError);
         contextData = {
           pending_requests: requests || []
         };
         break;
+      }
 
-      case 'guidance':
+      case 'guidance': {
         // Fetch DPDP obligations
-        const { data: obligations } = await supabase
+        const { data: obligations, error: obligationsError } = await supabase
           .from('dpdp_obligations')
           .select('*');
+        contextFetchFailed = Boolean(obligationsError);
         contextData = {
           obligations: obligations || []
         };
         break;
+      }
 
       default:
         contextData = { message: "Intent could not be classified. Need clarification." };
@@ -178,7 +190,7 @@ CRITICAL RULES:
 4. Keep your responses concise, professional, and formatted in markdown.
 
 The user is asking about: ${intent}.
-
+${contextFetchFailed ? '\nNOTE: Part of the data needed to answer this could not be retrieved right now due to a system error. If this affects your ability to answer accurately, say so explicitly instead of guessing.\n' : ''}
 CONTEXT DATA:
 ${JSON.stringify(contextData, null, 2)}
 `;
@@ -252,6 +264,14 @@ ${JSON.stringify(contextData, null, 2)}
       answerText = deepseekData.choices[0].message.content;
     }
 
+    // Grounding check -- flags answers that were confident despite having
+    // nothing real to ground them in (see _shared/hallucination_guard.ts).
+    // Computed on the raw LLM answer, before the disclaimer text below.
+    const grounding = checkGrounding({ intent, answer: answerText, contextData, contextFetchFailed });
+    if (grounding.flagged) {
+      logger.warn('copilot_query_flagged', { tenant_id, intent, reasons: grounding.reasons });
+    }
+
     // Append Legal Disclaimer (Safety Protocol)
     answerText += "\n\n---\n*Disclaimer: This answer is generated by AI based on your compliance data. It does not constitute legal advice.*";
 
@@ -268,6 +288,8 @@ ${JSON.stringify(contextData, null, 2)}
         intent,
         answer: answerText,
         context_used: contextData,
+        flagged: grounding.flagged,
+        flag_reasons: grounding.reasons,
         expires_at: new Date(Date.now() + CACHE_TTL_MINUTES * 60 * 1000).toISOString(),
       }, { onConflict: 'tenant_id,question_hash' });
 
@@ -280,6 +302,8 @@ ${JSON.stringify(contextData, null, 2)}
       intent,
       answer: answerText,
       context_used: contextData, // Optionally return the context for debugging/UI transparency
+      flagged: grounding.flagged,
+      flag_reasons: grounding.reasons,
       cached: false,
     };
 
