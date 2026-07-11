@@ -152,6 +152,15 @@ jobs:
         env:
           PGPASSWORD: postgres
 
+      - name: Event Backbone test (Platform S0.1)
+        # Proves the S0.1 exit criteria (outbox atomicity, relay at-least-once,
+        # replay rebuild, DLQ). Runs inside its own rolled-back transaction.
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -f supabase/tests/platform_event_backbone.sql
+        env:
+          PGPASSWORD: postgres
+
       - name: Apply this sprint's down-migrations (reverse order)
         working-directory: supabase/migrations_down
         run: |
