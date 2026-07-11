@@ -50,7 +50,7 @@ export default function PartnersPage() {
                                 className="w-7 h-7 rounded-md flex items-center justify-center"
                                 style={{ backgroundColor: colors.accent }}
                             >
-                                <Shield className="h-4 w-4 text-white" />
+                                <Shield className="h-4 w-4 text-slate-900" />
                             </div>
                             <span
                                 className="font-semibold text-[14px]"
@@ -95,7 +95,7 @@ export default function PartnersPage() {
                             className="px-3 py-1.5 text-[13px] font-medium rounded-md transition-all"
                             style={{
                                 backgroundColor: colors.accent,
-                                color: colors.bg
+                                color: colors.accentContrast
                             }}
                         >
                             Start your project
@@ -218,7 +218,7 @@ export default function PartnersPage() {
                                 <Link
                                     href="/contact-us"
                                     className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg text-sm font-medium transition-opacity hover:opacity-90"
-                                    style={{ backgroundColor: colors.accent, color: colors.bg }}
+                                    style={{ backgroundColor: colors.accent, color: colors.accentContrast }}
                                 >
                                     Apply Now <ArrowRight className="h-4 w-4" />
                                 </Link>

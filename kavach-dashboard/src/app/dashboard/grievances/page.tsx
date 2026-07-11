@@ -113,7 +113,7 @@ export default function GrievanceDashboardPage() {
               onClick={() => setFilterStatus(status)}
               className={`px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${
                 filterStatus === status
-                  ? 'bg-teal-600 text-white'
+                  ? 'bg-teal-600 text-slate-900'
                   : 'bg-white text-gray-600 border border-gray-200 hover:border-teal-400'
               }`}
             >
@@ -219,7 +219,7 @@ export default function GrievanceDashboardPage() {
                     <button
                       onClick={() => handleUpdateStatus(selectedTicket.id, 'RESOLVED')}
                       disabled={updating || !resolution.trim()}
-                      className="flex-1 py-2 text-sm font-semibold text-white bg-teal-600 rounded-xl hover:bg-teal-700 transition-colors disabled:opacity-50"
+                      className="flex-1 py-2 text-sm font-semibold text-slate-900 bg-teal-600 rounded-xl hover:bg-teal-700 transition-colors disabled:opacity-50"
                     >
                       {updating ? 'Saving...' : 'Mark Resolved'}
                     </button>

@@ -101,7 +101,7 @@ export default function PricingPage() {
                                 className="w-7 h-7 rounded-md flex items-center justify-center"
                                 style={{ backgroundColor: colors.accent }}
                             >
-                                <Shield className="h-4 w-4 text-white" />
+                                <Shield className="h-4 w-4 text-slate-900" />
                             </div>
                             <span
                                 className="font-semibold text-[14px]"
@@ -146,7 +146,7 @@ export default function PricingPage() {
                             className="px-3 py-1.5 text-[13px] font-medium rounded-md transition-all"
                             style={{
                                 backgroundColor: colors.accent,
-                                color: colors.bg
+                                color: colors.accentContrast
                             }}
                         >
                             Start your project
@@ -218,7 +218,7 @@ export default function PricingPage() {
                                 {plan.highlight && (
                                     <div
                                         className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider"
-                                        style={{ backgroundColor: colors.accent, color: colors.bg }}
+                                        style={{ backgroundColor: colors.accent, color: colors.accentContrast }}
                                     >
                                         Most Popular
                                     </div>

@@ -61,7 +61,7 @@ export default function ScannerLandingPage() {
             />
             <button
               type="submit"
-              className="rounded-full h-14 px-8 text-lg font-medium bg-primary-600 text-white hover:bg-primary-700 transition-colors disabled:opacity-60 flex items-center justify-center"
+              className="rounded-full h-14 px-8 text-lg font-medium bg-primary-600 text-slate-900 hover:bg-primary-700 transition-colors disabled:opacity-60 flex items-center justify-center"
               disabled={loading}
             >
               {loading ? (

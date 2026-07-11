@@ -271,7 +271,7 @@ export function SendConsentRequestModal({ isOpen, onClose, tenantId, onSent }: S
                                                 <button
                                                     onClick={() => handleSendMinor(r.id)}
                                                     disabled={sendingMinorId === r.id}
-                                                    className="rounded bg-amber-500 px-3 py-1 text-xs font-medium text-white hover:bg-amber-600 disabled:opacity-40"
+                                                    className="rounded bg-amber-500 px-3 py-1 text-xs font-medium text-slate-900 hover:bg-amber-600 disabled:opacity-40"
                                                 >
                                                     {sendingMinorId === r.id ? '...' : 'Send'}
                                                 </button>

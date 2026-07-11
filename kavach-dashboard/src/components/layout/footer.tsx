@@ -72,7 +72,7 @@ export function Footer() {
                 className="w-7 h-7 rounded-md flex items-center justify-center"
                 style={{ backgroundColor: colors.accent }}
               >
-                <Shield className="h-4 w-4 text-white" />
+                <Shield className="h-4 w-4 text-slate-900" />
               </div>
               <span className="font-semibold text-[14px]" style={{ color: colors.textPrimary }}>
                 Kavach

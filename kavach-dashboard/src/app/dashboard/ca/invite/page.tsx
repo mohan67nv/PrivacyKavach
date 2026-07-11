@@ -159,7 +159,7 @@ export default function InviteClientPage() {
                             boxShadow: selectedPlan === 'premium' ? '0 0 0 2px #f59e0b' : 'none'
                         }}
                     >
-                        <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-amber-500 px-4 py-1 text-xs font-medium text-white">
+                        <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-amber-500 px-4 py-1 text-xs font-medium text-slate-900">
                             Most Popular
                         </div>
                         <div className="mb-4 flex items-center justify-between">
@@ -226,7 +226,7 @@ export default function InviteClientPage() {
                     onClick={() => selectedPlan && setStep('form')}
                     disabled={!selectedPlan}
                     className="flex w-full items-center justify-center gap-2 rounded-xl py-4 font-semibold transition disabled:cursor-not-allowed disabled:opacity-50"
-                    style={{ backgroundColor: colors.accent, color: '#ffffff' }}
+                    style={{ backgroundColor: colors.accent, color: colors.accentContrast }}
                 >
                     Continue with {selectedPlan ? plans[selectedPlan].name : 'Plan'}
                     <ArrowRight className="h-5 w-5" />
@@ -250,7 +250,7 @@ export default function InviteClientPage() {
                 </p>
 
                 {/* Plan Summary */}
-                <div className={`rounded-xl bg-gradient-to-r ${plan.color} p-4 text-white`}>
+                <div className={`rounded-xl bg-gradient-to-r ${plan.color} p-4 text-slate-900`}>
                     <p className="text-sm opacity-80">Selected Plan</p>
                     <p className="text-2xl font-bold">{plan.name} - ₹{plan.price}/month</p>
                 </div>
@@ -293,7 +293,7 @@ export default function InviteClientPage() {
                             setEmail('')
                         }}
                         className="rounded-xl px-6 py-3 font-medium transition"
-                        style={{ backgroundColor: colors.accent, color: '#ffffff' }}
+                        style={{ backgroundColor: colors.accent, color: colors.accentContrast }}
                     >
                         Invite Another
                     </button>
@@ -329,7 +329,7 @@ export default function InviteClientPage() {
                         Enter business information for the new client
                     </p>
                 </div>
-                <div className={`rounded-lg bg-gradient-to-r ${plan.color} px-4 py-2 text-white`}>
+                <div className={`rounded-lg bg-gradient-to-r ${plan.color} px-4 py-2 text-slate-900`}>
                     <span className="text-sm font-medium">{plan.name} Plan</span>
                     <span className="ml-2 font-bold">₹{plan.price}/mo</span>
                 </div>
@@ -477,7 +477,7 @@ export default function InviteClientPage() {
                     type="submit"
                     disabled={loading || !phone || !businessName}
                     className="flex w-full items-center justify-center gap-2 rounded-xl px-6 py-4 text-lg font-semibold transition disabled:cursor-not-allowed disabled:opacity-50"
-                    style={{ backgroundColor: colors.accent, color: '#ffffff' }}
+                    style={{ backgroundColor: colors.accent, color: colors.accentContrast }}
                 >
                     {loading ? (
                         <>

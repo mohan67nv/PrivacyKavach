@@ -217,7 +217,7 @@ export default function CADashboardPage() {
                             borderRadius: 6,
                             padding: '8px 14px',
                             fontSize: 12,
-                            color: '#fff',
+                            color: colors.accentContrast,
                             display: 'flex',
                             alignItems: 'center',
                             gap: 6,

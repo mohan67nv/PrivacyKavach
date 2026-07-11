@@ -378,7 +378,7 @@ export default function DataPrincipalRightsPage({ params }: { params: { tenantSl
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 px-4 bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-xl transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full py-3 px-4 bg-teal-600 hover:bg-teal-700 text-slate-900 font-semibold rounded-xl transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {loading ? 'Submitting...' : 'Send Verification Code'}
               </button>
@@ -415,7 +415,7 @@ export default function DataPrincipalRightsPage({ params }: { params: { tenantSl
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 px-4 bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-xl transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full py-3 px-4 bg-teal-600 hover:bg-teal-700 text-slate-900 font-semibold rounded-xl transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {loading ? 'Verifying...' : 'Verify &amp; Confirm'}
               </button>

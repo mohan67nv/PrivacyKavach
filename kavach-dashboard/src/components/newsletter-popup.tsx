@@ -123,7 +123,7 @@ export function NewsletterPopup() {
                                 <button
                                     type="submit"
                                     disabled={state === 'loading'}
-                                    className="px-3 py-2 rounded-lg bg-blue-500 text-white hover:bg-blue-600 transition-colors disabled:opacity-70"
+                                    className="px-3 py-2 rounded-lg bg-blue-500 text-slate-900 hover:bg-blue-600 transition-colors disabled:opacity-70"
                                 >
                                     {state === 'loading' ? (
                                         <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />

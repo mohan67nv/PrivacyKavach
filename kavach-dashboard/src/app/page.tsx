@@ -111,7 +111,7 @@ export default function HomeDesign2() {
               className="px-3 py-1.5 text-[13px] font-medium rounded-md transition-all"
               style={{
                 backgroundColor: colors.accent,
-                color: colors.bg
+                color: colors.accentContrast
               }}
             >
               Start your project
@@ -138,7 +138,7 @@ export default function HomeDesign2() {
               >
                 <span
                   className="px-1.5 py-0.5 rounded text-[10px] font-medium"
-                  style={{ backgroundColor: colors.accent, color: colors.bg }}
+                  style={{ backgroundColor: colors.accent, color: colors.accentContrast }}
                 >
                   NEW
                 </span>
@@ -183,7 +183,7 @@ export default function HomeDesign2() {
                 <Link
                   href="/register"
                   className="flex items-center gap-2 px-5 py-2.5 rounded-md text-[14px] font-medium transition-all hover:opacity-90"
-                  style={{ backgroundColor: colors.accent, color: colors.bg }}
+                  style={{ backgroundColor: colors.accent, color: colors.accentContrast }}
                 >
                   Start your project
                 </Link>
@@ -711,7 +711,7 @@ export default function HomeDesign2() {
                 className="block w-full py-2.5 rounded-md text-[12px] font-medium text-center transition-all"
                 style={{
                   backgroundColor: colors.accent,
-                  color: colors.bg
+                  color: colors.accentContrast
                 }}
               >
                 Access Dashboard
@@ -779,7 +779,7 @@ export default function HomeDesign2() {
               >
                 {plan.popular && (
                   <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2">
-                    <span className="px-3 py-1 rounded-full text-[10px] font-bold tracking-wider" style={{ backgroundColor: colors.accent, color: colors.bg }}>
+                    <span className="px-3 py-1 rounded-full text-[10px] font-bold tracking-wider" style={{ backgroundColor: colors.accent, color: colors.accentContrast }}>
                       MOST POPULAR
                     </span>
                   </div>
@@ -904,7 +904,7 @@ export default function HomeDesign2() {
                 <Link
                   href="/docs"
                   className="flex items-center gap-2 px-4 py-2 rounded-md text-[13px] font-medium transition-all"
-                  style={{ backgroundColor: colors.accent, color: colors.bg }}
+                  style={{ backgroundColor: colors.accent, color: colors.accentContrast }}
                 >
                   Read the docs
                 </Link>
@@ -978,7 +978,7 @@ export default function HomeDesign2() {
                 style={{ borderColor: colors.border, backgroundColor: colors.surfaceAlt }}
               >
                 <div className="flex items-center gap-3 mb-2">
-                  <div className="w-8 h-8 rounded bg-green-600 flex items-center justify-center text-white font-bold text-xs">
+                  <div className="w-8 h-8 rounded bg-green-600 flex items-center justify-center text-slate-900 font-bold text-xs">
                     T
                   </div>
                   <div>
@@ -1074,7 +1074,7 @@ export default function HomeDesign2() {
             <Link
               href="/register"
               className="flex items-center gap-2 px-5 py-2.5 rounded-md text-[14px] font-medium transition-all hover:opacity-90"
-              style={{ backgroundColor: colors.accent, color: colors.bg }}
+              style={{ backgroundColor: colors.accent, color: colors.accentContrast }}
             >
               Start your project
             </Link>

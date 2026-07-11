@@ -128,14 +128,14 @@ export function Sidebar({ userRole, userName = 'John Doe', userEmail }: SidebarP
                                     <>
                                         <span className="flex-1">{item.label}</span>
                                         {item.badge && (
-                                            <span className="rounded-full bg-emerald-500 px-2 py-0.5 text-xs text-white">
+                                            <span className="rounded-full bg-emerald-500 px-2 py-0.5 text-xs text-slate-900">
                                                 {item.badge}
                                             </span>
                                         )}
                                     </>
                                 )}
                                 {isCollapsed && item.badge && (
-                                    <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-[10px] text-white">
+                                    <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-[10px] text-slate-900">
                                         {item.badge}
                                     </span>
                                 )}
