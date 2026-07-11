@@ -1,12 +1,16 @@
 'use client';
 import { useState, useEffect } from 'react';
+import { Send } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import { SendConsentRequestModal } from '@/components/SendConsentRequestModal';
 
 export default function ConsentTimelinePage() {
   const supabase = createClient();
   const [timeline, setTimeline] = useState<any[]>([]);
   const [expiredConsents, setExpiredConsents] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [tenantId, setTenantId] = useState<string | null>(null);
+  const [showSendModal, setShowSendModal] = useState(false);
 
   useEffect(() => {
     fetchConsentData();
@@ -14,13 +18,25 @@ export default function ConsentTimelinePage() {
 
   const fetchConsentData = async () => {
     setLoading(true);
+
+    const { data: userData } = await supabase.auth.getUser();
+    const user = userData?.user;
+    if (user) {
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('tenant_id')
+        .eq('id', user.id)
+        .single();
+      setTenantId(profile?.tenant_id ?? null);
+    }
+
     // Fetch timeline (consent_logs)
     const { data: logsData } = await supabase
       .from('consent_logs')
       .select('*, pii_inventory_id, data_principal_phone_hash, action, actor_role, consent_method, created_at')
       .order('created_at', { ascending: false })
       .limit(50);
-      
+
     if (logsData) setTimeline(logsData);
 
     // Fetch expired consents (Compliance Gaps)
@@ -30,7 +46,7 @@ export default function ConsentTimelinePage() {
       .eq('status', 'expired')
       .order('valid_until', { ascending: false })
       .limit(10);
-      
+
     if (gapsData) setExpiredConsents(gapsData);
     setLoading(false);
   };
@@ -39,7 +55,26 @@ export default function ConsentTimelinePage() {
 
   return (
     <div className="p-8 max-w-5xl mx-auto">
-      <h1 className="text-3xl font-bold mb-6">Consent Ledger & Timeline</h1>
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="text-3xl font-bold">Consent Ledger & Timeline</h1>
+        {tenantId && (
+          <button
+            onClick={() => setShowSendModal(true)}
+            className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+          >
+            <Send className="h-4 w-4" />
+            Send Consent Requests
+          </button>
+        )}
+      </div>
+      {tenantId && (
+        <SendConsentRequestModal
+          isOpen={showSendModal}
+          onClose={() => setShowSendModal(false)}
+          tenantId={tenantId}
+          onSent={fetchConsentData}
+        />
+      )}
 
       {expiredConsents.length > 0 && (
         <div className="mb-10 bg-red-50 border-l-4 border-red-500 p-6 rounded shadow-sm">
