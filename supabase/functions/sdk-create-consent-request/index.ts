@@ -39,7 +39,7 @@ serve(async (req: Request) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     );
 
-    const { tenantId, apiKeyId } = await requireApiKey(req, supabase);
+    const { tenantId, apiKeyId, createdBy } = await requireApiKey(req, supabase);
 
     // This key is public (embedded in third-party page source) -- rate
     // limit by IP and by target phone the same way send-otp does.
@@ -107,6 +107,7 @@ serve(async (req: Request) => {
       .from('consent_artifacts')
       .insert({
         tenant_id: tenantId,
+        data_fiduciary_id: createdBy,
         consent_type: 'sdk_widget',
         api_key_id: apiKeyId,
         data_principal_phone: dataPrincipalPhone,

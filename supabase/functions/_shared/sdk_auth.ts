@@ -24,6 +24,7 @@ export interface SdkKeyContext {
   tenantId: string;
   apiKeyId: string;
   environment: 'live' | 'test';
+  createdBy: string;
 }
 
 async function sha256Hex(input: string): Promise<string> {
@@ -52,16 +53,24 @@ export async function requireApiKey(req: Request, supabase: SupabaseClient): Pro
   const keyHash = await hashApiKey(key);
   const { data: apiKey, error } = await supabase
     .from('tenant_api_keys')
-    .select('id, tenant_id, status, environment')
+    .select('id, tenant_id, status, environment, created_by')
     .eq('key_hash', keyHash)
     .maybeSingle();
 
   if (error || !apiKey || apiKey.status !== 'active') {
     throw new UnauthorizedError('Invalid or revoked API key');
   }
+  if (!apiKey.created_by) {
+    // Every real key is created by sdk-create-api-key, which always sets
+    // created_by from the authenticated caller -- this should be
+    // unreachable, but consent_artifacts.data_fiduciary_id is NOT NULL, so
+    // fail loudly here rather than let a downstream insert throw an opaque
+    // "Failed to create consent request".
+    throw new UnauthorizedError('This API key has no associated owner and cannot be used');
+  }
 
   // Best-effort usage stamp -- never let this block or fail the actual request.
   await supabase.from('tenant_api_keys').update({ last_used_at: new Date().toISOString() }).eq('id', apiKey.id);
 
-  return { tenantId: apiKey.tenant_id, apiKeyId: apiKey.id, environment: apiKey.environment };
+  return { tenantId: apiKey.tenant_id, apiKeyId: apiKey.id, environment: apiKey.environment, createdBy: apiKey.created_by };
 }
