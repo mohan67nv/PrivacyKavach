@@ -2,7 +2,13 @@ name: Dashboard Tests & Deploy
 
 on:
   push:
-    branches: [main, develop]
+    # 'develop' was never a real branch in this repo (confirmed: `git
+    # branch -a` has never had one) -- actual work happens on `dev`. This
+    # workflow had accordingly never once run against real work this
+    # entire project, only against `main`/`kavach-v1` pushes (both mostly
+    # failing) -- confirmed via `gh run list --workflow=dashboard-ci.yml`,
+    # zero runs with headBranch "dev" ever.
+    branches: [main, dev]
     paths:
       - 'kavach-dashboard/**'
   pull_request:

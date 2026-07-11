@@ -22,21 +22,21 @@ void main() {
     {
       'id': 'doc-aadhaar-1',
       'document_type': 'aadhaar',
-      'consent_granted': true,
+      'consent_status': 'granted',
       'created_at': '2026-01-15T10:00:00Z',
       'tenant_id': 'tenant-1',
     },
     {
       'id': 'doc-pan-1',
       'document_type': 'pan',
-      'consent_granted': false,
+      'consent_status': 'pending',
       'created_at': '2026-01-16T10:00:00Z',
       'tenant_id': 'tenant-1',
     },
     {
       'id': 'doc-passport-1',
       'document_type': 'passport',
-      'consent_granted': true,
+      'consent_status': 'granted',
       'created_at': '2026-01-17T10:00:00Z',
       'tenant_id': 'tenant-1',
     },
@@ -87,7 +87,7 @@ void main() {
       expect(find.text('PASSPORT'), findsOneWidget);
     });
 
-    testWidgets('consent status chips reflect consent_granted per document', (WidgetTester tester) async {
+    testWidgets('consent status chips reflect consent_status per document', (WidgetTester tester) async {
       await tester.pumpWidget(buildTestApp([
         vaultDocumentsProvider.overrideWith((ref) async => sampleDocs),
       ]));

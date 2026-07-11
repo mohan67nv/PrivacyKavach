@@ -4,7 +4,7 @@ import '../services/copilot_service.dart';
 import 'widgets/chat_bubble.dart';
 
 class CopilotScreen extends StatefulWidget {
-  const CopilotScreen({Key? key}) : super(key: key);
+  const CopilotScreen({super.key});
 
   @override
   State<CopilotScreen> createState() => _CopilotScreenState();
@@ -104,7 +104,7 @@ class _CopilotScreenState extends State<CopilotScreen> {
               color: Theme.of(context).cardColor,
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.05),
+                  color: Colors.black.withValues(alpha: 0.05),
                   offset: const Offset(0, -2),
                   blurRadius: 4,
                 ),
@@ -123,7 +123,7 @@ class _CopilotScreenState extends State<CopilotScreen> {
                           borderSide: BorderSide.none,
                         ),
                         filled: true,
-                        fillColor: Colors.grey.withOpacity(0.1),
+                        fillColor: Colors.grey.withValues(alpha: 0.1),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                       ),
                       onSubmitted: (_) => _sendMessage(),

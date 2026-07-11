@@ -211,7 +211,7 @@ class _VaultOverviewScreenState extends ConsumerState<VaultOverviewScreen>
   Widget _buildDocumentList(List<Map<String, dynamic>> allDocs, String statusFilter) {
     var filteredDocs = allDocs.where((doc) {
       // 1. Filter by Status
-      final hasConsent = doc['consent_granted'] == true;
+      final hasConsent = doc['consent_status'] == 'granted';
       if (statusFilter == 'pending' && hasConsent) return false;
       if (statusFilter == 'consented' && !hasConsent) return false;
 
@@ -264,7 +264,7 @@ class _VaultDocumentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final typeStr = (document['document_type'] as String?)?.toLowerCase() ?? 'unknown';
-    final isPending = document['consent_granted'] != true;
+    final isPending = document['consent_status'] != 'granted';
     final docId = document['id'] as String? ?? 'unknown';
     final shortId = docId.length > 8 ? docId.substring(0, 8) : docId;
     final dateStr = document['created_at'] != null 
