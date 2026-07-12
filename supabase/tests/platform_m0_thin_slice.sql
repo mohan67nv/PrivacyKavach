@@ -7,7 +7,7 @@
 --   S0.4 Tenancy      org -> workspace -> membership
 --   S0.5 Keys         device -> workspace key -> subject key   (server holds ciphertext only)
 --   S0.6 Consent      request -> grant -> the purpose gate ALLOWS
---   S0.7 Ingestion    session -> item -> dedup -> recommend -> APPROVE (never automatic)
+--   S0.9 Ingestion    session -> item -> dedup -> recommend -> APPROVE (never automatic)
 --   S0.6 Document     vaulted, key-bound, version 1 IMMUTABLE
 --   S0.1 Events       the whole chain is in the immutable log, replayable
 --   ERASURE           crypto-shred: content unrecoverable by ANY party, including us
@@ -107,7 +107,7 @@ BEGIN
     RAISE NOTICE 'M0 step % ✓ CONSENT (S0.6): gate DENIES with no basis, ALLOWS after an explicit grant (INV-4)', step; step := step + 1;
 
     -- ---------------------------------------------------------------------
-    -- STEP 4 — S0.7 INGESTION: scan -> recommend -> HUMAN APPROVAL.
+    -- STEP 4 — S0.9 INGESTION: scan -> recommend -> HUMAN APPROVAL.
     -- ---------------------------------------------------------------------
     PERFORM pg_temp.as_user(ca_user);
     sess   := public.start_ingestion_session(ws, 'camera');
@@ -125,7 +125,7 @@ BEGIN
     IF v_cnt <> 0 THEN
         RAISE EXCEPTION 'M0 STEP % FAILED - content was vaulted WITHOUT human approval', step;
     END IF;
-    RAISE NOTICE 'M0 step % ✓ INGESTION (S0.7): the pipeline RECOMMENDS but vaults nothing — approval-gated, never automatic', step; step := step + 1;
+    RAISE NOTICE 'M0 step % ✓ INGESTION (S0.9): the pipeline RECOMMENDS but vaults nothing — approval-gated, never automatic', step; step := step + 1;
 
     -- ---------------------------------------------------------------------
     -- STEP 5 — S0.6 DOCUMENT: approval hands off to the Document Lifecycle.

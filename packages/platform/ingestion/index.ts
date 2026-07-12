@@ -29,7 +29,7 @@ export interface SourceAdapter {
   maturity: Maturity;
 }
 
-/** Mirrors the platform.source_adapters seed (S0.7 migration). */
+/** Mirrors the platform.source_adapters seed (S0.9 migration). */
 export const SOURCE_ADAPTERS = [
   { adapter: "camera", kind: "device", displayName: "Camera scan", maturity: "READY" },
   { adapter: "gallery", kind: "device", displayName: "Photo gallery", maturity: "READY" },
