@@ -1544,3 +1544,20 @@ the fix in the relevant commit instead of leaving a stale entry here).
 - **Open question (for an ADR, not a silent edit):** should `policy.violated` — and possibly `retention.warning` — move to the audit lane? An auditor arguably needs a tamper-evident record that a policy obligation was breached. Settle this before the Audit Center ships (S4.6).
 - **Discovered:** 2026-07-12, S0.8.
 - **Status:** Open — behaviour is correct and frozen-contract-compliant; the lane assignment is a design question logged rather than assumed.
+
+---
+
+## Client-side "zero trust" geo-fencing is security theater (found during S1.1)
+
+- **What:** `kavach_app/lib/core/services/zero_trust_security_service.dart` (untracked, pre-existing) locks the app if a **plaintext `http://ip-api.com/json/`** call reports a country other than India, framed as DPDP compliance. Three problems: (1) the check is client-side, so an attacker simply doesn't run it; (2) it's plain HTTP to a third party, so the response is trivially spoofable and the request leaks the user's IP to an unrelated service; (3) on network failure it **fails open** by design. It also treats a local boolean (`unlockSession()`) as the security boundary — `session_lock_screen.dart` unlocks purely client-side, with no server involvement.
+- **Why it matters:** none of this stops an attacker, and it *reads* like a control, which is worse than having no control — it's the kind of thing that ends up on a trust page.
+- **What S1.1 did instead:** real server-side sessions (`platform.sessions`, revocable rows, `session_is_live` as the authority), AAL2 step-up that expires and fails closed on unknown actions, and remote wipe that destroys wrapped key material rather than asking the device nicely. `IdentityService` routes unlock through the key store and every dangerous action through `require_reauth` on the server.
+- **Status:** Open. The file is untracked WIP and was left in place rather than deleted (not mine to remove), but **nothing in S1.1 builds on it, and it must not ship**. Either delete it, or — if geo-restriction is a genuine DPDP requirement — implement it server-side against the request IP at the edge, where the client cannot lie about it.
+- **Discovered:** 2026-07-12, S1.1.
+
+## WebAuthn attestation is not yet verified (S1.1)
+
+- **What:** `enroll_passkey` stores the credential id and public key and trusts the `sign_count`; it does not verify the authenticator's **attestation chain**. Clone detection (counter regression → revoke + audit) works, but we do not currently prove the authenticator is a genuine device of a known make.
+- **Impact:** low for V1 (an attacker still needs the private key to authenticate), but it means we cannot enforce "hardware authenticators only" for enterprise workspaces.
+- **Planned:** with the Security Center (S4.7), which is where authenticator policy belongs.
+- **Status:** Open, accepted, recorded in ADR-0022.
