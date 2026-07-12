@@ -6,6 +6,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { hashPhone } from "../_shared/phone_hash.ts";
 import { createLogger } from "../_shared/logger.ts";
 import { PostgresRateLimiter } from "../_shared/rate_limiter.ts";
+import { verifyWebhookSignature } from "../_shared/webhook_hmac.ts";
 
 const WEBHOOK_VERIFY_TOKEN = Deno.env.get("WEBHOOK_VERIFY_TOKEN")!;
 const WEBHOOK_SECRET = Deno.env.get("WHATSAPP_WEBHOOK_SECRET");
@@ -40,7 +41,21 @@ serve(async (req) => {
                 });
             }
 
-            const payload = await req.json();
+            // The shared secret above proves the caller knows a static
+            // value -- it doesn't prove this specific request body came
+            // from the BSP unmodified. Require a real HMAC-SHA256
+            // signature over the raw body too (WEBHOOK_SECRET doubles as
+            // the HMAC key), so a valid shared secret with a missing or
+            // wrong signature is still rejected.
+            const { valid: signatureValid, rawBody } = await verifyWebhookSignature(req, WEBHOOK_SECRET!);
+            if (!signatureValid) {
+                return new Response(JSON.stringify({ error: "Invalid signature" }), {
+                    status: 401,
+                    headers: { "Content-Type": "application/json" },
+                });
+            }
+
+            const payload = JSON.parse(rawBody);
             console.log("Webhook payload:", JSON.stringify(payload));
 
             // Gupshup webhook format
