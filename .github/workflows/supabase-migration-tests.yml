@@ -28,8 +28,13 @@ name: Supabase Migration Tests
 # were real, correct tests just never wired up -- not a code bug).
 
 on:
+  # NOTE: the workflow file itself is in the paths filter. Without it, a fix to
+  # THIS workflow never re-triggers it, so a broken CI gate cannot prove its own
+  # repair (exactly what happened with the Deno v1/v2 flag mismatch).
+  workflow_dispatch:
   push:
     paths:
+      - '.github/workflows/supabase-migration-tests.yml'
       - 'supabase/migrations/**'
       - 'supabase/migrations_down/**'
       - 'supabase/tests/**'
