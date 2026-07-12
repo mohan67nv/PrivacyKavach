@@ -61,6 +61,33 @@ jobs:
           # fails before running a single test). The npm/node-typed transitive deps
           # pulled in by the platform contract tests need that node_modules mode.
           deno-version: v2.x
+      # The test graph pulls in supabase/functions/_shared/*, which imports
+      # @supabase/supabase-js from esm.sh. esm.sh intermittently returns HTTP 522
+      # (Cloudflare origin timeout) to GitHub's runner IP ranges -- it did so twice
+      # in a row on 2026-07-12 while being perfectly reachable from elsewhere. A
+      # third-party CDN must not be able to fail our test suite, so: cache the
+      # module graph across runs (a warm cache does not touch the network at all),
+      # and retry the cold fetch before giving up.
+      - name: Cache Deno module graph
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/deno
+          key: deno-${{ runner.os }}-${{ hashFiles('supabase/tests/**/*.ts', 'supabase/functions/_shared/**/*.ts', 'packages/platform/**/*.ts') }}
+          restore-keys: |
+            deno-${{ runner.os }}-
+
+      - name: Warm the module cache (retries a flaky CDN)
+        run: |
+          for attempt in 1 2 3; do
+            if deno cache --node-modules-dir=auto supabase/tests/*.test.ts; then
+              echo "module graph cached on attempt $attempt"; exit 0
+            fi
+            echo "cache attempt $attempt failed; backing off..." >&2
+            sleep $((attempt * 15))
+          done
+          echo "::error::could not fetch the module graph after 3 attempts" >&2
+          exit 1
+
       - name: Run supabase/tests/*.test.ts
         run: deno test --node-modules-dir=auto --allow-env --allow-read supabase/tests/*.test.ts
 
