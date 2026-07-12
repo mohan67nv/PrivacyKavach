@@ -34,12 +34,14 @@ on:
       - 'supabase/migrations_down/**'
       - 'supabase/tests/**'
       - 'supabase/functions/_shared/**'
+      - 'packages/platform/**'
   pull_request:
     paths:
       - 'supabase/migrations/**'
       - 'supabase/migrations_down/**'
       - 'supabase/tests/**'
       - 'supabase/functions/_shared/**'
+      - 'packages/platform/**'
   workflow_call:
 
 jobs:
@@ -172,6 +174,13 @@ jobs:
         run: |
           PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
             -f supabase/tests/platform_s0_3_persistence.sql
+        env:
+          PGPASSWORD: postgres
+
+      - name: Tenancy and migration runner test (Platform S0.4)
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -f supabase/tests/platform_s0_4_tenancy.sql
         env:
           PGPASSWORD: postgres
 

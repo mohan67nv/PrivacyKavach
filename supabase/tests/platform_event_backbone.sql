@@ -15,6 +15,14 @@ BEGIN;
 
 SET LOCAL client_min_messages = notice;
 
+-- Later migrations may legitimately leave operational events pending. Drain
+-- that baseline inside this rolled-back transaction so relay counts below
+-- measure only events produced by this test.
+DO $$
+BEGIN
+    PERFORM platform.relay_outbox(10000);
+END $$;
+
 -- Test projection + handler (created in-transaction, rolled back at the end).
 CREATE TEMP TABLE test_vault_count (workspace_id uuid PRIMARY KEY, cnt int NOT NULL DEFAULT 0);
 
