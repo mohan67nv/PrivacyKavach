@@ -172,6 +172,27 @@ jobs:
         env:
           PGPASSWORD: postgres
 
+      - name: Unified ingestion pipeline test (Platform S0.7)
+        # Proves ADR-0014: one pipeline / many adapters; adapters carry the D2
+        # maturity (EARLY_ACCESS cannot ingest); cross-source dedup; vaulting is
+        # approval-gated (never automatic); INV-4 is not bypassable via the pipeline.
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -f supabase/tests/platform_s0_7_ingestion.sql
+        env:
+          PGPASSWORD: postgres
+
+      - name: "M0 MILESTONE GATE: Phase-0 thin slice (end to end)"
+        # The Phase-0 exit gate. Proves the whole platform spine as ONE causal
+        # chain: tenancy -> keys -> consent -> ingestion -> document -> events ->
+        # crypto-shred erasure -> and the immutable AUDIT SURVIVING the erasure.
+        # If this breaks, Phase 0 is broken. Treat a failure here as a stop-ship.
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -f supabase/tests/platform_m0_thin_slice.sql
+        env:
+          PGPASSWORD: postgres
+
       - name: Document lifecycle + purpose gate test (Platform S0.6)
         # Proves ADR-0016 (INV-4: no processing without a lawful basis; the gate
         # fails closed) and ADR-0017 (immutable versions, legal hold overrides
