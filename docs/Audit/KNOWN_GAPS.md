@@ -1533,3 +1533,14 @@ the fix in the relevant commit instead of leaving a stale entry here).
 - **Fix:** Branch trigger changed to `dev` in both workflows; every issue above fixed; every job's steps re-run either locally end-to-end (`flutter analyze --fatal-warnings`, `flutter test`, dashboard `lint`/`tsc`/`jest`/`build`, plus a real Playwright run for the e2e fix) or, for the SDK-version-specific ListTile issue that couldn't be reproduced locally, verified directly via the actual CI run.
 - **Discovered:** 2026-07-11, verifying Phase 5's changes were actually covered by CI -- checking `gh run list` for the pushed commits led to noticing dashboard-ci/flutter-ci had never appeared for any `dev` push at all.
 - **Status:** Fixed and confirmed live -- both "Flutter Tests" and "Dashboard Tests & Deploy" (all jobs: lint/test/e2e, test/integration-test) are fully green on `dev` for the first time in this project's history.
+
+---
+
+## `policy.violated` sits on the `domain` lane, not `audit` (S0.8)
+
+- **What:** S0.1's frozen §A2 Event Catalog forward-declared `policy.violated`, `policy.evaluated`, `retention.warning`, `plan.changed`, `ai.generated` and `ai.cost_metered` on the **`domain`** lane. S0.8 implements their producers. While writing it I declared `policy.violated` on the **`audit`** lane instead — which is arguably where a compliance violation belongs, since it is a thing a regulator would want to see.
+- **How it surfaced:** the migration's `ON CONFLICT (type) DO NOTHING` silently kept the DB's original `domain` lane while `catalog.ts` claimed `audit`. The DB↔catalog lockstep check caught the divergence (80 vs 86 types, then a lane diff). Worth noting that the conflict clause is exactly what let the divergence hide — a re-declaration is a no-op, not an error.
+- **Resolution taken:** deferred to the frozen declaration (`domain`) rather than changing a frozen contract mid-implementation. Every event lands in the immutable, replayable `event_log` regardless of lane, so nothing is lost today; the lane governs consumer topology and lane-specific guarantees.
+- **Open question (for an ADR, not a silent edit):** should `policy.violated` — and possibly `retention.warning` — move to the audit lane? An auditor arguably needs a tamper-evident record that a policy obligation was breached. Settle this before the Audit Center ships (S4.6).
+- **Discovered:** 2026-07-12, S0.8.
+- **Status:** Open — behaviour is correct and frozen-contract-compliant; the lane assignment is a design question logged rather than assumed.
