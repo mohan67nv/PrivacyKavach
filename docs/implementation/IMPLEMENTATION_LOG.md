@@ -108,3 +108,27 @@ Final S0.3 verification:
 - Editor diagnostics: clean for changed S0.3 TypeScript files.
 
 **S0.3 exit criteria met:** five-gate fail-closed resolution; explicit free-tier/never-widen behavior; six-layer preference cascade with locks and accessibility-wins; custom permission sets and roles can be created, linked, assigned, removed and invalidated; manifest API and authorization audit records are live.
+
+## 2026-07-12 — S0.4 tenancy and migration runner complete
+
+- Added the D6 organization → workspace schema: organizations, deterministic default workspaces, memberships, groups, canonical roles, and membership-role assignments.
+- Backfilled every legacy tenant/profile into an organization/default-workspace/membership without removing legacy identifiers.
+- Added compatibility triggers so legacy tenant, profile, role, role-assignment, preference, capability, and consent writes dual-write or validate workspace scope during the migration window.
+- Added the canonical workspace RLS predicate and authenticated workspace-context resolver; legacy `requireAuth` remains unchanged unless a ported endpoint explicitly opts into workspace resolution.
+- Ported capability manifest, preference resolution, and governance mutation APIs to workspace scope while retaining the legacy RPC compatibility wrapper.
+- Migrated `consent_artifacts` as the first live table: `workspace_id` is populated and required, legacy writes are bridged, tenant/workspace mismatches fail closed, and member reads use workspace RLS while existing delegated/super-admin policies remain intact.
+- Added row-count, checksum, missing-scope, mismatched-scope, and positive shadow-read RLS integrity gates plus a verified migration checkpoint and `migration.step_completed` event.
+- Added the A7 runner contract with ordered phases, checkpointing, fail-stop integrity behavior, and migration events.
+- Added a mechanical function-port registry covering all **68/68** current Edge Functions, extracting table/RPC dependencies and preserving pending versus workspace-native status.
+
+Final S0.4 verification:
+
+- Targeted S0.4 contracts: **4/4 passed**; dependent S0.3 contracts: **9/9 passed**.
+- Workspace-aware Edge Functions pass `deno check`; changed TypeScript passes `deno fmt` and `deno lint` (repository URL-import convention excluded).
+- Full Deno suite: **90/90 passed**.
+- Disposable Postgres full migration replay passed; S0.1 event suite **9/9**, tenant-isolation fuzz **90/90**, S0.2 baseline, S0.3 persistence, and S0.4 tenancy/integrity/shadow-RLS contracts all passed.
+- Existing migration down/up round-trip passed.
+- Dashboard: lint and TypeScript check passed; Jest **4/4** with coverage; production build passed.
+- Flutter: code generation and analyzer passed; unit/widget suite **53/53 passed** with the CI-required SQLite library available.
+
+**S0.4 exit criteria met:** organizations/workspaces/memberships/groups/roles are live; `consent_artifacts` is workspace-migrated with counts, checksum, dual-write, mismatch rejection, and shadow-read RLS equivalence; every current Edge Function is represented in the function-port registry.
