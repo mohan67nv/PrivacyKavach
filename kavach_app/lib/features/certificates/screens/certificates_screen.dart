@@ -250,7 +250,7 @@ class _ComplianceBadgeCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'DPDP Compliant',
+                  'DPDP Readiness',
                   style: AppTheme.titleLarge,
                 ),
                 const SizedBox(height: 4),

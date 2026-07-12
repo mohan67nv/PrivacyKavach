@@ -118,7 +118,7 @@ export default function SecureLinkViewerPage({ params }: { params: { linkId: str
           <div className="text-5xl mb-4">🔒</div>
           <h1 className="text-xl font-bold text-white mb-2">Link Unavailable</h1>
           <p className="text-gray-400 text-sm">{errorMessage || 'This link has expired or been deactivated.'}</p>
-          <div className="mt-6 text-xs text-gray-600">Shared via Kavach · DPDP Compliant</div>
+          <div className="mt-6 text-xs text-gray-600">Shared via Kavach · Audited secure-sharing workflow</div>
         </div>
       </div>
     );
@@ -167,7 +167,7 @@ export default function SecureLinkViewerPage({ params }: { params: { linkId: str
             </button>
           </div>
 
-          <div className="mt-6 text-center text-xs text-gray-600">🔒 Secured by Kavach · DPDP Compliant</div>
+          <div className="mt-6 text-center text-xs text-gray-600">🔒 Secured by Kavach · Access is logged</div>
         </div>
       </div>
     );
@@ -218,7 +218,7 @@ export default function SecureLinkViewerPage({ params }: { params: { linkId: str
                     letterSpacing: '0.1em',
                   }}
                 >
-                  {watermarkPhone} · Kavach Secure · DPDP Compliant · {watermarkPhone} · Kavach ·
+                  {watermarkPhone} · Kavach Secure · Audited Access · {watermarkPhone} · Kavach ·
                 </div>
               ))}
             </div>

@@ -143,7 +143,7 @@ class _SecureShareScreenState extends ConsumerState<SecureShareScreen> {
                             fontWeight: FontWeight.w700,
                             color: AppTheme.primaryTextColor(context),
                           )),
-                          Text('Secure link will be DPDP compliant',
+                          Text('Secure link supports audited DPDP workflows',
                             style: AppTheme.bodySm.copyWith(color: AppTheme.secondaryTextColor(context)),
                           ),
                         ],
@@ -370,7 +370,7 @@ class _SecureShareScreenState extends ConsumerState<SecureShareScreen> {
                   _buildSecurityTag('⏰ Expires: $_expiry'),
                   _buildSecurityTag('👁 Max $_maxViews view${_maxViews > 1 ? 's' : ''}'),
                   if (_requiresOtp) _buildSecurityTag('🔒 OTP Protected'),
-                  _buildSecurityTag('✅ DPDP Compliant'),
+                  _buildSecurityTag('✅ Audited sharing workflow'),
                 ],
               ),
 

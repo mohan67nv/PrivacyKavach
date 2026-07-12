@@ -68,7 +68,7 @@ export default function CertificatesPage() {
             id: 'enterprise',
             tier: 'enterprise',
             title: 'ENTERPRISE DATA VAULT',
-            description: '24/7 Monitoring with bank-grade security for institutions',
+            description: 'Continuous monitoring with documented security controls for institutions',
             conditions: ['Enterprise subscription', 'All staff devices enrolled', 'Real-time monitoring active', 'Zero incidents in 30 days'],
             isEarned: true,
             issuedDate: '2024-01-15',

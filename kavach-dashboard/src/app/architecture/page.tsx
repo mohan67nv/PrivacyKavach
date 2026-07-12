@@ -66,7 +66,7 @@ export default function ArchitecturePage() {
                                 </div>
                                 <div>
                                     <h3 className="font-medium text-white">Indian Sovereign Cloud</h3>
-                                    <p className="text-sm text-gray-500">100% India-hosted data centers</p>
+                                    <p className="text-sm text-gray-500">Hosting and residency details are documented in the Trust Center</p>
                                 </div>
                             </div>
 
@@ -115,7 +115,7 @@ export default function ArchitecturePage() {
                         {
                             icon: <Cloud className="h-6 w-6" />,
                             title: '3. Secure Cloud',
-                            desc: 'Indian sovereign data centers with military-grade security',
+                            desc: 'Encrypted storage with documented access controls',
                             color: 'emerald'
                         },
                         {
@@ -175,7 +175,7 @@ export default function ArchitecturePage() {
                         {/* With Kavach */}
                         <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-6">
                             <h3 className="text-xl font-bold text-emerald-400 mb-4 flex items-center gap-2">
-                                ✓ With Kavach (DPDP Compliant)
+                                ✓ With Kavach (supports DPDP workflows)
                             </h3>
                             <ul className="space-y-3">
                                 {[
@@ -209,7 +209,7 @@ export default function ArchitecturePage() {
                         {[
                             { layer: 'Device', tech: 'Proprietary Edge Engine + AI', std: 'On-Device ML', purpose: 'Classify & encrypt before upload' },
                             { layer: 'Transit', tech: 'TLS 1.3 + Certificate Pinning', std: 'Bank Grade', purpose: 'Prevent man-in-middle attacks' },
-                            { layer: 'Storage', tech: 'Military-Grade Encryption', std: 'Indian Sovereignty', purpose: 'Data sovereignty compliance' },
+                            { layer: 'Storage', tech: 'ChaCha20-Poly1305 encryption', std: 'Documented residency', purpose: 'Protected document storage' },
                             { layer: 'Access', tech: 'Multi-Factor Authentication', std: 'Zero Trust', purpose: 'Role-based access control' },
                             { layer: 'Audit', tech: 'Immutable Logging System', std: 'Tamper-Proof', purpose: 'Regulatory evidence' },
                             { layer: 'Consent', tech: 'Automated Consent Capture', std: 'DPDP 2026', purpose: 'Valid consent proof' },
@@ -227,7 +227,7 @@ export default function ArchitecturePage() {
                 {/* CTA */}
                 <div className="rounded-xl bg-gradient-to-r from-primary-500/20 to-emerald-500/20 border border-primary-500/30 p-8 text-center">
                     <h2 className="text-2xl font-bold mb-4">Ready to Protect Your Business?</h2>
-                    <p className="text-gray-400 mb-6">Get DPDP compliant before the ₹250 Cr fines kick in.</p>
+                    <p className="text-gray-400 mb-6">Improve DPDP readiness with guided, evidence-backed workflows.</p>
                     <div className="flex gap-4 justify-center">
                         <Link
                             href="/#pricing"

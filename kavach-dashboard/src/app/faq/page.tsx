@@ -44,7 +44,7 @@ export default function FAQPage() {
                 },
                 {
                     q: 'Can Kavach employees see my customer data?',
-                    a: 'No. We use a Zero-Knowledge architecture for sensitive data. Your customer records are encrypted with keys that only you control. Our staff has no technical ability to decrypt this information.'
+                    a: 'Sensitive documents are encrypted before upload in supported workflows. Access and key-handling behavior depends on the documented data class and recovery mode; see the Trust Center for the current reviewed design.'
                 }
             ]
         },
