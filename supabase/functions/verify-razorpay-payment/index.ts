@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.192.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
+import { requireAuth, UnauthorizedError } from "../_shared/auth.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -18,23 +19,11 @@ serve(async (req: Request) => {
   }
 
   try {
-    const supabase = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_ANON_KEY') ?? '',
-      { global: { headers: { Authorization: req.headers.get('Authorization')! } } }
-    );
+    const { user_id, tenant_id } = await requireAuth(req);
 
-    // Verify caller
-    const { data: { user }, error: authErr } = await supabase.auth.getUser();
-    if (authErr || !user) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 401,
-      });
-    }
+    const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = await req.json();
 
-    const { razorpay_order_id, razorpay_payment_id, razorpay_signature, plan } = await req.json();
-
-    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature || !plan) {
+    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
       return new Response(JSON.stringify({ error: 'Missing required payment verification fields' }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400,
       });
@@ -62,38 +51,82 @@ serve(async (req: Request) => {
       .map((b) => b.toString(16).padStart(2, '0'))
       .join('');
 
-    if (generatedSignature !== razorpay_signature) {
+    if (!constantTimeEqual(generatedSignature, razorpay_signature)) {
       return new Response(JSON.stringify({ error: 'Payment signature verification failed.' }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400,
       });
     }
 
-    // Get user's tenant
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('tenant_id')
-      .eq('id', user.id)
-      .single();
-
-    if (!profile?.tenant_id) {
-      throw new Error('Tenant not found for user');
-    }
-
-    // Calculate new subscription expiry
-    const days = PLAN_DURATION_DAYS[plan] ?? 30;
-    const expiresAt = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
-
-    // Promote the service role client for this update (RLS bypass needed)
     const adminSupabase = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     );
 
+    const { data: order, error: orderError } = await adminSupabase
+      .from('payment_orders')
+      .select('id, plan, amount, currency, status, provider_payment_id')
+      .eq('provider_order_id', razorpay_order_id)
+      .eq('user_id', user_id)
+      .eq('tenant_id', tenant_id)
+      .single();
+    if (orderError || !order) {
+      return new Response(JSON.stringify({ error: 'Payment order was not created by this account.' }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 403,
+      });
+    }
+    if (order.status === 'paid') {
+      if (order.provider_payment_id !== razorpay_payment_id) {
+        return new Response(JSON.stringify({ error: 'Order is already bound to another payment.' }), {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 409,
+        });
+      }
+      return new Response(JSON.stringify({ success: true, plan: order.plan, already_processed: true }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200,
+      });
+    }
+
+    const razorpayKeyId = Deno.env.get('RAZORPAY_KEY_ID') ?? '';
+    const credentials = btoa(`${razorpayKeyId}:${keySecret}`);
+    const paymentResponse = await fetch(`https://api.razorpay.com/v1/payments/${encodeURIComponent(razorpay_payment_id)}`, {
+      headers: { Authorization: `Basic ${credentials}` },
+    });
+    if (!paymentResponse.ok) throw new Error(`Unable to verify payment state: ${paymentResponse.status}`);
+    const payment = await paymentResponse.json();
+    if (payment.order_id !== razorpay_order_id || payment.amount !== order.amount ||
+        payment.currency !== order.currency || !['captured', 'authorized'].includes(payment.status)) {
+      return new Response(JSON.stringify({ error: 'Payment state does not match the persisted order.' }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400,
+      });
+    }
+
+    const plan = order.plan;
+    const days = PLAN_DURATION_DAYS[plan] ?? 30;
+    const expiresAt = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
+
+    const { data: claimedOrder, error: claimError } = await adminSupabase
+      .from('payment_orders')
+      .update({
+        provider_payment_id: razorpay_payment_id,
+        status: 'paid',
+        paid_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', order.id)
+      .eq('status', 'created')
+      .select('id')
+      .maybeSingle();
+    if (claimError) throw claimError;
+    if (!claimedOrder) {
+      return new Response(JSON.stringify({ error: 'Payment was already processed.' }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 409,
+      });
+    }
+
     await adminSupabase.from('tenants').update({
       subscription_plan: plan,
       subscription_status: 'active',
       subscription_expires_at: expiresAt,
-    }).eq('id', profile.tenant_id);
+    }).eq('id', tenant_id);
 
     // Log payment event. This previously inserted into consent_logs with
     // action: 'SUBSCRIPTION_PAYMENT' -- not a real subscription/payment
@@ -105,11 +138,11 @@ serve(async (req: Request) => {
     // constraint on event_type, already this codebase's general-purpose
     // evidence-backbone table) is the correct home for this.
     const { error: logError } = await adminSupabase.from('compliance_events').insert({
-      tenant_id: profile.tenant_id,
+      tenant_id,
       event_type: 'SUBSCRIPTION_PAYMENT',
-      actor_id: user.id,
+      actor_id: user_id,
       subject_type: 'tenants',
-      subject_id: profile.tenant_id,
+      subject_id: tenant_id,
       payload: {
         plan,
         razorpay_order_id,
@@ -126,8 +159,18 @@ serve(async (req: Request) => {
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200 }
     );
   } catch (error: any) {
+    const status = error instanceof UnauthorizedError ? 401 : 500;
     return new Response(JSON.stringify({ error: error.message }), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status,
     });
   }
 });
+
+function constantTimeEqual(left: string, right: string): boolean {
+  if (left.length !== right.length) return false;
+  let diff = 0;
+  for (let index = 0; index < left.length; index++) {
+    diff |= left.charCodeAt(index) ^ right.charCodeAt(index);
+  }
+  return diff === 0;
+}

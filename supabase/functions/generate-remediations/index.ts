@@ -1,5 +1,6 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
+import { requireAuth, UnauthorizedError } from '../_shared/auth.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -15,25 +16,7 @@ serve(async (req) => {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
-
-    // Get the tenant ID from the auth header
-    const authHeader = req.headers.get('Authorization')!;
-    const token = authHeader.replace('Bearer ', '');
-    
-    // Create an auth client to get the user
-    const authClient = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY')!, {
-      global: { headers: { Authorization: authHeader } }
-    });
-    
-    const { data: { user }, error: userError } = await authClient.auth.getUser(token);
-    if (userError || !user) {
-      throw new Error('Unauthorized');
-    }
-
-    const { data: userData } = await supabase.from('users').select('tenant_id').eq('id', user.id).single();
-    if (!userData?.tenant_id) throw new Error('Tenant not found');
-    
-    const tenantId = userData.tenant_id;
+    const { authClient, tenant_id: tenantId } = await requireAuth(req);
 
     // 1. Compute the latest score and recommendations
     const { data: scoreResponse, error: scoreError } = await authClient.functions.invoke('compute-compliance-score');
@@ -81,13 +64,17 @@ serve(async (req) => {
     for (const task of openTasks) {
       if (!recommendations.includes(task.title)) {
         ops.push(
-          supabase.from('remediation_tasks').update({ status: 'resolved' }).eq('id', task.id)
+          supabase.from('remediation_tasks').update({ status: 'resolved' })
+            .eq('id', task.id)
+            .eq('tenant_id', tenantId)
         );
       }
     }
 
     // Execute operations concurrently
-    await Promise.all(ops);
+    const results = await Promise.all(ops);
+    const failedOperation = results.find((result) => result.error);
+    if (failedOperation?.error) throw failedOperation.error;
 
     return new Response(JSON.stringify({ 
       success: true, 
@@ -99,9 +86,10 @@ serve(async (req) => {
     });
 
   } catch (error) {
+    const status = error instanceof UnauthorizedError ? 401 : 400;
     return new Response(JSON.stringify({ error: (error as Error).message }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      status: 400,
+      status,
     });
   }
 });

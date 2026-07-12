@@ -7,6 +7,13 @@ export class UnauthorizedError extends Error {
     }
 }
 
+export class ReauthenticationRequiredError extends Error {
+    constructor(message = "Recent MFA reauthentication required") {
+        super(message);
+        this.name = "ReauthenticationRequiredError";
+    }
+}
+
 export async function requireAuth(req: Request) {
     const authHeader = req.headers.get('Authorization');
     if (!authHeader) {
@@ -51,4 +58,20 @@ export async function requireAuth(req: Request) {
         tenant_id: profile.tenant_id,
         role: profile.role
     };
+}
+
+/** Call only after requireAuth() has validated the same bearer token with GoTrue. */
+export function requireRecentAal2(req: Request, maxAgeSeconds = 900): void {
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader?.startsWith('Bearer ')) throw new ReauthenticationRequiredError();
+    try {
+        const payloadPart = authHeader.slice(7).split('.')[1];
+        const normalized = payloadPart.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(payloadPart.length / 4) * 4, '=');
+        const claims = JSON.parse(atob(normalized)) as { aal?: string; iat?: number };
+        const age = Math.floor(Date.now() / 1000) - Number(claims.iat ?? 0);
+        if (claims.aal !== 'aal2' || age < 0 || age > maxAgeSeconds) throw new ReauthenticationRequiredError();
+    } catch (error) {
+        if (error instanceof ReauthenticationRequiredError) throw error;
+        throw new ReauthenticationRequiredError();
+    }
 }

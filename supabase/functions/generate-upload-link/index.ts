@@ -2,8 +2,8 @@
 // Creates shareable upload links for non-Kavach app clients
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { sendFCMNotification } from '../_shared/fcm.ts'
+import { requireAuth, UnauthorizedError } from '../_shared/auth.ts'
 
 const corsHeaders = {
     'Access-Control-Allow-Origin': '*',
@@ -29,24 +29,13 @@ serve(async (req) => {
     }
 
     try {
-        // Get Supabase client with user's JWT
-        const supabaseClient = createClient(
-            Deno.env.get('SUPABASE_URL') ?? '',
-            Deno.env.get('SUPABASE_ANON_KEY') ?? '',
-            { global: { headers: { Authorization: req.headers.get('Authorization')! } } }
-        )
-
-        // Verify user is authenticated
-        const { data: { user }, error: authError } = await supabaseClient.auth.getUser()
-        if (authError || !user) {
-            throw new Error('Unauthorized')
-        }
+        const { authClient: supabaseClient, user_id, tenant_id } = await requireAuth(req)
 
         // Get user profile to check permissions
         const { data: profile } = await supabaseClient
             .from('profiles')
-            .select('id, tenant_id, user_type, full_name')
-            .eq('id', user.id)
+            .select('user_type, full_name')
+            .eq('id', user_id)
             .single()
 
         if (!profile) {
@@ -88,8 +77,8 @@ serve(async (req) => {
             .insert({
                 link_code: linkCode,
                 full_url: `https://kavach.in/u/${linkCode}`,
-                created_by: user.id,
-                tenant_id: profile.tenant_id,
+                created_by: user_id,
+                tenant_id,
                 client_name: body.clientName,
                 client_phone: normalizedPhone,
                 client_email: body.clientEmail,
@@ -115,14 +104,14 @@ serve(async (req) => {
         // lookup by tenant_id, which could corrupt/cross-pollinate the
         // chain across tenants under concurrent link creation).
         const { error: auditError } = await supabaseClient.rpc('log_to_audit_ledger', {
-            p_actor_id: user.id,
+            p_actor_id: user_id,
             p_actor_type: profile.user_type,
             p_action_type: 'CLIENT_ADDED',
             p_target_type: 'consent',
             p_target_id: null,
             p_target_phone: normalizedPhone,
             p_target_metadata: { link_code: linkCode, purpose: body.purposeCode },
-            p_tenant_id: profile.tenant_id,
+            p_tenant_id: tenant_id,
         })
         if (auditError) {
             console.error('log_to_audit_ledger failed:', auditError)
@@ -165,9 +154,10 @@ serve(async (req) => {
         )
     } catch (error) {
         console.error('Error:', error)
+        const status = error instanceof UnauthorizedError ? 401 : 400
         return new Response(
             JSON.stringify({ error: error.message }),
-            { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+            { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         )
     }
 })

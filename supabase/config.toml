@@ -30,6 +30,18 @@ verify_jwt = true
 import_map = "./functions/compute-compliance-score/deno.json"
 entrypoint = "./functions/compute-compliance-score/index.ts"
 
+[functions.capability-manifest]
+enabled = true
+verify_jwt = true
+
+[functions.governance-mutate]
+enabled = true
+verify_jwt = true
+
+[functions.preference-resolve]
+enabled = true
+verify_jwt = true
+
 # Sprint 8 Story 3, corrected during the wdfcnjhvfhabxewsnwvs bootstrap:
 # this was `verify_jwt = true`, which would have blocked every real
 # anonymous public grievance/rights-portal submission at the gateway --
@@ -118,6 +130,10 @@ enabled = true
 verify_jwt = false
 
 [functions.website-scanner]
+enabled = true
+verify_jwt = false
+
+[functions.newsletter-subscribe]
 enabled = true
 verify_jwt = false
 
