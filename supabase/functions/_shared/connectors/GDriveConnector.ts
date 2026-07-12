@@ -22,24 +22,19 @@ export class GDriveConnector implements ConnectorInterface {
   }
 
   async listFiles(): Promise<FileInfo[]> {
-    // In a full implementation, we'd use raw fetch to https://www.googleapis.com/drive/v3/files
-    console.log(`[GDrive] Listing objects in folder ${this.config.folder_id}`);
-    
-    return [
-      {
-        file_id: `gdrive_file_abc123`,
-        name: 'Employee_Data.xlsx',
-        path: `gdrive://${this.config.folder_id}/Employee_Data.xlsx`,
-        size: 5024,
-        mime_type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-      }
-    ];
+    // Real OAuth credentials aren't wired up yet (connect() above mocks
+    // access_token) -- returning a fabricated file listing here would
+    // let connector-worker insert a fake pii_inventory row that a
+    // tenant would see in the real Vault UI as if it were a genuinely
+    // discovered file. Throwing (matching TallyConnector's established
+    // pattern) fails the scan_jobs row closed instead of lying about
+    // what was found. Replace this with a real Drive API v3 call once
+    // vault_credential_id resolves to a real Google OAuth token.
+    throw new Error('GDriveConnector.listFiles: not yet implemented -- real Google Drive API v3 integration pending real OAuth credentials');
   }
 
-  async downloadSample(file_id: string): Promise<Uint8Array> {
-    console.log(`[GDrive] Downloading ${file_id}`);
-    const encoder = new TextEncoder();
-    return encoder.encode("simulated data from Google Drive");
+  async downloadSample(_file_id: string): Promise<Uint8Array> {
+    throw new Error('GDriveConnector.downloadSample: not yet implemented');
   }
 
   disconnect(): void {

@@ -22,33 +22,22 @@ export class PostgresConnector implements ConnectorInterface {
   }
 
   async listFiles(): Promise<FileInfo[]> {
-    // In a full implementation, we'd query the information_schema
-    // to list tables, and treat each table as a "file" for classification.
-    console.log(`[Postgres] Listing tables in schema ${this.config.schema}`);
-    
-    return [
-      {
-        file_id: `pg_table_users`,
-        name: 'users_table',
-        path: `postgres://${this.config.db_name}/${this.config.schema}/users`,
-        size: 50000,
-        mime_type: 'application/x-sql-table'
-      },
-      {
-        file_id: `pg_table_transactions`,
-        name: 'transactions_table',
-        path: `postgres://${this.config.db_name}/${this.config.schema}/transactions`,
-        size: 250000,
-        mime_type: 'application/x-sql-table'
-      }
-    ];
+    // Real DB connectivity isn't wired up yet (connect() above mocks
+    // the connection details, never actually opens one) -- returning a
+    // fabricated table listing (complete with a fake SSN column sample
+    // in downloadSample) here would let connector-worker insert fake
+    // pii_inventory rows that a tenant would see in the real Vault UI
+    // as if they were genuinely discovered PII in their own database.
+    // Throwing (matching TallyConnector's established pattern) fails
+    // the scan_jobs row closed instead of lying about what was found.
+    // Replace this with a real information_schema query once
+    // db_connection_uri/vault_credential_id resolves to a real
+    // connection.
+    throw new Error('PostgresConnector.listFiles: not yet implemented -- real information_schema integration pending a real database connection');
   }
 
-  async downloadSample(file_id: string): Promise<Uint8Array> {
-    console.log(`[Postgres] Sampling rows from ${file_id}`);
-    const encoder = new TextEncoder();
-    // Return mock CSV data representing row samples
-    return encoder.encode("id,first_name,last_name,email,ssn\n1,Jane,Doe,jane.doe@example.com,xxx-xx-xxxx");
+  async downloadSample(_file_id: string): Promise<Uint8Array> {
+    throw new Error('PostgresConnector.downloadSample: not yet implemented');
   }
 
   disconnect(): void {

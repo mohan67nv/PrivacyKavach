@@ -22,24 +22,19 @@ export class OneDriveConnector implements ConnectorInterface {
   }
 
   async listFiles(): Promise<FileInfo[]> {
-    // In a full implementation, we'd use raw fetch to https://graph.microsoft.com/v1.0/me/drive/items
-    console.log(`[OneDrive] Listing objects in folder ${this.config.folder_id}`);
-    
-    return [
-      {
-        file_id: `onedrive_file_xyz789`,
-        name: 'Financial_Records_2031.xlsx',
-        path: `onedrive://${this.config.folder_id}/Financial_Records_2031.xlsx`,
-        size: 10485,
-        mime_type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-      }
-    ];
+    // Real Microsoft Graph credentials aren't wired up yet (connect()
+    // above mocks access_token) -- returning a fabricated file listing
+    // here would let connector-worker insert a fake pii_inventory row
+    // that a tenant would see in the real Vault UI as if it were a
+    // genuinely discovered file. Throwing (matching TallyConnector's
+    // established pattern) fails the scan_jobs row closed instead of
+    // lying about what was found. Replace this with a real Graph API
+    // call once vault_credential_id resolves to a real Microsoft token.
+    throw new Error('OneDriveConnector.listFiles: not yet implemented -- real Microsoft Graph API integration pending real OAuth credentials');
   }
 
-  async downloadSample(file_id: string): Promise<Uint8Array> {
-    console.log(`[OneDrive] Downloading ${file_id}`);
-    const encoder = new TextEncoder();
-    return encoder.encode("simulated financial data from OneDrive SharePoint");
+  async downloadSample(_file_id: string): Promise<Uint8Array> {
+    throw new Error('OneDriveConnector.downloadSample: not yet implemented');
   }
 
   disconnect(): void {
