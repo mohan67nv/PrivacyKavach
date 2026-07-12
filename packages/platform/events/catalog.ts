@@ -33,7 +33,6 @@ export const EVENT_CATALOG_V1 = [
   { type: "document.deletion_requested", version: 1, lane: "domain", description: "Deletion of a document/subject was requested" },
   { type: "document.deleted", version: 1, lane: "domain", description: "A document was deleted (content shredded), certificate issued" },
   { type: "document.erased", version: 1, lane: "domain", description: "A subject was crypto-shredded (right-to-erasure)" },
-  { type: "retention.warning", version: 1, lane: "domain", description: "A retention obligation entered its warning window" },
   // consent (A5)
   { type: "consent.requested", version: 1, lane: "domain", description: "A consent request was created" },
   { type: "consent.granted", version: 1, lane: "domain", description: "A data principal granted consent" },
@@ -42,8 +41,6 @@ export const EVENT_CATALOG_V1 = [
   { type: "consent.expired", version: 1, lane: "domain", description: "A consent expired" },
   { type: "processing.performed", version: 1, lane: "audit", description: "Personal-data processing occurred under a declared purpose" },
   // policy (B7)
-  { type: "policy.evaluated", version: 1, lane: "domain", description: "A policy was evaluated over a document/context" },
-  { type: "policy.violated", version: 1, lane: "domain", description: "A policy violation was detected" },
   // org / identity / tenancy (B2)
   { type: "member.invited", version: 1, lane: "domain", description: "A member was invited to a workspace" },
   { type: "member.joined", version: 1, lane: "domain", description: "A member joined a workspace" },
@@ -53,7 +50,6 @@ export const EVENT_CATALOG_V1 = [
   { type: "workspace.switched", version: 1, lane: "analytics", description: "A user switched active workspace" },
   { type: "workspace.template_updated", version: 1, lane: "domain", description: "A workspace template/capabilities changed" },
   // capability / billing / flags (A1, C1)
-  { type: "plan.changed", version: 1, lane: "domain", description: "A billing plan / entitlement changed" },
   { type: "maturity.promoted", version: 1, lane: "domain", description: "A capability maturity was promoted" },
   { type: "maturity.demoted", version: 1, lane: "domain", description: "A capability maturity was demoted" },
   { type: "feature_flag.toggled", version: 1, lane: "domain", description: "A feature flag value changed" },
@@ -66,8 +62,6 @@ export const EVENT_CATALOG_V1 = [
   { type: "notification.dispatched", version: 1, lane: "domain", description: "A notification was dispatched to a channel" },
   { type: "notification.delivered", version: 1, lane: "domain", description: "A notification was delivered" },
   { type: "notification.failed", version: 1, lane: "domain", description: "A notification delivery failed" },
-  { type: "ai.generated", version: 1, lane: "domain", description: "An AI result was generated" },
-  { type: "ai.cost_metered", version: 1, lane: "domain", description: "AI usage was metered against an entitlement" },
   { type: "search.performed", version: 1, lane: "analytics", description: "A search query was executed" },
   { type: "evidence.sealed", version: 1, lane: "audit", description: "An evidence bundle was cryptographically sealed" },
   { type: "report.generated", version: 1, lane: "domain", description: "A report was generated" },
@@ -108,6 +102,24 @@ export const EVENT_CATALOG_V1 = [
   { type: "report.rendered", version: 1, lane: "domain", description: "A report was rendered from permission-scoped data" },
   { type: "report.sealed", version: 1, lane: "audit", description: "A report was cryptographically sealed into the evidence chain" },
   { type: "report.failed", version: 1, lane: "domain", description: "A report failed to render" },
+
+  { type: "policy.evaluated", version: 1, lane: "domain", description: "Policies were evaluated over a document" },
+  { type: "policy.violated", version: 1, lane: "domain", description: "A policy obligation was violated" },
+  { type: "retention.warning", version: 1, lane: "domain", description: "A retention obligation is approaching its deadline" },
+  { type: "plan.changed", version: 1, lane: "domain", description: "A workspace plan changed (produced by Billing, C1)" },
+  { type: "ai.generated", version: 1, lane: "domain", description: "An AI task produced a result" },
+  { type: "ai.cost_metered", version: 1, lane: "domain", description: "AI usage was metered against the workspace allowance" },
+
+  // --- S0.8 · AI Gateway (B6), Policy (B7), Usage/Entitlements (D13/C1) -----
+  { type: "ai.routed", version: 1, lane: "domain", description: "The AI gateway chose an execution target for a task" },
+  { type: "ai.refused", version: 1, lane: "audit", description: "The AI gateway refused a task (purpose gate, policy or guardrail)" },
+  { type: "model.registered", version: 1, lane: "domain", description: "A model version was registered" },
+  { type: "model.promoted", version: 1, lane: "audit", description: "A model version was promoted to active after passing evals" },
+  { type: "model.promotion_blocked", version: 1, lane: "audit", description: "A model promotion was BLOCKED by an eval regression" },
+  { type: "usage.recorded", version: 1, lane: "analytics", description: "A metered unit of usage was consumed" },
+  { type: "usage.limit_reached", version: 1, lane: "domain", description: "A workspace reached its usage allowance" },
+  { type: "trial.started", version: 1, lane: "domain", description: "A workspace started its trial" },
+  { type: "trial.ended", version: 1, lane: "domain", description: "A workspace trial ended" },
 ] as const satisfies readonly EventTypeDef[];
 
 /** Union of all valid event type strings. */
