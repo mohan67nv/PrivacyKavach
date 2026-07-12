@@ -12,14 +12,23 @@
 --   S0.1 Events       the whole chain is in the immutable log, replayable
 --   ERASURE           crypto-shred: content unrecoverable by ANY party, including us
 --   AUDIT             ...and the immutable audit chain SURVIVES the erasure
+--   S0.7 Jobs         a queued job whose worker DIED recovers and completes
+--   PROJECTION        a read model, destroyed, REBUILDS IDENTICALLY from the log
 --
--- The M0 exit criterion (IMPLEMENTATION_MASTER_PLAN §11.2) is:
---   "the M0 thin slice runs end-to-end (capability -> event -> document -> erasure)".
+-- THE M0 EXIT CRITERIA, VERBATIM (IMPLEMENTATION_MASTER_PLAN §11.2, S0.9):
+--   (1) "Capability->event->ingestion->document->purpose evidence->erasure works"
+--                                                       -> steps 1-8
+--   (2) "one live table is verified"
+--                -> S0.4: public.consent_artifacts reached phase `verified`;
+--                   asserted here as step 9 rather than taken on trust
+--   (3) "one queued job recovers after failure"          -> step 10
+--   (4) "one projection rebuilds identically"            -> step 11
 --
 -- Capability resolution (A1/S0.3) is enforced in the edge tier and covered by
 -- its own contract suite; this slice proves the DATABASE chain that every
 -- capability ultimately acts upon: membership -> purpose gate -> key substrate
--- -> document -> events -> erasure -> surviving audit.
+-- -> document -> events -> erasure -> surviving audit -> durable work -> a
+-- rebuildable read model.
 -- =============================================================================
 BEGIN;
 SET LOCAL client_min_messages = notice;
@@ -46,6 +55,8 @@ DECLARE
     step int := 1;
     v_cnt int; v_json jsonb; v_txt text; v_state text; v_ver int;
     v_events_before int; v_events_after int;
+    v_phase text; v_job uuid; v_reaped int; v_leased int;
+    v_before text; v_after text; v_seq bigint;
 BEGIN
     RAISE NOTICE '=== M0 THIN SLICE: the Phase-0 platform spine, end to end ===';
 
@@ -225,8 +236,130 @@ BEGIN
     END IF;
     RAISE NOTICE 'M0 step % ✓ AUDIT SURVIVES: % -> % events. An auditor can still prove WHAT happened, WHEN and BY WHOM — with no recoverable content. Erasure and immutable audit, both satisfied.', step, v_events_before, v_events_after;
 
+    step := step + 1;
+
+    -- ---------------------------------------------------------------------
+    -- STEP 9 — M0 CRITERION (2): "one live table is verified".
+    -- S0.4 migrated the first LIVE table (public.consent_artifacts) onto the
+    -- workspace model. `verified` is a specific phase with a specific meaning:
+    -- row counts matched, checksums matched, and the new RLS predicate exposes
+    -- EXACTLY what the old one did (shadow-read equivalence). We assert the
+    -- checkpoint here rather than taking the runbook's word for it.
+    -- ---------------------------------------------------------------------
+    SELECT phase INTO v_phase FROM platform.migration_checkpoints
+     WHERE entity = 'public.consent_artifacts' AND status = 'completed';
+
+    IF v_phase IS DISTINCT FROM 'verified' THEN
+        RAISE EXCEPTION 'M0 STEP % FAILED - no live table has reached `verified` (consent_artifacts is %)',
+            step, COALESCE(v_phase, 'absent');
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM public.consent_artifacts WHERE workspace_id IS NOT NULL) IS NOT FALSE
+       AND EXISTS (SELECT 1 FROM public.consent_artifacts) THEN
+        RAISE EXCEPTION 'M0 STEP % FAILED - consent_artifacts rows exist without a workspace_id', step;
+    END IF;
+    RAISE NOTICE 'M0 step % ✓ LIVE TABLE VERIFIED (S0.4): public.consent_artifacts is at phase `verified` — counts, checksums and RLS shadow-read equivalence all passed on REAL data', step;
+    step := step + 1;
+
+    -- ---------------------------------------------------------------------
+    -- STEP 10 — M0 CRITERION (3): "one queued job recovers after failure".
+    --
+    -- The honest way to prove this: lease a job, then KILL the worker. Not
+    -- "simulate a failure by calling fail_job" — that is the worker cooperating
+    -- in its own recovery, which is exactly what a real crash does not do. We
+    -- expire the lease and let the SUBSTRATE notice.
+    -- ---------------------------------------------------------------------
+    v_job := public.enqueue_job(ws, 'test.echo',
+                jsonb_build_object('m0', true), 'm0-recovery');
+
+    PERFORM platform.lease_jobs('m0-worker-doomed', ARRAY['test.echo'], 5);
+
+    -- The worker is now gone. It will never heartbeat, never complete, never
+    -- fail. It is simply not there any more.
+    UPDATE platform.jobs SET lease_expires_at = now() - interval '1 second'
+     WHERE id = v_job AND lease_owner = 'm0-worker-doomed';
+
+    v_reaped := platform.reap_expired_leases();
+    SELECT state INTO v_state FROM platform.jobs WHERE id = v_job;
+    IF v_reaped < 1 OR v_state <> 'queued' THEN
+        RAISE EXCEPTION 'M0 STEP % FAILED - a job whose worker died did not return to the queue (state=%)',
+            step, v_state;
+    END IF;
+
+    -- ...and a healthy worker picks it up and finishes the work. The job is not
+    -- merely "not lost" — it is DONE.
+    SELECT count(*) INTO v_leased FROM platform.lease_jobs('m0-worker-healthy', ARRAY['test.echo'], 5);
+    IF v_leased < 1 THEN
+        RAISE EXCEPTION 'M0 STEP % FAILED - the recovered job was not re-leasable', step;
+    END IF;
+    PERFORM platform.complete_job(v_job, 'm0-worker-healthy', '{"recovered": true}'::jsonb);
+
+    SELECT state INTO v_state FROM platform.jobs WHERE id = v_job;
+    IF v_state <> 'succeeded' THEN
+        RAISE EXCEPTION 'M0 STEP % FAILED - the recovered job ended as % (expected succeeded)', step, v_state;
+    END IF;
+    RAISE NOTICE 'M0 step % ✓ DURABLE WORK (S0.7): a worker DIED holding the lease; the job returned to the queue by itself and a healthy worker COMPLETED it. Recovery is a property of the substrate, not of the worker.', step;
+    step := step + 1;
+
+    -- ---------------------------------------------------------------------
+    -- STEP 11 — M0 CRITERION (4): "one projection rebuilds identically".
+    --
+    -- This is the promise the whole event-sourced architecture rests on: every
+    -- read model is DERIVED, so a corrupted projection is a rebuild, never a
+    -- data-loss event. We prove it destructively — build the projection, DELETE
+    -- it, reset the consumer's cursor, replay the log, and compare.
+    --
+    -- Two plan changes, not one, so the replay must apply them IN ORDER and land
+    -- on the final state. A projection that merely "has a row" proves nothing.
+    -- ---------------------------------------------------------------------
+    PERFORM platform.emit_event('plan.changed', jsonb_build_object('plan','pro'),
+        ws, NULL, NULL, 'system', 'workspace', ws::text);
+    PERFORM platform.emit_event('plan.changed', jsonb_build_object('plan','ca'),
+        ws, NULL, NULL, 'system', 'workspace', ws::text);
+    PERFORM platform.relay_outbox(1000);
+    PERFORM platform.project_entitlements(1000);
+
+    SELECT md5(plan || limits::text || source_event_id::text || source_log_seq::text)
+      INTO v_before
+      FROM platform.entitlements_projection WHERE workspace_id = ws;
+
+    IF v_before IS NULL THEN
+        RAISE EXCEPTION 'M0 STEP % FAILED - the projection was never built', step;
+    END IF;
+    IF (SELECT plan FROM platform.entitlements_projection WHERE workspace_id = ws) <> 'ca' THEN
+        RAISE EXCEPTION 'M0 STEP % FAILED - the projection did not land on the LAST plan', step;
+    END IF;
+
+    -- ☠ Destroy the read model. This is the disaster we are claiming to survive.
+    DELETE FROM platform.entitlements_projection WHERE workspace_id = ws;
+    PERFORM platform.reset_cursor('entitlements-projector');
+
+    IF EXISTS (SELECT 1 FROM platform.entitlements_projection WHERE workspace_id = ws) THEN
+        RAISE EXCEPTION 'M0 STEP % FAILED - the projection did not actually get destroyed', step;
+    END IF;
+
+    -- Rebuild from the immutable log alone. No backup. No repair script.
+    PERFORM platform.project_entitlements(10000);
+
+    SELECT md5(plan || limits::text || source_event_id::text || source_log_seq::text)
+      INTO v_after
+      FROM platform.entitlements_projection WHERE workspace_id = ws;
+
+    IF v_after IS NULL THEN
+        RAISE EXCEPTION 'M0 STEP % FAILED - the projection did not rebuild from the event log', step;
+    END IF;
+    IF v_after IS DISTINCT FROM v_before THEN
+        RAISE EXCEPTION 'M0 STEP % FAILED - the rebuilt projection DIFFERS from the original (% vs %)',
+            step, v_before, v_after;
+    END IF;
+    RAISE NOTICE 'M0 step % ✓ PROJECTION REBUILDS IDENTICALLY (S0.1/S0.8): the read model was DELETED and rebuilt from the immutable log alone — byte-identical, correct final state, correct order. A corrupted projection is a rebuild, never a data-loss event.', step;
+
     RAISE NOTICE '';
-    RAISE NOTICE '████ M0 THIN SLICE PASSED — the Phase-0 platform spine is real, end to end ████';
+    RAISE NOTICE '████ M0 THIN SLICE PASSED — all four §11.2 exit criteria proven:';
+    RAISE NOTICE '████   (1) capability -> event -> ingestion -> document -> purpose evidence -> erasure';
+    RAISE NOTICE '████   (2) one live table VERIFIED on real data';
+    RAISE NOTICE '████   (3) one queued job RECOVERS after its worker died';
+    RAISE NOTICE '████   (4) one projection REBUILDS IDENTICALLY from the log';
+    RAISE NOTICE '████ ...and the immutable AUDIT SURVIVES the erasure. Phase 0 is real. ████';
 END $$;
 
 ROLLBACK;

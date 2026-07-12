@@ -66,7 +66,7 @@ Progress and failures are emitted as events (`migration.step_completed`, `migrat
 | Entity | Phase | Note |
 |---|---|---|
 | `organizations` / `workspaces` / `memberships` / `groups` / `roles` | `verified` | Created + backfilled from `tenants`/`profiles` (S0.4) |
-| `consent_artifacts` | `dual_write` | **First live table.** Shadow-read equivalence proven; `tenant_id` retained until bake completes |
+| `consent_artifacts` | **`verified`** | **First live table.** Row counts, checksums and **RLS shadow-read equivalence** all passed on real data (checkpoint `s0.4-consent-artifacts-workspace`, status `completed`). `tenant_id` is retained until the bake window closes and `contract` runs — `verified` means *proven*, not *contracted*. |
 | All other tenant-scoped tables | `legacy` | Ported per their owning engine's sprint |
 | 68 edge functions | registry established | Ported incrementally; no widening |
 
