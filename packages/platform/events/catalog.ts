@@ -298,6 +298,21 @@ export const EVENT_CATALOG_V1 = [
   { type: "kg.edge_projected", version: 1, lane: "domain", description: "A knowledge graph edge was projected from events" },
   { type: "kg.rebuild_started", version: 1, lane: "domain", description: "A knowledge graph rebuild was started" },
   { type: "kg.rebuild_completed", version: 1, lane: "domain", description: "A knowledge graph rebuild completed" },
+  // S3.2 — Copilot + Insights
+  { type: "copilot.query_submitted", version: 1, lane: "domain", description: "User submitted a copilot query" },
+  { type: "copilot.response_generated", version: 1, lane: "domain", description: "Copilot generated a response" },
+  { type: "copilot.abstained", version: 1, lane: "domain", description: "Copilot abstained from answering" },
+  { type: "copilot.conversation_deleted", version: 1, lane: "audit", description: "Copilot conversation deleted" },
+  { type: "copilot.cost_metered", version: 1, lane: "analytics", description: "Copilot query cost recorded" },
+  { type: "insight.generated", version: 1, lane: "domain", description: "New insight generated from analysis" },
+  { type: "insight.acknowledged", version: 1, lane: "domain", description: "User acknowledged an insight" },
+  { type: "insight.action_taken", version: 1, lane: "domain", description: "User took action on insight" },
+  { type: "insight.dismissed", version: 1, lane: "domain", description: "User dismissed an insight" },
+  { type: "insight.expired", version: 1, lane: "analytics", description: "Insight expired without action" },
+  { type: "eval.run_started", version: 1, lane: "domain", description: "Eval harness run started" },
+  { type: "eval.run_completed", version: 1, lane: "domain", description: "Eval harness run completed" },
+  { type: "eval.threshold_breached", version: 1, lane: "analytics", description: "Eval metric breached threshold" },
+  { type: "eval.model_blocked", version: 1, lane: "domain", description: "Model promotion blocked by eval" },
 ] as const satisfies readonly EventTypeDef[];
 
 /** Union of all valid event type strings. */

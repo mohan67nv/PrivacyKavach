@@ -34,6 +34,7 @@ SUITES=(
   platform_s2_6_inbox_messaging
   platform_s2_7_document_requests
   platform_s3_1_ai_gateway
+  platform_s3_2_copilot_insights
   platform_m0_thin_slice
   platform_m1_spine
   platform_m2_flagship
