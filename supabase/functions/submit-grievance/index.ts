@@ -2,6 +2,8 @@ import { serve } from "https://deno.land/std@0.192.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { createLogger } from "../_shared/logger.ts";
 import { PostgresRateLimiter } from "../_shared/rate_limiter.ts";
+import { parseJsonBody, ValidationError, validationErrorResponse } from "../_shared/validation.ts";
+import { submitGrievanceSchema } from "../_shared/schemas.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -41,12 +43,8 @@ serve(async (req: Request) => {
       });
     }
 
-    const body = await req.json();
-    const { tenant_id, tenant_gstin, principal_email, principal_phone, subject, description } = body;
-
-    if (!principal_email || !subject || !description) {
-        throw new Error('Missing required fields: principal_email, subject, description');
-    }
+    const { tenant_id, tenant_gstin, principal_email, principal_phone, subject, description } =
+      await parseJsonBody(req, submitGrievanceSchema);
 
     // Resolve tenant_id from gstin if not provided directly
     let resolvedTenantId = tenant_id;
@@ -92,6 +90,9 @@ serve(async (req: Request) => {
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200 }
     );
   } catch (error: any) {
+    if (error instanceof ValidationError) {
+      return validationErrorResponse(error, corsHeaders);
+    }
     return new Response(JSON.stringify({ error: error.message }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       status: 400,

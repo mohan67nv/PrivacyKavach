@@ -2,6 +2,8 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { createLogger } from "../_shared/logger.ts";
 import { PostgresRateLimiter } from "../_shared/rate_limiter.ts";
+import { parseJsonBody, ValidationError, validationErrorResponse } from "../_shared/validation.ts";
+import { verifyRightsRequestSchema } from "../_shared/schemas.ts";
 
 const corsHeaders = {
     'Access-Control-Allow-Origin': '*',
@@ -31,14 +33,7 @@ serve(async (req) => {
             });
         }
 
-        const { rights_request_id, otp } = await req.json();
-
-        if (!rights_request_id || !otp) {
-            return new Response(
-                JSON.stringify({ error: "Missing required fields" }),
-                { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-            );
-        }
+        const { rights_request_id, otp } = await parseJsonBody(req, verifyRightsRequestSchema);
 
         // Fetch active verification session
         const { data: session, error: sessionError } = await supabase
@@ -121,6 +116,9 @@ serve(async (req) => {
         );
 
     } catch (error: any) {
+        if (error instanceof ValidationError) {
+            return validationErrorResponse(error, corsHeaders);
+        }
         console.error("Error in verify-rights-request:", error);
         return new Response(
             JSON.stringify({ error: error.message }),

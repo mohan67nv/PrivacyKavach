@@ -13,6 +13,8 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { S3Client, DeleteObjectCommand } from "https://esm.sh/@aws-sdk/client-s3";
 import { hashPhone } from "../_shared/phone_hash.ts";
+import { parseJsonBody, ValidationError, validationErrorResponse } from "../_shared/validation.ts";
+import { processErasureSchema } from "../_shared/schemas.ts";
 
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
@@ -44,7 +46,7 @@ serve(async (req) => {
 
         const bucket = Deno.env.get("R2_BUCKET")!;
 
-        const body = await req.json();
+        const body: any = await parseJsonBody(req, processErasureSchema);
 
         const authHeader = req.headers.get('Authorization') || '';
         const bearerToken = authHeader.replace('Bearer ', '');
@@ -57,26 +59,25 @@ serve(async (req) => {
 
         if (isInternalCall) {
             // Trusted internal caller (e.g. whatsapp-webhook) already resolved these.
+            if (!body.pii_inventory_id || !body.tenant_id) {
+                return new Response(
+                    JSON.stringify({ error: "Missing required fields: pii_inventory_id, tenant_id required for internal calls" }),
+                    { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+                );
+            }
             pii_inventory_id = body.pii_inventory_id;
             tenant_id = body.tenant_id;
             reason = body.reason;
-
-            if (!pii_inventory_id || !tenant_id) {
-                return new Response(
-                    JSON.stringify({ error: "Missing required fields" }),
-                    { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-                );
-            }
         } else {
             // External caller: require proof of a completed OTP verification.
-            const { rights_request_id, pii_inventory_id: requestedInventoryId } = body;
-
-            if (!rights_request_id || !requestedInventoryId) {
+            if (!body.rights_request_id || !body.pii_inventory_id) {
                 return new Response(
-                    JSON.stringify({ error: "Missing required fields" }),
+                    JSON.stringify({ error: "Missing required fields: rights_request_id, pii_inventory_id required for external calls" }),
                     { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
                 );
             }
+            const rights_request_id = body.rights_request_id;
+            const requestedInventoryId = body.pii_inventory_id;
 
             const { data: rightsRequest, error: rrError } = await supabase
                 .from("rights_requests")
@@ -212,6 +213,9 @@ serve(async (req) => {
             { headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
     } catch (error) {
+        if (error instanceof ValidationError) {
+            return validationErrorResponse(error, corsHeaders);
+        }
         console.error("Erasure error:", error);
         return new Response(JSON.stringify({ error: String(error) }), {
             status: 500,

@@ -2,6 +2,8 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { createLogger } from "../_shared/logger.ts";
 import { PostgresRateLimiter } from "../_shared/rate_limiter.ts";
+import { parseJsonBody, ValidationError, validationErrorResponse } from "../_shared/validation.ts";
+import { submitRightsRequestSchema } from "../_shared/schemas.ts";
 
 const corsHeaders = {
     'Access-Control-Allow-Origin': '*',
@@ -23,7 +25,8 @@ serve(async (req) => {
         );
 
         // Extract payload
-        const { tenant_id: requestedTenantId, tenant_gstin, data_principal_phone, right_type, details, captcha_token } = await req.json();
+        const { tenant_id: requestedTenantId, tenant_gstin, data_principal_phone, right_type, details, captcha_token } =
+            await parseJsonBody(req, submitRightsRequestSchema);
 
         const captchaValid = await verifyTurnstile(captcha_token, ipAddress);
         if (!captchaValid) {
@@ -72,13 +75,6 @@ serve(async (req) => {
                 status: 429,
                 headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Retry-After': '600' }
             });
-        }
-
-        if (!tenant_id || !data_principal_phone || !right_type) {
-            return new Response(
-                JSON.stringify({ error: "Missing required fields" }),
-                { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-            );
         }
 
         // 1. Create Rights Request
@@ -164,6 +160,9 @@ serve(async (req) => {
         );
 
     } catch (error: any) {
+        if (error instanceof ValidationError) {
+            return validationErrorResponse(error, corsHeaders);
+        }
         console.error("Error in submit-rights-request:", error);
         return new Response(JSON.stringify({ error: error.message }), {
             status: 500,

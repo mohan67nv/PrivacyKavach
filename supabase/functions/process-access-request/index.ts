@@ -9,6 +9,8 @@
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { parseJsonBody, ValidationError, validationErrorResponse } from '../_shared/validation.ts'
+import { processAccessRequestSchema } from '../_shared/schemas.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -28,14 +30,7 @@ serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     )
 
-    const { rights_request_id } = await req.json()
-
-    if (!rights_request_id) {
-      return new Response(
-        JSON.stringify({ error: 'Missing required parameters' }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400 }
-      )
-    }
+    const { rights_request_id } = await parseJsonBody(req, processAccessRequestSchema)
 
     // Require proof of a completed OTP verification for an access request.
     const { data: rightsRequest, error: rrError } = await supabaseClient
@@ -97,6 +92,9 @@ serve(async (req) => {
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200 }
     )
   } catch (error: any) {
+    if (error instanceof ValidationError) {
+      return validationErrorResponse(error, corsHeaders)
+    }
     return new Response(
       JSON.stringify({ error: error.message }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400 }
