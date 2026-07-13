@@ -354,6 +354,24 @@ export const EVENT_CATALOG_V1 = [
   { type: "ca.vault_boundary_set", version: 1, lane: "audit", description: "A private vault boundary was configured" },
   { type: "ca.vault_access_granted", version: 1, lane: "audit", description: "Vault access was granted to staff" },
   { type: "ca.vault_access_revoked", version: 1, lane: "audit", description: "Vault access was revoked from staff" },
+
+  // ─── S4.2 Sharing + E2EE Lifecycle ─────────────────────────────────────────
+  { type: "sharing.created", version: 1, lane: "domain", description: "A document share was created" },
+  { type: "sharing.revoked", version: 1, lane: "audit", description: "A document share was revoked" },
+  { type: "sharing.expired", version: 1, lane: "domain", description: "A document share expired" },
+  { type: "sharing.accessed", version: 1, lane: "audit", description: "A shared document was accessed" },
+  { type: "sharing.access_denied", version: 1, lane: "audit", description: "Access to shared document was denied" },
+  { type: "sharing.request_created", version: 1, lane: "domain", description: "An access request was created" },
+  { type: "sharing.request_approved", version: 1, lane: "domain", description: "An access request was approved" },
+  { type: "sharing.request_rejected", version: 1, lane: "domain", description: "An access request was rejected" },
+  { type: "sharing.reencrypt_granted", version: 1, lane: "audit", description: "A cross-workspace re-encryption grant was created" },
+  { type: "sharing.reencrypt_approved", version: 1, lane: "audit", description: "A re-encryption grant was approved" },
+  { type: "sharing.reencrypt_revoked", version: 1, lane: "audit", description: "A re-encryption grant was revoked" },
+  { type: "sharing.key_rotated", version: 1, lane: "audit", description: "An encryption key was rotated" },
+  { type: "sharing.key_recovered", version: 1, lane: "audit", description: "An encryption key was recovered" },
+  { type: "sharing.escrow_deposited", version: 1, lane: "audit", description: "A key was deposited in escrow" },
+  { type: "sharing.escrow_released", version: 1, lane: "audit", description: "A key was released from escrow" },
+  { type: "sharing.member_removed", version: 1, lane: "audit", description: "A member was removed and keys re-wrapped" },
 ] as const satisfies readonly EventTypeDef[];
 
 /** Union of all valid event type strings. */
