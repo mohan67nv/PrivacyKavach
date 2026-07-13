@@ -212,6 +212,19 @@ jobs:
         env:
           PGPASSWORD: postgres
 
+      - name: Org/workspace + RBAC administration test (Platform S1.2)
+        # 13 checks: org/default-workspace auto-creation with template role seeds,
+        # custom role CRUD, group CRUD + membership, group role assignments,
+        # effective-permission inspector, THEN THE ATTACKS: admin cannot self-promote
+        # to owner (direct or proxy), member cannot perform admin operations,
+        # last-owner safeguard (revoke/suspend/remove), offboarding cascade,
+        # system roles are immutable.
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -f supabase/tests/platform_s1_2_org_workspace_admin.sql
+        env:
+          PGPASSWORD: postgres
+
       - name: Durable jobs + i18n + reports test (Platform S0.7)
         # Proves ADR-0015/0032/0033: lease exclusivity and CRASH RECOVERY (a job
         # whose worker died returns to the queue by itself), exponential backoff,
@@ -277,6 +290,35 @@ jobs:
         run: |
           PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
             -f supabase/tests/platform_s0_5_key_ceremonies.sql
+        env:
+          PGPASSWORD: postgres
+
+      - name: Invitations + private-vault linking test (Platform S1.3)
+        # 15 checks: full invitation lifecycle (create/view/accept/resend/cancel),
+        # private vault provisioning, THEN THE ATTACKS: token replay, expired token,
+        # contact mismatch hijack (INV-3), cancelled invitation, resend limit,
+        # admin-cannot-invite-as-owner, member cannot invite, batch expiry, lockstep.
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -f supabase/tests/platform_s1_3_invitations.sql
+        env:
+          PGPASSWORD: postgres
+
+      - name: Onboarding + template descriptors test (Platform S1.4)
+        # 12 checks: full individual + CA E2E flows, step complete/skip,
+        # resume/abandon/restart, unknown template rejected, required step
+        # unskippable, trial eligibility, already-completed, descriptors seeded, lockstep.
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -f supabase/tests/platform_s1_4_onboarding.sql
+        env:
+          PGPASSWORD: postgres
+
+      - name: Design system + a11y test (Platform S1.5)
+        # 10 checks: themes seeded, preference cascade, lockstep.
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -f supabase/tests/platform_s1_5_design_system.sql
         env:
           PGPASSWORD: postgres
 

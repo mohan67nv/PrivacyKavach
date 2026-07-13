@@ -18,7 +18,19 @@ SUITES=(
   platform_s0_8_ai_policy_usage
   platform_s0_9_ingestion
   platform_s1_1_identity
+  platform_s1_2_org_workspace_admin
+  platform_s1_3_invitations
+  platform_s1_4_onboarding
+  platform_s1_5_design_system
+  platform_s1_6_navigation
+  platform_s1_7_widgets
+  platform_s1_8_settings
+  platform_s1_9_sync
+  platform_s2_1_scanner
+  platform_s2_2_vault
+  platform_s2_3_consent_center
   platform_m0_thin_slice
+  platform_m1_spine
   rls_fuzz/tenant_isolation_fuzz
   rights_request_human_approval_gate
 )
