@@ -338,6 +338,22 @@ export const EVENT_CATALOG_V1 = [
   { type: "discovery.scan_paused", version: 1, lane: "domain", description: "A discovery scan was paused" },
   { type: "discovery.pii_found", version: 1, lane: "domain", description: "PII was found during discovery scan" },
   { type: "discovery.permission_denied", version: 1, lane: "audit", description: "Discovery permission was denied by user" },
+
+  // ─── S4.1 CA Firm Console ──────────────────────────────────────────────────
+  { type: "ca.client_onboarded", version: 1, lane: "domain", description: "A client was onboarded to the CA firm" },
+  { type: "ca.client_offboarded", version: 1, lane: "domain", description: "A client was offboarded from the CA firm" },
+  { type: "ca.client_suspended", version: 1, lane: "audit", description: "A client account was suspended" },
+  { type: "ca.staff_assigned", version: 1, lane: "domain", description: "Staff was assigned to a client" },
+  { type: "ca.assignment_created", version: 1, lane: "domain", description: "A work assignment was created" },
+  { type: "ca.assignment_completed", version: 1, lane: "domain", description: "A work assignment was completed" },
+  { type: "ca.assignment_cancelled", version: 1, lane: "domain", description: "A work assignment was cancelled" },
+  { type: "ca.deadline_created", version: 1, lane: "domain", description: "A compliance deadline was created" },
+  { type: "ca.deadline_overdue", version: 1, lane: "audit", description: "A compliance deadline became overdue" },
+  { type: "ca.approval_template_created", version: 1, lane: "domain", description: "A reusable approval template was created" },
+  { type: "ca.approval_used", version: 1, lane: "domain", description: "An approval template was used" },
+  { type: "ca.vault_boundary_set", version: 1, lane: "audit", description: "A private vault boundary was configured" },
+  { type: "ca.vault_access_granted", version: 1, lane: "audit", description: "Vault access was granted to staff" },
+  { type: "ca.vault_access_revoked", version: 1, lane: "audit", description: "Vault access was revoked from staff" },
 ] as const satisfies readonly EventTypeDef[];
 
 /** Union of all valid event type strings. */
