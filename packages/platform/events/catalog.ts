@@ -324,6 +324,20 @@ export const EVENT_CATALOG_V1 = [
   { type: "search.device_indexed", version: 1, lane: "domain", description: "On-device content was indexed" },
   { type: "search.permission_filtered", version: 1, lane: "audit", description: "Results were filtered by permission" },
   { type: "search.semantic_fallback", version: 1, lane: "domain", description: "Semantic search fell back to lexical" },
+  // S3.4 — Policy + Discovery
+  { type: "policy.rule_created", version: 1, lane: "domain", description: "A policy rule was created" },
+  { type: "policy.rule_updated", version: 1, lane: "domain", description: "A policy rule was updated" },
+  { type: "policy.rule_retired", version: 1, lane: "audit", description: "A policy rule was retired" },
+  { type: "policy.violation_detected", version: 1, lane: "audit", description: "A policy violation was detected" },
+  { type: "obligation.created", version: 1, lane: "domain", description: "An obligation was created from policy evaluation" },
+  { type: "obligation.fulfilled", version: 1, lane: "domain", description: "An obligation was fulfilled" },
+  { type: "obligation.violated", version: 1, lane: "audit", description: "An obligation was violated (overdue)" },
+  { type: "obligation.waived", version: 1, lane: "audit", description: "An obligation was waived" },
+  { type: "discovery.scan_started", version: 1, lane: "domain", description: "A discovery scan was started" },
+  { type: "discovery.scan_completed", version: 1, lane: "domain", description: "A discovery scan completed" },
+  { type: "discovery.scan_paused", version: 1, lane: "domain", description: "A discovery scan was paused" },
+  { type: "discovery.pii_found", version: 1, lane: "domain", description: "PII was found during discovery scan" },
+  { type: "discovery.permission_denied", version: 1, lane: "audit", description: "Discovery permission was denied by user" },
 ] as const satisfies readonly EventTypeDef[];
 
 /** Union of all valid event type strings. */
