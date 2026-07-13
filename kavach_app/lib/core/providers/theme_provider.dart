@@ -3,11 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../theme/app_theme.dart';
+import '../theme/design_tokens.dart';
 
-/// Theme modes: dark, light, gold
-enum AppThemeMode { dark, light, green }
+enum AppThemeMode { light, dark, green, highContrast, obsidian }
 
-/// Theme state notifier with persistence
 class ThemeNotifier extends StateNotifier<AppThemeMode> {
   static const String _key = 'app_theme_mode';
 
@@ -40,22 +39,39 @@ class ThemeNotifier extends StateNotifier<AppThemeMode> {
 
   ThemeData getThemeData(AppThemeMode mode) {
     switch (mode) {
-      case AppThemeMode.dark:
-        return AppTheme.darkTheme;
       case AppThemeMode.light:
         return AppTheme.lightTheme;
+      case AppThemeMode.dark:
+        return AppTheme.darkTheme;
       case AppThemeMode.green:
         return AppTheme.wiseGreenTheme;
+      case AppThemeMode.highContrast:
+        return AppTheme.highContrastTheme;
+      case AppThemeMode.obsidian:
+        return AppTheme.obsidianDarkTheme;
+    }
+  }
+
+  DesignThemeId get designThemeId {
+    switch (state) {
+      case AppThemeMode.light:
+        return DesignThemeId.light;
+      case AppThemeMode.dark:
+        return DesignThemeId.dark;
+      case AppThemeMode.green:
+        return DesignThemeId.wiseGreen;
+      case AppThemeMode.highContrast:
+        return DesignThemeId.highContrast;
+      case AppThemeMode.obsidian:
+        return DesignThemeId.obsidian;
     }
   }
 }
 
-/// Global theme provider
 final themeProvider = StateNotifierProvider<ThemeNotifier, AppThemeMode>(
   (ref) => ThemeNotifier(),
 );
 
-/// Helper to get ThemeData
 final themeDataProvider = Provider<ThemeData>((ref) {
   final mode = ref.watch(themeProvider);
   return ref.read(themeProvider.notifier).getThemeData(mode);
