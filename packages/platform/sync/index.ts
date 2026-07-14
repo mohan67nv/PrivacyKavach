@@ -312,3 +312,103 @@ export const M1_DEMO_STEPS = [
 ] as const;
 export type M1DemoStep = (typeof M1_DEMO_STEPS)[number];
 export const M1_DEMO_STEP_COUNT = M1_DEMO_STEPS.length; // 10
+
+// =============================================================================
+// S4.8 — Sync Hardening Extensions
+// Offline×realtime×keys matrix; legal conflicts; offboarding eviction;
+// event propagation SLOs across vault/score/activity/search/AI/reports/notifications.
+// =============================================================================
+
+// ─── Propagation Targets ─────────────────────────────────────────────────────
+export const PROPAGATION_TARGETS = [
+  "vault",
+  "score",
+  "activity",
+  "search",
+  "ai",
+  "reports",
+  "notifications",
+] as const;
+export type PropagationTarget = (typeof PROPAGATION_TARGETS)[number];
+
+// ─── Propagation Statuses ────────────────────────────────────────────────────
+export const PROPAGATION_STATUSES = [
+  "pending",
+  "in_flight",
+  "delivered",
+  "failed",
+  "retrying",
+] as const;
+export type PropagationStatus = (typeof PROPAGATION_STATUSES)[number];
+
+// ─── Offboarding Stages ──────────────────────────────────────────────────────
+export const OFFBOARDING_STAGES = [
+  "initiated",
+  "keys_revoked",
+  "sessions_terminated",
+  "cache_wiped",
+  "access_evicted",
+  "completed",
+] as const;
+export type OffboardingStage = (typeof OFFBOARDING_STAGES)[number];
+
+// ─── Device Connectivity ─────────────────────────────────────────────────────
+export const DEVICE_CONNECTIVITY = [
+  "online",
+  "offline",
+  "intermittent",
+  "airplane_mode",
+] as const;
+export type DeviceConnectivity = (typeof DEVICE_CONNECTIVITY)[number];
+
+// ─── Hardening Interfaces ────────────────────────────────────────────────────
+
+export interface EventPropagation {
+  id: string;
+  eventId: string;
+  target: PropagationTarget;
+  status: PropagationStatus;
+  attempts: number;
+  lastAttemptAt?: string;
+  deliveredAt?: string;
+  sloMs: number;
+  actualMs?: number;
+}
+
+export interface OffboardingProcess {
+  id: string;
+  workspaceId: string;
+  userId: string;
+  stage: OffboardingStage;
+  keysRevoked: boolean;
+  sessionsTerminated: boolean;
+  cacheWiped: boolean;
+  accessEvicted: boolean;
+  initiatedAt: string;
+  completedAt?: string;
+}
+
+export interface SyncHardeningState {
+  deviceId: string;
+  workspaceId: string;
+  connectivity: DeviceConnectivity;
+  pendingOpsCount: number;
+  conflictCount: number;
+  lastSyncedAt: string;
+  offlineQueueSize: number;
+}
+
+// ─── S4.8 RPC (extends SYNC_RPC above) ──────────────────────────────────────
+export const SYNC_HARDENING_RPC = {
+  getPropagationStatus: "platform.sync_get_propagation",
+  retryPropagation: "platform.sync_retry_propagation",
+  initiateOffboarding: "platform.sync_initiate_offboarding",
+  getOffboardingStatus: "platform.sync_get_offboarding",
+  getDeviceConnectivity: "platform.sync_get_connectivity",
+  flushOfflineQueue: "platform.sync_flush_queue",
+  getSloMetrics: "platform.sync_get_slo_metrics",
+  forceSync: "platform.sync_force",
+  getHardeningState: "platform.sync_get_hardening_state",
+  listPropagationFailures: "platform.sync_list_propagation_failures",
+} as const;
+export const SYNC_HARDENING_RPC_COUNT = Object.keys(SYNC_HARDENING_RPC).length;

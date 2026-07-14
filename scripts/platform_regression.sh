@@ -42,6 +42,9 @@ SUITES=(
   platform_s4_3_rights_dsar
   platform_s4_4_compliance_center
   platform_s4_5_reports_evidence
+  platform_s4_6_audit_center
+  platform_s4_7_security_center
+  platform_s4_8_sync_hardening
   platform_m0_thin_slice
   platform_m1_spine
   platform_m2_flagship
