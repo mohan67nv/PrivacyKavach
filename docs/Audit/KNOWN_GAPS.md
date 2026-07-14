@@ -851,32 +851,36 @@ the fix in the relevant commit instead of leaving a stale entry here).
 
 ---
 
-## Tenant-isolation fuzz suite covers 10 of ~45 RLS-enabled tenant-scoped tables
+## Tenant-isolation fuzz suite covers 15 of ~45 RLS-enabled tenant-scoped tables
 
 - **Where:** `supabase/tests/rls_fuzz/tenant_isolation_fuzz.sql` (Sprint
-  9 Story 2).
-- **What's wrong:** The suite hand-seeds and checks 10 curated,
+  9 Story 2; expanded in V1 Launch Readiness Phase 2 Story 2.7).
+- **What's wrong:** The suite hand-seeds and checks 15 curated,
   PII/sensitive tables (`pii_inventory`, `consent_logs`,
   `consent_artifacts`, `rights_requests`, `audit_ledger`,
   `tenant_api_keys`, `vendors`, `remediation_tasks`, `grievance_tickets`,
-  `evidence_items`) rather than all ~45 RLS-enabled tables with a
-  `tenant_id` column (or the further ~7 tables that are tenant-scoped
-  indirectly via a join, e.g. `access_requests` via `client_id`).
-  Building valid seed data for every table -- satisfying each one's
-  specific NOT NULL columns, enum types, and FK chains -- is real,
-  table-by-table effort beyond this story's budget.
-- **Why it matters:** A regression in one of the ~35 uncovered tables'
-  RLS policies would not be caught by this suite. The 10 covered tables
-  were chosen as the highest-value/most-sensitive, not because the rest
-  are low-risk by any measured criteria.
+  `evidence_items`, plus Story 2.7's `scanner_findings`,
+  `knowledge_nodes`, `knowledge_edges`, `secure_links`, `upload_links`)
+  rather than all ~45 RLS-enabled tables with a `tenant_id` column (or
+  the further ~7 tables that are tenant-scoped indirectly via a join,
+  e.g. `access_requests` via `client_id`). Building valid seed data for
+  every table -- satisfying each one's specific NOT NULL columns, enum
+  types, and FK chains -- is real, table-by-table effort beyond either
+  story's budget.
+- **Why it matters:** A regression in one of the ~30 still-uncovered
+  tables' RLS policies would not be caught by this suite. The 15
+  covered tables were chosen as the highest-value/most-sensitive, not
+  because the rest are low-risk by any measured criteria.
 - **Suggested fix:** Expand the seed/check pattern already established
   in the file (it's mechanical: seed one row per tenant satisfying the
   table's NOT NULL/FK constraints, add the table name to `v_tables`) to
-  the remaining tables, prioritizing by what actually holds PII next
-  (candidates: `scanner_findings`, `knowledge_nodes`/`knowledge_edges`,
-  `secure_links`, `upload_links`).
-- **Discovered:** 2026-07-10, scoping Sprint 9 Story 2.
-- **Status:** Open, by explicit scoping decision.
+  the remaining tables. No further specific priority ranking made for
+  the next batch.
+- **Discovered:** 2026-07-10, scoping Sprint 9 Story 2. Expanded
+  2026-07-11 per Story 2.7 -- verified with a real 90-check run
+  (15 tables x 6 viewer/tenant pairs) against a local Postgres replay
+  matching CI's exact image, canary included, all passing.
+- **Status:** Open (30 tables remain), partially addressed.
 
 ---
 
@@ -923,31 +927,24 @@ the fix in the relevant commit instead of leaving a stale entry here).
 ## Consent SDK widget's phone input doesn't visually filter as you type
 
 - **Where:** `kavach-dashboard/public/sdk/kavach-consent.js`'s phone
-  input listener.
-- **What's wrong:** `phoneInput.addEventListener('input', (e) => {
+  input listener (and the byte-identical `public/sdk/v1/` copy).
+- **What was wrong:** `phoneInput.addEventListener('input', (e) => {
   this._state.phone = e.target.value.replace(/\D/g, '').slice(0, 10);
-  });` filters the widget's internal state (used correctly at submit
-  time) but never calls `this._render()` afterward, so the visible DOM
-  input never shows the filtered value -- a user typing
-  `"abc9876543210"` sees exactly that in the field, not `"9876543210"`.
-  Confirmed via a real Playwright test (`kavach-dashboard/e2e/consent-widget-demo.spec.ts`)
-  against the live DOM, not just reading the source. Both other phone
-  inputs in this codebase (the dashboard's own login page, the mobile
-  app's `PhoneLoginScreen`) correctly filter the visible value on every
-  keystroke -- this widget is the one inconsistent case.
-- **Why it matters:** Cosmetic/UX only, not a correctness bug --
-  submission still validates and uses the correctly-filtered internal
-  state. But it's confusing for an end user (a data principal on a
-  third-party site) to see letters/extra digits sitting in a "phone
-  number" field indefinitely.
-- **Suggested fix:** Add `this._render();` after the state update in
-  that listener (same pattern already used by every other state-changing
-  handler in this file).
+  });` filtered the widget's internal state (used correctly at submit
+  time) but never wrote the filtered value back to the visible input,
+  so a user typing `"abc9876543210"` saw exactly that in the field, not
+  `"9876543210"`.
+- **Fix:** V1 Launch Readiness Phase 2 Story 2.8 -- the listener now
+  also sets `e.target.value = this._state.phone` after filtering.
+  Deliberately not `this._render()` (the fix originally suggested here):
+  that rebuilds the whole shadow DOM via `innerHTML` on every keystroke,
+  which would drop focus/cursor position -- a worse regression than the
+  cosmetic bug it would fix. Applied to both the SDK file and its `/v1/`
+  duplicate.
 - **Discovered:** 2026-07-10, writing Sprint 10 Story 4's Playwright
   E2E tests -- a test's own incorrect assumption about this behavior is
   what surfaced it.
-- **Status:** Open, minor, not fixed (out of scope for a test-writing
-  story).
+- **Status:** Fixed, 2026-07-11.
 
 ---
 
