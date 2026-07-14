@@ -41,6 +41,7 @@ SUITES=(
   platform_s4_2_sharing_e2ee
   platform_s4_3_rights_dsar
   platform_s4_4_compliance_center
+  platform_s4_5_reports_evidence
   platform_m0_thin_slice
   platform_m1_spine
   platform_m2_flagship

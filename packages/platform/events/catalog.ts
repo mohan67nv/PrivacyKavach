@@ -408,6 +408,19 @@ export const EVENT_CATALOG_V1 = [
   { type: "compliance.timer_started", version: 1, lane: "domain", description: "A statutory timer was started" },
   { type: "compliance.timer_completed", version: 1, lane: "domain", description: "A statutory timer was completed" },
   { type: "compliance.timer_breached", version: 1, lane: "audit", description: "A statutory timer was breached" },
+
+  // ─── S4.5 Reports & Evidence (only new events — report.generated/failed/downloaded already exist above)
+  { type: "report.delivered", version: 1, lane: "domain", description: "A report was delivered to recipients" },
+  { type: "report.expired", version: 1, lane: "domain", description: "A report expired" },
+  { type: "report.schedule_created", version: 1, lane: "domain", description: "A report schedule was created" },
+  { type: "report.schedule_triggered", version: 1, lane: "domain", description: "A scheduled report was triggered" },
+  { type: "evidence.bundle_created", version: 1, lane: "audit", description: "An evidence bundle was created" },
+  { type: "evidence.bundle_sealed", version: 1, lane: "audit", description: "An evidence bundle was sealed" },
+  { type: "evidence.bundle_verified", version: 1, lane: "audit", description: "An evidence bundle was verified" },
+  { type: "evidence.tamper_detected", version: 1, lane: "audit", description: "Tampering was detected in evidence bundle" },
+  { type: "evidence.certificate_issued", version: 1, lane: "audit", description: "An evidence certificate was issued" },
+  { type: "evidence.certificate_verified", version: 1, lane: "audit", description: "An evidence certificate was verified" },
+  { type: "evidence.bundle_expired", version: 1, lane: "domain", description: "An evidence bundle expired" },
 ] as const satisfies readonly EventTypeDef[];
 
 /** Union of all valid event type strings. */
