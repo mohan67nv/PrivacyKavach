@@ -372,6 +372,24 @@ export const EVENT_CATALOG_V1 = [
   { type: "sharing.escrow_deposited", version: 1, lane: "audit", description: "A key was deposited in escrow" },
   { type: "sharing.escrow_released", version: 1, lane: "audit", description: "A key was released from escrow" },
   { type: "sharing.member_removed", version: 1, lane: "audit", description: "A member was removed and keys re-wrapped" },
+
+  // ─── S4.3 Rights + Complete DSAR ───────────────────────────────────────────
+  { type: "rights.request_submitted", version: 1, lane: "domain", description: "A DSAR request was submitted" },
+  { type: "rights.identity_verified", version: 1, lane: "audit", description: "Subject identity was verified" },
+  { type: "rights.identity_failed", version: 1, lane: "audit", description: "Subject identity verification failed" },
+  { type: "rights.data_located", version: 1, lane: "domain", description: "Subject data was located across systems" },
+  { type: "rights.data_reviewed", version: 1, lane: "domain", description: "Located data was reviewed for response" },
+  { type: "rights.export_packaged", version: 1, lane: "domain", description: "Data export package was created" },
+  { type: "rights.erasure_started", version: 1, lane: "audit", description: "Erasure propagation started" },
+  { type: "rights.erasure_completed", version: 1, lane: "audit", description: "Erasure propagation completed for a target" },
+  { type: "rights.erasure_held", version: 1, lane: "audit", description: "Erasure was held due to legal hold" },
+  { type: "rights.request_rejected", version: 1, lane: "domain", description: "A DSAR request was rejected" },
+  { type: "rights.response_sent", version: 1, lane: "domain", description: "Response was sent to the data subject" },
+  { type: "rights.certificate_issued", version: 1, lane: "audit", description: "Completion certificate was issued" },
+  { type: "rights.legal_hold_created", version: 1, lane: "audit", description: "A legal hold was placed on documents" },
+  { type: "rights.legal_hold_released", version: 1, lane: "audit", description: "A legal hold was released" },
+  { type: "rights.exemption_applied", version: 1, lane: "audit", description: "An exemption was applied to a request" },
+  { type: "rights.deadline_approaching", version: 1, lane: "domain", description: "DSAR deadline is approaching" },
 ] as const satisfies readonly EventTypeDef[];
 
 /** Union of all valid event type strings. */
