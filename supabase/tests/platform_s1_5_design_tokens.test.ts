@@ -13,9 +13,15 @@ import {
   TYPE_SCALE,
 } from "../../packages/platform/design-tokens/index.ts";
 
-Deno.test("five themes defined: light, dark, wise_green, high_contrast, obsidian", () => {
+Deno.test("eleven stable theme IDs include seven official and four compatibility themes", () => {
   const ids = Object.keys(THEMES);
-  assertEquals(ids.length, 5);
+  assertEquals(ids.length, 11);
+  assert(ids.includes("executive_paper"));
+  assert(ids.includes("cyber_midnight"));
+  assert(ids.includes("forest_professional"));
+  assert(ids.includes("terracotta_executive"));
+  assert(ids.includes("ocean_blue"));
+  assert(ids.includes("royal_purple"));
   assert(ids.includes("light"));
   assert(ids.includes("dark"));
   assert(ids.includes("wise_green"));
@@ -23,13 +29,13 @@ Deno.test("five themes defined: light, dark, wise_green, high_contrast, obsidian
   assert(ids.includes("obsidian"));
 });
 
-Deno.test("four READY themes (light, dark, wise_green, high_contrast)", () => {
-  assertEquals(READY_THEMES.length, 4);
+Deno.test("three official READY themes", () => {
+  assertEquals(READY_THEMES.length, 3);
   const readyIds = READY_THEMES.map((t) => t.id);
-  assert(readyIds.includes("light"));
-  assert(readyIds.includes("dark"));
-  assert(readyIds.includes("wise_green"));
+  assert(readyIds.includes("executive_paper"));
+  assert(readyIds.includes("cyber_midnight"));
   assert(readyIds.includes("high_contrast"));
+  assert(!readyIds.includes("light"));
   assert(!readyIds.includes("obsidian"));
 });
 
@@ -90,8 +96,14 @@ Deno.test("minimum touch target is 44px", () => {
   assertEquals(A11Y.minTouchTarget, 44);
 });
 
-Deno.test("radius scale has 5 entries", () => {
-  assertEquals(Object.keys(RADIUS_SCALE).length, 5);
+Deno.test("radius scale implements the Surety component contract", () => {
+  assertEquals(Object.keys(RADIUS_SCALE).length, 7);
+  assertEquals(RADIUS_SCALE.button, 18);
+  assertEquals(RADIUS_SCALE.search, 20);
+  assertEquals(RADIUS_SCALE.card, 24);
+  assertEquals(RADIUS_SCALE.hero, 28);
+  assertEquals(RADIUS_SCALE.sheet, 30);
+  assertEquals(RADIUS_SCALE.fab, 32);
   assertEquals(RADIUS_SCALE.full, 9999);
 });
 
@@ -112,5 +124,23 @@ Deno.test("every theme has all required color tokens", () => {
       assert(token.hex.startsWith("#"), `${theme.id}.${key} hex invalid: ${token.hex}`);
       assert(token.label.length > 0, `${theme.id}.${key} has no label`);
     }
+  }
+});
+
+Deno.test("every official theme meets its declared text/background contrast target", () => {
+  const officialIds = [
+    "executive_paper",
+    "cyber_midnight",
+    "high_contrast",
+    "terracotta_executive",
+    "forest_professional",
+    "ocean_blue",
+    "royal_purple",
+  ] as const;
+  for (const id of officialIds) {
+    const theme = THEMES[id];
+    const ratio = contrastRatio(theme.colors.textPrimary.hex, theme.colors.bg.hex);
+    const passes = theme.contrastTarget === "AAA" ? meetsAAA(ratio) : meetsAA(ratio);
+    assert(passes, `${id} text/background ratio ${ratio.toFixed(2)} misses ${theme.contrastTarget}`);
   }
 });
