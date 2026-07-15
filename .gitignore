@@ -96,8 +96,26 @@ kavach-dashboard/out/
 kavach-dashboard/.vercel/
 kavach-dashboard/.turbo/
 kavach-dashboard/.cache/
+kavach-dashboard.old/
 *.tsbuildinfo
 next-env.d.ts
+
+# FR-0 fresh Surety mobile client (generated/local artifacts)
+surety_app/.dart_tool/
+surety_app/.flutter-plugins
+surety_app/.flutter-plugins-dependencies
+surety_app/.packages
+surety_app/.pub-cache/
+surety_app/.pub/
+surety_app/build/
+surety_app/dart_define.json
+surety_app/android/.gradle/
+surety_app/android/local.properties
+surety_app/android/key.properties
+surety_app/android/.cxx/
+surety_app/android/app/.cxx/
+surety_app/ios/.symlinks/
+surety_app/ios/Pods/
 
 # ============================================
 # PYTHON / FEDERATED LEARNING
