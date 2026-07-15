@@ -45,6 +45,10 @@ SUITES=(
   platform_s4_6_audit_center
   platform_s4_7_security_center
   platform_s4_8_sync_hardening
+  platform_s5_1_billing
+  platform_s5_2_connected_systems
+  platform_s5_3_templates_themes
+  platform_s5_4_ea_surfaces
   platform_m0_thin_slice
   platform_m1_spine
   platform_m2_flagship
