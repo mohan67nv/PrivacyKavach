@@ -4,6 +4,7 @@ const { withSentryConfig } = require('@sentry/nextjs')
 const nextConfig = {
     reactStrictMode: true,
     experimental: {
+        externalDir: true,
         serverActions: {
             bodySizeLimit: '2mb',
         },
