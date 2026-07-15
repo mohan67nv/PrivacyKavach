@@ -1309,3 +1309,86 @@ the fix in the relevant commit instead of leaving a stale entry here).
 - **Discovered:** 2026-07-11, V1 Launch Readiness Phase 2 Story 2.5.
 - **Status:** Open -- blocked on an external cloud AV vendor account,
   same as the other "blocked on you" external-service gaps.
+
+---
+
+## Cron scheduling (Phase 3 Story 3.7): a live test surfaced a real, previously-unknown bug that would have corrupted rights_requests data
+
+- **Where:** `supabase/functions/check-sla-deadlines/index.ts`, two
+  `.not('status', 'in', '(...)')` PostgREST filters.
+- **What was wrong:** Both filters were written with quoted, comma-space
+  separated values -- `'("completed", "rejected", "overdue")'` and
+  `'("RESOLVED", "CLOSED", "OVERDUE")'`. PostgREST's list syntax doesn't
+  tolerate the space after the comma; it becomes part of the compared
+  value. For `grievance_tickets.status` (a real Postgres ENUM), this
+  hard-crashed the whole function with a 500 (`invalid input value for
+  enum grievance_status: " "CLOSED""`) as soon as it reached that
+  query -- meaning the breach_events check after it never ran either.
+  For `rights_requests.status` (plain TEXT with a CHECK constraint, no
+  enum), the same malformed filter wouldn't error at all -- it would
+  silently treat every row as "not matching" the garbled list, meaning
+  `NOT IN (garbled values)` evaluates true even for rows whose real
+  status IS `completed` or `rejected`. This function had never been
+  scheduled before Story 3.7, so this hadn't corrupted real data yet --
+  but as of this story it now runs hourly, and would have started
+  incorrectly re-flagging already-completed/rejected rights requests as
+  overdue on its very first scheduled run.
+- **Why it matters:** This is a correctness bug found only because
+  Story 3.7's own live cron-trigger verification (manually invoking
+  `net.http_post` against the function and inspecting the real response
+  body) happened to run it for the first time ever. Nothing short of an
+  actual invocation would have caught it -- the code reads as
+  syntactically fine.
+- **Fix:** Removed the quotes and the space:
+  `'(completed,rejected,overdue)'` / `'(RESOLVED,CLOSED,OVERDUE)'`.
+  Checked the rest of the codebase for the same pattern
+  (`grep -rn "'in', '(\\""`) -- one more hit
+  (`queue-consumer/index.ts`), verified live against the real PostgREST
+  API with the exact same filter string (`curl` against
+  `/rest/v1/delivery_queues`, HTTP 200, no parse error) -- that one has
+  no space after the comma and is correctly formed, not a duplicate of
+  this bug.
+- **Discovered:** 2026-07-11 (2026-08-12 in this repo's fictional
+  migration-date sequence), live-verifying Phase 3 Story 3.7's cron
+  scheduling.
+- **Status:** Fixed and redeployed; re-verified live (`{"success":true,
+  "overdue_processed":0}`, no error) before the next scheduled hourly run.
+
+---
+
+## Cron scheduling (Phase 3 Story 3.7): calling edge functions from pg_cron needs Vault secrets seeded once, out-of-band
+
+- **Where:** `supabase/migrations/20260812000001_v1_phase3_cron_scheduling.sql`.
+- **What's true:** `cron.schedule()`'s job body is plain SQL executed via
+  `pg_net.http_post`, and calling an HTTPS edge function needs a real
+  bearer token / secret header in the request. Embedding a real
+  `service_role` key or `CRON_SECRET` as a literal in a git-committed
+  migration would defeat the purpose of keeping every other secret in
+  this codebase out of version control. The migration instead reads
+  three named Vault secrets at run time via `vault.decrypted_secrets`:
+  `service_role_key`, `project_url`, `cron_secret`. These were seeded
+  once, directly against the live project, via a temporary migration
+  file that was applied then immediately deleted and never committed
+  (same technique already used earlier in this session for staging
+  `prod_secrets.env`) -- not part of this repo's history, by design.
+  `cron_secret`'s value was freshly rotated during this same step (the
+  original `CRON_SECRET` set during project bootstrap was never
+  recorded anywhere retrievable -- `supabase secrets list` only shows a
+  digest, not the real value -- and no Dashboard Cron Trigger had been
+  manually configured yet to depend on the old value, per explicit
+  confirmation earlier in this session that no manual setup had been
+  done).
+- **Why it matters:** A fresh environment replaying this migration
+  chain from scratch will have the `cron.schedule()` calls succeed
+  (they don't validate the secrets exist at schedule-time), but every
+  actual cron *invocation* will fail closed with a null/malformed URL
+  or Authorization header until these three Vault secrets are seeded.
+- **Suggested fix:** No code fix needed -- this is a one-time manual
+  step for any new environment. Document it in project setup docs (not
+  present yet): `SELECT vault.create_secret(<value>, 'service_role_key',
+  ...);` / `'project_url'` / `'cron_secret'` (matching the already-set
+  `CRON_SECRET` function secret).
+- **Discovered:** 2026-07-11, building Phase 3 Story 3.7.
+- **Status:** Done for the current live project (`wdfcnjhvfhabxewsnwvs`)
+  -- open as a documentation gap for reproducing this on a future
+  fresh project.
