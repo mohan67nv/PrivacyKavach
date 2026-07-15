@@ -18,7 +18,9 @@ export function buildTwoFactorSmsUrl(input: {
   if (!/^\d{12,15}$/.test(phone)) throw new Error("Invalid SMS destination");
   if (!/^\d{6}$/.test(otp)) throw new Error("Invalid OTP format");
   if (!template.trim()) throw new Error("SMS template is required");
-  return `https://2factor.in/API/V1/${encodeURIComponent(apiKey)}/SMS/${phone}/${otp}/${encodeURIComponent(template.trim())}`;
+  return `https://2factor.in/API/V1/${
+    encodeURIComponent(apiKey)
+  }/SMS/${phone}/${otp}/${encodeURIComponent(template.trim())}`;
 }
 
 export async function sendTwoFactorSms(input: {
@@ -31,8 +33,15 @@ export async function sendTwoFactorSms(input: {
   const url = buildTwoFactorSmsUrl({ ...input, otp });
   const response = await (input.fetcher ?? fetch)(url, { method: "GET" });
   const payload = await response.json();
-  if (!response.ok || payload?.Status !== "Success" || typeof payload?.Details !== "string") {
-    throw new Error(typeof payload?.Details === "string" ? payload.Details : "SMS provider rejected the request");
+  if (
+    !response.ok || payload?.Status !== "Success" ||
+    typeof payload?.Details !== "string"
+  ) {
+    throw new Error(
+      typeof payload?.Details === "string"
+        ? payload.Details
+        : "SMS provider rejected the request",
+    );
   }
   return { sessionId: payload.Details };
 }
