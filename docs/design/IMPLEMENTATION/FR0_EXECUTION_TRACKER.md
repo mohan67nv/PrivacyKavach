@@ -1,0 +1,182 @@
+# FR-0 Evidence-Backed Execution Tracker
+
+**As of:** 2026-07-15  
+**Scope version:** `IMPLEMENTATION_MASTER_PLAN.md` v2.0 + approved frontend recovery plan  
+**Baseline commit:** `47a65d0b9e4ce4167ce591f6b92dbbaba4d0b442` (`dev`)  
+**Working tree:** Dirty before FR-0; pre-existing mobile changes and untracked design/audit files are not represented by the baseline Git tag.
+
+## Tracking method
+
+The prior percentages remain the historical audit baseline, but they are not reproducible current measurements. This tracker does not replace them with invented precision.
+
+- Backend denominator: 47 authoritative sprint units (`S0.1–S6.5`), each requiring contract/runtime/evidence review.
+- Client/integration denominator: 19 canonical capabilities plus separately enumerated mandatory workflows.
+- Report binary states: `PASS`, `FAIL`, `BLOCKED`, `NOT ASSESSED`.
+- Percentages may be reported only as `PASS / applicable binary checks` after the acceptance matrix is instantiated.
+- Model-only, migration-only, route-shell-only, and future-audit schema records receive no UI/integration/promotion credit.
+
+## Historical audit baseline
+
+| Phase | Backend | Mobile UI | Dashboard UI | Integrated |
+|---|---:|---:|---:|---:|
+| 0 | 95% | N/A | N/A | 90% |
+| 1 | 95% | 18% | 10% | 12% |
+| 2 | 65% | 10% | 6% | 5% |
+| 3 | 46% | 0% | 3% | 0% |
+| 4 | 30% | 0% | 8% | 0% |
+| 5 | 20% | 0% | 3% | 0% |
+| 6 | 13% | 0% | 0% | 0% |
+| Overall | ~52% | ~5% | ~4% | ~15% |
+
+## FR-0 rebaseline finding
+
+The old backend percentages are obsolete: repository artifacts and §21 entries now cover M0–M5, and S6 artifacts exist, but this does not prove client realization or M6 promotion. Exact replacement percentages are withheld until all binary acceptance rows are evaluated.
+
+| Dimension | Current evidence-backed status | State |
+|---|---|---|
+| Backend/domain | Extensive migrations/contracts/tests through all phases; §21 closes M0–M5; M6 is not independently closed | PARTIAL / revalidation required |
+| Mobile UI | `surety_app` absent; active `kavach_app` is legacy and does not implement canonical shell/surfaces | FAIL against Surety scope |
+| Dashboard UI | Substantial legacy Next.js application with 71 built routes; Surety parity, mock removal, workspace migration, and new surfaces incomplete | PARTIAL |
+| Integrated | Backend thin slices and legacy integrations exist; full two-client flagship is unproved; mobile demo bypasses are blockers | FAIL against full scope |
+| Promotion/quality | Tracking schemas/contracts exist; independent audit, crypto, pen-test, restore, provider sandbox, release-wave and M6 evidence is absent/incomplete | BLOCKED |
+
+## FR-0 client verification
+
+### Dashboard
+
+| Check | Result | Evidence |
+|---|---|---|
+| Git checkpoint | PASS | Tag `fr0-dashboard-baseline-20260715` → baseline commit |
+| Local filtered backup | PASS | `kavach-dashboard.old`, ignored, 7.0 MB; `rsync -ani` no differences for included scope |
+| Essential manifest hashes | PASS | `package.json`, lockfile, Next config match source |
+| Jest | PASS | 1 suite, 4 tests |
+| TypeScript | PASS | `npx tsc --noEmit` in chained validation |
+| Production build | PASS with warnings | Next 14.2.35, 71/71 static pages generated; route table emitted |
+| Build warnings | OPEN | 21 hook/font warnings; Node 18 deprecation from Supabase; stale Browserslist data |
+| E2E | NOT ASSESSED | Requires appropriate local/runtime backend and fixtures |
+
+### Legacy mobile
+
+| Check | Result | Evidence |
+|---|---|---|
+| Toolchain | PASS | Flutter 3.38.6 stable, Dart/engine from 2026-01 build |
+| Analyze | FAIL | 583 issues, including missing `package:test` imports/dependency and undefined test functions |
+| Tests | FAIL | 697 passed, 10 failed; compile failures in contract tests and widget test requiring initialized Supabase |
+| Production signing | BLOCKED | Android release currently uses debug signing |
+| iOS baseline | BLOCKED | No iOS project/configuration exists |
+| Auth/deep link/purpose/switch integration | BLOCKED | Preservation ledger documents current gaps |
+
+Legacy mobile failures are preservation evidence; they do not block creating a clean client after user approval, but required compatibility behavior must be implemented and tested in `surety_app`.
+
+## Canonical capability tracker seed
+
+All rows begin unassessed for the recovery client until their sprint exit criteria run.
+
+| # | Capability | Backend | Mobile UI | Dashboard UI | Integrated | Promotion |
+|---:|---|---|---|---|---|---|
+| 1 | Dashboard / Mission Control | PARTIAL | FAIL | FAIL | FAIL | NOT ASSESSED |
+| 2 | Vault | PARTIAL | FAIL | PARTIAL | FAIL | NOT ASSESSED |
+| 3 | Scanner | PARTIAL | FAIL | PARTIAL | FAIL | NOT ASSESSED |
+| 4 | Discovery | PARTIAL | FAIL | FAIL | FAIL | NOT ASSESSED |
+| 5 | Privacy Center | PARTIAL | FAIL | FAIL | FAIL | NOT ASSESSED |
+| 6 | Security Center | PARTIAL | FAIL | FAIL | FAIL | NOT ASSESSED |
+| 7 | Consent Center | PARTIAL | FAIL | PARTIAL | FAIL | NOT ASSESSED |
+| 8 | Compliance Center | PARTIAL | FAIL | PARTIAL | FAIL | NOT ASSESSED |
+| 9 | Reports | PARTIAL | FAIL | PARTIAL | FAIL | NOT ASSESSED |
+| 10 | AI Copilot | PARTIAL | FAIL | PARTIAL | FAIL | NOT ASSESSED |
+| 11 | Organizations / Workspaces / RBAC | PARTIAL | FAIL | PARTIAL | FAIL | NOT ASSESSED |
+| 12 | Integrations / Connected Systems | PARTIAL | FAIL | FAIL | FAIL | NOT ASSESSED |
+| 13 | Policies | PARTIAL | FAIL | PARTIAL | FAIL | NOT ASSESSED |
+| 14 | Audit | PARTIAL | FAIL | PARTIAL | FAIL | NOT ASSESSED |
+| 15 | Evidence | PARTIAL | FAIL | PARTIAL | FAIL | NOT ASSESSED |
+| 16 | Notifications / Inbox / Messaging | PARTIAL | FAIL | PARTIAL | FAIL | NOT ASSESSED |
+| 17 | Search | PARTIAL | FAIL | FAIL | FAIL | NOT ASSESSED |
+| 18 | Settings / Labs / Profile | PARTIAL | FAIL | PARTIAL | FAIL | NOT ASSESSED |
+| 19 | First-party Widget Gallery | PARTIAL | FAIL | FAIL | FAIL | NOT ASSESSED |
+
+`PARTIAL` means repository artifacts or legacy behavior exist but the complete current acceptance contract has not been proven. `FAIL` means the required Surety surface/journey is absent or fails its baseline—not that no related code exists.
+
+## Mandatory workflow tracker seed
+
+| Workflow | Backend | Mobile | Dashboard | Integrated | Promotion |
+|---|---|---|---|---|---|
+| Identity/passkey/biometric/session/device | PARTIAL | FAIL | PARTIAL | FAIL | NOT ASSESSED |
+| Onboarding and workspace switching | PARTIAL | FAIL | PARTIAL | FAIL | NOT ASSESSED |
+| Invitations/private-vault linking | PARTIAL | FAIL | PARTIAL | FAIL | NOT ASSESSED |
+| Document page and requests | PARTIAL | FAIL | PARTIAL | FAIL | NOT ASSESSED |
+| Sharing | PARTIAL | FAIL | PARTIAL | FAIL | NOT ASSESSED |
+| Rights/DSAR/public portal | PARTIAL | FAIL | PARTIAL | FAIL | NOT ASSESSED |
+| CA Firm Console | PARTIAL | FAIL | PARTIAL | FAIL | NOT ASSESSED |
+| Billing/trials/entitlements | PARTIAL | FAIL | PARTIAL | FAIL | BLOCKED by provider validation |
+| Trust Center | PARTIAL | FAIL | PARTIAL | FAIL | NOT ASSESSED |
+| Flagship CA→client journey | PARTIAL | FAIL | FAIL | FAIL | NOT ASSESSED |
+
+## External/deployment blockers
+
+- Authorized human rotation/configuration of production credentials where required.
+- Real WhatsApp callback/sandbox verification.
+- Real Razorpay sandbox and webhook/idempotency verification.
+- Production Android signing and store identity decision.
+- iOS bundle/signing/Firebase/entitlements setup.
+- External E2EE review, penetration test, restore/DR drills, independent WCAG audit, and M6 sign-off.
+
+Secrets must be entered directly through approved secret-management channels, never chat or source files.
+
+## Evidence files
+
+- `FR0_MOBILE_PRESERVATION_LEDGER.md`
+- `FR0_DASHBOARD_BASELINE.md`
+- `implementation_plan_frontendui.md`
+- `privacykavach_full_audit.md`
+- `IMPLEMENTATION_MASTER_PLAN.md` §21
+- `supabase/migrations/`, `supabase/tests/`, `supabase/functions/`, `packages/platform/`
+
+## FR-0 exit status
+
+| Requirement | Status |
+|---|---|
+| Plan approved | PASS |
+| Mobile preservation ledger | PASS |
+| Dashboard Git checkpoint | PASS |
+| Dashboard ignored local backup | PASS |
+| Dashboard clean build | PASS with recorded warnings |
+| Evidence-backed rebaseline | PASS; exact percentages intentionally withheld |
+| User review of FR-0 evidence before mobile deletion | PASS — approved before FR-1 |
+
+FR-0 is closed. Mobile deletion and `surety_app` creation were authorized and completed in FR-1.
+
+## FR-1 execution status — 2026-07-16
+
+| Dimension | Status | Evidence |
+|---|---|---|
+| Backend/domain | PASS for FR-1 scope | Canonical design-token source expanded additively; Flutter generator added; token contract **14/14** |
+| Mobile UI | PASS for FR-1 foundation | Fresh `surety_app`; Surety branding; shell; 7 official + 4 compatibility theme IDs; component/state primitives; native identity/config scaffold |
+| Dashboard UI | PASS for FR-1 compatibility scope | Existing dashboard preserved; shared token import, additive theme switcher, legacy preferences retained |
+| Integrated | **BLOCKED** | Safe local Supabase bootstrap and typed capability/workspace adapters pass; real authenticated session + workspace capability-manifest fetch not yet proven |
+| Promotion/quality | PASS for engineering scope | Flutter analyzer fatal-warnings clean; Flutter **13/13**; dashboard TypeScript/Jest **4/4**/production build; Android debug APK built |
+
+### FR-1 completed deliverables
+
+- Replaced deleted legacy mobile tree with clean Flutter `surety_app` while preserving Android package compatibility.
+- Added production-fail-closed environment parsing and startup failure UI with no secret disclosure.
+- Added Riverpod/GoRouter/Supabase bootstrap, auth/session providers, generic platform function client, workspace context store, capability manifest adapter, failure model, and secure value store.
+- Added canonical mobile shell and five quick actions: Scan, Upload, Consent, Share, Request.
+- Expanded canonical tokens to Executive Paper, Cyber Midnight, High Contrast, Terracotta, Forest, Ocean, Royal Purple plus Light/Dark/Wise Green/Obsidian compatibility IDs.
+- Added TypeScript→Flutter token generation; Flutter themes consume generated colors/radii.
+- Added reusable primary/secondary/tertiary/destructive button, card, chip, input, skeleton, state, and bottom-sheet primitives.
+- Added Android/iOS/web Surety identity, minimum permission declarations, and typed `surety://auth-callback` scaffold.
+- Dashboard consumes the shared token source with additive theme options; existing route design was not changed.
+
+### FR-1 verification
+
+- `deno test supabase/tests/platform_s1_5_design_tokens.test.ts`: **14/14**.
+- `flutter analyze --fatal-warnings`: **0 issues**.
+- `flutter test`: **13/13**.
+- Android test-config debug APK: built successfully.
+- Dashboard `npx tsc --noEmit`: pass.
+- Dashboard Jest: **4/4**.
+- Dashboard `npm run build`: pass, 71/71 pages; pre-existing hook/font/Node/Browserslist warnings remain recorded.
+
+### Active blocker
+
+`FR1-INTEGRATION-001`: A real authenticated Supabase session, selected workspace, and `capability-manifest` response have not been exercised on the new client. Do not mark FR-1 Integrated complete or begin user-visible identity flows against production until a safe development/test account and backend environment are available. No credentials should be entered through chat or committed to source.
