@@ -4,6 +4,7 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { hashPhone } from '../_shared/phone_hash.ts'
+import { scanFile } from '../_shared/virus_scan.ts'
 
 const corsHeaders = {
     'Access-Control-Allow-Origin': '*',
@@ -124,6 +125,7 @@ serve(async (req) => {
         // Process each uploaded file
         const uploadedFiles: string[] = []
         const documentIds: string[] = []
+        const rejectedFiles: { name: string; reason: string }[] = []
 
         for (const [key, value] of formData.entries()) {
             if (key.startsWith('file_') && value instanceof File) {
@@ -145,6 +147,24 @@ serve(async (req) => {
                 const fileHashArray = Array.from(new Uint8Array(fileHashBuffer))
                 const fileHash = fileHashArray.map(b => b.toString(16).padStart(2, '0')).join('')
 
+                // Scan before this file ever reaches storage or gets marked
+                // vaulted. Fails closed: a scan that couldn't run (scanner
+                // unreachable/unconfigured) is treated the same as malware
+                // found -- the file is held (not uploaded, not vaulted, not
+                // silently let through), not assumed clean.
+                try {
+                    const scanResult = await scanFile(new Uint8Array(fileBuffer), file.name)
+                    if (!scanResult.clean) {
+                        console.error(`Virus scan rejected ${file.name}: ${scanResult.reason}`)
+                        rejectedFiles.push({ name: file.name, reason: scanResult.reason ?? 'failed virus scan' })
+                        continue
+                    }
+                } catch (scanError: any) {
+                    console.error(`Virus scan failed for ${file.name}, holding file:`, scanError)
+                    rejectedFiles.push({ name: file.name, reason: 'Scan unavailable -- file held for manual review' })
+                    continue
+                }
+
                 // Generate S3 key
                 const timestamp = Date.now()
                 const sanitizedName = file.name.replace(/[^a-zA-Z0-9.-]/g, '_')
@@ -160,6 +180,7 @@ serve(async (req) => {
 
                 if (uploadError) {
                     console.error('Upload error:', uploadError)
+                    rejectedFiles.push({ name: file.name, reason: `Storage upload failed: ${uploadError.message}` })
                     continue
                 }
 
@@ -216,6 +237,9 @@ serve(async (req) => {
                             console.error('Failed to record guardian consent log:', guardianConsentError)
                         }
                     }
+                } else {
+                    console.error('Failed to create pii_inventory record:', piiError)
+                    rejectedFiles.push({ name: file.name, reason: `Failed to record file: ${piiError?.message ?? 'unknown error'}` })
                 }
             }
         }
@@ -244,6 +268,7 @@ serve(async (req) => {
             targetPhone: link.client_phone,
             targetMetadata: {
                 files_uploaded: uploadedFiles.length,
+                files_rejected: rejectedFiles.length,
                 link_code: linkCode,
                 consent_id: consent.id,
             },
@@ -254,6 +279,7 @@ serve(async (req) => {
                 success: true,
                 filesUploaded: uploadedFiles.length,
                 files: uploadedFiles,
+                filesRejected: rejectedFiles,
                 consentId: consent.id,
             }),
             { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
