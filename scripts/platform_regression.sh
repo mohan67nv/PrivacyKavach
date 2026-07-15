@@ -49,6 +49,8 @@ SUITES=(
   platform_s5_2_connected_systems
   platform_s5_3_templates_themes
   platform_s5_4_ea_surfaces
+  platform_s6_1_observability
+  platform_s6_5_accessibility_launch
   platform_m0_thin_slice
   platform_m1_spine
   platform_m2_flagship
