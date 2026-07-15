@@ -13,6 +13,7 @@ import 'r2_storage_service.dart';
 import 'encryption_service.dart';
 import 'document_parser_service.dart';
 import 'upload_queue_service.dart';
+import 'auto_redaction_service.dart';
 import 'ai_classification_service.dart' show PIITypeDbValue;
 import 'dart:math';
 
@@ -94,12 +95,14 @@ class VaultService {
   final String _tenantId;
   final String _userId;
   final UploadQueueService _uploadQueue;
+  final AutoRedactionService _redaction;
 
   VaultService({
     required SupabaseService supabase,
     required R2StorageService r2,
     required EncryptionService encryption,
     required DocumentParserService parser,
+    required AutoRedactionService redaction,
     required String tenantId,
     required String userId,
     UploadQueueService? uploadQueue,
@@ -109,6 +112,7 @@ class VaultService {
         _parser = parser,
         _tenantId = tenantId,
         _userId = userId,
+        _redaction = redaction,
         _uploadQueue = uploadQueue ?? UploadQueueService();
 
   /// Stage 1: Detect PII (Local only)
@@ -218,8 +222,12 @@ class VaultService {
       // Check if consent is granted
       // (Ideally check DB status here, but assuming it was checked before calling)
 
+      // Auto-redact sensitive PII before encryption
+      final redactedFile = await _redaction.redactPII(file);
+      final fileToVault = redactedFile ?? file;
+
       // Encrypt file locally
-      final encrypted = await _encryption.encryptFile(file, _tenantId);
+      final encrypted = await _encryption.encryptFile(fileToVault, _tenantId);
 
       final queuedPath = await _persistToQueueDir(inventoryId, encrypted.ciphertext);
 
@@ -441,6 +449,7 @@ final vaultServiceProvider = Provider.family<VaultService, VaultServiceConfig>(
       r2: ref.watch(r2StorageServiceProvider),
       encryption: ref.watch(encryptionServiceProvider),
       parser: ref.watch(documentParserServiceProvider),
+      redaction: ref.watch(autoRedactionServiceProvider),
       uploadQueue: ref.watch(uploadQueueServiceProvider),
       tenantId: config.tenantId,
       userId: config.userId,

@@ -1,0 +1,13 @@
+Revised implementation process for future sprints
+Before any next sprint:
+
+Read only the sprint row, dependencies, exit criteria, and directly affected files.
+Produce a bounded file list and task list.
+Do not scan the entire repository.
+Do not read archived/audit documents unless a concrete conflict appears.
+Do not create extra planning or inventory documents unless explicitly required or approved.
+Work in small tranches—maximum 3–5 related files before validation.
+Run targeted tests first, then one full suite at the end.
+Keep one blocker file and update only §21 of the master plan.
+Stop when encountering founder/provider actions rather than expanding scope.
+Report token-expensive repository exploration before doing it.
