@@ -9,6 +9,7 @@ import {
 } from "../_shared/validation.ts";
 import { sendOtpSchema } from "../_shared/schemas.ts";
 import { sendTwoFactorSms } from "../_shared/twofactor_sms.ts";
+import { extractIndianNationalNumber } from "../_shared/phone.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -56,11 +57,20 @@ serve(async (req) => {
 
     const { phone } = await parseJsonBody(req, sendOtpSchema);
 
-    // Format phone number - remove + and ensure 91 prefix for India
-    let formattedPhone = phone.replace(/\+/g, "").replace(/\s/g, "");
-    if (!formattedPhone.startsWith("91")) {
-      formattedPhone = "91" + formattedPhone;
+    // A bare 10-digit number that itself starts with "91" (e.g. 9113087214)
+    // is not a country-coded number -- extract the national number by
+    // length, not by a startsWith("91") guess.
+    const nationalNumber = extractIndianNationalNumber(phone);
+    if (!nationalNumber) {
+      return new Response(
+        JSON.stringify({ error: "Enter a valid 10-digit mobile number." }),
+        {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        },
+      );
     }
+    const formattedPhone = "91" + nationalNumber;
 
     // Also rate limit by phone number: at most 5 sends per 10 minutes, independent
     // of IP, so an attacker rotating IPs can't spam one victim's phone.
