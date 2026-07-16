@@ -1,20 +1,18 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect } from 'react'
 import {
-    Upload,
     Shield,
     CheckCircle,
-    FileText,
     AlertCircle,
     Loader2,
-    X,
     Lock,
     Sparkles,
     Database,
     ShieldCheck
 } from 'lucide-react'
 import Image from 'next/image'
+import { DocumentDropzoneQueue, type FileItem } from '@/components/upload-portal/DocumentDropzoneQueue'
 
 interface UploadLinkPageProps {
     params: { linkCode: string }
@@ -30,12 +28,6 @@ interface LinkData {
     uploadsUsed: number
     isValid: boolean
     errorMessage?: string
-}
-
-interface FileItem {
-    file: File
-    status: 'scanning' | 'ready' | 'error'
-    category?: string
 }
 
 /**
@@ -131,51 +123,6 @@ export default function UploadLinkPage({ params }: UploadLinkPageProps) {
         } finally {
             setIsLoading(false)
         }
-    }
-
-    const addFiles = useCallback((newFiles: File[]) => {
-        const fileItems = newFiles.map(file => ({
-            file,
-            status: 'scanning' as const,
-        }))
-        setFiles(prev => [...prev, ...fileItems])
-
-        fileItems.forEach(item => {
-            setTimeout(() => {
-                setFiles(current => 
-                    current.map(f => {
-                        if (f.file === item.file) {
-                            let category = 'Document'
-                            const nameLower = f.file.name.toLowerCase()
-                            if (nameLower.includes('aadhaar')) category = 'National ID (Aadhaar)'
-                            else if (nameLower.includes('pan')) category = 'Tax ID (PAN)'
-                            else if (nameLower.includes('statement') || nameLower.includes('bank')) category = 'Bank Statement'
-                            else if (nameLower.includes('salary') || nameLower.includes('payslip')) category = 'Income Proof'
-                            
-                            return { ...f, status: 'ready', category }
-                        }
-                        return f
-                    })
-                )
-            }, 2000)
-        })
-    }, [])
-
-    const handleFileDrop = useCallback((e: React.DragEvent) => {
-        e.preventDefault()
-        const droppedFiles = Array.from(e.dataTransfer.files)
-        addFiles(droppedFiles)
-    }, [addFiles])
-
-    const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-        if (e.target.files) {
-            const selectedFiles = Array.from(e.target.files)
-            addFiles(selectedFiles)
-        }
-    }
-
-    const removeFile = (index: number) => {
-        setFiles(prev => prev.filter((_, i) => i !== index))
     }
 
     const handleUpload = async () => {
@@ -376,78 +323,7 @@ export default function UploadLinkPage({ params }: UploadLinkPageProps) {
                                 </div>
                             </div>
 
-                            {/* File Upload Drop Zone */}
-                            <div
-                                onDrop={handleFileDrop}
-                                onDragOver={(e) => e.preventDefault()}
-                                className="mb-6 rounded-2xl border-2 border-dashed border-gray-300 bg-white/50 p-6 text-center transition-all duration-300 hover:border-primary-500 hover:bg-white"
-                            >
-                                <Upload className="mx-auto h-10 w-10 text-primary-500 mb-2" />
-                                <p className="text-sm text-gray-700 font-medium">
-                                    Drag and drop files here, or{' '}
-                                    <label className="cursor-pointer text-primary-600 hover:underline">
-                                        browse
-                                        <input
-                                            type="file"
-                                            multiple
-                                            onChange={handleFileSelect}
-                                            className="hidden"
-                                            accept=".pdf,.jpg,.jpeg,.png,.heic,.xlsx,.xls,.csv"
-                                        />
-                                    </label>
-                                </p>
-                                <p className="mt-1.5 text-xs text-gray-400">
-                                    PDF, Images, Excel (Max 10MB each)
-                                </p>
-                            </div>
-
-                            {/* File List / Queue */}
-                            {files.length > 0 && (
-                                <div className="mb-6 space-y-2">
-                                    {files.map((fileItem, index) => {
-                                        const { file, status, category } = fileItem
-                                        return (
-                                            <div
-                                                key={index}
-                                                className={`flex items-center justify-between rounded-xl p-3 border transition-all duration-300
-                                                    ${status === 'scanning' ? 'bg-indigo-50/40 border-indigo-100' : 'bg-emerald-50/20 border-emerald-100/60'}
-                                                `}
-                                            >
-                                                <div className="flex items-center gap-3 flex-1 min-w-0">
-                                                    {status === 'scanning' ? (
-                                                        <Loader2 className="w-5 h-5 animate-spin text-indigo-600" />
-                                                    ) : (
-                                                        <CheckCircle className="w-5 h-5 text-emerald-600" />
-                                                    )}
-                                                    <div className="flex-1 min-w-0">
-                                                        <p className="text-sm font-semibold text-gray-900 truncate">{file.name}</p>
-                                                        <div className="flex items-center gap-2 mt-0.5">
-                                                            <span className="text-[10px] text-gray-500">
-                                                                {(file.size / 1024 / 1024).toFixed(2)} MB
-                                                            </span>
-                                                            {status === 'scanning' ? (
-                                                                <span className="text-[10px] text-indigo-600 font-bold bg-indigo-50 px-2 py-0.5 rounded-full animate-pulse border border-indigo-100">
-                                                                    Edge AI Analyzing...
-                                                                </span>
-                                                            ) : (
-                                                                <span className="text-[10px] text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">
-                                                                    🛡️ Scan Clean: {category}
-                                                                </span>
-                                                            )}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <button
-                                                    onClick={() => removeFile(index)}
-                                                    className="rounded-lg p-1.5 hover:bg-gray-100 transition-colors ml-3"
-                                                >
-                                                    <X className="h-4 w-4 text-gray-400 hover:text-gray-600" />
-                                                </button>
-                                            </div>
-                                        )
-                                    })}
-                                </div>
-                            )}
+                            <DocumentDropzoneQueue files={files} onFilesChange={setFiles} />
 
                             {/* Consent Section */}
                             <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50/40 p-4">

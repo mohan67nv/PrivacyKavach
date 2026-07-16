@@ -20,7 +20,17 @@ interface GenerateLinkRequest {
     expiresInDays?: number
     maxUploads?: number
     consentText?: string
+    // Onboarding/signature portal, as opposed to the default plain-upload
+    // portal -- see docs/archive/working_diagram.md for the original design.
+    portalType?: 'upload' | 'onboard'
+    requiresSignature?: boolean
+    requiredDocs?: string[]
 }
+
+const VALID_DOCUMENT_TYPES = [
+    'aadhaar', 'pan', 'passport', 'voter_id', 'driving_license',
+    'bank_statement', 'medical_report', 'bulk_pii_list', 'other',
+]
 
 serve(async (req) => {
     // Handle CORS preflight
@@ -61,6 +71,12 @@ serve(async (req) => {
             throw new Error('Invalid phone number format')
         }
 
+        const portalType = body.portalType === 'onboard' ? 'onboard' : 'upload'
+        const requiresSignature = portalType === 'onboard' ? !!body.requiresSignature : false
+        const requiredDocs = portalType === 'onboard' && Array.isArray(body.requiredDocs)
+            ? body.requiredDocs.filter((d) => VALID_DOCUMENT_TYPES.includes(d))
+            : []
+
         // Generate unique link code
         const linkCode = generateLinkCode(body.clientName)
 
@@ -71,12 +87,14 @@ serve(async (req) => {
         const expiresAt = new Date()
         expiresAt.setDate(expiresAt.getDate() + (body.expiresInDays || 7))
 
+        const fullUrl = `https://kavach.in/${portalType === 'onboard' ? 'onboard' : 'u'}/${linkCode}`
+
         // Create upload link record
         const { data: linkData, error: insertError } = await supabaseClient
             .from('upload_links')
             .insert({
                 link_code: linkCode,
-                full_url: `https://kavach.in/u/${linkCode}`,
+                full_url: fullUrl,
                 created_by: user_id,
                 tenant_id,
                 client_name: body.clientName,
@@ -89,6 +107,9 @@ serve(async (req) => {
                 max_uploads: body.maxUploads || 10,
                 consent_text: body.consentText || defaultConsentText,
                 status: 'active',
+                portal_type: portalType,
+                requires_signature: requiresSignature,
+                required_docs: requiredDocs,
             })
             .select()
             .single()
@@ -146,9 +167,10 @@ serve(async (req) => {
             JSON.stringify({
                 success: true,
                 linkCode,
-                fullUrl: `https://kavach.in/u/${linkCode}`,
+                fullUrl,
                 expiresAt: expiresAt.toISOString(),
                 maxUploads: body.maxUploads || 10,
+                portalType,
             }),
             { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         )

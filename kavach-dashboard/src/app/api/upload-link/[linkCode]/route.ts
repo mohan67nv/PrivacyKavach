@@ -24,6 +24,9 @@ export async function GET(req: Request, { params }: { params: { linkCode: string
             max_uploads,
             uploads_used,
             status,
+            portal_type,
+            requires_signature,
+            required_docs,
             tenants (
                 business_name
             )
@@ -53,5 +56,8 @@ export async function GET(req: Request, { params }: { params: { linkCode: string
         expiresAt: link.expires_at,
         maxUploads: link.max_uploads,
         uploadsUsed: link.uploads_used,
+        portalType: link.portal_type,
+        requiresSignature: link.requires_signature,
+        requiredDocs: link.required_docs ?? [],
     });
 }
