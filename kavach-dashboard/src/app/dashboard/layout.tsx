@@ -30,10 +30,40 @@ export default function PortalLayout({
 }: {
     children: React.ReactNode
 }) {
-    const { theme, setTheme, colors } = useTheme()
+    const { theme, setTheme, colors, isDark } = useTheme()
     const pathname = usePathname()
     const router = useRouter()
     const supabase = createClient()
+
+    // The dark-ink rail only reads well against a light canvas -- in the
+    // Dark theme itself (canvas already near-black) it looked odd, so Dark
+    // keeps its original sidebar treatment (plain surface/border colors)
+    // while every other theme gets the ink rail.
+    const sidebar = isDark
+        ? {
+            bg: colors.surface,
+            border: colors.border,
+            logoText: colors.textPrimary,
+            subtleText: colors.textMuted,
+            collapseIcon: colors.textSecondary,
+            inactiveText: colors.textSecondary,
+            inactiveIcon: colors.textMuted,
+            activeText: colors.textPrimary,
+            navActiveBg: colors.surfaceAlt,
+            roleBoxBg: colors.surfaceAlt,
+        }
+        : {
+            bg: sidebarColors.bg,
+            border: sidebarColors.border,
+            logoText: sidebarColors.textActive,
+            subtleText: sidebarColors.textMuted,
+            collapseIcon: sidebarColors.textMuted,
+            inactiveText: sidebarColors.textMuted,
+            inactiveIcon: sidebarColors.textMuted,
+            activeText: sidebarColors.textActive,
+            navActiveBg: `${colors.accent}29`,
+            roleBoxBg: 'rgba(255, 255, 255, 0.06)',
+        }
 
     const handleSignOut = async () => {
         localStorage.removeItem(KEEP_SIGNED_IN_STORAGE_KEY)
@@ -118,8 +148,8 @@ export default function PortalLayout({
             <aside
                 style={{
                     width: sidebarWidth,
-                    backgroundColor: sidebarColors.bg,
-                    borderRight: `1px solid ${sidebarColors.border}`,
+                    backgroundColor: sidebar.bg,
+                    borderRight: `1px solid ${sidebar.border}`,
                     position: 'fixed',
                     top: 0,
                     left: 0,
@@ -132,7 +162,7 @@ export default function PortalLayout({
                 {/* Logo */}
                 <div
                     style={{
-                        borderBottom: `1px solid ${sidebarColors.border}`,
+                        borderBottom: `1px solid ${sidebar.border}`,
                         height: 45,
                     }}
                     className={`flex items-center ${sidebarCollapsed ? 'justify-center px-2' : 'px-4 gap-2.5'}`}
@@ -140,10 +170,10 @@ export default function PortalLayout({
                     <Shield style={{ color: colors.accent }} className="h-5 w-5 flex-shrink-0" />
                     {!sidebarCollapsed && (
                         <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.1 }}>
-                            <span style={{ color: sidebarColors.textActive, fontSize: 14, fontWeight: 600 }} className="font-display">
-                                Kavach
+                            <span style={{ color: sidebar.logoText, fontSize: 14, fontWeight: 600 }} className="font-display">
+                                Surety
                             </span>
-                            <span style={{ color: sidebarColors.textMuted, fontSize: 9, letterSpacing: 0.5 }}>
+                            <span style={{ color: sidebar.subtleText, fontSize: 9, letterSpacing: 0.5 }}>
                                 PORTAL
                             </span>
                         </div>
@@ -157,11 +187,11 @@ export default function PortalLayout({
                         position: 'absolute',
                         right: -12,
                         top: 56,
-                        backgroundColor: sidebarColors.bg,
-                        border: `1px solid ${sidebarColors.border}`,
+                        backgroundColor: sidebar.bg,
+                        border: `1px solid ${sidebar.border}`,
                         borderRadius: 9999,
                         padding: 4,
-                        color: sidebarColors.textMuted,
+                        color: sidebar.collapseIcon,
                     }}
                     className="hover:opacity-80 transition-opacity"
                 >
@@ -181,8 +211,8 @@ export default function PortalLayout({
                                 href={item.href}
                                 title={sidebarCollapsed ? item.label : undefined}
                                 style={{
-                                    backgroundColor: isActive ? `${colors.accent}29` : 'transparent',
-                                    color: isActive ? sidebarColors.textActive : sidebarColors.textMuted,
+                                    backgroundColor: isActive ? sidebar.navActiveBg : 'transparent',
+                                    color: isActive ? sidebar.activeText : sidebar.inactiveText,
                                     borderRadius: 6,
                                     padding: sidebarCollapsed ? '8px' : '8px 10px',
                                     fontSize: 13,
@@ -194,7 +224,7 @@ export default function PortalLayout({
                                 className="hover:opacity-80 transition-opacity relative"
                             >
                                 <item.icon
-                                    style={{ color: isActive ? colors.accent : sidebarColors.textMuted }}
+                                    style={{ color: isActive ? colors.accent : sidebar.inactiveIcon }}
                                     className="h-4 w-4 flex-shrink-0"
                                 />
                                 {!sidebarCollapsed && <span>{item.label}</span>}
@@ -241,21 +271,21 @@ export default function PortalLayout({
                 {!sidebarCollapsed && (
                     <div
                         style={{
-                            borderTop: `1px solid ${sidebarColors.border}`,
+                            borderTop: `1px solid ${sidebar.border}`,
                             padding: 12,
                         }}
                     >
                         <div
                             style={{
-                                backgroundColor: 'rgba(255, 255, 255, 0.06)',
+                                backgroundColor: sidebar.roleBoxBg,
                                 borderRadius: 6,
                                 padding: '8px 10px',
                             }}
                         >
-                            <span style={{ fontSize: 10, color: sidebarColors.textMuted, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                            <span style={{ fontSize: 10, color: sidebar.subtleText, textTransform: 'uppercase', letterSpacing: 0.5 }}>
                                 Role
                             </span>
-                            <p style={{ fontSize: 12, color: sidebarColors.textActive, marginTop: 2 }}>
+                            <p style={{ fontSize: 12, color: sidebar.activeText, marginTop: 2 }}>
                                 {currentUser.label}
                             </p>
                         </div>
@@ -297,7 +327,7 @@ export default function PortalLayout({
             <aside
                 style={{
                     width: 280,
-                    backgroundColor: sidebarColors.bg,
+                    backgroundColor: sidebar.bg,
                     position: 'fixed',
                     top: 0,
                     left: 0,
@@ -311,17 +341,17 @@ export default function PortalLayout({
                 {/* Mobile Logo */}
                 <div
                     style={{
-                        borderBottom: `1px solid ${sidebarColors.border}`,
+                        borderBottom: `1px solid ${sidebar.border}`,
                         height: 56,
                     }}
                     className="flex items-center px-4 gap-2.5"
                 >
                     <Shield style={{ color: colors.accent }} className="h-6 w-6" />
                     <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.1 }}>
-                        <span style={{ color: sidebarColors.textActive, fontSize: 16, fontWeight: 600 }} className="font-display">
-                            Kavach
+                        <span style={{ color: sidebar.logoText, fontSize: 16, fontWeight: 600 }} className="font-display">
+                            Surety
                         </span>
-                        <span style={{ color: sidebarColors.textMuted, fontSize: 10, letterSpacing: 0.5 }}>
+                        <span style={{ color: sidebar.subtleText, fontSize: 10, letterSpacing: 0.5 }}>
                             PORTAL
                         </span>
                     </div>
@@ -337,8 +367,8 @@ export default function PortalLayout({
                                 href={item.href}
                                 onClick={() => setMobileMenuOpen(false)}
                                 style={{
-                                    backgroundColor: isActive ? `${colors.accent}29` : 'transparent',
-                                    color: isActive ? sidebarColors.textActive : sidebarColors.textMuted,
+                                    backgroundColor: isActive ? sidebar.navActiveBg : 'transparent',
+                                    color: isActive ? sidebar.activeText : sidebar.inactiveText,
                                     borderRadius: 8,
                                     padding: '10px 12px',
                                     fontSize: 14,
@@ -349,7 +379,7 @@ export default function PortalLayout({
                                 className="hover:opacity-80"
                             >
                                 <item.icon
-                                    style={{ color: isActive ? colors.accent : sidebarColors.textMuted }}
+                                    style={{ color: isActive ? colors.accent : sidebar.inactiveIcon }}
                                     className="h-5 w-5"
                                 />
                                 <span>{item.label}</span>
