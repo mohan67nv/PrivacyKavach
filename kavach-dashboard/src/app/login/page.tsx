@@ -2,7 +2,7 @@
 
 import { useState, useEffect, Suspense } from 'react'
 import Link from 'next/link'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import {
     ArrowRight, CheckCircle, Sun, Moon, Monitor, Ghost,
     Shield, Lock, Eye, Database,
@@ -12,9 +12,27 @@ import KavachLogo from '@/components/KavachLogo'
 import { useTheme, Theme } from '@/lib/theme-context'
 import { createClient } from '@/lib/supabase/client'
 import { KEEP_SIGNED_IN_STORAGE_KEY } from '@/components/SessionIdleGuard'
+import { FunctionsHttpError } from '@supabase/supabase-js'
 
 type LoginStep = 'phone' | 'push' | 'otp' | 'mfa'
 type PushStatus = 'pending' | 'denied' | 'expired' | 'mismatched'
+
+// supabase-js's FunctionsHttpError hardcodes err.message to "Edge Function
+// returned a non-2xx status code" -- the real reason (e.g. "Invalid OTP",
+// "OTP expired or not found", rate-limit text) is only in the response body
+// on error.context. Without unwrapping it, every distinct backend failure
+// surfaces as this one uninformative string.
+async function resolveInvokeErrorMessage(err: unknown, fallback: string): Promise<string> {
+    if (err instanceof FunctionsHttpError) {
+        try {
+            const body = await err.context.json()
+            if (typeof body?.error === 'string' && body.error) return body.error
+        } catch {
+            // response body wasn't JSON -- fall through to the generic message below
+        }
+    }
+    return err instanceof Error ? err.message : fallback
+}
 
 function getDeviceInfo() {
     if (typeof navigator === 'undefined') return 'Web Browser'
@@ -51,7 +69,6 @@ const problemSolutions = [
 ]
 
 function LoginContent() {
-    const router = useRouter()
     const searchParams = useSearchParams()
     const { colors, theme, setTheme } = useTheme()
     const supabase = createClient()
@@ -91,7 +108,13 @@ function LoginContent() {
         // of this preference -- it only relaxes the timeout for general browsing.
         localStorage.setItem(KEEP_SIGNED_IN_STORAGE_KEY, keepSignedIn ? 'true' : 'false')
         const redirectTo = searchParams.get('redirect') || '/dashboard'
-        router.push(redirectTo)
+        // A client-side router.push() here races the auth cookie: @supabase/ssr
+        // persists the new session asynchronously (via its onAuthStateChange
+        // listener), and a fast RSC transition can reach middleware before that
+        // write lands, bouncing the user straight back to /login?redirect=...
+        // with no visible error. A full navigation guarantees the browser sends
+        // the request only once the cookie is actually committed.
+        window.location.assign(redirectTo)
     }
 
     // Redeems a server-issued token for a real, cookie-persisted Supabase session.
@@ -115,8 +138,7 @@ function LoginContent() {
             if (fnError) throw fnError
             setStep('otp')
         } catch (err: unknown) {
-            const message = err instanceof Error ? err.message : 'Failed to send OTP. Please try again.'
-            setError(message)
+            setError(await resolveInvokeErrorMessage(err, 'Failed to send OTP. Please try again.'))
         } finally {
             setLoading(false)
         }
@@ -150,8 +172,7 @@ function LoginContent() {
             // No push available for this account -- fall back to SMS OTP.
             await sendOtpFallback()
         } catch (err: unknown) {
-            const message = err instanceof Error ? err.message : 'Failed to start login. Please try again.'
-            setError(message)
+            setError(await resolveInvokeErrorMessage(err, 'Failed to start login. Please try again.'))
             setLoading(false)
         }
     }
@@ -259,8 +280,7 @@ function LoginContent() {
 
             await completeLoginRedirect()
         } catch (err: unknown) {
-            const message = err instanceof Error ? err.message : 'Failed to verify OTP. Please try again.'
-            setError(message)
+            setError(await resolveInvokeErrorMessage(err, 'Failed to verify OTP. Please try again.'))
         } finally {
             setLoading(false)
         }
