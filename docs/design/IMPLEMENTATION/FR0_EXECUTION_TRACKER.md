@@ -211,3 +211,75 @@ Required authorized deployment actions:
 3. Confirm production `/api/upload-link/text-token` returns 404/410 for an invalid/expired token.
 4. Redeploy the approved current dashboard revision or explicitly restore a hardened onboarding route that performs server-side token validation before rendering uploader content.
 5. Verify invalid, expired, exhausted, revoked, and valid token cases; no client/firm/purpose data may render before validation.
+
+## FR-2 tranche 1 execution status — 2026-07-16
+
+**Scope:** `implementation_plan_frontendui.md` FR-2 maps to master-plan sprints S1.1–S1.4 (identity/biometric, org/workspace/RBAC admin, invitations/private-vault, onboarding). This tranche covers only the S1.1 mobile slice.
+
+**Finding:** The S1.1 backend migration (`20260827000000_platform_s1_1_identity.sql`) was fully real, but FR-1's phone login never reached it — `send-otp`/`verify-otp` only produce a bridged Supabase Auth session against the legacy `public.profiles` path. No `platform.identities`/`platform.sessions` row existed for any mobile user, so the capability tracker's "Identity/passkey/biometric/session/device" Mobile column (row below) was accurately `FAIL`, not merely unassessed.
+
+| Dimension | Status | Evidence |
+|---|---|---|
+| Backend/domain | PASS (pre-existing, unchanged this tranche) | `platform.identities`/`auth_factors`/`sessions`/`remote_wipe_orders` + RPCs already real from S1.1 |
+| Mobile UI | PARTIAL | `IdentitySessionController` bootstraps `register_identity`+`start_session` on sign-in; Sessions & Devices screen (list/revoke/revoke-all); Sign-in methods screen (list/revoke, SF-1/SF-2 mirrored client-side); reauth step-up sheet for `revoke_factor` bridged to the existing SMS OTP channel. Biometric enrollment, passkey enrollment, and remote-wipe UI **not built** |
+| Dashboard UI | NOT STARTED | No dashboard work in this tranche |
+| Integrated | PARTIAL | Real RPCs end-to-end, no mocks; but a revoked `platform.sessions` row does not itself invalidate the holder's existing Supabase JWT — that gate is local to this engine's own RLS reads, not yet a general session-liveness check across other API surfaces |
+| Promotion/quality | PASS for shipped scope | `flutter analyze` 0 issues; `flutter test` 32/32 (18 new) |
+
+### Completed deliverables
+
+- `IdentitySessionController` (idempotent bootstrap via secure-storage-cached session id across restarts).
+- Sessions & Devices screen: list, revoke one, "sign out of all other devices" (`revoke_session`/`revoke_all_sessions` — not gated by reauth per `platform.sensitive_actions`).
+- Sign-in methods screen: list/revoke factors via `revoke_factor`, with SF-1/SF-2 mirrored client-side so the button disables before a database error.
+- Reauth step-up bottom sheet: gates `revoke_factor` through `require_reauth`/`complete_reauth`, re-proving the phone factor via the existing SMS OTP channel without redeeming a second Supabase session.
+- Sign-out now revokes the platform session before ending the Supabase session.
+
+### Verification
+
+- `flutter analyze`: 0 issues.
+- `flutter test`: 32/32 (18 new — SF-1/SF-2 invariant + row-parsing unit tests, phone-normalization unit tests, Sessions & Devices / Sign-in-methods widget tests against a fake `IdentityRepository`).
+
+### Updated capability/workflow tracker rows
+
+| Workflow | Backend | Mobile | Dashboard | Integrated | Promotion |
+|---|---|---|---|---|---|
+| Identity/passkey/biometric/session/device | PARTIAL | **PARTIAL** (was FAIL) | PARTIAL | PARTIAL (was FAIL) | NOT ASSESSED |
+
+### Open items (not blockers to this tranche, but real remaining scope)
+
+- Biometric enrollment/unlock and remote-wipe UI: blocked on `platform.device_keys` (S0.5) client-side key generation/enrollment, which does not exist on mobile yet. Belongs with vault/E2EE client work, not identity alone.
+- Passkey/WebAuthn enrollment: realistically a dashboard/web-client concern, not native mobile.
+- **S1.2 (org/workspace/RBAC administration), S1.3 (invitations/private-vault linking), S1.4 (onboarding)** — the rest of FR-2 — untouched by this tranche.
+
+Full detail: `docs/Audit/KNOWN_GAPS.md` ("FR-2 tranche 1" entry) and `IMPLEMENTATION_MASTER_PLAN.md` §21 (FR-2 tranche 1 row).
+
+## FR-2 tranche 2 execution status — 2026-07-16
+
+**Scope:** Starting S1.2 (organization/workspace/RBAC administration), the second of FR-2's four mapped sprints.
+
+**Finding:** `public.memberships`/`public.membership_role_assignments` carry a **self-only** RLS read policy — every other workspace-scoped table (`groups`, `roles`, documents, jobs, ...) uses the broader `user_has_workspace_membership()` check. Every `admin_*` RPC in the S1.2 migration is a mutation; none returns a member roster, and no view/RPC does either. **There is currently no safe client-callable way to list a workspace's other members** — this blocks every admin UI (member management, role assignment, group membership) on both mobile and dashboard, not just this tranche.
+
+| Dimension | Status | Evidence |
+|---|---|---|
+| Backend/domain | PASS for mutations, **gap identified** for reads | Full `admin_*` CRUD RPC set exists (roles/groups/members/assignments); no member-roster read path exists at any layer |
+| Mobile UI | PARTIAL | Workspace switcher built and real: `WorkspaceRepository.listMyMemberships()` (self-scoped join across memberships→workspaces→organizations→membership_role_assignments→roles) + switcher screen, reachable from More → Workspace. Role/group CRUD, member lifecycle actions, and the effective-permission inspector **not built** — blocked on the roster-read gap above |
+| Dashboard UI | NOT STARTED | No dashboard work in this tranche |
+| Integrated | PARTIAL | Workspace switch is real and persists via `activeWorkspaceProvider`; no admin mutation wired yet |
+| Promotion/quality | PASS for shipped scope | `flutter analyze` 0 issues; `flutter test` 40/40 (8 new) |
+
+### Completed deliverables
+
+- `WorkspaceRepository`/`WorkspaceMembership` — real join query reading only what `memberships_self_read` already permits.
+- Workspace Switcher screen: lists the caller's memberships (workspace, organization, role), only `active`-status memberships are selectable, switches the persisted active workspace.
+- More page "Workspace" section entry point.
+
+### Verification
+
+- `flutter analyze`: 0 issues.
+- `flutter test`: 40/40 (8 new — membership row-parsing unit tests, switcher widget tests).
+
+### Open items / blocker
+
+- **No member-roster read path** (table RLS or RPC) exists for `memberships`/`membership_role_assignments` beyond the caller's own row. This is a backend/RLS design decision (should any member see the roster, or only admins?), not a UI gap — needs a short design decision before the next S1.2 tranche can build member/role/group management UI. See `KNOWN_GAPS.md` "FR-2 tranche 2" entry.
+- Role CRUD, group CRUD, member lifecycle (suspend/remove/reactivate), and the effective-permission inspector are not started, pending the above.
+- `create_organization` (likely S1.4 onboarding territory) not attempted.
