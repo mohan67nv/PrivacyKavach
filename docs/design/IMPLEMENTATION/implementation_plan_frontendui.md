@@ -5,7 +5,7 @@
 **Goal:** 100% user-visible and integrated completion across Phases 0–6.  
 **Mobile (confirmed):** Preserve required native identity/configuration and backend/security behavior, then delete `kavach_app` and create a clean `surety_app`.  
 **Dashboard (confirmed):** Preserve `kavach-dashboard` as both a Git checkpoint and ignored local `kavach-dashboard.old`; evolve the active existing dashboard; remove the backup only after explicit approval.  
-**Home:** Build both supplied concepts as drafts. This plan does not select one.
+**Home:** Build a single production home layout — Aurora Mission Control (Venruk v10; see `docs/design/DESIGN_REFERENCE.md`). Customers choose a visual theme/color palette on top of this one layout; themes never change composition or information architecture.
 
 ---
 
@@ -86,12 +86,14 @@ The baseline remains provisional until FR-0 revalidation. A backend/model-only r
 
 ---
 
-## 3. Screenshot design contract
+## 3. Design contract
 
-### Inventory
+### Canonical reference
 
-- `homescreen1.png` + `ligh_homescreen1.png`: one Home Option A layout in dark/light renderings.
-- `Homescreen2.png`: separate Home Option B layout plus mandatory score-gradient behavior.
+`docs/design/DESIGN_REFERENCE.md` is the source of truth for the production visual direction — **Aurora Mission Control** (Venruk v10, `docs/design/homescreen/surety_homescreen_venruk_v10_aurora.html`). One layout, one widget tree, ships for every customer; themes (§4) restyle color tokens on top of it and never change composition, section order, or information architecture. `homescreen1.png`, `Homescreen2.png`, and `ligh_homescreen1.png` are earlier concept renderings kept for history only — they are not build targets.
+
+### Inventory (IA references for screens without an HTML mockup)
+
 - `Inbox.png`: summary cards, workflow filters/rows, status chips, upload banner.
 - `vault.png`: protected-items hero, stats, categories, documents, security overview.
 - `More_Button.png`: profile card, shortcuts, organization/preferences/support groups.
@@ -99,7 +101,7 @@ The baseline remains provisional until FR-0 revalidation. A backend/model-only r
 - `security.png`: Overview/Permissions/Activity, hero, actions, alerts/checklist, devices/accounts/events.
 - `sidebar_tyoe_navigation.png`: profile header, grouped routes, badges, upgrade CTA.
 
-Screenshots govern composition, hierarchy, card treatment, and theme intent. Canonical tokens and accessibility validation determine final colors; Home B's score-gradient behavior is additionally mandatory.
+These screenshots govern composition, hierarchy, and card treatment for their respective screens, rendered in the same glass-card visual language as Home. Because these screens surface more data per view than Home, build their card density tighter (smaller row heights, denser stat tiles) as compact variants of the Home patterns — not new patterns — and refine density iteratively rather than in one pass.
 
 ### Canonical shell
 
@@ -108,21 +110,19 @@ Screenshots govern composition, hierarchy, card treatment, and theme intent. Can
 - Confirmed expanded FAB action set: **Scan, Upload, Consent, Share, Request**. Primary action, ordering, and visibility are contextual by route, role, capability, maturity, and connectivity.
 - Use the sidebar screenshot's visual composition, but authoritative D12 capability/maturity-aware groups: Core, Intelligence, Governance, Platform.
 
-### Home Option A — split Mission Control
+### Home — Aurora Mission Control
 
-Search/Scan; split greeting + daily AI summary + Privacy Health + score trend + active top recommendation + shield hero; primary Privacy Center/My Day CTA; At-a-Glance metrics; Recent Activity; Privacy Trend chart; Top Categories donut; customizable Quick Actions. The hero must answer “what should I do today?” Dark/light references share one widget tree. Charts require accessible tables.
+Search/Scan; hero with greeting + daily AI summary + Privacy Health/score trend + active top recommendation; primary Privacy Center/My Day CTA; Quick Actions; At-a-Glance metrics; Recent Activity; Privacy Trend chart; Top Categories donut; Compliance rings. The hero must answer “what should I do today?” Charts require accessible tables.
 
-### Home Option B — score-gradient Mission Control
-
-Full-width gradient header containing greeting, daily AI summary, search/Scan; large score card with trend, active top recommendation, and primary Privacy Center/My Day CTA; At-a-Glance; Recent Activity. The hero must answer “what should I do today?” Required bands:
+Score/health color bands apply wherever a score is rendered (hero, trend, widgets):
 
 - 0–39 red
 - 40–69 orange
 - 70–100 green
 
-Tests: 39 red, 40 orange, 69 orange, 70 green. Missing visible analytics remain reachable through widgets, My Day, Activity, and Privacy Center.
+Tests: 39 red, 40 orange, 69 orange, 70 green.
 
-Both drafts use the same real providers and an internal-only comparison toggle. **Final selection is a blocker after real-device review.** Screenshot names/counts/scores are fixtures, never production constants.
+Screenshot names/counts/scores are fixtures, never production constants.
 
 ---
 
@@ -245,15 +245,15 @@ Build canonical mobile shell, contextual five-action FAB set, screenshot-derived
 
 **Exit:** every destination, contextual FAB action (including denied/locked/offline cases), notification link, and `View all` works or is truthfully gated; deep links preserve workspace/authorization; the M1 offline-read/original-workspace-replay proof passes.
 
-## FR-4 — Widget engine + both Home drafts
+## FR-4 — Widget engine + Home
 
 **Maps:** S1.7 foundation, then S2.4–S2.5 Mission Control.
 
 Connect real score/trend/My Day/activity/actions/role/org/category/recommendation projections. Implement widget batching, isolation, realtime/stale/offline, gallery, move/resize/hide/pin/favorite/sections/layouts/import/export/restore/locks/keyboard.
 
-Build both mobile homes exactly as §3. Build dashboard Mission Control from the Dashboard Master Prompt: hero+AI summary, My Day, actions, activity, insights, connected systems, org status, trends, reports, role/template layouts.
+Build the single mobile home exactly as §3 (Aurora Mission Control). Build dashboard Mission Control from the Dashboard Master Prompt: hero+AI summary, My Day, actions, activity, insights, connected systems, org status, trends, reports, role/template layouts.
 
-**Two gates:** (1) S1.7/M1 widget foundation closes when host/gallery/customization/error isolation work with contract fixtures and the S1.9 offline shell; it does not claim the real S2 dashboard. (2) S2.4–S2.5 closes when both homes pass real-provider, theme, golden, a11y, performance, active-recommendation/CTA, and 39/40/69/70 tests. User then selects the production home after real-device review.
+**Two gates:** (1) S1.7/M1 widget foundation closes when host/gallery/customization/error isolation work with contract fixtures and the S1.9 offline shell; it does not claim the real S2 dashboard. (2) S2.4–S2.5 closes when Home passes real-provider, theme, golden, a11y, performance, active-recommendation/CTA, and 39/40/69/70 tests across every shipped theme.
 
 ## FR-5 — Scanner, Vault, Document
 
@@ -360,11 +360,11 @@ No unsupported calendar estimate is asserted. Dates/team assignment follow FR-0 
 - Dashboard: ignored local `.old` + Git checkpoint; active copy evolves.
 - Existing themes retained; new themes additive.
 - FAB: Scan, Upload, Consent, Share, Request.
-- Home B: red 0–39, orange 40–69, green 70–100.
+- Home: single Aurora Mission Control layout for all customers; themes are color-only customization on top of it (supersedes the earlier dual-draft/Option A/B approach).
+- Privacy score color bands (wherever a score is shown): red 0–39, orange 40–69, green 70–100.
 
 ### Pending blockers/checkpoints
 
-- Home A vs B: FR-4 user decision.
 - Final logo asset: FR-1 visual acceptance.
 - Hero/shield art and animation: FR-4; reduced-motion compliant.
 - Dashboard home reference screenshot: canonical docs guide work; final visual sign-off waits if a reference is later supplied.
