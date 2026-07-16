@@ -80,12 +80,13 @@ Deno.test("offboarding cascade documents 3 steps", () => {
   assert(OFFBOARDING_CASCADE[2].includes("removed"));
 });
 
-Deno.test("ADMIN_RPC lists all 18 administration endpoints", () => {
+Deno.test("ADMIN_RPC lists all 19 administration endpoints", () => {
   const endpoints = Object.values(ADMIN_RPC);
-  assertEquals(endpoints.length, 18);
+  assertEquals(endpoints.length, 19);
   assertEquals(endpoints.length, new Set(endpoints).size, "duplicate RPC names");
   assert(endpoints.includes("create_organization"));
   assert(endpoints.includes("admin_assign_role"));
   assert(endpoints.includes("admin_remove_member"));
   assert(endpoints.includes("effective_permissions"));
+  assert(endpoints.includes("list_workspace_members"));
 });

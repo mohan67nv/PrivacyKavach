@@ -30,12 +30,24 @@ class MorePage extends ConsumerWidget {
             child: Text('Workspace', style: Theme.of(context).textTheme.titleMedium),
           ),
           Card(
-            child: ListTile(
-              leading: const Icon(Icons.corporate_fare_rounded),
-              title: const Text('Switch workspace'),
-              subtitle: const Text('One identity, many workspaces'),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => context.push(AppRoutes.workspaceSwitcher),
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.corporate_fare_rounded),
+                  title: const Text('Switch workspace'),
+                  subtitle: const Text('One identity, many workspaces'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => context.push(AppRoutes.workspaceSwitcher),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.groups_outlined),
+                  title: const Text('Members'),
+                  subtitle: const Text('Manage roles, suspend, or remove (admins only)'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => context.push(AppRoutes.members),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: SuretySpacing.lg),

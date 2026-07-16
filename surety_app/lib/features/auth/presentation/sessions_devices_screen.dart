@@ -32,8 +32,14 @@ class _SessionsDevicesScreenState
 
   void _reload() {
     final repository = ref.read(identityRepositoryProvider);
+    // FutureBuilder attaches its listener a frame after this future is
+    // created; `.ignore()` prevents a synchronous rejection from being
+    // flagged as unhandled in that gap without affecting what FutureBuilder
+    // observes.
+    final future = repository?.listSessions() ?? Future.value(const []);
+    future.ignore();
     setState(() {
-      _future = repository?.listSessions() ?? Future.value(const []);
+      _future = future;
     });
   }
 
