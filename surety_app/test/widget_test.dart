@@ -12,6 +12,9 @@ import 'package:surety_app/core/theme/theme_controller.dart';
 import 'package:surety_app/core/theme/theme_registry.dart';
 import 'package:surety_app/core/widgets/surety_components.dart';
 import 'package:surety_app/core/workspace/workspace_context.dart';
+import 'package:surety_app/features/auth/data/phone_auth_repository.dart';
+import 'package:surety_app/features/auth/presentation/phone_login_screen.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -190,6 +193,25 @@ void main() {
     expect(find.byType(SuretySkeleton), findsOneWidget);
     expect(find.byType(Shimmer), findsNothing);
   });
+
+  testWidgets('phone login requests SMS and shows OTP step', (tester) async {
+    final repository = _FakePhoneAuthRepository();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [phoneAuthRepositoryProvider.overrideWithValue(repository)],
+        child: const MaterialApp(home: PhoneLoginScreen()),
+      ),
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('phone-input')),
+      '9876543210',
+    );
+    await tester.tap(find.text('Send SMS code'));
+    await tester.pumpAndSettle();
+    expect(repository.sentPhone, '9876543210');
+    expect(find.byKey(const ValueKey('otp-input')), findsOneWidget);
+    expect(find.textContaining('sent an SMS code'), findsOneWidget);
+  });
 }
 
 final class _MemorySecureValueStore implements SecureValueStore {
@@ -204,5 +226,21 @@ final class _MemorySecureValueStore implements SecureValueStore {
   @override
   Future<void> write(String key, String value) async {
     _values[key] = value;
+  }
+}
+
+final class _FakePhoneAuthRepository implements PhoneAuthRepository {
+  String? sentPhone;
+
+  @override
+  Future<void> sendOtp(String nationalNumber) async {
+    sentPhone = nationalNumber;
+  }
+
+  @override
+  Future<Session> verifyOtp(String nationalNumber, String otp) {
+    throw UnimplementedError(
+      'Session redemption is covered by integration testing.',
+    );
   }
 }
