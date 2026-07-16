@@ -6,6 +6,7 @@ import '../../../app/router/app_routes.dart';
 import '../../../core/platform/platform_failure.dart';
 import '../../../core/theme/surety_tokens.dart';
 import '../../../core/widgets/surety_components.dart';
+import '../../workspace/data/workspace_repository.dart';
 import '../data/phone_auth_repository.dart';
 
 enum _LoginStep { phone, otp }
@@ -47,7 +48,15 @@ class _PhoneLoginScreenState extends ConsumerState<PhoneLoginScreen> {
         if (mounted) setState(() => _step = _LoginStep.otp);
       } else {
         await repository.verifyOtp(_phone.text, _otp.text);
-        if (mounted) context.go(AppRoutes.home);
+        if (!mounted) return;
+        final memberships = await ref
+            .read(workspaceRepositoryProvider)
+            ?.listMyMemberships();
+        final hasWorkspace =
+            memberships?.any((m) => m.isActive) ?? true;
+        if (mounted) {
+          context.go(hasWorkspace ? AppRoutes.home : AppRoutes.onboarding);
+        }
       }
     } on PlatformFailure catch (error) {
       if (mounted) setState(() => _error = error.safeMessage);

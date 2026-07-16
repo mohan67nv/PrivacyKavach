@@ -14,6 +14,11 @@ import 'workspace_models.dart';
 abstract interface class WorkspaceRepository {
   Future<List<WorkspaceMembership>> listMyMemberships();
 
+  /// Creates a fresh organization + default workspace (`create_organization`,
+  /// S1.2) with the caller assigned owner. Used by S1.4 onboarding's
+  /// workspace-setup steps.
+  Future<CreatedWorkspace> createOrganization(String name);
+
   /// Owner/admin only (`list_workspace_members`, FR-2 addendum).
   Future<List<WorkspaceMember>> listMembers(String workspaceId);
 
@@ -52,6 +57,31 @@ final class SupabaseWorkspaceRepository implements WorkspaceRepository {
       throw PlatformFailure(
         PlatformFailureKind.unavailable,
         'Your workspaces could not be loaded.',
+        cause: error,
+      );
+    }
+  }
+
+  @override
+  Future<CreatedWorkspace> createOrganization(String name) async {
+    try {
+      final result = await client.rpc(
+        'create_organization',
+        params: {'p_name': name},
+      );
+      if (result is! Map) {
+        throw const PlatformFailure(
+          PlatformFailureKind.invalidResponse,
+          'The workspace could not be created.',
+        );
+      }
+      return CreatedWorkspace.fromJson(Map<String, dynamic>.from(result));
+    } on PlatformFailure {
+      rethrow;
+    } on Object catch (error) {
+      throw PlatformFailure(
+        PlatformFailureKind.unavailable,
+        'The workspace could not be created.',
         cause: error,
       );
     }
