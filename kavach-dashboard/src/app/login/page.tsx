@@ -12,27 +12,10 @@ import KavachLogo from '@/components/KavachLogo'
 import { useTheme, Theme } from '@/lib/theme-context'
 import { createClient } from '@/lib/supabase/client'
 import { KEEP_SIGNED_IN_STORAGE_KEY } from '@/components/SessionIdleGuard'
-import { FunctionsHttpError } from '@supabase/supabase-js'
+import { resolveInvokeErrorMessage } from '@/lib/resolve-invoke-error'
 
 type LoginStep = 'phone' | 'push' | 'otp' | 'mfa'
 type PushStatus = 'pending' | 'denied' | 'expired' | 'mismatched'
-
-// supabase-js's FunctionsHttpError hardcodes err.message to "Edge Function
-// returned a non-2xx status code" -- the real reason (e.g. "Invalid OTP",
-// "OTP expired or not found", rate-limit text) is only in the response body
-// on error.context. Without unwrapping it, every distinct backend failure
-// surfaces as this one uninformative string.
-async function resolveInvokeErrorMessage(err: unknown, fallback: string): Promise<string> {
-    if (err instanceof FunctionsHttpError) {
-        try {
-            const body = await err.context.json()
-            if (typeof body?.error === 'string' && body.error) return body.error
-        } catch {
-            // response body wasn't JSON -- fall through to the generic message below
-        }
-    }
-    return err instanceof Error ? err.message : fallback
-}
 
 function getDeviceInfo() {
     if (typeof navigator === 'undefined') return 'Web Browser'
