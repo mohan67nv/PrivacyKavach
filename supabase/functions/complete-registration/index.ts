@@ -73,6 +73,24 @@ serve(async (req: Request) => {
       );
     }
 
+    // profiles.email is never populated for phone-based signups (verify-otp's
+    // insert only sets phone/role) -- tenants.primary_email is NOT NULL, so
+    // falling back to it here would fail every phone-only registration. Use
+    // the auth user's own email instead, which is always set (the synthetic
+    // bridging address verify-otp creates).
+    let primaryEmail = profile.email;
+    if (!primaryEmail) {
+      const { data: authUser } = await supabase.auth.admin.getUserById(user_id);
+      primaryEmail = authUser?.user?.email ?? null;
+    }
+
+    if (!primaryEmail) {
+      return new Response(
+        JSON.stringify({ error: 'Could not determine an email for this account' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     const { data: tenant, error: tenantError } = await supabase
       .from('tenants')
       .insert({
@@ -81,7 +99,7 @@ serve(async (req: Request) => {
         industry: mapping.industry,
         onboarding_type: 'self',
         primary_phone: profile.phone,
-        primary_email: profile.email,
+        primary_email: primaryEmail,
         subscription_plan: mapping.subscriptionPlan,
         subscription_status: 'trial',
       })
