@@ -103,7 +103,7 @@ export default function PortalLayout({
             if (cancelled) return
             const role = (data?.user_type as UserRole) || 'solo'
             setProfile({
-                name: data?.full_name || user.email || 'Kavach User',
+                name: data?.full_name || user.email || 'Surety User',
                 email: data?.email || user.email || '',
                 role,
                 label: roleLabels[role],

@@ -497,7 +497,7 @@ export default function CertificatesPage() {
                                     <p className="mt-1 text-[10px] text-gray-500">Scan to Verify</p>
                                 </div>
                                 <div className="text-right">
-                                    <p className="text-sm text-gray-600 italic">Kavach Compliance Officer</p>
+                                    <p className="text-sm text-gray-600 italic">Surety Compliance Officer</p>
                                     <p className="text-[10px] text-gray-400 border-t pt-1">Digitally Signed</p>
                                 </div>
                             </div>

@@ -13,7 +13,7 @@ import {
     Zap,
     ChevronDown
 } from 'lucide-react'
-import KavachLogo from '@/components/KavachLogo'
+import SuretyLogo from '@/components/SuretyLogo'
 
 interface Industry {
     id: string
@@ -145,7 +145,7 @@ export default function EnterpriseIndustryPage() {
                 {/* Header */}
                 <div className="text-center space-y-4">
                     <Link href="/" className="inline-flex">
-                        <KavachLogo size="sm" animate={false} />
+                        <SuretyLogo size="sm" animate={false} />
                     </Link>
 
                     <div className="block">

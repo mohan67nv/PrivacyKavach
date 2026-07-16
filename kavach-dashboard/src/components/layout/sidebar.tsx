@@ -77,7 +77,7 @@ export function Sidebar({ userRole, userName = 'John Doe', userEmail }: SidebarP
                     <Shield className="h-8 w-8 flex-shrink-0 text-emerald-500" />
                     {!isCollapsed && (
                         <div>
-                            <span className="text-xl font-bold text-gray-900">Kavach</span>
+                            <span className="text-xl font-bold text-gray-900">Surety</span>
                             <span className="ml-1 text-xs font-medium text-emerald-600">Portal</span>
                         </div>
                     )}

@@ -41,7 +41,7 @@ interface FileItem {
 /**
  * Public Upload Link Page
  * 
- * For non-Kavach app clients to upload documents via web.
+ * For non-Surety app clients to upload documents via web.
  * - Shows consent text
  * - Requires checkbox consent
  * - Uploads directly to R2 via Edge Function
@@ -337,14 +337,14 @@ export default function UploadLinkPage({ params }: UploadLinkPageProps) {
                                         <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
                                     </h4>
                                     <p className="text-xs text-gray-600 mt-1.5 leading-relaxed">
-                                        Only {linkData.firmName} and authorized Kavach staff can access your documents. Every access is logged to an immutable audit trail.
+                                        Only {linkData.firmName} and authorized Surety staff can access your documents. Every access is logged to an immutable audit trail.
                                     </p>
                                 </div>
                             </div>
                         </div>
 
                         <div className="hidden md:block text-[10px] text-gray-400 font-medium tracking-wide uppercase mt-8">
-                            Powered by Privacy Kavach & Surety
+                            Powered by Privacy Surety
                         </div>
                     </div>
 
@@ -539,14 +539,14 @@ export default function UploadLinkPage({ params }: UploadLinkPageProps) {
                             {/* Footer */}
                             <div className="mt-4 text-center">
                                 <p className="text-[10px] text-gray-400">
-                                    End-to-end encrypted under Privacy Kavach protocols.
+                                    End-to-end encrypted under Privacy Surety protocols.
                                 </p>
                             </div>
                         </div>
 
                         <div className="md:hidden text-center mt-8 mb-12">
                             <p className="text-xs text-gray-400 font-medium tracking-wide uppercase">
-                                Powered by Privacy Kavach & Surety
+                                Powered by Privacy Surety
                             </p>
                         </div>
                     </div>

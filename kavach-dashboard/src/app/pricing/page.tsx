@@ -107,7 +107,7 @@ export default function PricingPage() {
                                 className="font-semibold text-[14px]"
                                 style={{ color: colors.textPrimary }}
                             >
-                                Kavach
+                                Surety
                             </span>
                         </Link>
 

@@ -2,17 +2,17 @@
 
 import { useTheme } from '@/lib/theme-context'
 
-interface KavachLogoProps {
+interface SuretyLogoProps {
     size?: 'sm' | 'md' | 'lg' | 'xl'
     showText?: boolean
     animate?: boolean
 }
 
-export default function KavachLogo({
+export default function SuretyLogo({
     size = 'md',
     showText = true,
     animate = true
-}: KavachLogoProps) {
+}: SuretyLogoProps) {
     const { isDark } = useTheme()
 
     // Size configurations
@@ -29,10 +29,10 @@ export default function KavachLogo({
         <div className="flex items-center" style={{ gap: config.gap }}>
             <style jsx global>{`
                 @keyframes shieldPulse {
-                    0%, 100% { 
+                    0%, 100% {
                         filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.6));
                     }
-                    50% { 
+                    50% {
                         filter: drop-shadow(0 0 16px rgba(16, 185, 129, 0.9)) drop-shadow(0 0 24px rgba(16, 185, 129, 0.4));
                     }
                 }
@@ -40,10 +40,10 @@ export default function KavachLogo({
                     0%, 100% { opacity: 0.7; }
                     50% { opacity: 1; }
                 }
-                .kavach-logo-animated {
+                .surety-logo-animated {
                     animation: shieldPulse 3s ease-in-out infinite;
                 }
-                .kavach-lock-animated {
+                .surety-lock-animated {
                     animation: lockShine 2s ease-in-out infinite;
                 }
             `}</style>
@@ -53,7 +53,7 @@ export default function KavachLogo({
                 width={config.icon}
                 height={config.icon}
                 viewBox="0 0 100 100"
-                className={animate ? 'kavach-logo-animated' : ''}
+                className={animate ? 'surety-logo-animated' : ''}
                 style={{
                     filter: animate ? undefined : 'drop-shadow(0 0 10px rgba(16, 185, 129, 0.6))'
                 }}
@@ -104,7 +104,7 @@ export default function KavachLogo({
                 />
 
                 {/* Lock body */}
-                <g transform="translate(35, 38)" className={animate ? 'kavach-lock-animated' : ''}>
+                <g transform="translate(35, 38)" className={animate ? 'surety-lock-animated' : ''}>
                     <rect
                         x="0" y="12"
                         width="30" height="24"
@@ -142,7 +142,7 @@ export default function KavachLogo({
                             }`}
                         style={{ fontSize: config.text }}
                     >
-                        Privacy Kavach
+                        Privacy Surety
                     </span>
                     {size === 'lg' || size === 'xl' ? (
                         <span
@@ -160,7 +160,7 @@ export default function KavachLogo({
 }
 
 // Compact icon-only version for favicons and small spaces
-export function KavachIconOnly({ size = 40 }: { size?: number }) {
+export function SuretyIconOnly({ size = 40 }: { size?: number }) {
     return (
         <svg
             width={size}

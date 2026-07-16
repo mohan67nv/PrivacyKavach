@@ -33,7 +33,7 @@ import {
 } from 'lucide-react'
 import { useTheme } from '@/lib/theme-context'
 import { ThemeSwitcher } from '@/components/ThemeSwitcher'
-import KavachLogo from '@/components/KavachLogo'
+import SuretyLogo from '@/components/SuretyLogo'
 import { Footer } from '@/components/layout/footer'
 
 export default function HomeDesign2() {
@@ -70,7 +70,7 @@ export default function HomeDesign2() {
           <div className="flex items-center gap-8">
             {/* Logo */}
             <Link href="/" className="flex items-center gap-2">
-              <KavachLogo size="sm" />
+              <SuretyLogo size="sm" />
             </Link>
 
             {/* Nav Links */}
@@ -254,7 +254,7 @@ export default function HomeDesign2() {
                         >
                           <Shield className="w-3.5 h-3.5 text-white" />
                         </div>
-                        <span className="text-[13px] font-semibold" style={{ color: colors.textPrimary }}>Kavach</span>
+                        <span className="text-[13px] font-semibold" style={{ color: colors.textPrimary }}>Surety</span>
                       </div>
                       <span className="text-[9px] px-2 py-0.5 rounded-full" style={{ backgroundColor: `${colors.accent}20`, color: colors.accent }}>Protected</span>
                     </div>
@@ -388,7 +388,7 @@ export default function HomeDesign2() {
                 className="flex-1 mx-8 px-3 py-1 rounded text-[11px] text-center"
                 style={{ backgroundColor: colors.surfaceAlt, color: colors.textMuted }}
               >
-                kavach.app/dashboard
+                surety.app/dashboard
               </div>
             </div>
 
@@ -512,7 +512,7 @@ export default function HomeDesign2() {
               {
                 icon: Lock,
                 title: 'Encrypted Vault',
-                desc: 'Documents scanned via the Kavach app are encrypted on-device with ChaCha20-Poly1305 before upload. All transfers use TLS in transit.',
+                desc: 'Documents scanned via the Surety app are encrypted on-device with ChaCha20-Poly1305 before upload. All transfers use TLS in transit.',
                 color: '#60a5fa',
                 link: '/docs/vault'
               },
@@ -617,7 +617,7 @@ export default function HomeDesign2() {
                 </div>
                 <div>
                   <h3 className="text-[15px] font-medium" style={{ color: colors.textPrimary }}>
-                    Kavach Mobile
+                    Surety Mobile
                   </h3>
                   <p className="text-[12px]" style={{ color: colors.textMuted }}>
                     For staff devices
@@ -682,7 +682,7 @@ export default function HomeDesign2() {
                 </div>
                 <div>
                   <h3 className="text-[15px] font-medium" style={{ color: colors.textPrimary }}>
-                    Kavach Dashboard
+                    Surety Dashboard
                   </h3>
                   <p className="text-[12px]" style={{ color: colors.textMuted }}>
                     For owners, CAs, enterprise
@@ -832,7 +832,7 @@ export default function HomeDesign2() {
                 </div>
                 <h3 className="text-xl font-semibold text-white mb-4">Chartered Accountant Partner Program</h3>
                 <p className="text-gray-300 text-sm leading-relaxed mb-6">
-                  Help your clients achieve DPDP compliance while growing your advisory revenue. Kavach offers a specialized multi-tenant dashboard built specifically for CA firms.
+                  Help your clients achieve DPDP compliance while growing your advisory revenue. Surety offers a specialized multi-tenant dashboard built specifically for CA firms.
                 </p>
                 <ul className="space-y-3 mb-8">
                   <li className="flex items-center gap-2 text-sm text-gray-200">
@@ -861,7 +861,7 @@ export default function HomeDesign2() {
                 Compliance as a Service
               </h2>
               <p className="text-[14px] leading-relaxed mb-6" style={{ color: colors.textSecondary }}>
-                As a Chartered Accountant or Compliance Consultant, your clients look to you for guidance on the DPDP Act. With Kavach, you can offer them a turnkey solution.
+                As a Chartered Accountant or Compliance Consultant, your clients look to you for guidance on the DPDP Act. With Surety, you can offer them a turnkey solution.
               </p>
               <p className="text-[14px] leading-relaxed" style={{ color: colors.textSecondary }}>
                 Monitor their compliance score in real-time, generate required documentation, and ensure they don't face ruinous fines. Turn a regulatory burden into a value-added service.
@@ -883,7 +883,7 @@ export default function HomeDesign2() {
                 Build privacy into your workflow
               </h2>
               <p className="text-[14px] leading-relaxed mb-6" style={{ color: colors.textSecondary }}>
-                SDKs, plugins, and APIs for seamless integration. Connect Kavach with Tally, hospital management systems,
+                SDKs, plugins, and APIs for seamless integration. Connect Surety with Tally, hospital management systems,
                 school ERPs, and custom applications. Enable compliant data sharing across your entire ecosystem.
               </p>
 
@@ -909,7 +909,7 @@ export default function HomeDesign2() {
                   Read the docs
                 </Link>
                 <Link
-                  href="https://github.com/kavach"
+                  href="https://github.com/surety"
                   className="flex items-center gap-2 px-4 py-2 rounded-md text-[13px] transition-colors"
                   style={{ border: `1px solid ${colors.border}`, color: colors.textSecondary }}
                 >
@@ -937,18 +937,18 @@ export default function HomeDesign2() {
                   <div className="w-3 h-3 rounded-full bg-yellow-500/20 text-yellow-500 flex items-center justify-center text-[8px]">●</div>
                   <div className="w-3 h-3 rounded-full bg-green-500/20 text-green-500 flex items-center justify-center text-[8px]">●</div>
                 </div>
-                <span className="text-[10px] opacity-50 font-mono">kavach-integration.js</span>
+                <span className="text-[10px] opacity-50 font-mono">surety-integration.js</span>
               </div>
 
               {/* Code Snippet */}
               <div className="p-4 overflow-x-auto">
                 <pre className="text-[11px] font-mono leading-relaxed">
-                  <div style={{ color: colors.textMuted }}>{`// Initialize Kavach Client`}</div>
+                  <div style={{ color: colors.textMuted }}>{`// Initialize Surety Client`}</div>
                   <div style={{ color: colors.textPrimary }}>
-                    <span style={{ color: colors.accent }}>const</span> kavach = <span style={{ color: colors.accent }}>new</span> KavachClient({'{'}
+                    <span style={{ color: colors.accent }}>const</span> surety = <span style={{ color: colors.accent }}>new</span> SuretyClient({'{'}
                   </div>
                   <div style={{ paddingLeft: '20px', color: colors.textPrimary }}>
-                    apiKey: <span style={{ color: '#a5b4fc' }}>'kavach_live_...'</span>,
+                    apiKey: <span style={{ color: '#a5b4fc' }}>'surety_live_...'</span>,
                   </div>
                   <div style={{ paddingLeft: '20px', color: colors.textPrimary }}>
                     environment: <span style={{ color: '#a5b4fc' }}>'production'</span>
@@ -957,7 +957,7 @@ export default function HomeDesign2() {
                   <br />
                   <div style={{ color: colors.textMuted }}>{`// Vault sensitive documents`}</div>
                   <div style={{ color: colors.textPrimary }}>
-                    <span style={{ color: colors.accent }}>await</span> kavach.vault.store({'{'}
+                    <span style={{ color: colors.accent }}>await</span> surety.vault.store({'{'}
                   </div>
                   <div style={{ paddingLeft: '20px', color: colors.textPrimary }}>
                     file: document,
@@ -983,7 +983,7 @@ export default function HomeDesign2() {
                   </div>
                   <div>
                     <p className="text-[12px] font-medium" style={{ color: colors.textPrimary }}>Tally Prime Integration</p>
-                    <p className="text-[10px]" style={{ color: colors.textMuted }}>Auto-sync invoices to Kavach Vault</p>
+                    <p className="text-[10px]" style={{ color: colors.textMuted }}>Auto-sync invoices to Surety Vault</p>
                   </div>
                   <div className="ml-auto">
                     <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-green-500/10 text-green-500 text-[10px] font-medium">
@@ -1018,7 +1018,7 @@ export default function HomeDesign2() {
           <div className="grid md:grid-cols-3 gap-4">
             {[
               {
-                quote: "Kavach made DPDP compliance simple. We were audit-ready in 2 weeks.",
+                quote: "Surety made DPDP compliance simple. We were audit-ready in 2 weeks.",
                 author: "Dr. Vinay Gupta",
                 role: "CTO, Gupta Healthcare",
               },

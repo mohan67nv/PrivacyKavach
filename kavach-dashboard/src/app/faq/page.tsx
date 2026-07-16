@@ -22,15 +22,15 @@ export default function FAQPage() {
             category: 'General',
             questions: [
                 {
-                    q: 'What is Kavach?',
-                    a: 'Kavach is India\'s first privacy compliance platform designed specifically for the Digital Personal Data Protection (DPDP) Act, 2026. We help businesses automate consent management, data encryption, and grievance redressal.'
+                    q: 'What is Surety?',
+                    a: 'Surety is India\'s first privacy compliance platform designed specifically for the Digital Personal Data Protection (DPDP) Act, 2026. We help businesses automate consent management, data encryption, and grievance redressal.'
                 },
                 {
-                    q: 'How does Kavach help with DPDP Act 2026 compliance?',
+                    q: 'How does Surety help with DPDP Act 2026 compliance?',
                     a: 'We provide an end-to-end stack: A Consent Manager for collecting verifiable consent, a Data Vault for encrypted storage within India, and a Rights Center for handling customer data requests (access, erasure, correction) automatically.'
                 },
                 {
-                    q: 'Is Kavach only for Indian companies?',
+                    q: 'Is Surety only for Indian companies?',
                     a: 'While our primary focus is compliance with Indian law (DPDP Act), our security standards (AES-256, Zero Trust) meet global benchmarks like GDPR and CCPA, making it suitable for any privacy-conscious business operating in or out of India.'
                 }
             ]
@@ -43,7 +43,7 @@ export default function FAQPage() {
                     a: 'All data is stored exclusively on servers located within India (Mumbai and Bangalore regions) to comply with data residency requirements. We partner with E2E Networks and Hetzner India.'
                 },
                 {
-                    q: 'Can Kavach employees see my customer data?',
+                    q: 'Can Surety employees see my customer data?',
                     a: 'Sensitive documents are encrypted before upload in supported workflows. Access and key-handling behavior depends on the documented data class and recovery mode; see the Trust Center for the current reviewed design.'
                 }
             ]
@@ -111,7 +111,7 @@ export default function FAQPage() {
                                 className="font-semibold text-[14px]"
                                 style={{ color: colors.textPrimary }}
                             >
-                                Kavach
+                                Surety
                             </span>
                         </Link>
 
@@ -176,7 +176,7 @@ export default function FAQPage() {
                             Frequently Asked Questions
                         </h1>
                         <p style={{ color: colors.textSecondary }} className="mb-8">
-                            Everything you need to know about Kavach and DPDP compliance.
+                            Everything you need to know about Surety and DPDP compliance.
                         </p>
 
                         {/* Search */}

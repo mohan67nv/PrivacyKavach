@@ -95,7 +95,7 @@ if (expected !== signature.replace('sha256=', '')) {
                                 <Shield className="h-4 w-4 text-slate-900" />
                             </div>
                             <span className="font-semibold text-[14px]" style={{ color: colors.textPrimary }}>
-                                Kavach
+                                Surety
                             </span>
                         </Link>
 

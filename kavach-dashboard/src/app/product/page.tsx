@@ -79,7 +79,7 @@ export default function ProductPage() {
                                 <Shield className="h-4 w-4 text-slate-900" />
                             </div>
                             <span className="font-semibold text-[14px]" style={{ color: colors.textPrimary }}>
-                                Kavach
+                                Surety
                             </span>
                         </Link>
 
@@ -143,7 +143,7 @@ export default function ProductPage() {
                             The Complete Privacy <br /> Infrastructure for India
                         </h1>
                         <p className="text-xl max-w-2xl mx-auto" style={{ color: colors.textSecondary }}>
-                            From consent collection to data erasure, Kavach provides the APIs and UI components you need to be DPDP 2026 compliant in minutes.
+                            From consent collection to data erasure, Surety provides the APIs and UI components you need to be DPDP 2026 compliant in minutes.
                         </p>
                     </div>
 
@@ -159,7 +159,7 @@ export default function ProductPage() {
                         >
                             <img
                                 src="/architecture-diagram.svg"
-                                alt="Privacy Kavach Architecture"
+                                alt="Privacy Surety Architecture"
                                 className="w-full h-auto"
                                 width={1200}
                                 height={600}
@@ -216,7 +216,7 @@ export default function ProductPage() {
                                                     <feature.icon className="w-6 h-6" />
                                                 </div>
                                                 <div>
-                                                    <div className="font-bold text-sm" style={{ color: colors.textPrimary }}>Kavach {feature.title}</div>
+                                                    <div className="font-bold text-sm" style={{ color: colors.textPrimary }}>Surety {feature.title}</div>
                                                     <div className="text-xs" style={{ color: colors.textSecondary }}>Active & Protected</div>
                                                 </div>
                                                 <div className="ml-auto flex items-center gap-1.5 px-2 py-1 rounded text-[10px] font-medium bg-emerald-500/10 text-emerald-500">

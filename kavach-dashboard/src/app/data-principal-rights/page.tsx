@@ -32,7 +32,7 @@ export default function RightsPage() {
         {
             id: 'access',
             title: 'Request Access',
-            description: 'View all personal data Kavach holds about you and a list of entities it has been shared with.',
+            description: 'View all personal data Surety holds about you and a list of entities it has been shared with.',
             icon: Eye,
             color: 'primary',
         },
@@ -117,7 +117,7 @@ export default function RightsPage() {
                                 className="font-semibold text-[14px]"
                                 style={{ color: colors.textPrimary }}
                             >
-                                Kavach
+                                Surety
                             </span>
                         </Link>
 

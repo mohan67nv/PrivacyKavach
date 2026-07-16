@@ -103,7 +103,7 @@ export default function TeamManagementPage() {
     })
 
     const handleRemoteWipe = async (staff: StaffMember) => {
-        if (confirm(`Are you sure you want to trigger remote wipe for ${staff.name}? This will delete all Kavach data from their device.`)) {
+        if (confirm(`Are you sure you want to trigger remote wipe for ${staff.name}? This will delete all Surety data from their device.`)) {
             console.log('Triggering remote wipe for', staff.id)
         }
     }

@@ -17,7 +17,7 @@ export default function BlogPage() {
 
     const posts = [
         {
-            title: 'Introducing Kavach V2',
+            title: 'Introducing Surety V2',
             excerpt: 'A complete rewrite of our privacy stack, featuring a new Consent Manager, Data Vault, and enterprise-grade SLA.',
             author: 'Mohana NV',
             date: 'Oct 24, 2026',
@@ -82,7 +82,7 @@ export default function BlogPage() {
                                 className="font-semibold text-[14px]"
                                 style={{ color: colors.textPrimary }}
                             >
-                                Kavach
+                                Surety
                             </span>
                         </Link>
 
@@ -144,7 +144,7 @@ export default function BlogPage() {
                             className="text-4xl sm:text-5xl font-bold mb-6 tracking-tight"
                             style={{ color: colors.textPrimary }}
                         >
-                            Latest from Kavach
+                            Latest from Surety
                         </h1>
                         <p className="text-xl max-w-2xl mx-auto" style={{ color: colors.textSecondary }}>
                             Updates, tutorials, and insights on privacy engineering and compliance.
@@ -166,7 +166,7 @@ export default function BlogPage() {
                                     className="absolute inset-0 flex items-center justify-center text-4xl font-bold opacity-10"
                                     style={{ backgroundColor: colors.surfaceAlt, color: colors.textMuted }}
                                 >
-                                    Kavach V2
+                                    Surety V2
                                 </div>
                             </div>
                             <div className="p-8 md:p-12 flex flex-col justify-center">

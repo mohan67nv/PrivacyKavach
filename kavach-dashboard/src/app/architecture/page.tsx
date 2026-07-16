@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { Shield, ArrowRight, CheckCircle, Lock, Cloud, Smartphone, Monitor, FileCheck } from 'lucide-react'
 import ArchitectureDiagram from '@/components/ArchitectureDiagram'
-import KavachLogo from '@/components/KavachLogo'
+import SuretyLogo from '@/components/SuretyLogo'
 
 export default function ArchitecturePage() {
     return (
@@ -12,7 +12,7 @@ export default function ArchitecturePage() {
             <nav className="border-b border-border/50 bg-surface-dark/80 backdrop-blur-lg sticky top-0 z-50">
                 <div className="mx-auto max-w-6xl px-6 py-4 flex items-center justify-between">
                     <Link href="/" className="flex items-center">
-                        <KavachLogo size="sm" animate={false} />
+                        <SuretyLogo size="sm" animate={false} />
                     </Link>
                     <Link href="/" className="text-gray-400 hover:text-white transition">← Back to Home</Link>
                 </div>
@@ -25,7 +25,7 @@ export default function ArchitecturePage() {
                         <Shield className="h-4 w-4" />
                         DPDP 2026 Compliant Architecture
                     </div>
-                    <h1 className="text-4xl font-bold mb-4">How Kavach Protects Your Business</h1>
+                    <h1 className="text-4xl font-bold mb-4">How Surety Protects Your Business</h1>
                     <p className="text-gray-400 text-lg max-w-2xl mx-auto">
                         Industry-grade security architecture designed for DPDP Act compliance and enterprise-level data protection
                     </p>
@@ -146,15 +146,15 @@ export default function ArchitecturePage() {
                     ))}
                 </div>
 
-                {/* Without Kavach vs With Kavach */}
+                {/* Without Surety vs With Surety */}
                 <section className="mb-12">
                     <h2 className="text-2xl font-bold mb-6 text-center">The Problem & Our Solution</h2>
 
                     <div className="grid gap-6 md:grid-cols-2">
-                        {/* Without Kavach */}
+                        {/* Without Surety */}
                         <div className="rounded-xl border border-red-500/30 bg-red-500/5 p-6">
                             <h3 className="text-xl font-bold text-red-400 mb-4 flex items-center gap-2">
-                                ❌ Without Kavach (DPDP Risk)
+                                ❌ Without Surety (DPDP Risk)
                             </h3>
                             <ul className="space-y-3">
                                 {[
@@ -172,10 +172,10 @@ export default function ArchitecturePage() {
                             </ul>
                         </div>
 
-                        {/* With Kavach */}
+                        {/* With Surety */}
                         <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-6">
                             <h3 className="text-xl font-bold text-emerald-400 mb-4 flex items-center gap-2">
-                                ✓ With Kavach (supports DPDP workflows)
+                                ✓ With Surety (supports DPDP workflows)
                             </h3>
                             <ul className="space-y-3">
                                 {[
