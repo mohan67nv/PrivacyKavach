@@ -9,7 +9,7 @@ import {
     Menu, X, ChevronLeft, ChevronRight, Link as LinkIcon,
     FileCheck, Trash2, BarChart3, Award, Eye, Upload, MessageSquare
 } from 'lucide-react'
-import { useTheme, type Theme } from '@/lib/theme-context'
+import { useTheme, sidebarColors, type Theme } from '@/lib/theme-context'
 import { createClient } from '@/lib/supabase/client'
 import SessionIdleGuard, { KEEP_SIGNED_IN_STORAGE_KEY } from '@/components/SessionIdleGuard'
 import { SkipLink } from '@/components/a11y/SkipLink'
@@ -118,8 +118,8 @@ export default function PortalLayout({
             <aside
                 style={{
                     width: sidebarWidth,
-                    backgroundColor: colors.surface,
-                    borderRight: `1px solid ${colors.border}`,
+                    backgroundColor: sidebarColors.bg,
+                    borderRight: `1px solid ${sidebarColors.border}`,
                     position: 'fixed',
                     top: 0,
                     left: 0,
@@ -130,9 +130,9 @@ export default function PortalLayout({
                 className={`hidden lg:flex flex-col`}
             >
                 {/* Logo */}
-                <div 
-                    style={{ 
-                        borderBottom: `1px solid ${colors.border}`,
+                <div
+                    style={{
+                        borderBottom: `1px solid ${sidebarColors.border}`,
                         height: 45,
                     }}
                     className={`flex items-center ${sidebarCollapsed ? 'justify-center px-2' : 'px-4 gap-2.5'}`}
@@ -140,10 +140,10 @@ export default function PortalLayout({
                     <Shield style={{ color: colors.accent }} className="h-5 w-5 flex-shrink-0" />
                     {!sidebarCollapsed && (
                         <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.1 }}>
-                            <span style={{ color: colors.textPrimary, fontSize: 14, fontWeight: 600 }}>
+                            <span style={{ color: sidebarColors.textActive, fontSize: 14, fontWeight: 600 }} className="font-display">
                                 Kavach
                             </span>
-                            <span style={{ color: colors.textMuted, fontSize: 9, letterSpacing: 0.5 }}>
+                            <span style={{ color: sidebarColors.textMuted, fontSize: 9, letterSpacing: 0.5 }}>
                                 PORTAL
                             </span>
                         </div>
@@ -157,16 +157,16 @@ export default function PortalLayout({
                         position: 'absolute',
                         right: -12,
                         top: 56,
-                        backgroundColor: colors.surface,
-                        border: `1px solid ${colors.border}`,
+                        backgroundColor: sidebarColors.bg,
+                        border: `1px solid ${sidebarColors.border}`,
                         borderRadius: 9999,
                         padding: 4,
-                        color: colors.textSecondary,
+                        color: sidebarColors.textMuted,
                     }}
                     className="hover:opacity-80 transition-opacity"
                 >
-                    {sidebarCollapsed ? 
-                        <ChevronRight className="h-3.5 w-3.5" /> : 
+                    {sidebarCollapsed ?
+                        <ChevronRight className="h-3.5 w-3.5" /> :
                         <ChevronLeft className="h-3.5 w-3.5" />
                     }
                 </button>
@@ -181,8 +181,8 @@ export default function PortalLayout({
                                 href={item.href}
                                 title={sidebarCollapsed ? item.label : undefined}
                                 style={{
-                                    backgroundColor: isActive ? colors.surfaceAlt : 'transparent',
-                                    color: isActive ? colors.textPrimary : colors.textSecondary,
+                                    backgroundColor: isActive ? `${colors.accent}29` : 'transparent',
+                                    color: isActive ? sidebarColors.textActive : sidebarColors.textMuted,
                                     borderRadius: 6,
                                     padding: sidebarCollapsed ? '8px' : '8px 10px',
                                     fontSize: 13,
@@ -193,9 +193,9 @@ export default function PortalLayout({
                                 }}
                                 className="hover:opacity-80 transition-opacity relative"
                             >
-                                <item.icon 
-                                    style={{ color: isActive ? colors.accent : colors.textMuted }} 
-                                    className="h-4 w-4 flex-shrink-0" 
+                                <item.icon
+                                    style={{ color: isActive ? colors.accent : sidebarColors.textMuted }}
+                                    className="h-4 w-4 flex-shrink-0"
                                 />
                                 {!sidebarCollapsed && <span>{item.label}</span>}
                                 {item.badge && !sidebarCollapsed && (
@@ -239,23 +239,23 @@ export default function PortalLayout({
 
                 {/* Role indicator at bottom */}
                 {!sidebarCollapsed && (
-                    <div 
-                        style={{ 
-                            borderTop: `1px solid ${colors.border}`,
+                    <div
+                        style={{
+                            borderTop: `1px solid ${sidebarColors.border}`,
                             padding: 12,
                         }}
                     >
-                        <div 
-                            style={{ 
-                                backgroundColor: colors.surfaceAlt,
+                        <div
+                            style={{
+                                backgroundColor: 'rgba(255, 255, 255, 0.06)',
                                 borderRadius: 6,
                                 padding: '8px 10px',
                             }}
                         >
-                            <span style={{ fontSize: 10, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                            <span style={{ fontSize: 10, color: sidebarColors.textMuted, textTransform: 'uppercase', letterSpacing: 0.5 }}>
                                 Role
                             </span>
-                            <p style={{ fontSize: 12, color: colors.textPrimary, marginTop: 2 }}>
+                            <p style={{ fontSize: 12, color: sidebarColors.textActive, marginTop: 2 }}>
                                 {currentUser.label}
                             </p>
                         </div>
@@ -297,7 +297,7 @@ export default function PortalLayout({
             <aside
                 style={{
                     width: 280,
-                    backgroundColor: colors.surface,
+                    backgroundColor: sidebarColors.bg,
                     position: 'fixed',
                     top: 0,
                     left: 0,
@@ -309,19 +309,19 @@ export default function PortalLayout({
                 className="lg:hidden flex flex-col"
             >
                 {/* Mobile Logo */}
-                <div 
-                    style={{ 
-                        borderBottom: `1px solid ${colors.border}`,
+                <div
+                    style={{
+                        borderBottom: `1px solid ${sidebarColors.border}`,
                         height: 56,
                     }}
                     className="flex items-center px-4 gap-2.5"
                 >
                     <Shield style={{ color: colors.accent }} className="h-6 w-6" />
                     <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.1 }}>
-                        <span style={{ color: colors.textPrimary, fontSize: 16, fontWeight: 600 }}>
+                        <span style={{ color: sidebarColors.textActive, fontSize: 16, fontWeight: 600 }} className="font-display">
                             Kavach
                         </span>
-                        <span style={{ color: colors.textMuted, fontSize: 10, letterSpacing: 0.5 }}>
+                        <span style={{ color: sidebarColors.textMuted, fontSize: 10, letterSpacing: 0.5 }}>
                             PORTAL
                         </span>
                     </div>
@@ -337,8 +337,8 @@ export default function PortalLayout({
                                 href={item.href}
                                 onClick={() => setMobileMenuOpen(false)}
                                 style={{
-                                    backgroundColor: isActive ? colors.surfaceAlt : 'transparent',
-                                    color: isActive ? colors.textPrimary : colors.textSecondary,
+                                    backgroundColor: isActive ? `${colors.accent}29` : 'transparent',
+                                    color: isActive ? sidebarColors.textActive : sidebarColors.textMuted,
                                     borderRadius: 8,
                                     padding: '10px 12px',
                                     fontSize: 14,
@@ -348,9 +348,9 @@ export default function PortalLayout({
                                 }}
                                 className="hover:opacity-80"
                             >
-                                <item.icon 
-                                    style={{ color: isActive ? colors.accent : colors.textMuted }} 
-                                    className="h-5 w-5" 
+                                <item.icon
+                                    style={{ color: isActive ? colors.accent : sidebarColors.textMuted }}
+                                    className="h-5 w-5"
                                 />
                                 <span>{item.label}</span>
                             </Link>

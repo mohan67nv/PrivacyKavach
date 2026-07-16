@@ -153,6 +153,17 @@ const themeConfigs: Record<Exclude<Theme, 'system'>, ThemeColors> = {
     },
 }
 
+// The dashboard's left nav rail is a fixed dark "ink" surface regardless of
+// the active color theme (premium direction: dark sidebar against a light
+// canvas, not a generic all-gray dashboard template) -- these don't vary
+// with `theme` the way ThemeColors does.
+export const sidebarColors = {
+    bg: '#10141A',
+    border: 'rgba(255, 255, 255, 0.08)',
+    textMuted: '#89919D',
+    textActive: '#FFFFFF',
+}
+
 interface ThemeContextValue {
     theme: Theme
     setTheme: (theme: Theme) => void
@@ -196,6 +207,19 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     const resolvedTheme = theme === 'system' ? systemTheme : theme
     const colors = themeConfigs[resolvedTheme]
     const isDark = resolvedTheme === 'dark'
+
+    // Keep styles/tokens.css's design tokens in sync with the active theme.
+    // --color-ink is intentionally left alone here -- it's the fixed
+    // dark-sidebar color (see sidebarColors above), not theme-reactive.
+    useEffect(() => {
+        const root = document.documentElement
+        root.style.setProperty('--color-canvas', colors.bg)
+        root.style.setProperty('--color-surface', colors.surface)
+        root.style.setProperty('--color-text', colors.textPrimary)
+        root.style.setProperty('--color-text-muted', colors.textMuted)
+        root.style.setProperty('--color-accent-blue', colors.accent)
+        root.style.setProperty('--color-accent-coral', colors.error)
+    }, [colors])
 
     return (
         <ThemeContext.Provider value={{ theme, setTheme, colors, isDark }}>
