@@ -1,22 +1,24 @@
 'use client'
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react'
-import {
-    THEMES as suretyThemes,
-    type ThemeId as SuretyThemeId,
-} from '../../../packages/platform/design-tokens'
+import { THEMES as suretyThemes } from '../../../packages/platform/design-tokens'
 
 /**
  * KAVACH THEME SYSTEM - Supabase-Inspired Design
- * 
+ *
  * Themes:
  * - dark: True dark (#171717) - Default
  * - light: Clean white (#ffffff)
  * - ghost: Ghost white (#E8ECF0) - Better for daytime
+ * - executive_paper: Warm paper/executive palette (shared with mobile's design tokens)
  * - system: Follows OS preference
+ *
+ * The mobile app has its own, separate multi-theme system driven by the full
+ * shared design-tokens package -- this dashboard intentionally only surfaces
+ * a small, curated set here rather than every token theme.
  */
 
-export type Theme = SuretyThemeId | 'ghost' | 'system'
+export type Theme = 'dark' | 'light' | 'ghost' | 'executive_paper' | 'system'
 
 export interface ThemeColors {
     bg: string
@@ -59,34 +61,49 @@ const readableText = (background: string) => {
     return luminance > 0.55 ? '#0f172a' : '#ffffff'
 }
 
-const tokenThemeConfigs = Object.fromEntries(
-    Object.values(suretyThemes).map((theme) => {
-        const colors = theme.colors
-        return [theme.id, {
-            bg: colors.bg.hex,
-            surface: colors.surface.hex,
-            surfaceAlt: colors.surfaceAlt.hex,
-            border: colors.border.hex,
-            borderHover: colors.accent.hex,
-            textPrimary: colors.textPrimary.hex,
-            textSecondary: colors.textSecondary.hex,
-            textMuted: colors.textMuted.hex,
-            accent: colors.accent.hex,
-            accentHover: colors.accentOnDark.hex,
-            accentContrast: readableText(colors.accent.hex),
-            success: colors.success.hex,
-            warning: colors.warning.hex,
-            warningContrast: readableText(colors.warning.hex),
-            error: colors.error.hex,
-            errorContrast: readableText(colors.error.hex),
-            info: colors.info.hex,
-            infoContrast: readableText(colors.info.hex),
-        } satisfies ThemeColors]
-    })
-) as Record<SuretyThemeId, ThemeColors>
+const executiveColors = suretyThemes.executive_paper.colors
 
 const themeConfigs: Record<Exclude<Theme, 'system'>, ThemeColors> = {
-    ...tokenThemeConfigs,
+    dark: {
+        bg: '#171717',
+        surface: '#1f1f1f',
+        surfaceAlt: '#1a1a1a',
+        border: '#2e2e2e',
+        borderHover: '#3a3a3a',
+        textPrimary: '#ededed',
+        textSecondary: '#a1a1a1',
+        textMuted: '#525252',
+        accent: '#3ecf8e',
+        accentHover: '#34b97a',
+        accentContrast: '#0f172a',
+        success: '#3ecf8e',
+        warning: '#fbbf24',
+        warningContrast: '#0f172a',
+        error: '#f87171',
+        errorContrast: '#0f172a',
+        info: '#60a5fa',
+        infoContrast: '#0f172a',
+    },
+    light: {
+        bg: '#ffffff',
+        surface: '#f8f9fa',
+        surfaceAlt: '#f1f3f5',
+        border: '#e5e7eb',
+        borderHover: '#d1d5db',
+        textPrimary: '#111827',
+        textSecondary: '#4b5563',
+        textMuted: '#9ca3af',
+        accent: '#10b981',
+        accentHover: '#059669',
+        accentContrast: '#0f172a',
+        success: '#10b981',
+        warning: '#f59e0b',
+        warningContrast: '#0f172a',
+        error: '#ef4444',
+        errorContrast: '#0f172a',
+        info: '#3b82f6',
+        infoContrast: '#0f172a',
+    },
     ghost: {
         bg: '#E8ECF0',
         surface: '#ffffff',
@@ -110,6 +127,26 @@ const themeConfigs: Record<Exclude<Theme, 'system'>, ThemeColors> = {
         info: '#2563eb',
         infoContrast: '#ffffff',
     },
+    executive_paper: {
+        bg: executiveColors.bg.hex,
+        surface: executiveColors.surface.hex,
+        surfaceAlt: executiveColors.surfaceAlt.hex,
+        border: executiveColors.border.hex,
+        borderHover: executiveColors.accent.hex,
+        textPrimary: executiveColors.textPrimary.hex,
+        textSecondary: executiveColors.textSecondary.hex,
+        textMuted: executiveColors.textMuted.hex,
+        accent: executiveColors.accent.hex,
+        accentHover: executiveColors.accentOnDark.hex,
+        accentContrast: readableText(executiveColors.accent.hex),
+        success: executiveColors.success.hex,
+        warning: executiveColors.warning.hex,
+        warningContrast: readableText(executiveColors.warning.hex),
+        error: executiveColors.error.hex,
+        errorContrast: readableText(executiveColors.error.hex),
+        info: executiveColors.info.hex,
+        infoContrast: readableText(executiveColors.info.hex),
+    },
 }
 
 interface ThemeContextValue {
@@ -122,14 +159,14 @@ interface ThemeContextValue {
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined)
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-    const [theme, setThemeState] = useState<Theme>('executive_paper')
+    const [theme, setThemeState] = useState<Theme>('dark')
     const [systemTheme, setSystemTheme] = useState<'dark' | 'light'>('dark')
 
     // Detect system preference
     useEffect(() => {
         if (typeof window !== 'undefined') {
             const savedTheme = localStorage.getItem('kavach-theme') as Theme | null
-            const supportedThemes: Theme[] = [...Object.keys(suretyThemes) as SuretyThemeId[], 'ghost', 'system']
+            const supportedThemes: Theme[] = ['dark', 'light', 'ghost', 'executive_paper', 'system']
             if (savedTheme && supportedThemes.includes(savedTheme)) {
                 setThemeState(savedTheme)
             }
@@ -154,27 +191,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
     const resolvedTheme = theme === 'system' ? systemTheme : theme
     const colors = themeConfigs[resolvedTheme]
-    const isDark = ['dark', 'cyber_midnight', 'obsidian'].includes(resolvedTheme)
-
-    useEffect(() => {
-        const root = document.documentElement
-        root.dataset.suretyTheme = resolvedTheme
-        const variables: Record<string, string> = {
-            '--surety-bg': colors.bg,
-            '--surety-surface': colors.surface,
-            '--surety-surface-alt': colors.surfaceAlt,
-            '--surety-border': colors.border,
-            '--surety-text-primary': colors.textPrimary,
-            '--surety-text-secondary': colors.textSecondary,
-            '--surety-text-muted': colors.textMuted,
-            '--surety-accent': colors.accent,
-            '--surety-success': colors.success,
-            '--surety-warning': colors.warning,
-            '--surety-error': colors.error,
-            '--surety-info': colors.info,
-        }
-        Object.entries(variables).forEach(([name, value]) => root.style.setProperty(name, value))
-    }, [colors, resolvedTheme])
+    const isDark = resolvedTheme === 'dark'
 
     return (
         <ThemeContext.Provider value={{ theme, setTheme, colors, isDark }}>
