@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react'
 import { useTheme, type Theme } from '@/lib/theme-context'
-import { Sun, Moon, Monitor, Ghost, Check, Briefcase } from 'lucide-react'
+import { Sun, Moon, Monitor, Ghost, Check, Briefcase, Sunrise } from 'lucide-react'
 
 export function ThemeSwitcher() {
     const { theme, setTheme, colors } = useTheme()
@@ -13,6 +13,7 @@ export function ThemeSwitcher() {
         { id: 'dark', name: 'Dark', icon: Moon },
         { id: 'ghost', name: 'Ghost', icon: Ghost },
         { id: 'executive_paper', name: 'Executive', icon: Briefcase },
+        { id: 'meridian', name: 'Meridian', icon: Sunrise },
         { id: 'system', name: 'System', icon: Monitor },
     ]
 
@@ -32,6 +33,7 @@ export function ThemeSwitcher() {
                 {theme === 'dark' && <Moon className="w-4 h-4" />}
                 {theme === 'ghost' && <Ghost className="w-4 h-4" />}
                 {theme === 'executive_paper' && <Briefcase className="w-4 h-4" />}
+                {theme === 'meridian' && <Sunrise className="w-4 h-4" />}
                 {theme === 'system' && <Monitor className="w-4 h-4" />}
             </button>
 
