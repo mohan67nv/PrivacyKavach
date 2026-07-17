@@ -32,13 +32,13 @@ export function DataDeletionCard({ open, resolved, timeline, href }: DataDeletio
             title="Data Deletion Status"
             action={<CardLink label="View requests" onClick={() => router.push(href)} />}
         >
-            <div style={{ display: 'flex', gap: 18, alignItems: 'center' }}>
-                <RingProgress value={pct}>
-                    <span style={{ fontSize: 18, fontWeight: 700, color: colors.textPrimary }}>{pct}%</span>
-                    <span style={{ fontSize: 9, color: colors.textMuted }}>resolved</span>
+            <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
+                <RingProgress value={pct} size={76} stroke={8}>
+                    <span style={{ fontSize: 16, fontWeight: 700, color: colors.textPrimary }}>{pct}%</span>
+                    <span style={{ fontSize: 8.5, color: colors.textMuted }}>resolved</span>
                 </RingProgress>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ display: 'flex', gap: 16, marginBottom: 10 }}>
+                    <div style={{ display: 'flex', gap: 16, marginBottom: 8 }}>
                         <div>
                             <p style={{ fontSize: 18, fontWeight: 700, color: colors.warning }}>{open}</p>
                             <p style={{ fontSize: 11, color: colors.textSecondary }}>Open</p>

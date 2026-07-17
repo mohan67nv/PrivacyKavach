@@ -15,6 +15,9 @@ import {
     Users,
     ShieldCheck,
     Lock,
+    Building2,
+    TrendingUp,
+    AlertTriangle,
 } from 'lucide-react'
 import { useTheme } from '@/lib/theme-context'
 import { useAuth } from '@/lib/auth/auth-context'
@@ -51,13 +54,19 @@ export default function CADashboardPage() {
     const name = profile?.fullName || 'there'
 
     return (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <HeroGreeting
                 name={name}
                 subtitle="Here's the DPDP compliance picture across your client portfolio."
                 primaryLabel="Open Compliance Center"
                 primaryHref="/dashboard/readiness"
                 summaryHref="/dashboard/certificates"
+                stats={[
+                    { icon: Building2, value: STATS.activeClients, label: 'Active Clients' },
+                    { icon: TrendingUp, value: `${STATS.avgCompliance}%`, label: 'Compliance' },
+                    { icon: AlertTriangle, value: STATS.totalPending, label: 'Pending' },
+                    { icon: Trash2, value: STATS.erasureOpen, label: 'Open Erasure' },
+                ]}
             />
 
             {/* Card grid -- 12-col on large screens, collapsing gracefully.
@@ -67,16 +76,17 @@ export default function CADashboardPage() {
                 now does that. Each card's own content was sized in the
                 previous pass so stretch no longer leaves dead space (Recent
                 Activity is narrower + compact, Compliance Insights uses
-                auto-fit columns to fill its wider slot). */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4">
+                auto-fit columns to fill its wider slot). Kept tight (gap-3,
+                trimmed card padding) so the top rows -- Score/Needs
+                Attention, Client Channels/Quick Actions/Data Deletion -- fit
+                on a laptop screen without scrolling. */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-3">
                 <div className="lg:col-span-8">
                     <SuretyScoreCard
                         score={STATS.avgCompliance}
                         contributors={[
                             { label: 'Consents captured', value: STATS.totalConsents },
                             { label: 'Documents vaulted', value: STATS.totalVaulted },
-                            { label: 'Active clients', value: STATS.activeClients },
-                            { label: 'Pending review', value: STATS.totalPending },
                         ]}
                     />
                 </div>
@@ -248,11 +258,11 @@ function AccessCard({
                 backgroundColor: locked ? `${colors.error}0D` : `${colors.success}0D`,
                 border: `1px solid ${locked ? `${colors.error}33` : `${colors.success}33`}`,
                 borderRadius: 12,
-                padding: 14,
+                padding: 11,
             }}
         >
             <div className="flex items-center justify-between">
-                <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 500, color: colors.textPrimary }}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, fontWeight: 500, color: colors.textPrimary }}>
                     {locked ? (
                         <Lock className="h-3.5 w-3.5" style={{ color: colors.error }} aria-hidden />
                     ) : (
