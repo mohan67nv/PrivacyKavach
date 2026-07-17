@@ -37,6 +37,12 @@ export function OverviewCard({ title, action, children, padding = 20, ariaLabel,
                 display: 'flex',
                 flexDirection: 'column',
                 minWidth: 0,
+                // Grid stretches the wrapping grid-item div to match the
+                // tallest card in its row, but a plain block child doesn't
+                // inherit that height on its own -- height:100% is what
+                // actually makes row-neighbors (e.g. Needs Attention <->
+                // Surety Score, Quick Actions <-> Client Channels) match.
+                height: '100%',
                 ...style,
             }}
         >

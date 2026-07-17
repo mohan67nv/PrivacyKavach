@@ -61,11 +61,14 @@ export default function CADashboardPage() {
             />
 
             {/* Card grid -- 12-col on large screens, collapsing gracefully.
-                items-start is deliberate: without it, CSS grid stretches
-                every card in a row to match its tallest neighbor, which left
-                dead white space at the bottom of shorter cards (e.g. Recent
-                Activity next to the denser Compliance Insights grid). */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 items-start">
+                Row-neighbors are meant to match height (Needs Attention <->
+                Surety Score, Quick Actions <-> Client Channels <-> Data
+                Deletion): default grid stretch + OverviewCard's height:100%
+                now does that. Each card's own content was sized in the
+                previous pass so stretch no longer leaves dead space (Recent
+                Activity is narrower + compact, Compliance Insights uses
+                auto-fit columns to fill its wider slot). */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4">
                 <div className="lg:col-span-8">
                     <SuretyScoreCard
                         score={STATS.avgCompliance}
