@@ -13,9 +13,9 @@ import { useTheme } from '@/lib/theme-context'
  * to how much of the half-arc is filled. Uses pathLength=100 so the dash
  * math is just the value itself.
  */
-export function SemiGauge({ value, size = 220 }: { value: number; size?: number }) {
+export function SemiGauge({ value, size = 220, tone }: { value: number; size?: number; tone?: string }) {
     const { colors } = useTheme()
-    const stroke = 16
+    const stroke = Math.round(size * 0.07)
     const r = (size - stroke) / 2
     const cx = size / 2
     const cy = r + stroke / 2
@@ -25,17 +25,19 @@ export function SemiGauge({ value, size = 220 }: { value: number; size?: number 
 
     return (
         <svg
-            width="100%"
             viewBox={`0 0 ${size} ${height}`}
             role="img"
             aria-label={`Score gauge at ${Math.round(clamped)} out of 100`}
-            style={{ display: 'block', maxWidth: size }}
+            // Fixed intrinsic size + margin:auto (rather than width:100% with
+            // a maxWidth cap) so the arc is always centered as a block, never
+            // left-aligned inside a wider flex/grid parent.
+            style={{ display: 'block', width: size, height, margin: '0 auto' }}
         >
             <path d={arc} fill="none" stroke={colors.surfaceAlt} strokeWidth={stroke} strokeLinecap="round" />
             <path
                 d={arc}
                 fill="none"
-                stroke={colors.accent}
+                stroke={tone || colors.accent}
                 strokeWidth={stroke}
                 strokeLinecap="round"
                 pathLength={100}

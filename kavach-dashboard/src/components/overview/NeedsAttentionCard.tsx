@@ -29,12 +29,12 @@ export function NeedsAttentionCard({ items }: { items: AttentionItem[] }) {
             {items.length === 0 ? (
                 <p style={{ fontSize: 13, color: colors.textSecondary }}>You&apos;re all caught up — nothing needs action.</p>
             ) : (
-                <ul style={{ display: 'flex', flexDirection: 'column', gap: 8, listStyle: 'none', margin: 0, padding: 0 }}>
-                    {items.map((item) => {
+                <ul style={{ display: 'flex', flexDirection: 'column', listStyle: 'none', margin: 0, padding: 0 }}>
+                    {items.map((item, i) => {
                         const Icon = item.icon
                         const color = toneColor(item.tone)
                         return (
-                            <li key={item.label}>
+                            <li key={item.label} style={{ borderTop: i > 0 ? `1px solid ${colors.border}` : 'none' }}>
                                 <button
                                     type="button"
                                     onClick={() => router.push(item.href)}
@@ -43,20 +43,20 @@ export function NeedsAttentionCard({ items }: { items: AttentionItem[] }) {
                                         display: 'flex',
                                         alignItems: 'center',
                                         gap: 12,
-                                        padding: '10px 12px',
-                                        borderRadius: 12,
-                                        border: `1px solid ${colors.border}`,
-                                        backgroundColor: colors.surface,
+                                        padding: '11px 4px',
+                                        border: 'none',
+                                        borderRadius: 10,
+                                        backgroundColor: 'transparent',
                                         cursor: 'pointer',
                                         textAlign: 'left',
                                     }}
-                                    className="hover:opacity-90 transition-opacity focus-visible:ring-2"
+                                    className="hover:opacity-80 transition-opacity focus-visible:ring-2"
                                 >
                                     <span
                                         style={{
-                                            width: 34,
-                                            height: 34,
-                                            borderRadius: 9,
+                                            width: 32,
+                                            height: 32,
+                                            borderRadius: 999,
                                             backgroundColor: `${color}1A`,
                                             color,
                                             display: 'flex',

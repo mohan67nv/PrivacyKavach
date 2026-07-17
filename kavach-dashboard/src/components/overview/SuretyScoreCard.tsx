@@ -18,14 +18,26 @@ interface SuretyScoreCardProps {
     contributors: { label: string; value: string | number }[]
 }
 
+const GAUGE_SIZE = 232
+
+function scoreTier(score: number, colors: { success: string; accent: string; warning: string; error: string }) {
+    if (score >= 90) return { label: 'Excellent', color: colors.success }
+    if (score >= 75) return { label: 'Good', color: colors.accent }
+    if (score >= 60) return { label: 'Fair', color: colors.warning }
+    return { label: 'Needs Attention', color: colors.error }
+}
+
 export function SuretyScoreCard({ score, trend = null, contributors }: SuretyScoreCardProps) {
     const { colors } = useTheme()
+    const tier = scoreTier(score, colors)
 
     return (
         <OverviewCard ariaLabel="Surety compliance score">
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'center' }}>
-                {/* Gauge side */}
-                <div style={{ flex: '1 1 220px', minWidth: 200, textAlign: 'center' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 28, alignItems: 'center' }}>
+                {/* Gauge side -- fixed-width column, centered as a unit so the
+                    arc and the overlaid number never drift apart regardless
+                    of how wide the surrounding flex item is. */}
+                <div style={{ flex: '0 0 auto', width: GAUGE_SIZE, margin: '0 auto' }}>
                     <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, justifyContent: 'center' }}>
                         <span style={{ fontSize: 15, fontWeight: 600, color: colors.textPrimary }}>Surety Score</span>
                         {trend !== null && (
@@ -45,19 +57,52 @@ export function SuretyScoreCard({ score, trend = null, contributors }: SuretySco
                             </span>
                         )}
                     </div>
-                    <div style={{ position: 'relative', marginTop: 8 }}>
-                        <SemiGauge value={score} />
-                        <div style={{ marginTop: -28 }}>
-                            <span style={{ fontSize: 40, fontWeight: 700, color: colors.textPrimary, letterSpacing: -1 }}>
-                                {score}
+
+                    <div style={{ position: 'relative', marginTop: 14 }}>
+                        <SemiGauge value={score} size={GAUGE_SIZE} tone={tier.color} />
+                        <div
+                            style={{
+                                position: 'absolute',
+                                inset: 0,
+                                display: 'flex',
+                                flexDirection: 'column',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                gap: 2,
+                            }}
+                        >
+                            <div style={{ display: 'flex', alignItems: 'baseline', gap: 3 }}>
+                                <span style={{ fontSize: 42, fontWeight: 800, color: colors.textPrimary, letterSpacing: -1.2 }}>
+                                    {score}
+                                </span>
+                                <span style={{ fontSize: 15, fontWeight: 600, color: colors.textMuted }}>/100</span>
+                            </div>
+                            <span
+                                style={{
+                                    fontSize: 11,
+                                    fontWeight: 700,
+                                    color: tier.color,
+                                    backgroundColor: `${tier.color}17`,
+                                    borderRadius: 999,
+                                    padding: '2px 9px',
+                                    letterSpacing: 0.2,
+                                }}
+                            >
+                                {tier.label}
                             </span>
-                            <span style={{ fontSize: 16, fontWeight: 600, color: colors.textMuted }}>/100</span>
                         </div>
-                        <p style={{ fontSize: 12, color: colors.textSecondary, marginTop: 4 }}>
-                            Portfolio average compliance
-                        </p>
                     </div>
+                    <p style={{ fontSize: 12, color: colors.textSecondary, marginTop: 6, textAlign: 'center' }}>
+                        Portfolio average compliance
+                    </p>
                 </div>
+
+                {/* Divider between gauge and contributors on wide screens. */}
+                <div
+                    aria-hidden
+                    style={{ width: 1, alignSelf: 'stretch', backgroundColor: colors.border, minHeight: 120 }}
+                    className="hidden md:block"
+                />
 
                 {/* Contributors side (real data in place of a fabricated trend line) */}
                 <div style={{ flex: '1 1 240px', minWidth: 220 }}>

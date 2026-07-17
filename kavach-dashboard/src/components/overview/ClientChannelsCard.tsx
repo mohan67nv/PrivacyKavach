@@ -49,9 +49,9 @@ export function ClientChannelsCard({ appClients, webClients, manageHref }: Clien
                         >
                             <span
                                 style={{
-                                    width: 34,
-                                    height: 34,
-                                    borderRadius: 9,
+                                    width: 32,
+                                    height: 32,
+                                    borderRadius: 999,
                                     backgroundColor: colors.surfaceAlt,
                                     color: colors.textSecondary,
                                     display: 'flex',

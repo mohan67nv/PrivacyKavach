@@ -60,8 +60,12 @@ export default function CADashboardPage() {
                 summaryHref="/dashboard/certificates"
             />
 
-            {/* Card grid -- 12-col on large screens, collapsing gracefully. */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4">
+            {/* Card grid -- 12-col on large screens, collapsing gracefully.
+                items-start is deliberate: without it, CSS grid stretches
+                every card in a row to match its tallest neighbor, which left
+                dead white space at the bottom of shorter cards (e.g. Recent
+                Activity next to the denser Compliance Insights grid). */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 items-start">
                 <div className="lg:col-span-8">
                     <SuretyScoreCard
                         score={STATS.avgCompliance}

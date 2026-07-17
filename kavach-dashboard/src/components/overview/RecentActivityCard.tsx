@@ -55,7 +55,7 @@ export function RecentActivityCard({ items, viewAllHref }: { items: ActivityItem
                                     display: 'flex',
                                     alignItems: 'center',
                                     gap: 12,
-                                    padding: '11px 4px',
+                                    padding: '9px 4px',
                                     borderTop: i > 0 ? `1px solid ${colors.border}` : 'none',
                                     cursor: clickable ? 'pointer' : 'default',
                                 }}
@@ -63,9 +63,9 @@ export function RecentActivityCard({ items, viewAllHref }: { items: ActivityItem
                             >
                                 <span
                                     style={{
-                                        width: 32,
-                                        height: 32,
-                                        borderRadius: 9,
+                                        width: 30,
+                                        height: 30,
+                                        borderRadius: 999,
                                         backgroundColor: `${color}1A`,
                                         color,
                                         display: 'flex',
