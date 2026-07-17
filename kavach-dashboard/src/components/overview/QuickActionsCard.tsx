@@ -2,12 +2,19 @@
 
 // Repurposed from the reference's "Systems & Apps" tile grid. Instead of
 // third-party app tiles (AWS/Azure/Slack), these are quick launches into the
-// real Surety modules the CA uses most, plus primary Manage / Add actions.
+// real Surety modules the CA uses most. "Manage" already lives on Client
+// Channels' header and "Add Client" on the Hero/Clients page, so this card
+// doesn't duplicate them as a bottom button row -- that extra row was both
+// an unexplained accent-colored "Add Client" button (nothing else in this
+// card justified giving it primary-CTA treatment) and what made this card
+// taller than its Client Channels / Data Deletion Status row-neighbors.
+// "Add Client" stays reachable here as a plain header link, same weight as
+// every other card's header action.
 
 import { useRouter } from 'next/navigation'
 import { type LucideIcon } from 'lucide-react'
 import { useTheme } from '@/lib/theme-context'
-import { OverviewCard } from './OverviewCard'
+import { OverviewCard, CardLink } from './OverviewCard'
 
 export interface QuickAction {
     icon: LucideIcon
@@ -17,16 +24,15 @@ export interface QuickAction {
 
 interface QuickActionsCardProps {
     actions: QuickAction[]
-    manageHref: string
     addHref: string
 }
 
-export function QuickActionsCard({ actions, manageHref, addHref }: QuickActionsCardProps) {
+export function QuickActionsCard({ actions, addHref }: QuickActionsCardProps) {
     const { colors } = useTheme()
     const router = useRouter()
 
     return (
-        <OverviewCard title="Quick Actions">
+        <OverviewCard title="Quick Actions" action={<CardLink label="Add Client" onClick={() => router.push(addHref)} />}>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                 {actions.map((action) => {
                     const Icon = action.icon
@@ -53,45 +59,6 @@ export function QuickActionsCard({ actions, manageHref, addHref }: QuickActionsC
                         </button>
                     )
                 })}
-            </div>
-
-            <div style={{ display: 'flex', gap: 10, marginTop: 12 }}>
-                <button
-                    type="button"
-                    onClick={() => router.push(manageHref)}
-                    style={{
-                        flex: 1,
-                        padding: '10px 12px',
-                        borderRadius: 10,
-                        border: `1px solid ${colors.border}`,
-                        backgroundColor: colors.surface,
-                        color: colors.textSecondary,
-                        fontSize: 12.5,
-                        fontWeight: 500,
-                        cursor: 'pointer',
-                    }}
-                    className="hover:opacity-90 transition-opacity focus-visible:ring-2"
-                >
-                    Manage
-                </button>
-                <button
-                    type="button"
-                    onClick={() => router.push(addHref)}
-                    style={{
-                        flex: 1,
-                        padding: '10px 12px',
-                        borderRadius: 10,
-                        border: 'none',
-                        backgroundColor: colors.accent,
-                        color: colors.accentContrast,
-                        fontSize: 12.5,
-                        fontWeight: 600,
-                        cursor: 'pointer',
-                    }}
-                    className="hover:opacity-90 transition-opacity focus-visible:ring-2"
-                >
-                    Add Client
-                </button>
             </div>
         </OverviewCard>
     )

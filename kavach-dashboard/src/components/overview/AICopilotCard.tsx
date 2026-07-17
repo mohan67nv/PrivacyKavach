@@ -31,7 +31,10 @@ export function AICopilotCard({ copilotHref }: { copilotHref: string }) {
             title="AI Copilot"
             action={<Sparkles className="h-4 w-4" style={{ color: colors.accent }} aria-hidden />}
         >
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 12 }}>
+            {/* Wrapped inline pills, not stacked full-width rows -- this is
+                what made the card read as unnecessarily tall next to its
+                (much shorter) Upcoming Compliance row-neighbor. */}
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
                 {SUGGESTIONS.map((s) => (
                     <button
                         key={s}
@@ -43,9 +46,10 @@ export function AICopilotCard({ copilotHref }: { copilotHref: string }) {
                             color: colors.textSecondary,
                             backgroundColor: colors.surfaceAlt,
                             border: `1px solid ${colors.border}`,
-                            borderRadius: 10,
-                            padding: '9px 12px',
+                            borderRadius: 999,
+                            padding: '7px 13px',
                             cursor: 'pointer',
+                            whiteSpace: 'nowrap',
                         }}
                         className="hover:opacity-90 transition-opacity focus-visible:ring-2"
                     >
