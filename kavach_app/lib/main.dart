@@ -10,15 +10,19 @@ import 'package:firebase_core/firebase_core.dart';
 import 'app/app.dart';
 import 'core/constants/app_constants.dart';
 import 'core/services/telemetry_service.dart';
+import 'core/services/background_upload_retry.dart';
+
+const String offlineQueueRetryTask = 'offline_queue_retry';
 
 @pragma('vm:entry-point')
 void callbackDispatcher() {
   Workmanager().executeTask((task, inputData) async {
-    // Process offline queue
     try {
       debugPrint('WorkManager: Running task $task');
-      // Initialize necessary services like Hive/Supabase if needed here.
-      // But for this sprint, we just prove the framework works.
+      if (task == offlineQueueRetryTask) {
+        final retried = await retryAllQueuedUploads();
+        debugPrint('WorkManager: Retried $retried queued upload(s)');
+      }
       return true;
     } catch (e) {
       debugPrint('WorkManager: Failed task $task - $e');
@@ -71,10 +75,24 @@ void main() async {
     ),
   );
 
-  // Initialize WorkManager for offline queue
+  // Initialize WorkManager for offline queue. registerPeriodicTask is the
+  // "app closed" half of the offline queue's retry story -- the
+  // connectivity-regained listener (app_shell.dart) is the "app open"
+  // half; previously neither existed, so a queued upload only ever
+  // retried if a screen happened to call VaultService.retryQueuedUploads()
+  // itself (e.g. reopening the guided discovery screen).
   if (!kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS)) {
     Workmanager().initialize(
       callbackDispatcher,
+    );
+    Workmanager().registerPeriodicTask(
+      offlineQueueRetryTask,
+      offlineQueueRetryTask,
+      frequency: const Duration(hours: 1),
+      constraints: Constraints(
+        networkType: NetworkType.connected,
+      ),
+      existingWorkPolicy: ExistingPeriodicWorkPolicy.keep,
     );
   }
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import '../dashboard/providers/dashboard_controller.dart';
 import '../dashboard/screens/dashboard_router.dart';
 import '../dashboard/screens/home_screen.dart';
@@ -12,6 +13,7 @@ import 'dart:async';
 import '../../core/theme/app_theme.dart';
 import '../../core/services/document_scanner_service.dart';
 import '../../core/services/authenticator_service.dart';
+import '../../core/services/background_upload_retry.dart';
 
 /// Main app shell with PhonePe-style bottom navigation
 class AppShell extends ConsumerStatefulWidget {
@@ -24,15 +26,36 @@ class AppShell extends ConsumerStatefulWidget {
 class _AppShellState extends ConsumerState<AppShell> {
   // Removed local _currentIndex
   late StreamSubscription _intentDataStreamSubscription;
+  StreamSubscription<ConnectivityResult>? _connectivitySubscription;
+  bool _wasOffline = false;
 
   @override
   void initState() {
     super.initState();
     _initSharingIntent();
+    _initConnectivityRetry();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       NudgeNotificationHandler.checkInitialRoute(context);
       ref.read(authenticatorServiceProvider).initialize();
+    });
+  }
+
+  /// "App open" half of the offline queue's retry story (the periodic
+  /// WorkManager task in main.dart is the "app closed" half). Previously
+  /// connectivity_plus was a declared-but-unused dependency and nothing
+  /// in the app ever reacted to connectivity being restored -- a queued
+  /// upload only retried if a screen happened to call
+  /// VaultService.retryQueuedUploads() itself on its own initState (e.g.
+  /// reopening guided discovery), not from a real connectivity signal.
+  void _initConnectivityRetry() {
+    _connectivitySubscription = Connectivity().onConnectivityChanged.listen((result) {
+      final isOffline = result == ConnectivityResult.none;
+      if (_wasOffline && !isOffline) {
+        debugPrint('AppShell: connectivity restored, retrying queued uploads');
+        retryAllQueuedUploads();
+      }
+      _wasOffline = isOffline;
     });
   }
 
@@ -58,6 +81,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   @override
   void dispose() {
     _intentDataStreamSubscription.cancel();
+    _connectivitySubscription?.cancel();
     super.dispose();
   }
 
