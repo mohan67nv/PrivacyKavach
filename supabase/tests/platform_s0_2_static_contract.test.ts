@@ -30,7 +30,7 @@ Deno.test("canonical governance files and required registries exist", async () =
   }
 });
 
-Deno.test("all 68 Edge Function entry points are represented by the security inventory baseline", async () => {
+Deno.test("all 69 Edge Function entry points are represented by the security inventory baseline", async () => {
   const entries: string[] = [];
   for await (
     const dirEntry of Deno.readDir(new URL("supabase/functions/", ROOT))
@@ -45,11 +45,11 @@ Deno.test("all 68 Edge Function entry points are represented by the security inv
       if (!(error instanceof Deno.errors.NotFound)) throw error;
     }
   }
-  assertEquals(entries.length, 68);
+  assertEquals(entries.length, 69);
   const inventory = await text(
     "docs/implementation/S0_2_SCHEMA_FUNCTION_COMPATIBILITY.md",
   );
-  assert(inventory.includes("68"));
+  assert(inventory.includes("69"));
 });
 
 Deno.test("shared auth helper explicitly validates the bearer token and derives tenant from profile", async () => {
