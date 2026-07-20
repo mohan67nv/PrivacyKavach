@@ -29,6 +29,7 @@ import { AuditLogModal } from '@/components/ca/audit-log-modal'
 import { useTheme } from '@/lib/theme-context'
 import { createClient } from '@/lib/supabase/client'
 import { useEffect } from 'react'
+import { ComplianceScoreBreakdown } from '@/components/ComplianceScoreBreakdown'
 
 interface ThemeColors {
     bg: string
@@ -298,6 +299,7 @@ export default function ClientDetailPage() {
                         <p style={{ color: colors.textSecondary }}>
                             {client.stats.consentsPending} pending consents need attention
                         </p>
+                        <ComplianceScoreBreakdown tenantId={clientId} />
                     </div>
                 </div>
             </div>

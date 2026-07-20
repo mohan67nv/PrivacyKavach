@@ -1,6 +1,5 @@
 import { serve } from "https://deno.land/std@0.192.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
-import { requireAuth } from "../_shared/auth.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -24,7 +23,68 @@ serve(async (req: Request) => {
   }
 
   try {
-    const { authClient: supabase, tenant_id } = await requireAuth(req);
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader) {
+      return new Response(JSON.stringify({ error: 'Missing Authorization header' }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 401,
+      });
+    }
+
+    // Service-role client: this function needs to read a CA-requested
+    // client tenant's data, which the caller's own RLS-scoped session
+    // cannot see -- same pattern as get-vault-file (service role for the
+    // actual reads, with an explicit manual authorization check below
+    // standing in for what RLS would otherwise enforce).
+    const supabase = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+    );
+
+    const { data: { user }, error: authError } = await supabase.auth.getUser(
+      authHeader.replace('Bearer ', '')
+    );
+    if (authError || !user) {
+      return new Response(JSON.stringify({ error: 'Invalid or expired token' }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 401,
+      });
+    }
+
+    const { data: profile, error: profileError } = await supabase
+      .from('profiles')
+      .select('tenant_id, role')
+      .eq('id', user.id)
+      .single();
+    if (profileError || !profile) {
+      return new Response(JSON.stringify({ error: 'Profile not found' }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 401,
+      });
+    }
+
+    // Which tenant's compliance is being evaluated: the caller's own
+    // tenant by default, or an explicitly requested one (e.g. a CA
+    // viewing a client's breakdown from /dashboard/ca/clients) --
+    // authorized below, never trusted on its own. Previously this
+    // function always used the caller's own tenant_id regardless of what
+    // was in the request body, silently making it impossible for a CA to
+    // ever see a client's real rule breakdown through this endpoint.
+    const body = await req.json().catch(() => ({}));
+    const requestedTenantId = (body?.tenant_id as string | undefined) || profile.tenant_id;
+
+    if (requestedTenantId !== profile.tenant_id) {
+      const { data: partnership } = await supabase
+        .from('ca_partnerships')
+        .select('id')
+        .eq('ca_profile_id', user.id)
+        .eq('client_tenant_id', requestedTenantId)
+        .eq('status', 'active')
+        .maybeSingle();
+      if (!partnership) {
+        return new Response(JSON.stringify({ error: 'Forbidden: no active partnership with this tenant' }), {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 403,
+        });
+      }
+    }
+    const tenant_id = requestedTenantId;
 
     // 1. Fetch all active rules
     const { data: rules, error: rulesError } = await supabase
@@ -41,7 +101,9 @@ serve(async (req: Request) => {
       { data: vendors },
       { data: processingActivities },
       { data: childrenData },
-      { data: guardianConsentLogs }
+      { data: guardianConsentLogs },
+      { count: overdueRightsCount },
+      { count: overdueGrievancesCount },
     ] = await Promise.all([
       supabase.from('pii_inventory').select('*').eq('tenant_id', tenant_id),
       supabase.from('consent_artifacts').select('*').eq('tenant_id', tenant_id),
@@ -56,7 +118,14 @@ serve(async (req: Request) => {
       // consent_logs (not consent_artifacts, despite the confusingly similar
       // name of the variable above) is where process-web-upload links a
       // guardian's consent to a specific pii_inventory row.
-      supabase.from('consent_logs').select('pii_inventory_id').eq('tenant_id', tenant_id).eq('is_guardian_consent', true)
+      supabase.from('consent_logs').select('pii_inventory_id').eq('tenant_id', tenant_id).eq('is_guardian_consent', true),
+      // check-sla-deadlines (V1 Launch Readiness Phase 3 Story 3.7) now
+      // actually runs hourly and marks these 'overdue'/'OVERDUE' for
+      // real -- this rule used to be a permanent stub ("Mock... Sprint
+      // 11, we haven't built the table yet") because those tables/cron
+      // job didn't exist yet when this file was first written.
+      supabase.from('rights_requests').select('id', { count: 'exact', head: true }).eq('tenant_id', tenant_id).eq('status', 'overdue'),
+      supabase.from('grievance_tickets').select('id', { count: 'exact', head: true }).eq('tenant_id', tenant_id).eq('status', 'OVERDUE'),
     ]);
 
     const results: RuleResult[] = [];
@@ -103,10 +172,11 @@ serve(async (req: Request) => {
           break;
 
         case 'sla_overdue':
-          // Mock for rights requests since we haven't built the table yet (Sprint 11)
-          // We'll assume passed for now, or check a dummy state
-          count = 0;
-          passed = true;
+          // Real counts as of Phase 3 Story 3.3 -- rights_requests (72hr
+          // DPDP deadline) and grievance_tickets (30-day DPDP deadline)
+          // overdue counts, both maintained live by check-sla-deadlines.
+          count = (overdueRightsCount ?? 0) + (overdueGrievancesCount ?? 0);
+          passed = count === 0;
           break;
 
         case 'children_consent_missing':

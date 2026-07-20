@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import { useTheme } from '@/lib/theme-context'
 import { createClient } from '@/lib/supabase/client'
+import { ComplianceScoreBreakdown } from '@/components/ComplianceScoreBreakdown'
 
 interface ActivityItem {
     id: string
@@ -66,6 +67,7 @@ export default function SoloDashboardPage() {
     const router = useRouter()
 
     const [loading, setLoading] = useState(true)
+    const [tenantId, setTenantId] = useState<string | null>(null)
     const [complianceScore, setComplianceScore] = useState(0)
     const [stats, setStats] = useState({
         totalDocuments: 0,
@@ -117,6 +119,7 @@ export default function SoloDashboardPage() {
                 supabase.from('consent_logs').select('action, created_at').eq('tenant_id', tenantId).order('created_at', { ascending: false }).limit(6),
             ])
 
+            setTenantId(tenantId)
             setComplianceScore(Number(tenantRes.data?.compliance_score) || 0)
             setStats({
                 totalDocuments: totalDocsRes.count || 0,
@@ -250,6 +253,7 @@ export default function SoloDashboardPage() {
                         </p>
                     </div>
                 </div>
+                {!loading && tenantId && <ComplianceScoreBreakdown tenantId={tenantId} />}
             </div>
 
             {/* Overview Stats */}
