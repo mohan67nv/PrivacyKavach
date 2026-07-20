@@ -13,7 +13,7 @@
 --   Check 3   high_contrast has AAA contrast_target
 --   Check 4   preference_definitions has 7 keys
 --   Check 5   theme preference is lockable
---   Check 6   6 accessibility-category preferences
+--   Check 6   >= 6 accessibility-category preferences
 --   Check 7   value types are all valid
 --   Check 8   preference cascade: write and read theme pref
 --   Check 9   org lock stored correctly
@@ -113,12 +113,12 @@ DO $$ BEGIN
 END $$;
 
 -- ═══════════════════════════════════════════════════════════════════════════
--- CHECK 6: 6 accessibility-category preferences
+-- CHECK 6: at least 6 accessibility-category preferences (S1.5 added 6; later sprints add more)
 -- ═══════════════════════════════════════════════════════════════════════════
 DO $$ BEGIN
     PERFORM pg_temp.ok(
-        (SELECT count(*)::int = 6 FROM public.preference_definitions WHERE category = 'accessibility'),
-        'check 6: 6 accessibility preferences'
+        (SELECT count(*)::int >= 6 FROM public.preference_definitions WHERE category = 'accessibility'),
+        'check 6: >= 6 accessibility preferences'
     );
 END $$;
 
