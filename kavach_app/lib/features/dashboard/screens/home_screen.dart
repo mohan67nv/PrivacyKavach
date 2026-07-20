@@ -83,7 +83,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         Row(
           children: [
             IconButton(
-              onPressed: () {},
+              onPressed: () => context.push('/alerts'),
               icon: Icon(Icons.notifications_outlined, color: AppTheme.textColorOnBg(context)),
             ),
           ],

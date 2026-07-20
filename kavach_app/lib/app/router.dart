@@ -12,6 +12,7 @@ import '../features/onboarding/screens/payment_screen.dart';
 import '../features/shell/app_shell.dart';
 import '../features/vault/screens/vault_explorer_screen.dart';
 import '../features/vault/screens/vault_detail_screen.dart';
+import '../features/vault/screens/secure_viewer_screen.dart';
 import '../features/scanner/screens/scanner_status_screen.dart';
 import '../features/alerts/screens/alert_hub_screen.dart';
 import '../features/settings/screens/settings_screen.dart';
@@ -209,6 +210,18 @@ final routerProvider = Provider<GoRouter>((ref) {
                 context,
                 state,
                 VaultDetailScreen(document: document),
+              );
+            },
+          ),
+          GoRoute(
+            path: 'view/:id',
+            name: 'vault-view',
+            pageBuilder: (context, state) {
+              final documentId = state.pathParameters['id']!;
+              return _buildPage(
+                context,
+                state,
+                SecureViewerScreen(documentId: documentId),
               );
             },
           ),

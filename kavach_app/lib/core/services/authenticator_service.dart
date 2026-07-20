@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:device_info_plus/device_info_plus.dart';
+import 'package:go_router/go_router.dart';
 
 import 'audit_ledger_service.dart';
 
@@ -77,6 +78,17 @@ class AuthenticatorService {
             ),
           );
 
+      await _localNotifications
+          .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+          ?.createNotificationChannel(
+            const AndroidNotificationChannel(
+              'kavach_alerts',
+              'Compliance Risk Alerts',
+              description: 'Predictive compliance risk warnings',
+              importance: Importance.high,
+            ),
+          );
+
       FirebaseMessaging.onMessage.listen(_handleFCMMessage);
       FirebaseMessaging.onMessageOpenedApp.listen(_handleFCMMessage);
 
@@ -117,8 +129,51 @@ class AuthenticatorService {
   }
 
   void _handleFCMMessage(RemoteMessage message) {
-    if (message.data['type'] != 'push_auth_challenge') return;
-    _handleChallenge(message.data);
+    final type = message.data['type'];
+    if (type == 'push_auth_challenge') {
+      _handleChallenge(message.data);
+      return;
+    }
+    if (type == 'compliance_risk_alert') {
+      _handleComplianceRiskAlert(message.data);
+      return;
+    }
+    // Unknown/unhandled type -- deliberately dropped, same as before.
+  }
+
+  /// Sprint 6's predictive-risk forecasting (compute-daily-trend-snapshot)
+  /// sends this push when a tenant's consent-expiry/retention-overdue/
+  /// sla-breach trend crosses a real threshold. Previously silently
+  /// dropped here -- the push reached the device but never surfaced a
+  /// notification or a way to see the alert. The FCM data payload only
+  /// carries {type, title, body} (no specific alert id), so this shows a
+  /// local notification and, on tap (or immediately if the app is
+  /// foregrounded), navigates to the real Alert Hub screen, which fetches
+  /// the tenant's current alert list live rather than trying to thread a
+  /// single alert's id through the push payload.
+  Future<void> _handleComplianceRiskAlert(Map<String, dynamic> data) async {
+    final title = data['title'] as String? ?? 'Rising compliance risk';
+    final body = data['body'] as String? ?? 'Tap to review.';
+
+    await _localNotifications.show(
+      'compliance_risk_alert-${DateTime.now().millisecondsSinceEpoch}'.hashCode,
+      '⚠️ $title',
+      body,
+      const NotificationDetails(
+        android: AndroidNotificationDetails(
+          'kavach_alerts',
+          'Compliance Risk Alerts',
+          importance: Importance.high,
+          priority: Priority.high,
+        ),
+        iOS: DarwinNotificationDetails(presentAlert: true, presentBadge: true, presentSound: true),
+      ),
+    );
+
+    final context = navigatorKey.currentContext;
+    if (context != null) {
+      GoRouter.of(context).push('/alerts');
+    }
   }
 
   Future<void> _handleChallenge(Map<String, dynamic> data) async {

@@ -158,6 +158,58 @@ class SupabaseService {
     return List<Map<String, dynamic>>.from(response);
   }
 
+  // ============================================
+  // COMPLIANCE RISK ALERTS
+  // ============================================
+
+  /// Fetch active compliance risk alerts for a tenant (Sprint 6's
+  /// predictive-risk forecasting -- consent_expiry/retention_overdue/
+  /// sla_breach trend alerts), newest first.
+  Future<List<Map<String, dynamic>>> getComplianceRiskAlerts({
+    required String tenantId,
+    String status = 'active',
+  }) async {
+    final response = await client
+        .from('compliance_risk_alerts')
+        .select()
+        .eq('tenant_id', tenantId)
+        .eq('status', status)
+        .order('created_at', ascending: false);
+
+    return List<Map<String, dynamic>>.from(response);
+  }
+
+  /// Acknowledge a compliance risk alert. RLS restricts this to
+  /// enterprise_owner/enterprise_manager/solo_owner/super_admin roles
+  /// matching the alert's own tenant_id.
+  Future<void> acknowledgeComplianceRiskAlert({
+    required String alertId,
+    required String acknowledgedBy,
+  }) async {
+    await client.from('compliance_risk_alerts').update({
+      'status': 'acknowledged',
+      'acknowledged_at': DateTime.now().toIso8601String(),
+      'acknowledged_by': acknowledgedBy,
+    }).eq('id', alertId);
+  }
+
+  /// Fetch a single PII inventory record by id, scoped to a tenant so a
+  /// caller can't fetch another tenant's document by guessing its id (RLS
+  /// enforces this server-side too, but the same tenant scoping used by
+  /// every other read in this service is applied here for consistency).
+  Future<Map<String, dynamic>?> getPIIInventoryById({
+    required String id,
+    required String tenantId,
+  }) async {
+    return await client
+        .from('pii_inventory')
+        .select()
+        .eq('id', id)
+        .eq('tenant_id', tenantId)
+        .isFilter('deleted_at', null)
+        .maybeSingle();
+  }
+
   /// Update PII inventory record
   Future<void> updatePIIInventory({
     required String id,

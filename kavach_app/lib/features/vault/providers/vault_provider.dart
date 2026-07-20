@@ -60,12 +60,29 @@ final vaultDocumentsProvider = FutureProvider.autoDispose<List<Map<String, dynam
   // Apply role-based filtering
   if (role == 'staff') {
     // Staff only see their own recent uploads (in a real scenario, this is checked by RLS,
-    // but we add a UI fallback here if needed)
-    return documents.where((doc) => doc['user_id'] == userId).toList();
+    // but we add a UI fallback here if needed). pii_inventory's real column
+    // is uploaded_by -- this previously checked a nonexistent 'user_id' key,
+    // which is always null, so this filter always evaluated to an empty
+    // list regardless of who actually uploaded what.
+    return documents.where((doc) => doc['uploaded_by'] == userId).toList();
   }
 
   // Solo owner or Enterprise owner sees everything
   return documents;
+});
+
+/// Fetches a single vault document by id, scoped to the signed-in user's
+/// tenant. Used by SecureViewerScreen, reached via a direct route (a path
+/// param, not passed via `extra`), so it needs to fetch fresh rather than
+/// rely on vaultDocumentsProvider already having loaded this exact row.
+final vaultDocumentByIdProvider =
+    FutureProvider.autoDispose.family<Map<String, dynamic>?, String>((ref, id) async {
+  final supabaseService = ref.watch(supabaseServiceProvider);
+  final user = ref.watch(authStateProvider).valueOrNull;
+  if (user == null) return null;
+
+  final tenantId = user.appMetadata['tenant_id'] as String? ?? user.id;
+  return await supabaseService.getPIIInventoryById(id: id, tenantId: tenantId);
 });
 
 final vaultStatsProvider = Provider.autoDispose<Map<String, int>>((ref) {
@@ -90,7 +107,12 @@ final vaultStatsProvider = Provider.autoDispose<Map<String, int>>((ref) {
           other++;
         }
 
-        final hasConsent = doc['consent_granted'] == true;
+        // pii_inventory has no 'consent_granted' boolean column -- the real
+        // column is consent_status ('pending'/'granted'/'denied'/'revoked'/
+        // 'expired'). This previously always read null == true (always
+        // false), so every document counted as pending regardless of its
+        // real consent status.
+        final hasConsent = doc['consent_status'] == 'granted';
         if (hasConsent) {
           consented++;
           // Rough expiring check: if expires_at is less than 3 days from now
