@@ -124,7 +124,15 @@ Deno.test("public source surfaces contain no prohibited categorical claims", asy
     /iso 27001 certified/i,
   ];
   for (const root of roots) {
-    for await (const entry of walkFiles(new URL(root, ROOT))) {
+    const rootUrl = new URL(root, ROOT);
+    // Skip roots that don't exist yet (e.g. kavach_app before Flutter scaffold)
+    try {
+      await Deno.stat(rootUrl);
+    } catch (e) {
+      if (e instanceof Deno.errors.NotFound) continue;
+      throw e;
+    }
+    for await (const entry of walkFiles(rootUrl)) {
       if (!/\.(ts|tsx|dart)$/.test(entry.pathname)) continue;
       const source = await Deno.readTextFile(entry);
       for (const pattern of prohibited) {
