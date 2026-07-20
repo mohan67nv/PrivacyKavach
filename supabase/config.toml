@@ -1,22 +1,324 @@
+# verify_jwt controls whether Supabase's own API gateway requires a valid
+# JWT in the Authorization header before a request ever reaches the
+# function's code. Left unset, it silently defaults to true -- which is
+# exactly the bug found bootstrapping this project: only 7 of ~62
+# functions had an explicit entry here, so every other public-facing
+# function (the rights portal, OTP, WhatsApp webhooks, the website
+# scanner...) would have been rejected by the gateway with 401 before
+# any of their own code -- including the Phase 1 fixes -- ever ran.
+# Every function now has an explicit entry so this is a real, reviewable
+# decision instead of an implicit, undocumented default (see
+# docs/Audit/KNOWN_GAPS.md).
+#
+# false = reachable with no Supabase-issued JWT at all (a real end-user
+#   session is never required to make this specific call). Every one of
+#   these still enforces its own access control in code -- a shared
+#   secret header (WhatsApp/cron), a hashed OTP verification, a
+#   previously-verified rights_request_id, a publishable SDK key, etc.
+#   "no JWT required" is not "no auth at all."
+# true = requires a valid Supabase JWT. This includes the service_role
+#   key itself (it's a real project-signed JWT), so internal
+#   service-to-service calls that present it as a Bearer token still
+#   pass -- true is the right setting both for real authenticated
+#   dashboard/mobile users AND for functions with no code-level auth
+#   check of their own (the cron/system-internal ones), where the
+#   gateway's JWT requirement is the only access control that exists.
 
 [functions.compute-compliance-score]
 enabled = true
 verify_jwt = true
 import_map = "./functions/compute-compliance-score/deno.json"
-# Uncomment to specify a custom file path to the entrypoint.
-# Supported file extensions are: .ts, .js, .mjs, .jsx, .tsx
 entrypoint = "./functions/compute-compliance-score/index.ts"
-# Specifies static files to be bundled with the function. Supports glob patterns.
-# For example, if you want to serve static HTML pages in your function:
-# static_files = [ "./functions/compute-compliance-score/*.html" ]
 
-[functions.submit-grievance]
+[functions.capability-manifest]
 enabled = true
 verify_jwt = true
+
+[functions.governance-mutate]
+enabled = true
+verify_jwt = true
+
+[functions.preference-resolve]
+enabled = true
+verify_jwt = true
+
+# Sprint 8 Story 3, corrected during the wdfcnjhvfhabxewsnwvs bootstrap:
+# this was `verify_jwt = true`, which would have blocked every real
+# anonymous public grievance/rights-portal submission at the gateway --
+# the exact same class of bug Phase 1 found and fixed inside the
+# function's own code (see KNOWN_GAPS "submit-grievance...has never
+# worked for a real anonymous caller"). The code-level fix alone wasn't
+# enough; the gateway needed fixing too.
+[functions.submit-grievance]
+enabled = true
+verify_jwt = false
 import_map = "./functions/submit-grievance/deno.json"
-# Uncomment to specify a custom file path to the entrypoint.
-# Supported file extensions are: .ts, .js, .mjs, .jsx, .tsx
 entrypoint = "./functions/submit-grievance/index.ts"
-# Specifies static files to be bundled with the function. Supports glob patterns.
-# For example, if you want to serve static HTML pages in your function:
-# static_files = [ "./functions/submit-grievance/*.html" ]
+
+# The public Consent SDK surface -- called anonymously from a third-party
+# website with only a pk_ publishable key, never a Supabase session.
+[functions.sdk-create-consent-request]
+enabled = true
+verify_jwt = false
+
+[functions.sdk-respond-consent]
+enabled = true
+verify_jwt = false
+
+[functions.sdk-get-consent-status]
+enabled = true
+verify_jwt = false
+
+# Dashboard-only API-key management, called with a real Supabase session.
+[functions.sdk-create-api-key]
+enabled = true
+verify_jwt = true
+
+[functions.sdk-list-api-keys]
+enabled = true
+verify_jwt = true
+
+[functions.sdk-revoke-api-key]
+enabled = true
+verify_jwt = true
+
+# --- Public / anonymous (no Supabase JWT -- verified against real code:
+# each of these has its own code-level check in place of a JWT) ---
+
+[functions.submit-rights-request]
+enabled = true
+verify_jwt = false
+
+[functions.verify-rights-request]
+enabled = true
+verify_jwt = false
+
+[functions.process-nomination]
+enabled = true
+verify_jwt = false
+
+[functions.process-access-request]
+enabled = true
+verify_jwt = false
+
+[functions.process-correction]
+enabled = true
+verify_jwt = false
+
+[functions.process-erasure]
+enabled = true
+verify_jwt = false
+
+[functions.send-otp]
+enabled = true
+verify_jwt = false
+
+[functions.verify-otp]
+enabled = true
+verify_jwt = false
+
+[functions.whatsapp-webhook]
+enabled = true
+verify_jwt = false
+
+[functions.autonomous-compliance-agent]
+enabled = true
+verify_jwt = false
+
+[functions.process-web-upload]
+enabled = true
+verify_jwt = false
+
+[functions.website-scanner]
+enabled = true
+verify_jwt = false
+
+[functions.newsletter-subscribe]
+enabled = true
+verify_jwt = false
+
+[functions.view-secure-link]
+enabled = true
+verify_jwt = false
+
+[functions.kavach-telemetry]
+enabled = true
+verify_jwt = false
+
+[functions.initiate-push-login]
+enabled = true
+verify_jwt = false
+
+[functions.push-login-status]
+enabled = true
+verify_jwt = false
+
+# Dashboard-configured Cron Trigger calls (x-cron-secret header, not a
+# Supabase JWT -- see each function's own auth check).
+[functions.check-evidence-staleness]
+enabled = true
+verify_jwt = false
+
+[functions.compute-daily-trend-snapshot]
+enabled = true
+verify_jwt = false
+
+[functions.consent-notification-worker]
+enabled = true
+verify_jwt = false
+
+# --- Authenticated (real Supabase session JWT, verified via
+# supabase.auth.getUser() / requireAuth() in each function's own code) ---
+
+[functions.approve-push-challenge]
+enabled = true
+verify_jwt = true
+
+[functions.approve-rights-request]
+enabled = true
+verify_jwt = true
+
+[functions.assess-breach]
+enabled = true
+verify_jwt = true
+
+[functions.bulk-consent-send]
+enabled = true
+verify_jwt = true
+
+[functions.ca-whatsapp-reminder]
+enabled = true
+verify_jwt = true
+
+[functions.close-breach]
+enabled = true
+verify_jwt = true
+
+[functions.complete-registration]
+enabled = true
+verify_jwt = true
+
+[functions.copilot-query]
+enabled = true
+verify_jwt = true
+
+[functions.create-razorpay-order]
+enabled = true
+verify_jwt = true
+
+[functions.create-secure-link]
+enabled = true
+verify_jwt = true
+
+[functions.evaluate-rules]
+enabled = true
+verify_jwt = true
+
+[functions.generate-download-url]
+enabled = true
+verify_jwt = true
+
+[functions.generate-evidence-bundle]
+enabled = true
+verify_jwt = true
+
+[functions.generate-ropa]
+enabled = true
+verify_jwt = true
+
+[functions.generate-privacy-policy]
+enabled = true
+verify_jwt = true
+
+[functions.generate-remediations]
+enabled = true
+verify_jwt = true
+
+[functions.generate-upload-link]
+enabled = true
+verify_jwt = true
+
+[functions.generate-upload-url]
+enabled = true
+verify_jwt = true
+
+[functions.get-vault-file]
+enabled = true
+verify_jwt = true
+
+[functions.graph-query]
+enabled = true
+verify_jwt = true
+
+[functions.notify-audit-request]
+enabled = true
+verify_jwt = true
+
+[functions.notify-breach]
+enabled = true
+verify_jwt = true
+
+[functions.remote-wipe]
+enabled = true
+verify_jwt = true
+
+[functions.report-breach]
+enabled = true
+verify_jwt = true
+
+[functions.trigger-consent-bot]
+enabled = true
+verify_jwt = true
+
+[functions.verify-razorpay-payment]
+enabled = true
+verify_jwt = true
+
+# --- Internal / system (cron-invoked or service-to-service only -- no
+# code-level auth check of their own, so the gateway's JWT requirement
+# is the only access control; the service_role key itself is a valid
+# JWT, so legitimate internal callers still work) ---
+
+[functions.check-consent-expiry]
+enabled = true
+verify_jwt = true
+
+[functions.check-sla-deadlines]
+enabled = true
+verify_jwt = true
+
+[functions.connector-worker]
+enabled = true
+verify_jwt = true
+
+[functions.enforce-retention]
+enabled = true
+verify_jwt = true
+
+[functions.generate-deletion-certificate]
+enabled = true
+verify_jwt = true
+
+[functions.queue-consumer]
+enabled = true
+verify_jwt = true
+
+[functions.redact-pii]
+enabled = true
+verify_jwt = true
+
+[functions.shred-expired-keys]
+enabled = true
+verify_jwt = true
+
+[functions.vendor-review-cron]
+enabled = true
+verify_jwt = true
+
+[functions.verify-evidence-proof]
+enabled = true
+verify_jwt = true
+
+[functions.webhook-dispatcher]
+enabled = true
+verify_jwt = true

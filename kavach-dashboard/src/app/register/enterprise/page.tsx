@@ -13,7 +13,7 @@ import {
     Zap,
     ChevronDown
 } from 'lucide-react'
-import KavachLogo from '@/components/KavachLogo'
+import SuretyLogo from '@/components/SuretyLogo'
 
 interface Industry {
     id: string
@@ -145,7 +145,7 @@ export default function EnterpriseIndustryPage() {
                 {/* Header */}
                 <div className="text-center space-y-4">
                     <Link href="/" className="inline-flex">
-                        <KavachLogo size="sm" animate={false} />
+                        <SuretyLogo size="sm" animate={false} />
                     </Link>
 
                     <div className="block">
@@ -194,7 +194,7 @@ export default function EnterpriseIndustryPage() {
                             </div>
                             <p className="text-xl font-bold text-primary-400">{selectedIndustryData.basicPrice}<span className="text-sm text-gray-500">/mo</span></p>
                             {selectedPlan === 'basic' && (
-                                <span className="inline-block mt-2 rounded-full bg-primary-500 px-2 py-0.5 text-xs text-white">Selected</span>
+                                <span className="inline-block mt-2 rounded-full bg-primary-500 px-2 py-0.5 text-xs text-slate-900">Selected</span>
                             )}
                         </button>
                         <button
@@ -252,7 +252,7 @@ export default function EnterpriseIndustryPage() {
                         onClick={handleContinue}
                         className={`flex-1 flex items-center justify-center gap-2 rounded-xl py-3 font-semibold transition ${selectedPlan === 'premium'
                             ? 'bg-amber-500 text-black hover:bg-amber-400'
-                            : 'bg-primary-500 text-white hover:bg-primary-600'
+                            : 'bg-primary-500 text-slate-900 hover:bg-primary-600'
                             }`}
                     >
                         Continue with {selectedPlan === 'premium' ? 'Premium' : 'Basic'} <ArrowRight className="h-4 w-4" />

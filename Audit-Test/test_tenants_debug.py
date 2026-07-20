@@ -1,14 +1,16 @@
 import asyncio
 import httpx
+import os
 import uuid
 from datetime import datetime
 
 async def run():
+    service_role_key = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
     client = httpx.AsyncClient(
         base_url="http://127.0.0.1:54321",
         headers={
-            "apikey": "sb_secret_N7UND0UgjKTVK-Uodkm0Hg_xSvEMPvz",
-            "Authorization": "Bearer sb_secret_N7UND0UgjKTVK-Uodkm0Hg_xSvEMPvz"
+            "apikey": service_role_key,
+            "Authorization": f"Bearer {service_role_key}"
         }
     )
     

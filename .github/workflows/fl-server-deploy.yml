@@ -40,6 +40,13 @@ jobs:
   build:
     runs-on: ubuntu-latest
     needs: test
+    # FL is built but deliberately not shipped in v1 -- gated behind the
+    # FL_ENABLED repo variable (Settings > Secrets and variables > Actions
+    # > Variables), left at 'false' until the founder decides to launch.
+    # See docs/product/FL_LAUNCH_DECISION.md for the full reasoning and
+    # how to flip it. `test` above still runs unconditionally so FL code
+    # stays continuously verified by CI even while dormant.
+    if: vars.FL_ENABLED == 'true'
     permissions:
       contents: read
       packages: write
@@ -74,7 +81,11 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     needs: build
-    if: github.ref == 'refs/heads/main'
+    # Redundant with build's own gate (a skipped needs: job skips its
+    # dependents by default) but kept explicit here too so this job's
+    # condition is understandable on its own, without tracing the needs:
+    # chain back to build.
+    if: github.ref == 'refs/heads/main' && vars.FL_ENABLED == 'true'
 
     steps:
       - name: Deploy to server

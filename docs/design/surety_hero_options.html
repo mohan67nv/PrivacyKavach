@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hero Section Options — Compare</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Inter', -apple-system, sans-serif; background: #0a0e14; padding: 40px 20px; display: flex; flex-wrap: wrap; justify-content: center; gap: 30px; }
+h2 { width: 100%; text-align: center; color: #fff; font-size: 20px; margin-bottom: 10px; }
+.label { text-align: center; color: #9CA3AF; font-size: 12px; font-weight: 600; margin-bottom: 8px; letter-spacing: 1px; text-transform: uppercase; }
+
+.phone-frame { width: 393px; height: 380px; border-radius: 40px 40px 20px 20px; background: #1a1a1a; padding: 10px; box-shadow: 0 20px 60px rgba(0,0,0,0.6); position: relative; }
+.phone-screen { width: 100%; height: 100%; border-radius: 34px 34px 14px 14px; overflow: hidden; }
+
+/* ====== OPTION 1: No card — content on gradient ====== */
+.opt1 .phone-screen { background: linear-gradient(180deg, #1A6DFF 0%, #4DA0FF 50%, #A8D4FF 80%, #F7F9FC 100%); }
+.opt1 .header { padding: 30px 20px 20px; }
+.opt1 .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
+.opt1 .brand { font-size: 15px; font-weight: 700; color: #fff; }
+.opt1 .avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #f8c471, #e67e22); border: 2px solid rgba(255,255,255,0.4); }
+.opt1 .hero { display: flex; justify-content: space-between; align-items: flex-start; }
+.opt1 .hero-left h1 { font-size: 22px; font-weight: 700; color: #fff; line-height: 1.25; }
+.opt1 .hero-left p { font-size: 12px; color: rgba(255,255,255,0.8); margin-top: 6px; }
+.opt1 .hero-left .btn { display: inline-flex; align-items: center; gap: 5px; margin-top: 14px; padding: 9px 16px; background: rgba(255,255,255,0.2); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.3); color: #fff; border-radius: 10px; font-size: 11px; font-weight: 600; cursor: pointer; }
+.opt1 .score-block { text-align: center; }
+.opt1 .score-label { font-size: 9px; font-weight: 600; color: rgba(255,255,255,0.7); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+.opt1 .score-num { font-size: 42px; font-weight: 800; color: #fff; line-height: 1; }
+.opt1 .score-total { font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.6); }
+.opt1 .score-status { font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.9); margin-top: 4px; }
+.opt1 .score-trend { font-size: 9px; color: rgba(255,255,255,0.7); margin-top: 2px; }
+
+/* ====== OPTION 2: Glassmorphism ====== */
+.opt2 .phone-screen { background: linear-gradient(180deg, #1A6DFF 0%, #4DA0FF 50%, #A8D4FF 80%, #F7F9FC 100%); }
+.opt2 .header { padding: 30px 16px 20px; }
+.opt2 .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.opt2 .brand { font-size: 15px; font-weight: 700; color: #fff; }
+.opt2 .avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #f8c471, #e67e22); border: 2px solid rgba(255,255,255,0.4); }
+.opt2 .hero-card { background: rgba(255,255,255,0.15); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-radius: 20px; padding: 20px; border: 1px solid rgba(255,255,255,0.25); display: flex; align-items: stretch; gap: 14px; box-shadow: 0 8px 32px rgba(0,0,0,0.1); }
+.opt2 .hero-left { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.opt2 .hero-left .greeting { font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.85); }
+.opt2 .hero-left .greeting strong { font-size: 18px; font-weight: 700; color: #fff; display: block; margin-top: 2px; }
+.opt2 .hero-left .sub { font-size: 11px; color: rgba(255,255,255,0.7); margin-top: 6px; }
+.opt2 .hero-left .btn { display: inline-flex; align-items: center; gap: 5px; margin-top: 14px; padding: 8px 14px; background: #fff; color: #1A6DFF; border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer; width: fit-content; }
+.opt2 .hero-right { display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; }
+.opt2 .health-label { font-size: 9px; font-weight: 600; color: rgba(255,255,255,0.7); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+.opt2 .health-num { font-size: 38px; font-weight: 800; color: #fff; line-height: 1; }
+.opt2 .health-total { font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.5); }
+.opt2 .health-status { font-size: 10px; font-weight: 600; color: #fff; margin-top: 4px; }
+.opt2 .health-trend { font-size: 9px; color: rgba(255,255,255,0.7); margin-top: 2px; }
+
+/* ====== OPTION 3: Dark card ====== */
+.opt3 .phone-screen { background: linear-gradient(180deg, #1A6DFF 0%, #4DA0FF 50%, #A8D4FF 80%, #F7F9FC 100%); }
+.opt3 .header { padding: 30px 16px 20px; }
+.opt3 .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.opt3 .brand { font-size: 15px; font-weight: 700; color: #fff; }
+.opt3 .avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #f8c471, #e67e22); border: 2px solid rgba(255,255,255,0.4); }
+.opt3 .hero-card { background: linear-gradient(145deg, #0F172A, #1E293B); border-radius: 20px; padding: 20px; border: 1px solid rgba(255,255,255,0.06); display: flex; align-items: stretch; gap: 14px; box-shadow: 0 10px 40px rgba(0,0,0,0.3); }
+.opt3 .hero-left { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.opt3 .hero-left .greeting { font-size: 13px; font-weight: 500; color: #94A3B8; }
+.opt3 .hero-left .greeting strong { font-size: 18px; font-weight: 700; color: #F1F5F9; display: block; margin-top: 2px; }
+.opt3 .hero-left .sub { font-size: 11px; color: #64748B; margin-top: 6px; }
+.opt3 .hero-left .btn { display: inline-flex; align-items: center; gap: 5px; margin-top: 14px; padding: 8px 14px; background: #1A6DFF; color: #fff; border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer; width: fit-content; }
+.opt3 .hero-right { display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; }
+.opt3 .health-label { font-size: 9px; font-weight: 600; color: #64748B; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+.opt3 .health-num { font-size: 38px; font-weight: 800; color: #F1F5F9; line-height: 1; }
+.opt3 .health-total { font-size: 14px; font-weight: 500; color: #475569; }
+.opt3 .health-status { font-size: 10px; font-weight: 600; color: #60A5FA; margin-top: 4px; }
+.opt3 .health-trend { font-size: 9px; color: #3B82F6; margin-top: 2px; }
+
+/* ====== OPTION 4: Gradient card ====== */
+.opt4 .phone-screen { background: linear-gradient(180deg, #1A6DFF 0%, #4DA0FF 50%, #A8D4FF 80%, #F7F9FC 100%); }
+.opt4 .header { padding: 30px 16px 20px; }
+.opt4 .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.opt4 .brand { font-size: 15px; font-weight: 700; color: #fff; }
+.opt4 .avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #f8c471, #e67e22); border: 2px solid rgba(255,255,255,0.4); }
+.opt4 .hero-card { background: linear-gradient(135deg, #1A6DFF 0%, #0EA5E9 50%, #06B6D4 100%); border-radius: 20px; padding: 20px; border: 1px solid rgba(255,255,255,0.15); display: flex; align-items: stretch; gap: 14px; box-shadow: 0 10px 40px rgba(26,109,255,0.3), inset 0 1px 0 rgba(255,255,255,0.1); }
+.opt4 .hero-left { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.opt4 .hero-left .greeting { font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.8); }
+.opt4 .hero-left .greeting strong { font-size: 18px; font-weight: 700; color: #fff; display: block; margin-top: 2px; }
+.opt4 .hero-left .sub { font-size: 11px; color: rgba(255,255,255,0.65); margin-top: 6px; }
+.opt4 .hero-left .btn { display: inline-flex; align-items: center; gap: 5px; margin-top: 14px; padding: 8px 14px; background: rgba(255,255,255,0.2); backdrop-filter: blur(4px); border: 1px solid rgba(255,255,255,0.3); color: #fff; border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer; width: fit-content; }
+.opt4 .hero-right { display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; }
+.opt4 .health-label { font-size: 9px; font-weight: 600; color: rgba(255,255,255,0.7); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+.opt4 .health-num { font-size: 38px; font-weight: 800; color: #fff; line-height: 1; }
+.opt4 .health-total { font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.5); }
+.opt4 .health-status { font-size: 10px; font-weight: 600; color: #fff; margin-top: 4px; }
+.opt4 .health-trend { font-size: 9px; color: rgba(255,255,255,0.8); margin-top: 2px; }
+</style>
+</head>
+<body>
+
+<h2>Hero Section — Pick Your Style</h2>
+
+<!-- OPTION 1: No card -->
+<div>
+  <div class="label">Option 1 — No Card (Direct on Gradient)</div>
+  <div class="phone-frame opt1">
+    <div class="phone-screen">
+      <div class="header">
+        <div class="top-bar">
+          <div class="brand">Surety</div>
+          <div class="avatar"></div>
+        </div>
+        <div class="hero">
+          <div class="hero-left">
+            <h1>Good morning,<br>Mohana! &#128075;</h1>
+            <p>You're in control of your privacy and data.</p>
+            <div class="btn">View Privacy Center &#8594;</div>
+          </div>
+          <div class="score-block">
+            <div class="score-label">Privacy Health</div>
+            <div><span class="score-num">88</span><span class="score-total">/100</span></div>
+            <div class="score-status">Excellent &#127881;</div>
+            <div class="score-trend">&#8593; 12% this month</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- OPTION 2: Glass -->
+<div>
+  <div class="label">Option 2 — Glassmorphism</div>
+  <div class="phone-frame opt2">
+    <div class="phone-screen">
+      <div class="header">
+        <div class="top-bar">
+          <div class="brand">Surety</div>
+          <div class="avatar"></div>
+        </div>
+        <div class="hero-card">
+          <div class="hero-left">
+            <div class="greeting">Good morning,<strong>Mohana! &#128075;</strong></div>
+            <div class="sub">You're in control of your privacy and data.</div>
+            <div class="btn">View Privacy Center &#8594;</div>
+          </div>
+          <div class="hero-right">
+            <div class="health-label">Privacy Health</div>
+            <div><span class="health-num">88</span><span class="health-total">/100</span></div>
+            <div class="health-status">Excellent &#127881;</div>
+            <div class="health-trend">&#8593; 12% this month</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- OPTION 3: Dark -->
+<div>
+  <div class="label">Option 3 — Dark Premium Card</div>
+  <div class="phone-frame opt3">
+    <div class="phone-screen">
+      <div class="header">
+        <div class="top-bar">
+          <div class="brand">Surety</div>
+          <div class="avatar"></div>
+        </div>
+        <div class="hero-card">
+          <div class="hero-left">
+            <div class="greeting">Good morning,<strong>Mohana! &#128075;</strong></div>
+            <div class="sub">You're in control of your privacy and data.</div>
+            <div class="btn">View Privacy Center &#8594;</div>
+          </div>
+          <div class="hero-right">
+            <div class="health-label">Privacy Health</div>
+            <div><span class="health-num">88</span><span class="health-total">/100</span></div>
+            <div class="health-status">Excellent &#127881;</div>
+            <div class="health-trend">&#8593; 12% this month</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- OPTION 4: Gradient card -->
+<div>
+  <div class="label">Option 4 — Gradient Card</div>
+  <div class="phone-frame opt4">
+    <div class="phone-screen">
+      <div class="header">
+        <div class="top-bar">
+          <div class="brand">Surety</div>
+          <div class="avatar"></div>
+        </div>
+        <div class="hero-card">
+          <div class="hero-left">
+            <div class="greeting">Good morning,<strong>Mohana! &#128075;</strong></div>
+            <div class="sub">You're in control of your privacy and data.</div>
+            <div class="btn">View Privacy Center &#8594;</div>
+          </div>
+          <div class="hero-right">
+            <div class="health-label">Privacy Health</div>
+            <div><span class="health-num">88</span><span class="health-total">/100</span></div>
+            <div class="health-status">Excellent &#127881;</div>
+            <div class="health-trend">&#8593; 12% this month</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

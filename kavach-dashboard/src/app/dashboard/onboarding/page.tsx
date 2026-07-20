@@ -451,7 +451,7 @@ export default function OnboardingPage() {
                                 padding: 16,
                                 fontSize: 15,
                                 fontWeight: 500,
-                                color: '#fff',
+                                color: colors.accentContrast,
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
@@ -460,7 +460,7 @@ export default function OnboardingPage() {
                             className="transition hover:opacity-90"
                         >
                             <Zap className="h-5 w-5" />
-                            Launch Kavach
+                            Launch Surety
                         </button>
                     </div>
                 </div>

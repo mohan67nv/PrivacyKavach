@@ -1,0 +1,21 @@
+-- Down-migration for supabase/migrations/20260802000001_sprint_8_fix_public_users_rls_bugs.sql
+--
+-- Deliberate no-op, same reasoning as
+-- migrations_down/20260802000000_sprint_8_fix_remediation_tasks_rls.sql:
+-- this migration only replaced broken/missing RLS policies and triggers
+-- (all silently never created due to a nonexistent public.users
+-- reference) with correct ones across scanner_findings, vendors,
+-- processing_activities, compliance_snapshot_history, delivery_queues,
+-- dpdp_nominees, knowledge_nodes, knowledge_edges, and scan_jobs. It also
+-- creates the scanner_findings table itself if it doesn't already exist
+-- (the original migration's CREATE TABLE could fail outright due to a
+-- bad foreign key). There is no safe "undo" for a security-policy fix --
+-- reverting would either reintroduce the same RLS gap on tables that
+-- still exist, or drop scanner_findings out from under any data written
+-- to it since. If any of these individual tables need a real rollback,
+-- use their own up-migration's down-migration in this directory instead
+-- (only vendors_processing and scanner_findings have one in this sprint's
+-- scope; the others predate Sprint 8 and aren't covered yet -- see
+-- migrations_down/README.md).
+
+SELECT 1; -- no-op, see comment above

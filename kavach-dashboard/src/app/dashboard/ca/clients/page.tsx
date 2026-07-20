@@ -61,6 +61,9 @@ export default function ClientManagementPage() {
     const { colors } = useTheme()
     const [searchQuery, setSearchQuery] = useState('')
     const [filterStatus, setFilterStatus] = useState<FilterStatus>('all')
+    // Channel filter (App / Web) -- moved here from the overview page, which
+    // previously carried the mobile/web/pending chips beside its search bar.
+    const [channelFilter, setChannelFilter] = useState<'all' | 'app' | 'web'>('all')
     const [viewMode, setViewMode] = useState<ViewMode>('grid')
     const [showDeleteModal, setShowDeleteModal] = useState<string | null>(null)
     const [sendingRequest, setSendingRequest] = useState<string | null>(null)
@@ -177,7 +180,10 @@ export default function ClientManagementPage() {
             client.gstin.toLowerCase().includes(searchQuery.toLowerCase())
         const matchesFilter =
             filterStatus === 'all' || client.permissionStatus === filterStatus
-        return matchesSearch && matchesFilter
+        const matchesChannel =
+            channelFilter === 'all' ||
+            (channelFilter === 'app' ? Boolean(client.hasKavachApp) : !client.hasKavachApp)
+        return matchesSearch && matchesFilter && matchesChannel
     })
 
     const stats = {
@@ -211,8 +217,8 @@ export default function ClientManagementPage() {
                 </h3>
                 <p style={{ fontSize: 13, color: colors.textSecondary, lineHeight: 1.6 }}>
                     1. Add a client → 2. Send permission request via{' '}
-                    <span style={{ color: colors.accent }}>Kavach App</span> (push notification) → 
-                    3. For non-Kavach users: <span style={{ color: colors.textPrimary }}>WhatsApp/SMS</span> → 
+                    <span style={{ color: colors.accent }}>Surety App</span> (push notification) → 
+                    3. For non-Surety users: <span style={{ color: colors.textPrimary }}>WhatsApp/SMS</span> → 
                     4. Client grants/denies access → 5. Once granted, view their compliance data (metadata only, not document content)
                 </p>
             </div>
@@ -278,6 +284,33 @@ export default function ClientManagementPage() {
                     />
                 </div>
 
+                {/* Channel filter (App / Web) -- moved from the overview page */}
+                <div style={{ display: 'flex', gap: 6 }} role="group" aria-label="Filter by client channel">
+                    {([
+                        { key: 'all', label: 'All' },
+                        { key: 'app', label: '📱 App' },
+                        { key: 'web', label: '🌐 Web' },
+                    ] as const).map((c) => (
+                        <button
+                            key={c.key}
+                            onClick={() => setChannelFilter(c.key)}
+                            aria-pressed={channelFilter === c.key}
+                            style={{
+                                backgroundColor: channelFilter === c.key ? colors.accent : colors.surface,
+                                border: `1px solid ${channelFilter === c.key ? colors.accent : colors.border}`,
+                                borderRadius: 8,
+                                padding: '9px 12px',
+                                fontSize: 12,
+                                color: channelFilter === c.key ? colors.accentContrast : colors.textSecondary,
+                                cursor: 'pointer',
+                                whiteSpace: 'nowrap',
+                            }}
+                        >
+                            {c.label}
+                        </button>
+                    ))}
+                </div>
+
                 {/* View Toggle */}
                 <div
                     style={{
@@ -341,7 +374,7 @@ export default function ClientManagementPage() {
                         alignItems: 'center',
                         gap: 8,
                         backgroundColor: colors.accent,
-                        color: '#fff',
+                        color: colors.accentContrast,
                         padding: '10px 16px',
                         borderRadius: 8,
                         fontSize: 13,
@@ -432,11 +465,11 @@ export default function ClientManagementPage() {
                                         <Mail style={{ width: 12, height: 12 }} />
                                         {client.email}
                                     </div>
-                                    {/* Kavach App indicator */}
+                                    {/* Surety App indicator */}
                                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11 }}>
                                         <Smartphone style={{ width: 12, height: 12, color: client.hasKavachApp ? colors.success : colors.textMuted }} />
                                         <span style={{ color: client.hasKavachApp ? colors.success : colors.textMuted }}>
-                                            {client.hasKavachApp ? 'Kavach App User' : 'Non-Kavach User'}
+                                            {client.hasKavachApp ? 'Surety App User' : 'Non-Surety User'}
                                         </span>
                                     </div>
                                 </div>
@@ -480,7 +513,7 @@ export default function ClientManagementPage() {
                                                 flex: 1,
                                                 padding: '10px 12px',
                                                 backgroundColor: colors.accent,
-                                                color: '#fff',
+                                                color: colors.accentContrast,
                                                 borderRadius: 8,
                                                 fontSize: 12,
                                                 fontWeight: 500,
@@ -505,7 +538,7 @@ export default function ClientManagementPage() {
                                                 flex: 1,
                                                 padding: '10px 12px',
                                                 backgroundColor: colors.accent,
-                                                color: '#fff',
+                                                color: colors.accentContrast,
                                                 borderRadius: 8,
                                                 fontSize: 12,
                                                 fontWeight: 500,
@@ -708,7 +741,7 @@ export default function ClientManagementPage() {
                                                         style={{
                                                             padding: '8px 12px',
                                                             backgroundColor: colors.accent,
-                                                            color: '#fff',
+                                                            color: colors.accentContrast,
                                                             borderRadius: 6,
                                                             fontSize: 11,
                                                             fontWeight: 500,
@@ -731,7 +764,7 @@ export default function ClientManagementPage() {
                                                         style={{
                                                             padding: '8px 12px',
                                                             backgroundColor: colors.accent,
-                                                            color: '#fff',
+                                                            color: colors.accentContrast,
                                                             borderRadius: 6,
                                                             fontSize: 11,
                                                             fontWeight: 500,
@@ -872,7 +905,7 @@ export default function ClientManagementPage() {
                                     flex: 1,
                                     padding: '12px 16px',
                                     backgroundColor: colors.error,
-                                    color: '#fff',
+                                    color: colors.errorContrast,
                                     borderRadius: 8,
                                     fontSize: 13,
                                     fontWeight: 500,

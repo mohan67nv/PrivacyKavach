@@ -29,8 +29,10 @@ import {
     Globe,
     Headphones
 } from 'lucide-react'
-import KavachLogo from '@/components/KavachLogo'
+import SuretyLogo from '@/components/SuretyLogo'
 import { useTheme, Theme } from '@/lib/theme-context'
+import { createClient } from '@/lib/supabase/client'
+import { resolveInvokeErrorMessage } from '@/lib/resolve-invoke-error'
 
 type Plan = 'basic' | 'premium'
 type Step = 'role' | 'plan' | 'details' | 'otp' | 'complete'
@@ -43,9 +45,9 @@ const securityFeatures = [
     { icon: Database, text: 'Tamper-Proof Audit Trail', delay: 0.6 },
 ]
 
-// Why Kavach features
-const whyKavach = [
-    { icon: Clock, title: '5 Minutes Setup', desc: 'Get DPDP compliant in minutes, not months' },
+// Why Surety features
+const whySurety = [
+    { icon: Clock, title: 'Guided Setup', desc: 'Start improving DPDP readiness with guided workflows' },
     { icon: Globe, title: 'Works Everywhere', desc: 'Web, Android, iOS - all synced seamlessly' },
     { icon: Headphones, title: '24/7 Support', desc: 'WhatsApp support for Premium users' },
 ]
@@ -55,6 +57,7 @@ function RegisterContent() {
     const searchParams = useSearchParams()
     const initialRole = searchParams.get('role') || ''
     const { colors, theme, setTheme } = useTheme()
+    const supabase = createClient()
 
     const [step, setStep] = useState<Step>(initialRole ? 'plan' : 'role')
     const [role, setRole] = useState(initialRole || 'solo')
@@ -77,7 +80,7 @@ function RegisterContent() {
     // Cycle through features
     useEffect(() => {
         const interval = setInterval(() => {
-            setActiveFeature((prev) => (prev + 1) % whyKavach.length)
+            setActiveFeature((prev) => (prev + 1) % whySurety.length)
         }, 4000)
         return () => clearInterval(interval)
     }, [])
@@ -152,9 +155,18 @@ function RegisterContent() {
         }
         setError('')
         setLoading(true)
-        await new Promise(r => setTimeout(r, 1500))
-        setLoading(false)
-        setStep('otp')
+
+        try {
+            const { error: fnError } = await supabase.functions.invoke('send-otp', {
+                body: { phone },
+            })
+            if (fnError) throw fnError
+            setStep('otp')
+        } catch (err: unknown) {
+            setError(await resolveInvokeErrorMessage(err, 'Failed to send OTP. Please try again.'))
+        } finally {
+            setLoading(false)
+        }
     }
 
     const handleVerifyOTP = async (e: React.FormEvent) => {
@@ -165,9 +177,39 @@ function RegisterContent() {
         }
         setError('')
         setLoading(true)
-        await new Promise(r => setTimeout(r, 2000))
-        setLoading(false)
-        setStep('complete')
+
+        try {
+            const { data, error: fnError } = await supabase.functions.invoke('verify-otp', {
+                body: { phone, otp },
+            })
+            if (fnError) throw fnError
+            if (!data?.success || !data?.tokenHash) {
+                throw new Error(data?.error || 'Invalid OTP')
+            }
+
+            const { data: sessionData, error: verifyError } = await supabase.auth.verifyOtp({
+                token_hash: data.tokenHash,
+                type: 'email',
+            })
+            if (verifyError || !sessionData?.session) {
+                throw verifyError || new Error('Failed to establish session')
+            }
+
+            // Now that we have a real session, create the tenant + promote the
+            // profile from the bare placeholder verify-otp creates.
+            const { data: regData, error: regError } = await supabase.functions.invoke('complete-registration', {
+                body: { businessName, gstin: gstin || null, role, plan: selectedPlan },
+            })
+            if (regError || !regData?.success) {
+                throw regError || new Error(regData?.error || 'Failed to complete registration')
+            }
+
+            setStep('complete')
+        } catch (err: unknown) {
+            setError(await resolveInvokeErrorMessage(err, 'Failed to verify OTP. Please try again.'))
+        } finally {
+            setLoading(false)
+        }
     }
 
     // Render the step content
@@ -178,7 +220,7 @@ function RegisterContent() {
                 <div className="space-y-6">
                     <div className="text-center">
                         <h2 className="text-xl font-bold" style={{ color: colors.textPrimary }}>
-                            How will you use Kavach?
+                            How will you use Surety?
                         </h2>
                         <p style={{ color: colors.textSecondary }}>
                             Select your business type
@@ -219,8 +261,8 @@ function RegisterContent() {
 
                     <button
                         onClick={handleRoleContinue}
-                        className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold text-white transition-all"
-                        style={{ backgroundColor: colors.accent }}
+                        className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold transition-all"
+                        style={{ backgroundColor: colors.accent, color: colors.accentContrast }}
                     >
                         Continue <ArrowRight className="h-4 w-4" />
                     </button>
@@ -334,8 +376,8 @@ function RegisterContent() {
 
                     <button
                         onClick={handlePlanContinue}
-                        className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold text-white"
-                        style={{ backgroundColor: selectedPlan === 'premium' ? colors.warning : colors.accent }}
+                        className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold"
+                        style={{ backgroundColor: selectedPlan === 'premium' ? colors.warning : colors.accent, color: selectedPlan === 'premium' ? colors.warningContrast : colors.accentContrast }}
                     >
                         Continue with {selectedPlan === 'premium' ? 'Premium' : 'Basic'} <ArrowRight className="h-4 w-4" />
                     </button>
@@ -451,8 +493,8 @@ function RegisterContent() {
                         <button
                             type="submit"
                             disabled={loading || !businessName || phone.length !== 10}
-                            className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold text-white disabled:opacity-50"
-                            style={{ backgroundColor: colors.accent }}
+                            className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold disabled:opacity-50"
+                            style={{ backgroundColor: colors.accent, color: colors.accentContrast }}
                         >
                             {loading ? 'Sending OTP...' : <>Send OTP <ArrowRight className="h-4 w-4" /></>}
                         </button>
@@ -502,8 +544,8 @@ function RegisterContent() {
                         <button
                             type="submit"
                             disabled={loading || otp.length !== 6}
-                            className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold text-white disabled:opacity-50"
-                            style={{ backgroundColor: colors.accent }}
+                            className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold disabled:opacity-50"
+                            style={{ backgroundColor: colors.accent, color: colors.accentContrast }}
                         >
                             {loading ? 'Creating Account...' : <><CheckCircle className="h-4 w-4" /> Verify & Create Account</>}
                         </button>
@@ -524,7 +566,7 @@ function RegisterContent() {
                     </div>
                     <div>
                         <h2 className="text-2xl font-bold" style={{ color: colors.textPrimary }}>
-                            Welcome to Kavach!
+                            Welcome to Surety!
                         </h2>
                         <p className="mt-2" style={{ color: colors.textSecondary }}>
                             Your account has been created.
@@ -542,8 +584,8 @@ function RegisterContent() {
                     </div>
                     <button
                         onClick={() => router.push('/dashboard')}
-                        className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold text-white"
-                        style={{ backgroundColor: colors.accent }}
+                        className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold"
+                        style={{ backgroundColor: colors.accent, color: colors.accentContrast }}
                     >
                         Go to Dashboard <ArrowRight className="h-4 w-4" />
                     </button>
@@ -595,7 +637,7 @@ function RegisterContent() {
                 {/* Content */}
                 <div className="relative z-10 pt-20">
                     <Link href="/" className="inline-flex mb-8">
-                        <KavachLogo size="lg" animate={true} />
+                        <SuretyLogo size="lg" animate={true} />
                     </Link>
 
                     <h1
@@ -611,7 +653,7 @@ function RegisterContent() {
                         className="text-base mb-6 max-w-md"
                         style={{ color: colors.textSecondary }}
                     >
-                        Join 500+ businesses. Get DPDP compliant. Zero hassle.
+                        Start guided DPDP readiness workflows without unnecessary complexity.
                     </p>
 
                     {/* Security Features */}
@@ -635,7 +677,7 @@ function RegisterContent() {
                     </div>
                 </div>
 
-                {/* Why Kavach Carousel */}
+                {/* Why Surety Carousel */}
                 <div className="relative z-10">
                     <div
                         className="p-6 rounded-xl transition-all duration-500"
@@ -650,26 +692,26 @@ function RegisterContent() {
                                 style={{ backgroundColor: `${colors.success}20` }}
                             >
                                 {(() => {
-                                    const Icon = whyKavach[activeFeature].icon
+                                    const Icon = whySurety[activeFeature].icon
                                     return <Icon className="w-6 h-6" style={{ color: colors.success }} />
                                 })()}
                             </div>
                             <div>
                                 <p className="text-xs uppercase tracking-wider mb-1" style={{ color: colors.success }}>
-                                    Why Kavach
+                                    Why Surety
                                 </p>
                                 <p className="font-bold text-lg" style={{ color: colors.textPrimary }}>
-                                    {whyKavach[activeFeature].title}
+                                    {whySurety[activeFeature].title}
                                 </p>
                                 <p style={{ color: colors.textSecondary }}>
-                                    {whyKavach[activeFeature].desc}
+                                    {whySurety[activeFeature].desc}
                                 </p>
                             </div>
                         </div>
 
                         {/* Carousel Dots */}
                         <div className="flex justify-center gap-2 mt-4">
-                            {whyKavach.map((_, index) => (
+                            {whySurety.map((_, index) => (
                                 <button
                                     key={index}
                                     onClick={() => setActiveFeature(index)}
@@ -688,13 +730,13 @@ function RegisterContent() {
                         <div className="flex items-center gap-2">
                             <Users className="w-4 h-4" style={{ color: colors.textMuted }} />
                             <span className="text-sm" style={{ color: colors.textMuted }}>
-                                500+ Businesses Trust Kavach
+                                500+ Businesses Trust Surety
                             </span>
                         </div>
                         <div className="flex items-center gap-2">
                             <FileCheck className="w-4 h-4" style={{ color: colors.textMuted }} />
                             <span className="text-sm" style={{ color: colors.textMuted }}>
-                                ISO 27001 Certified
+                                Security program status in Trust Center
                             </span>
                         </div>
                     </div>
@@ -748,7 +790,7 @@ function RegisterContent() {
                     {/* Mobile Logo */}
                     <div className="text-center lg:hidden">
                         <Link href="/" className="inline-flex">
-                            <KavachLogo size="md" animate={true} />
+                            <SuretyLogo size="md" animate={true} />
                         </Link>
                     </div>
 

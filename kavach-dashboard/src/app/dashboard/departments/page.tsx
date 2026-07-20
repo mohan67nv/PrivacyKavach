@@ -146,7 +146,7 @@ export default function DepartmentsPage() {
                 </div>
                 <button
                     onClick={() => setShowCreateModal(true)}
-                    className="flex items-center gap-2 rounded-xl bg-primary-500 px-4 py-2 font-medium text-white transition hover:bg-primary-600"
+                    className="flex items-center gap-2 rounded-xl bg-primary-500 px-4 py-2 font-medium text-slate-900 transition hover:bg-primary-600"
                 >
                     <Plus className="h-5 w-5" />
                     Add Department
@@ -293,7 +293,7 @@ export default function DepartmentsPage() {
                         <div className="flex gap-2">
                             <button
                                 onClick={() => handleGenerateQR(dept)}
-                                className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary-500 py-2 text-sm font-medium text-white transition hover:bg-primary-600"
+                                className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary-500 py-2 text-sm font-medium text-slate-900 transition hover:bg-primary-600"
                             >
                                 <QrCode className="h-4 w-4" />
                                 Generate QR
@@ -362,7 +362,7 @@ export default function DepartmentsPage() {
                             </button>
                             <button
                                 onClick={() => setShowCreateModal(false)}
-                                className="flex-1 rounded-lg bg-primary-500 py-2 font-medium text-white transition hover:bg-primary-600"
+                                className="flex-1 rounded-lg bg-primary-500 py-2 font-medium text-slate-900 transition hover:bg-primary-600"
                             >
                                 Create Department
                             </button>
@@ -384,7 +384,7 @@ export default function DepartmentsPage() {
                         <div className="mx-auto mb-6 flex h-64 w-64 flex-col items-center justify-center rounded-2xl border-2 border-dashed border-primary-500/50 bg-white p-4">
                             <QrCode className="h-32 w-32 text-gray-900" />
                             <p className="mt-2 text-sm font-bold text-gray-900">{showQRModal.code}</p>
-                            <p className="text-xs text-gray-500">Scan to join Kavach</p>
+                            <p className="text-xs text-gray-500">Scan to join Surety</p>
                         </div>
 
                         {/* Code Display */}
@@ -399,7 +399,7 @@ export default function DepartmentsPage() {
                         <div className="mb-6 text-left">
                             <p className="mb-2 text-sm font-medium">Instructions for Staff:</p>
                             <ol className="space-y-1 text-sm text-gray-400">
-                                <li>1. Download the Kavach app</li>
+                                <li>1. Download the Surety app</li>
                                 <li>2. Scan this QR code to activate</li>
                                 <li>3. Your professional data is now protected</li>
                             </ol>
@@ -413,7 +413,7 @@ export default function DepartmentsPage() {
                             >
                                 Close
                             </button>
-                            <button className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary-500 py-2 font-medium text-white transition hover:bg-primary-600">
+                            <button className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary-500 py-2 font-medium text-slate-900 transition hover:bg-primary-600">
                                 <Printer className="h-4 w-4" />
                                 Print PDF
                             </button>

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import {
     Bell,
     Shield,
@@ -12,13 +12,19 @@ import {
     ChevronRight,
     Sun,
     Monitor,
-    Palette
+    Palette,
+    ShieldCheck,
+    ShieldOff,
+    Code2,
+    Copy,
+    Trash2,
 } from 'lucide-react'
 import { useTheme, type Theme } from '@/lib/theme-context'
+import { createClient } from '@/lib/supabase/client'
 
 export default function SettingsPage() {
     const { theme, setTheme, colors } = useTheme()
-    
+
     const [notifications, setNotifications] = useState({
         email: true,
         push: true,
@@ -28,7 +34,6 @@ export default function SettingsPage() {
     })
 
     const [security, setSecurity] = useState({
-        twoFactor: true,
         sessionTimeout: 30,
     })
 
@@ -166,14 +171,9 @@ export default function SettingsPage() {
                 title="Security"
                 description="Protect your account and data"
             >
-                <ToggleSetting
-                    colors={colors}
-                    label="Two-Factor Authentication"
-                    description="Add an extra layer of security with OTP"
-                    enabled={security.twoFactor}
-                    onChange={(v) => setSecurity({ ...security, twoFactor: v })}
-                />
-                <SelectSetting 
+                <MfaSetting colors={colors} />
+                <PushLoginSetting colors={colors} />
+                <SelectSetting
                     colors={colors}
                     label="Session Timeout"
                     description="Auto-logout after inactivity"
@@ -193,6 +193,17 @@ export default function SettingsPage() {
                     description="Update your account password"
                     href="/dashboard/settings/password"
                 />
+            </SettingsSection>
+
+            {/* Developer */}
+            <SettingsSection
+                colors={colors}
+                icon={<Code2 className="h-4 w-4" />}
+                iconColor={colors.accent}
+                title="Developer"
+                description="Consent SDK API keys for embedding the widget on your website"
+            >
+                <ApiKeysSetting colors={colors} />
             </SettingsSection>
 
             {/* Data & Privacy */}
@@ -251,7 +262,7 @@ export default function SettingsPage() {
                         <button
                             style={{
                                 backgroundColor: colors.accent,
-                                color: '#fff',
+                                color: colors.accentContrast,
                                 borderRadius: 6,
                                 padding: '8px 14px',
                                 fontSize: 12,
@@ -376,6 +387,519 @@ function SettingsSection({
     )
 }
 
+type MfaStatus = 'loading' | 'disabled' | 'enrolling' | 'enabled'
+
+function MfaSetting({ colors }: { colors: any }) {
+    const supabase = createClient()
+    const [status, setStatus] = useState<MfaStatus>('loading')
+    const [factorId, setFactorId] = useState('')
+    const [qrCode, setQrCode] = useState('')
+    const [secret, setSecret] = useState('')
+    const [code, setCode] = useState('')
+    const [error, setError] = useState('')
+    const [busy, setBusy] = useState(false)
+
+    const refreshStatus = async () => {
+        const { data } = await supabase.auth.mfa.listFactors()
+        const verified = data?.totp?.find((f) => f.status === 'verified')
+        setStatus(verified ? 'enabled' : 'disabled')
+        setFactorId(verified?.id || '')
+    }
+
+    useEffect(() => {
+        refreshStatus()
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
+
+    const startEnrollment = async () => {
+        setError('')
+        setBusy(true)
+        try {
+            const { data, error: enrollError } = await supabase.auth.mfa.enroll({ factorType: 'totp' })
+            if (enrollError || !data) throw enrollError
+            setFactorId(data.id)
+            setQrCode(data.totp.qr_code)
+            setSecret(data.totp.secret)
+            setStatus('enrolling')
+        } catch (err: unknown) {
+            setError(err instanceof Error ? err.message : 'Failed to start setup')
+        } finally {
+            setBusy(false)
+        }
+    }
+
+    const confirmEnrollment = async () => {
+        if (code.length !== 6) {
+            setError('Enter the 6-digit code from your authenticator app')
+            return
+        }
+        setError('')
+        setBusy(true)
+        try {
+            const { data: challenge, error: challengeError } = await supabase.auth.mfa.challenge({ factorId })
+            if (challengeError || !challenge) throw challengeError
+
+            const { error: verifyError } = await supabase.auth.mfa.verify({
+                factorId,
+                challengeId: challenge.id,
+                code,
+            })
+            if (verifyError) throw verifyError
+
+            setCode('')
+            await refreshStatus()
+        } catch (err: unknown) {
+            setError(err instanceof Error ? err.message : 'Incorrect code, please try again')
+        } finally {
+            setBusy(false)
+        }
+    }
+
+    const disableMfa = async () => {
+        setError('')
+        setBusy(true)
+        try {
+            const { error: unenrollError } = await supabase.auth.mfa.unenroll({ factorId })
+            if (unenrollError) throw unenrollError
+            await refreshStatus()
+        } catch (err: unknown) {
+            setError(err instanceof Error ? err.message : 'Failed to disable two-factor authentication')
+        } finally {
+            setBusy(false)
+        }
+    }
+
+    return (
+        <div
+            style={{
+                border: `1px solid ${colors.border}`,
+                borderRadius: 6,
+                padding: 12,
+            }}
+        >
+            <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                    {status === 'enabled' ? (
+                        <ShieldCheck className="h-4 w-4" style={{ color: colors.success }} />
+                    ) : (
+                        <ShieldOff className="h-4 w-4" style={{ color: colors.textMuted }} />
+                    )}
+                    <div>
+                        <p style={{ fontSize: 13, fontWeight: 500, color: colors.textPrimary }}>
+                            Two-Factor Authentication (Authenticator App)
+                        </p>
+                        <p style={{ fontSize: 11, color: colors.textSecondary }}>
+                            {status === 'enabled'
+                                ? 'Enabled -- a code from your authenticator app is required at login'
+                                : 'Add an extra layer of security using an authenticator app (TOTP)'}
+                        </p>
+                    </div>
+                </div>
+                {status === 'disabled' && (
+                    <button
+                        onClick={startEnrollment}
+                        disabled={busy}
+                        style={{
+                            backgroundColor: colors.accent,
+                            color: colors.accentContrast,
+                            borderRadius: 6,
+                            padding: '6px 12px',
+                            fontSize: 12,
+                            fontWeight: 500,
+                        }}
+                        className="hover:opacity-90 transition-opacity disabled:opacity-50"
+                    >
+                        Enable
+                    </button>
+                )}
+                {status === 'enabled' && (
+                    <button
+                        onClick={disableMfa}
+                        disabled={busy}
+                        style={{
+                            border: `1px solid ${colors.error}50`,
+                            color: colors.error,
+                            borderRadius: 6,
+                            padding: '6px 12px',
+                            fontSize: 12,
+                        }}
+                        className="hover:opacity-80 transition-opacity disabled:opacity-50"
+                    >
+                        Disable
+                    </button>
+                )}
+            </div>
+
+            {status === 'enrolling' && (
+                <div className="mt-4 space-y-3">
+                    <p style={{ fontSize: 12, color: colors.textSecondary }}>
+                        Scan this QR code with an authenticator app (Google Authenticator, Authy, etc.), then enter the code it shows.
+                    </p>
+                    {qrCode && (
+                        // Supabase returns the QR as a raw SVG string.
+                        <img
+                            src={`data:image/svg+xml;utf-8,${encodeURIComponent(qrCode)}`}
+                            alt="MFA QR code"
+                            style={{ width: 160, height: 160, backgroundColor: '#fff', borderRadius: 6, padding: 8 }}
+                        />
+                    )}
+                    {secret && (
+                        <p style={{ fontSize: 11, color: colors.textMuted }}>
+                            Can&apos;t scan? Enter this code manually: <code>{secret}</code>
+                        </p>
+                    )}
+                    <input
+                        type="text"
+                        value={code}
+                        onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                        placeholder="6-digit code"
+                        style={{
+                            backgroundColor: colors.surfaceAlt,
+                            border: `1px solid ${colors.border}`,
+                            borderRadius: 6,
+                            padding: '8px 12px',
+                            fontSize: 14,
+                            color: colors.textPrimary,
+                            width: '100%',
+                            textAlign: 'center',
+                            letterSpacing: '0.3em',
+                        }}
+                    />
+                    <button
+                        onClick={confirmEnrollment}
+                        disabled={busy || code.length !== 6}
+                        style={{
+                            backgroundColor: colors.accent,
+                            color: colors.accentContrast,
+                            borderRadius: 6,
+                            padding: '8px 12px',
+                            fontSize: 12,
+                            fontWeight: 500,
+                            width: '100%',
+                        }}
+                        className="hover:opacity-90 transition-opacity disabled:opacity-50"
+                    >
+                        {busy ? 'Verifying...' : 'Confirm & Enable'}
+                    </button>
+                </div>
+            )}
+
+            {error && (
+                <p className="mt-2" style={{ fontSize: 11, color: colors.error }}>{error}</p>
+            )}
+        </div>
+    )
+}
+
+type PushLoginStatus = 'loading' | 'not_setup' | 'enabled'
+
+function PushLoginSetting({ colors }: { colors: any }) {
+    const supabase = createClient()
+    const [status, setStatus] = useState<PushLoginStatus>('loading')
+    const [lastSynced, setLastSynced] = useState<string | null>(null)
+    const [error, setError] = useState('')
+    const [busy, setBusy] = useState(false)
+
+    const refreshStatus = async () => {
+        const { data: userData } = await supabase.auth.getUser()
+        if (!userData?.user) return
+        const { data: profile } = await supabase
+            .from('profiles')
+            .select('authenticator_enabled, has_kavach_app, fcm_token_updated_at')
+            .eq('id', userData.user.id)
+            .maybeSingle()
+
+        const isEnabled = !!(profile?.authenticator_enabled && profile?.has_kavach_app)
+        setStatus(isEnabled ? 'enabled' : 'not_setup')
+        setLastSynced(profile?.fcm_token_updated_at ?? null)
+    }
+
+    useEffect(() => {
+        refreshStatus()
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
+
+    const disable = async () => {
+        setError('')
+        setBusy(true)
+        try {
+            const { data: userData } = await supabase.auth.getUser()
+            if (!userData?.user) throw new Error('Not signed in')
+            const { error: updateError } = await supabase
+                .from('profiles')
+                .update({ authenticator_enabled: false })
+                .eq('id', userData.user.id)
+            if (updateError) throw updateError
+            await refreshStatus()
+        } catch (err: unknown) {
+            setError(err instanceof Error ? err.message : 'Failed to disable push login')
+        } finally {
+            setBusy(false)
+        }
+    }
+
+    return (
+        <div
+            style={{
+                border: `1px solid ${colors.border}`,
+                borderRadius: 6,
+                padding: 12,
+            }}
+        >
+            <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                    {status === 'enabled' ? (
+                        <ShieldCheck className="h-4 w-4" style={{ color: colors.success }} />
+                    ) : (
+                        <ShieldOff className="h-4 w-4" style={{ color: colors.textMuted }} />
+                    )}
+                    <div>
+                        <p style={{ fontSize: 13, fontWeight: 500, color: colors.textPrimary }}>
+                            Push Login (Surety Mobile App)
+                        </p>
+                        <p style={{ fontSize: 11, color: colors.textSecondary }}>
+                            {status === 'enabled'
+                                ? lastSynced
+                                    ? `Enabled -- your phone last synced ${new Date(lastSynced).toLocaleString()}`
+                                    : 'Enabled -- approve logins with a tap instead of an SMS code'
+                                : status === 'not_setup'
+                                    ? 'Not set up -- enable this in the Surety mobile app under Settings > Security'
+                                    : ''}
+                        </p>
+                    </div>
+                </div>
+                {status === 'enabled' && (
+                    <button
+                        onClick={disable}
+                        disabled={busy}
+                        style={{
+                            border: `1px solid ${colors.error}50`,
+                            color: colors.error,
+                            borderRadius: 6,
+                            padding: '6px 12px',
+                            fontSize: 12,
+                        }}
+                        className="hover:opacity-80 transition-opacity disabled:opacity-50"
+                    >
+                        Disable
+                    </button>
+                )}
+            </div>
+            {error && (
+                <p className="mt-2" style={{ fontSize: 11, color: colors.error }}>{error}</p>
+            )}
+        </div>
+    )
+}
+
+interface ApiKeyRow {
+    id: string
+    key_prefix: string
+    label: string | null
+    environment: 'live' | 'test'
+    status: 'active' | 'revoked'
+    created_at: string
+    last_used_at: string | null
+}
+
+function ApiKeysSetting({ colors }: { colors: any }) {
+    const supabase = createClient()
+    const [keys, setKeys] = useState<ApiKeyRow[]>([])
+    const [loading, setLoading] = useState(true)
+    const [creating, setCreating] = useState(false)
+    const [error, setError] = useState('')
+    const [newLabel, setNewLabel] = useState('')
+    const [environment, setEnvironment] = useState<'live' | 'test'>('live')
+    const [revealedKey, setRevealedKey] = useState('')
+
+    const invoke = async (fn: string, body?: Record<string, unknown>) => {
+        const { data, error } = await supabase.functions.invoke(fn, { body: body ?? {} })
+        if (error) throw error
+        return data
+    }
+
+    const refreshKeys = async () => {
+        setLoading(true)
+        try {
+            const data = await invoke('sdk-list-api-keys')
+            setKeys(data.apiKeys ?? [])
+        } catch (err: unknown) {
+            setError(err instanceof Error ? err.message : 'Failed to load API keys')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    useEffect(() => {
+        refreshKeys()
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
+
+    const createKey = async () => {
+        setError('')
+        setCreating(true)
+        try {
+            const data = await invoke('sdk-create-api-key', { label: newLabel || undefined, environment })
+            setRevealedKey(data.apiKey.key)
+            setNewLabel('')
+            await refreshKeys()
+        } catch (err: unknown) {
+            setError(err instanceof Error ? err.message : 'Failed to create API key')
+        } finally {
+            setCreating(false)
+        }
+    }
+
+    const revokeKey = async (id: string) => {
+        setError('')
+        try {
+            await invoke('sdk-revoke-api-key', { api_key_id: id })
+            await refreshKeys()
+        } catch (err: unknown) {
+            setError(err instanceof Error ? err.message : 'Failed to revoke API key')
+        }
+    }
+
+    return (
+        <div style={{ border: `1px solid ${colors.border}`, borderRadius: 6, padding: 12 }}>
+            {revealedKey && (
+                <div
+                    style={{
+                        backgroundColor: `${colors.warning}10`,
+                        border: `1px solid ${colors.warning}50`,
+                        borderRadius: 6,
+                        padding: 12,
+                        marginBottom: 12,
+                    }}
+                >
+                    <p style={{ fontSize: 12, fontWeight: 600, color: colors.textPrimary, marginBottom: 4 }}>
+                        Copy this key now -- it won&apos;t be shown again
+                    </p>
+                    <div className="flex items-center gap-2">
+                        <code style={{ fontSize: 11, color: colors.textPrimary, wordBreak: 'break-all', flex: 1 }}>
+                            {revealedKey}
+                        </code>
+                        <button
+                            onClick={() => navigator.clipboard.writeText(revealedKey)}
+                            aria-label="Copy API key to clipboard"
+                            style={{ backgroundColor: colors.surfaceAlt, borderRadius: 6, padding: 6 }}
+                            className="hover:opacity-80 transition-opacity focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                        >
+                            <Copy className="h-3.5 w-3.5" style={{ color: colors.textSecondary }} aria-hidden="true" />
+                        </button>
+                    </div>
+                    <button
+                        onClick={() => setRevealedKey('')}
+                        style={{ fontSize: 11, color: colors.textSecondary, marginTop: 8 }}
+                        className="hover:underline"
+                    >
+                        Done
+                    </button>
+                </div>
+            )}
+
+            <div className="flex items-end gap-2 mb-4">
+                <div style={{ flex: 1 }}>
+                    <label style={{ fontSize: 11, color: colors.textSecondary, display: 'block', marginBottom: 4 }}>
+                        Label (optional)
+                    </label>
+                    <input
+                        type="text"
+                        value={newLabel}
+                        onChange={(e) => setNewLabel(e.target.value)}
+                        placeholder="e.g. Marketing site widget"
+                        style={{
+                            backgroundColor: colors.surfaceAlt,
+                            border: `1px solid ${colors.border}`,
+                            borderRadius: 6,
+                            padding: '8px 10px',
+                            fontSize: 12,
+                            color: colors.textPrimary,
+                            width: '100%',
+                        }}
+                    />
+                </div>
+                <select
+                    value={environment}
+                    onChange={(e) => setEnvironment(e.target.value as 'live' | 'test')}
+                    style={{
+                        backgroundColor: colors.surfaceAlt,
+                        border: `1px solid ${colors.border}`,
+                        borderRadius: 6,
+                        padding: '8px 10px',
+                        fontSize: 12,
+                        color: colors.textPrimary,
+                    }}
+                >
+                    <option value="live">Live</option>
+                    <option value="test">Test</option>
+                </select>
+                <button
+                    onClick={createKey}
+                    disabled={creating}
+                    style={{
+                        backgroundColor: colors.accent,
+                        color: colors.accentContrast,
+                        borderRadius: 6,
+                        padding: '8px 14px',
+                        fontSize: 12,
+                        fontWeight: 500,
+                        whiteSpace: 'nowrap',
+                    }}
+                    className="hover:opacity-90 transition-opacity disabled:opacity-50"
+                >
+                    {creating ? 'Creating...' : 'New Key'}
+                </button>
+            </div>
+
+            {error && <p style={{ fontSize: 11, color: colors.error, marginBottom: 8 }}>{error}</p>}
+
+            {loading ? (
+                <p style={{ fontSize: 12, color: colors.textMuted }}>Loading...</p>
+            ) : keys.length === 0 ? (
+                <p style={{ fontSize: 12, color: colors.textMuted }}>No API keys yet. Create one to start embedding the consent widget.</p>
+            ) : (
+                <div className="space-y-2">
+                    {keys.map((key) => (
+                        <div
+                            key={key.id}
+                            className="flex items-center justify-between"
+                            style={{
+                                backgroundColor: colors.surfaceAlt,
+                                borderRadius: 6,
+                                padding: '8px 10px',
+                                opacity: key.status === 'revoked' ? 0.5 : 1,
+                            }}
+                        >
+                            <div>
+                                <p style={{ fontSize: 12, fontWeight: 500, color: colors.textPrimary }}>
+                                    <code>{key.key_prefix}...</code>
+                                    {key.label && <span style={{ color: colors.textSecondary }}> &middot; {key.label}</span>}
+                                </p>
+                                <p style={{ fontSize: 10, color: colors.textMuted, marginTop: 2 }}>
+                                    {key.environment} &middot; {key.status}
+                                    {key.last_used_at ? ` · last used ${new Date(key.last_used_at).toLocaleDateString()}` : ' · never used'}
+                                </p>
+                            </div>
+                            {key.status === 'active' && (
+                                <button
+                                    onClick={() => revokeKey(key.id)}
+                                    aria-label={`Revoke API key ${key.key_prefix}`}
+                                    style={{ padding: 6 }}
+                                    className="hover:opacity-70 transition-opacity focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                                    title="Revoke"
+                                >
+                                    <Trash2 className="h-3.5 w-3.5" style={{ color: colors.error }} aria-hidden="true" />
+                                </button>
+                            )}
+                        </div>
+                    ))}
+                </div>
+            )}
+        </div>
+    )
+}
+
 function ToggleSetting({
     colors,
     label,
@@ -390,7 +914,7 @@ function ToggleSetting({
     onChange: (value: boolean) => void
 }) {
     return (
-        <div 
+        <div
             style={{
                 border: `1px solid ${colors.border}`,
                 borderRadius: 6,

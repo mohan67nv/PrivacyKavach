@@ -1,13 +1,16 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
 import {
-    Search, Plus, Download, Filter, ArrowUpDown,
-    Clock, CheckCircle, XCircle, AlertTriangle, 
+    Search, Download, Filter, ArrowUpDown,
+    Clock, CheckCircle, XCircle, AlertTriangle,
     Send, RefreshCw, User
 } from 'lucide-react'
 import { useTheme } from '@/lib/theme-context'
+import { createClient } from '@/lib/supabase/client'
+import { usePresence, type PresenceUser } from '@/lib/supabase/usePresence'
+import { PresenceIndicator } from '@/components/PresenceIndicator'
 
 /**
  * KAVACH VAULT PAGE - Enterprise Theme 2 Style (Table Layout)
@@ -18,15 +21,22 @@ interface VaultDocument {
     id: string
     type: string
     maskedId: string
-    owner: {
-        name: string
-        businessName: string
-        phone?: string
-    }
-    status: 'pending' | 'granted' | 'declined' | 'revoked'
+    phone: string | null
+    status: 'pending' | 'granted' | 'denied' | 'expired' | 'revoked'
     source: string
     date: string
-    lastNotified?: string
+}
+
+function maskHash(hash: string): string {
+    if (!hash) return ''
+    return `${hash.slice(0, 6)}…${hash.slice(-4)}`
+}
+
+function maskPhone(phone: string | null): string {
+    if (!phone) return 'Unknown'
+    const digits = phone.replace(/\D/g, '')
+    if (digits.length < 4) return phone
+    return `${'X'.repeat(digits.length - 4)}${digits.slice(-4)}`
 }
 
 export default function VaultPage() {
@@ -35,61 +45,102 @@ export default function VaultPage() {
     const [activeTab, setActiveTab] = useState('all')
     const [notifying, setNotifying] = useState<string | null>(null)
     const [searchQuery, setSearchQuery] = useState('')
+    const [loading, setLoading] = useState(true)
+    const [documents, setDocuments] = useState<VaultDocument[]>([])
+    const [tenantId, setTenantId] = useState<string | null>(null)
 
-    // Tab counts
+    // Real-time presence: who else is currently viewing this tenant's
+    // vault (e.g. a CA and their client's staff looking at the same
+    // vault at once).
+    const [presenceUser, setPresenceUser] = useState<PresenceUser | null>(null)
+    const [presenceChannel, setPresenceChannel] = useState<string | null>(null)
+
+    // Seed the search box from a ?q= deep link -- the Overview's vault search
+    // bar routes here as /dashboard/vault?q=<phone|client id|doc name>. Read
+    // from window.location to avoid the useSearchParams() Suspense boundary.
+    useEffect(() => {
+        const q = new URLSearchParams(window.location.search).get('q')
+        if (q) setSearchQuery(q)
+    }, [])
+
+    const fetchDocuments = useCallback(async (tenant_id: string) => {
+        const supabase = createClient()
+        const { data, error } = await supabase
+            .from('pii_inventory')
+            .select('id, document_type, file_hash_sha256, data_principal_phone, consent_status, file_source, created_at')
+            .eq('tenant_id', tenant_id)
+            .is('deleted_at', null)
+            .order('created_at', { ascending: false })
+            .limit(500)
+
+        if (error) {
+            console.error('Failed to fetch vault documents:', error)
+            setLoading(false)
+            return
+        }
+
+        setDocuments(
+            (data || []).map((row: any) => ({
+                id: row.id,
+                type: row.document_type,
+                maskedId: maskHash(row.file_hash_sha256),
+                phone: row.data_principal_phone,
+                status: row.consent_status,
+                source: row.file_source,
+                date: new Date(row.created_at).toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' }),
+            }))
+        )
+        setLoading(false)
+    }, [])
+
+    useEffect(() => {
+        const supabase = createClient()
+        supabase.auth.getUser().then(async ({ data: userData }) => {
+            const user = userData?.user
+            if (!user) {
+                setLoading(false)
+                return
+            }
+
+            const { data: profile } = await supabase
+                .from('profiles')
+                .select('tenant_id, full_name')
+                .eq('id', user.id)
+                .single()
+
+            if (!profile?.tenant_id) {
+                setLoading(false)
+                return
+            }
+
+            setTenantId(profile.tenant_id)
+            setPresenceUser({
+                id: user.id,
+                name: profile.full_name || user.email || 'Team member',
+                onlineAt: new Date().toISOString(),
+            })
+            setPresenceChannel(`vault-presence:${profile.tenant_id}`)
+            fetchDocuments(profile.tenant_id)
+        })
+    }, [fetchDocuments])
+
+    const presentUsers = usePresence(presenceChannel, presenceUser)
+
+    // Tab counts, computed from the real fetched set (not hardcoded).
     const tabs = [
-        { id: 'all', label: 'All', count: 128 },
-        { id: 'pending', label: 'Pending', count: 12 },
-        { id: 'granted', label: 'Consented', count: 110 },
-        { id: 'action', label: 'Action Required', count: 6 },
+        { id: 'all', label: 'All', count: documents.length },
+        { id: 'pending', label: 'Pending', count: documents.filter(d => d.status === 'pending').length },
+        { id: 'granted', label: 'Consented', count: documents.filter(d => d.status === 'granted').length },
+        { id: 'action', label: 'Action Required', count: documents.filter(d => d.status === 'denied' || d.status === 'revoked' || d.status === 'expired').length },
     ]
 
-    // Real vault documents from Kavach
-    const documents: VaultDocument[] = [
-        {
-            id: '1', type: 'Aadhaar', maskedId: 'XXXX XXXX 4567', source: 'WhatsApp', date: 'Jan 15, 2026', status: 'pending',
-            owner: { name: 'Rajesh Sharma', businessName: 'Sharma Electronics Pvt Ltd', phone: '+91 98765 43210' },
-            lastNotified: 'Never'
-        },
-        {
-            id: '2', type: 'PAN', maskedId: 'XXXXX1234X', source: 'Camera', date: 'Jan 14, 2026', status: 'granted',
-            owner: { name: 'Priya Patel', businessName: 'Patel Steel Works', phone: '+91 87654 32109' }
-        },
-        {
-            id: '3', type: 'Passport', maskedId: 'X1234567', source: 'Downloads', date: 'Jan 13, 2026', status: 'declined',
-            owner: { name: 'Dr. Vinay Gupta', businessName: 'Gupta Healthcare', phone: '+91 76543 21098' },
-            lastNotified: '2 days ago'
-        },
-        {
-            id: '4', type: 'Bank Stmt', maskedId: 'HDFC ****9876', source: 'WhatsApp', date: 'Jan 12, 2026', status: 'revoked',
-            owner: { name: 'Amit Kumar', businessName: 'Kumar Traders', phone: '+91 65432 10987' },
-            lastNotified: 'Yesterday'
-        },
-        {
-            id: '5', type: 'Aadhaar', maskedId: 'XXXX XXXX 8901', source: 'Camera', date: 'Jan 11, 2026', status: 'pending',
-            owner: { name: 'Suresh Reddy', businessName: 'Reddy Textiles', phone: '+91 54321 09876' },
-            lastNotified: '1 hour ago'
-        },
-        {
-            id: '6', type: 'PAN', maskedId: 'XXXXX5678Y', source: 'Email', date: 'Jan 10, 2026', status: 'granted',
-            owner: { name: 'Meera Krishnan', businessName: 'Krishnan Exports' }
-        },
-        {
-            id: '7', type: 'Aadhaar', maskedId: 'XXXX XXXX 2345', source: 'WhatsApp', date: 'Jan 09, 2026', status: 'granted',
-            owner: { name: 'Ramesh Singh', businessName: 'Singh Motors' }
-        },
-        {
-            id: '8', type: 'Passport', maskedId: 'Y9876543', source: 'Email', date: 'Jan 08, 2026', status: 'granted',
-            owner: { name: 'Anita Desai', businessName: 'Desai Pharma' }
-        },
-    ]
-
-    const getStatusConfig = (status: string) => {
+    const getStatusConfig = (status: VaultDocument['status']) => {
         switch (status) {
             case 'granted': return { color: colors.success, bg: `${colors.success}15`, icon: CheckCircle, action: '' }
             case 'pending': return { color: colors.warning, bg: `${colors.warning}15`, icon: Clock, action: 'Send Reminder' }
-            case 'declined': return { color: colors.error, bg: `${colors.error}15`, icon: XCircle, action: 'Request Re-consent' }
-            case 'revoked': return { color: '#f97316', bg: 'rgba(249,115,22,0.15)', icon: AlertTriangle, action: 'Initiate Deletion' }
+            case 'denied': return { color: colors.error, bg: `${colors.error}15`, icon: XCircle, action: 'Request Re-consent' }
+            case 'expired': return { color: colors.warning, bg: `${colors.warning}15`, icon: Clock, action: 'Send Reminder' }
+            case 'revoked': return { color: '#f97316', bg: 'rgba(249,115,22,0.15)', icon: AlertTriangle, action: '' }
             default: return { color: colors.textMuted, bg: colors.surfaceAlt, icon: Clock, action: '' }
         }
     }
@@ -102,10 +153,21 @@ export default function VaultPage() {
         setSelectedDocs(prev => prev.length === documents.length ? [] : documents.map(d => d.id))
     }
 
+    // Sends a real consent reminder via trigger-consent-bot (the same
+    // function used elsewhere for consent collection) -- this used to be
+    // a fake 1.5s setTimeout with no real effect.
     const handleNotify = async (docId: string) => {
+        if (!tenantId) return
         setNotifying(docId)
-        await new Promise(resolve => setTimeout(resolve, 1500))
-        setNotifying(null)
+        try {
+            const supabase = createClient()
+            const { error } = await supabase.functions.invoke('trigger-consent-bot', {
+                body: { pii_inventory_id: docId, tenant_id: tenantId },
+            })
+            if (error) console.error('Failed to send reminder:', error)
+        } finally {
+            setNotifying(null)
+        }
     }
 
     // Filter documents based on active tab
@@ -113,10 +175,10 @@ export default function VaultPage() {
         const matchesTab = activeTab === 'all' ||
             (activeTab === 'pending' && doc.status === 'pending') ||
             (activeTab === 'granted' && doc.status === 'granted') ||
-            (activeTab === 'action' && (doc.status === 'declined' || doc.status === 'revoked'))
-        const matchesSearch = !searchQuery || 
-            doc.owner.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            doc.owner.businessName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            (activeTab === 'action' && (doc.status === 'denied' || doc.status === 'revoked' || doc.status === 'expired'))
+        const matchesSearch = !searchQuery ||
+            doc.type.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            (doc.phone || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
             doc.maskedId.toLowerCase().includes(searchQuery.toLowerCase())
         return matchesTab && matchesSearch
     })
@@ -133,8 +195,9 @@ export default function VaultPage() {
                         Encrypted PII storage with consent tracking
                     </p>
                 </div>
-                <div className="flex items-center gap-2">
-                    <button 
+                <div className="flex items-center gap-3">
+                    <PresenceIndicator users={presentUsers} />
+                    <button
                         style={{
                             display: 'flex',
                             alignItems: 'center',
@@ -150,23 +213,6 @@ export default function VaultPage() {
                     >
                         <Download className="w-3.5 h-3.5" />
                         Export
-                    </button>
-                    <button 
-                        style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 6,
-                            padding: '6px 10px',
-                            borderRadius: 6,
-                            backgroundColor: colors.accent,
-                            fontSize: 12,
-                            fontWeight: 500,
-                            color: '#fff',
-                        }}
-                        className="hover:opacity-90 transition-opacity"
-                    >
-                        <Plus className="w-3.5 h-3.5" />
-                        Add Document
                     </button>
                 </div>
             </div>
@@ -188,7 +234,7 @@ export default function VaultPage() {
                         }}
                     >
                         {tab.label}
-                        <span 
+                        <span
                             style={{
                                 marginLeft: 6,
                                 padding: '2px 6px',
@@ -207,9 +253,9 @@ export default function VaultPage() {
             {/* Filters */}
             <div className="flex items-center gap-2">
                 <div className="relative flex-1 max-w-xs">
-                    <Search 
-                        style={{ color: colors.textMuted }} 
-                        className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5" 
+                    <Search
+                        style={{ color: colors.textMuted }}
+                        className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5"
                     />
                     <input
                         type="text"
@@ -230,7 +276,7 @@ export default function VaultPage() {
                         className="focus:outline-none placeholder:opacity-50"
                     />
                 </div>
-                <button 
+                <button
                     style={{
                         display: 'flex',
                         alignItems: 'center',
@@ -248,7 +294,7 @@ export default function VaultPage() {
                     <Filter className="w-3.5 h-3.5" />
                     Filter
                 </button>
-                <button 
+                <button
                     style={{
                         display: 'flex',
                         alignItems: 'center',
@@ -269,7 +315,7 @@ export default function VaultPage() {
             </div>
 
             {/* Table */}
-            <div 
+            <div
                 style={{
                     borderRadius: 8,
                     border: `1px solid ${colors.border}`,
@@ -285,25 +331,17 @@ export default function VaultPage() {
                                     type="checkbox"
                                     checked={selectedDocs.length === documents.length && documents.length > 0}
                                     onChange={toggleSelectAll}
-                                    style={{
-                                        width: 14,
-                                        height: 14,
-                                        borderRadius: 3,
-                                        cursor: 'pointer',
-                                    }}
+                                    style={{ width: 14, height: 14, borderRadius: 3, cursor: 'pointer' }}
                                 />
                             </th>
                             <th style={{ padding: '8px 12px', textAlign: 'left', fontSize: 10, fontWeight: 500, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.5 }}>
                                 Type
                             </th>
                             <th style={{ padding: '8px 12px', textAlign: 'left', fontSize: 10, fontWeight: 500, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                                Masked ID
+                                File Hash
                             </th>
                             <th style={{ padding: '8px 12px', textAlign: 'left', fontSize: 10, fontWeight: 500, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                                Owner
-                            </th>
-                            <th style={{ padding: '8px 12px', textAlign: 'left', fontSize: 10, fontWeight: 500, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                                Business
+                                Data Principal
                             </th>
                             <th style={{ padding: '8px 12px', textAlign: 'left', fontSize: 10, fontWeight: 500, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.5 }}>
                                 Status
@@ -320,13 +358,25 @@ export default function VaultPage() {
                         </tr>
                     </thead>
                     <tbody>
-                        {filteredDocs.map((doc, index) => {
+                        {loading ? (
+                            <tr>
+                                <td colSpan={8} style={{ padding: 24, textAlign: 'center', fontSize: 12, color: colors.textMuted }}>
+                                    Loading vault…
+                                </td>
+                            </tr>
+                        ) : filteredDocs.length === 0 ? (
+                            <tr>
+                                <td colSpan={8} style={{ padding: 24, textAlign: 'center', fontSize: 12, color: colors.textMuted }}>
+                                    No documents found.
+                                </td>
+                            </tr>
+                        ) : filteredDocs.map((doc, index) => {
                             const statusConfig = getStatusConfig(doc.status)
                             const StatusIcon = statusConfig.icon
                             return (
-                                <tr 
-                                    key={doc.id} 
-                                    style={{ 
+                                <tr
+                                    key={doc.id}
+                                    style={{
                                         borderBottom: index < filteredDocs.length - 1 ? `1px solid ${colors.border}` : undefined,
                                         backgroundColor: selectedDocs.includes(doc.id) ? colors.surfaceAlt : 'transparent',
                                     }}
@@ -337,16 +387,11 @@ export default function VaultPage() {
                                             type="checkbox"
                                             checked={selectedDocs.includes(doc.id)}
                                             onChange={() => toggleSelect(doc.id)}
-                                            style={{
-                                                width: 14,
-                                                height: 14,
-                                                borderRadius: 3,
-                                                cursor: 'pointer',
-                                            }}
+                                            style={{ width: 14, height: 14, borderRadius: 3, cursor: 'pointer' }}
                                         />
                                     </td>
                                     <td style={{ padding: '8px 12px', fontSize: 12, color: colors.textPrimary }}>
-                                        {doc.type}
+                                        {doc.type.replace(/_/g, ' ')}
                                     </td>
                                     <td style={{ padding: '8px 12px' }}>
                                         <code style={{ fontSize: 11, color: colors.textSecondary, fontFamily: 'monospace' }}>
@@ -355,7 +400,7 @@ export default function VaultPage() {
                                     </td>
                                     <td style={{ padding: '8px 12px' }}>
                                         <div className="flex items-center gap-2">
-                                            <div 
+                                            <div
                                                 style={{
                                                     width: 20,
                                                     height: 20,
@@ -368,16 +413,13 @@ export default function VaultPage() {
                                             >
                                                 <User style={{ color: colors.textMuted }} className="w-3 h-3" />
                                             </div>
-                                            <span style={{ fontSize: 12, color: colors.textPrimary }}>
-                                                {doc.owner.name}
+                                            <span style={{ fontSize: 12, color: colors.textPrimary, fontFamily: 'monospace' }}>
+                                                {maskPhone(doc.phone)}
                                             </span>
                                         </div>
                                     </td>
-                                    <td style={{ padding: '8px 12px', fontSize: 12, color: colors.textSecondary }}>
-                                        {doc.owner.businessName}
-                                    </td>
                                     <td style={{ padding: '8px 12px' }}>
-                                        <span 
+                                        <span
                                             style={{
                                                 display: 'inline-flex',
                                                 alignItems: 'center',
@@ -395,7 +437,7 @@ export default function VaultPage() {
                                         </span>
                                     </td>
                                     <td style={{ padding: '8px 12px', fontSize: 12, color: colors.textMuted }}>
-                                        {doc.source}
+                                        {doc.source.replace(/_/g, ' ')}
                                     </td>
                                     <td style={{ padding: '8px 12px', fontSize: 12, color: colors.textMuted }}>
                                         {doc.date}
@@ -437,38 +479,12 @@ export default function VaultPage() {
 
             {/* Pagination */}
             <div className="flex items-center justify-between" style={{ fontSize: 12, color: colors.textMuted }}>
-                <span>Showing 1-{filteredDocs.length} of {tabs[0].count} documents</span>
-                <div className="flex items-center gap-1">
-                    <button 
-                        style={{
-                            padding: '6px 10px',
-                            borderRadius: 4,
-                            border: `1px solid ${colors.border}`,
-                            backgroundColor: colors.surface,
-                            color: colors.textSecondary,
-                        }}
-                        className="hover:opacity-80 transition-opacity"
-                    >
-                        Previous
-                    </button>
-                    <button 
-                        style={{
-                            padding: '6px 10px',
-                            borderRadius: 4,
-                            border: `1px solid ${colors.border}`,
-                            backgroundColor: colors.surface,
-                            color: colors.textSecondary,
-                        }}
-                        className="hover:opacity-80 transition-opacity"
-                    >
-                        Next
-                    </button>
-                </div>
+                <span>Showing {filteredDocs.length} of {tabs[0].count} documents</span>
             </div>
 
             {/* Back to Dashboard Link */}
             <div className="fixed bottom-4 right-4">
-                <Link 
+                <Link
                     href="/dashboard/ca"
                     style={{
                         padding: '6px 12px',

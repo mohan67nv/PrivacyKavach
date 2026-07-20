@@ -111,7 +111,7 @@ export function CertificatePreview({
                     </div>
 
                     <p className="text-center text-gray-700 leading-relaxed mb-6">
-                        has successfully implemented the <strong>Kavach Privacy Framework</strong> and is hereby recognized as a
+                        has successfully implemented the <strong>Surety Privacy Framework</strong> and is hereby recognized as a
                         <strong> Compliant Data Fiduciary</strong> under the provisions of the
                         <strong> Digital Personal Data Protection (DPDP) Act, 2023</strong> and <strong>DPDP Rules, 2025/2026</strong>.
                     </p>
@@ -138,7 +138,7 @@ export function CertificatePreview({
                         </li>
                         <li className="flex items-start gap-2">
                             <CheckCircle className="h-4 w-4 mt-0.5 text-emerald-500 shrink-0" />
-                            <span><strong>Consent Management:</strong> Valid Consent Artifacts logged via Kavach WhatsApp Interface.</span>
+                            <span><strong>Consent Management:</strong> Valid Consent Artifacts logged via Surety WhatsApp Interface.</span>
                         </li>
                     </ul>
                 </div>
@@ -188,7 +188,7 @@ export function CertificatePreview({
                     {/* Digital Signature */}
                     <div className="text-right">
                         <p className="font-signature text-lg text-gray-700 italic">
-                            {caName || 'Kavach Compliance Officer'}
+                            {caName || 'Surety Compliance Officer'}
                         </p>
                         <div className="mt-1 border-t border-gray-300 pt-1">
                             <p className="text-xs text-gray-500">Digitally Signed</p>
@@ -200,7 +200,7 @@ export function CertificatePreview({
                 {/* Footer */}
                 <div className="mt-8 pt-4 border-t border-gray-200 text-center">
                     <p className="text-xs text-gray-400">
-                        © 2026 Kavach Privacy Technologies. All Rights Reserved. | Kavach™ is a registered trademark. | Patent Pending
+                        © 2026 Kavach Privacy Technologies. All Rights Reserved. | Surety™ is a registered trademark. | Patent Pending
                     </p>
                 </div>
             </div>
@@ -210,7 +210,7 @@ export function CertificatePreview({
                 <button
                     onClick={handleDownload}
                     disabled={downloading}
-                    className="flex items-center gap-2 rounded-xl bg-primary-500 px-6 py-3 font-medium text-white transition hover:bg-primary-600 disabled:opacity-50"
+                    className="flex items-center gap-2 rounded-xl bg-primary-500 px-6 py-3 font-medium text-slate-900 transition hover:bg-primary-600 disabled:opacity-50"
                 >
                     {downloading ? (
                         <>

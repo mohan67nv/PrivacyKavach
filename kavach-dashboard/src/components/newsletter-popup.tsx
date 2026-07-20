@@ -37,14 +37,10 @@ export function NewsletterPopup() {
 
         try {
             const supabase = createClient()
-            const { error } = await supabase
-                .from('newsletter_subscriptions')
-                .insert({ email })
-
-            if (error) {
-                // Ignore unique constraint error (means already subscribed)
-                if (error.code !== '23505') throw error
-            }
+            const { error } = await supabase.functions.invoke('newsletter-subscribe', {
+                body: { email },
+            })
+            if (error) throw error
 
             setState('success')
             localStorage.setItem('kavach_newsletter_dismissed', 'true')
@@ -123,7 +119,7 @@ export function NewsletterPopup() {
                                 <button
                                     type="submit"
                                     disabled={state === 'loading'}
-                                    className="px-3 py-2 rounded-lg bg-blue-500 text-white hover:bg-blue-600 transition-colors disabled:opacity-70"
+                                    className="px-3 py-2 rounded-lg bg-blue-500 text-slate-900 hover:bg-blue-600 transition-colors disabled:opacity-70"
                                 >
                                     {state === 'loading' ? (
                                         <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />

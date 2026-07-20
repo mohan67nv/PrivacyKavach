@@ -1,0 +1,225 @@
+openapi: 3.0.3
+info:
+  title: Kavach Consent SDK API
+  description: >
+    Public API backing the Kavach Consent SDK (`<kavach-consent>` widget and
+    direct integrations). Authenticated with a publishable API key issued in
+    the Kavach dashboard (Settings > Developer > API Keys) -- safe to embed
+    in browser JS. See the Authentication section for the security model.
+  version: "1.0.0"
+  contact:
+    name: Kavach Privacy Technologies
+  license:
+    name: Proprietary
+servers:
+  - url: https://wdfcnjhvfhabxewsnwvs.supabase.co/functions/v1
+    description: Production
+
+security:
+  - ApiKeyAuth: []
+
+paths:
+  /sdk-create-consent-request:
+    post:
+      operationId: createConsentRequest
+      summary: Create a consent request for a data principal
+      description: >
+        Starts a new consent request for one data principal (identified by
+        phone number) under one purpose from your tenant's purpose catalog.
+        Returns the request id plus the purpose's notice text in the
+        requested language, for display before responding.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [purposeCode, dataPrincipalPhone]
+              properties:
+                purposeCode:
+                  type: string
+                  description: A code from your tenant's purpose catalog, e.g. "MARKETING".
+                  example: MARKETING
+                dataPrincipalPhone:
+                  type: string
+                  description: 10-digit Indian mobile number, no country code.
+                  example: "9876543210"
+                dataPrincipalName:
+                  type: string
+                  nullable: true
+                dataPrincipalEmail:
+                  type: string
+                  nullable: true
+                languageCode:
+                  type: string
+                  description: One of en, hi, kn, ta, te. Defaults to en.
+                  default: en
+      responses:
+        "200":
+          description: Consent request created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConsentRequestCreated"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+
+  /sdk-respond-consent:
+    post:
+      operationId: respondConsent
+      summary: Record a grant or deny decision for a consent request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [consentRequestId, decision]
+              properties:
+                consentRequestId:
+                  type: string
+                  format: uuid
+                decision:
+                  type: string
+                  enum: [grant, deny]
+      responses:
+        "200":
+          description: Decision recorded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConsentStatus"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: Consent request not found for this tenant.
+        "409":
+          description: This consent request has already been responded to.
+        "429":
+          $ref: "#/components/responses/RateLimited"
+
+  /sdk-get-consent-status:
+    post:
+      operationId: getConsentStatus
+      summary: Fetch the current status of a consent request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [consentRequestId]
+              properties:
+                consentRequestId:
+                  type: string
+                  format: uuid
+      responses:
+        "200":
+          description: Current status.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConsentStatus"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: Consent request not found for this tenant.
+        "429":
+          $ref: "#/components/responses/RateLimited"
+
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: "pk_live_... or pk_test_..."
+      description: >
+        A publishable API key from Settings > Developer > API Keys, sent as
+        `Authorization: Bearer pk_live_...`. This key can only create new
+        consent requests scoped to your tenant, and can only act on one it's
+        also given the id for -- it cannot list, search, or read any other
+        tenant's data, and is rate-limited. Safe to embed in client-side
+        code, same tradeoff as a Stripe publishable key.
+
+  schemas:
+    ConsentRequestCreated:
+      type: object
+      properties:
+        consentRequestId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [pending]
+        purposeCode:
+          type: string
+        noticeText:
+          type: string
+          description: Purpose-specific consent notice in the requested language.
+        businessName:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+
+    ConsentStatus:
+      type: object
+      properties:
+        consentRequestId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [pending, active, denied, revoked, expired]
+        purposeCode:
+          type: string
+        validFrom:
+          type: string
+          format: date-time
+          nullable: true
+        validUntil:
+          type: string
+          format: date-time
+          nullable: true
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+
+  responses:
+    BadRequest:
+      description: Invalid request.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Unauthorized:
+      description: Missing, invalid, or revoked API key.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    RateLimited:
+      description: Too many requests -- retry after a short delay.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+
+x-webhooks-note: >
+  If Settings > Developer > Webhook URL is configured for your tenant,
+  Kavach POSTs an HMAC-SHA256-signed (X-Kavach-Signature header) event to
+  it on every consent status change: consent.pending, consent.active,
+  consent.denied, consent.revoked, consent.expired. Payload:
+  { event, timestamp, data: { consent_artifact_id, purpose_code, status,
+  consent_type } }. Verify the signature against your configured webhook
+  secret before trusting the payload.

@@ -1,9 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { requireAuth, UnauthorizedError } from "../_shared/auth.ts";
 
 const GUPSHUP_API_URL = "https://api.gupshup.io/sm/api/v1/msg";
-const GUPSHUP_API_KEY = Deno.env.get("GUPSHUP_API_KEY") || "demo_key";
-const WHATSAPP_BUSINESS_NUMBER = Deno.env.get("WHATSAPP_BUSINESS_NUMBER") || "919876543210";
 
 const corsHeaders = {
     'Access-Control-Allow-Origin': '*',
@@ -17,15 +15,10 @@ serve(async (req) => {
     }
 
     try {
-        const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
-        const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
-
-        const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-            global: { headers: { Authorization: req.headers.get('Authorization')! } },
-        });
-
-        const { data: { user }, error: userError } = await supabase.auth.getUser();
-        if (userError || !user) throw new Error("Unauthorized");
+        const { authClient: supabase, user_id, role } = await requireAuth(req);
+        if (!['ca_partner', 'ca'].includes(role)) {
+            throw new UnauthorizedError('Only an authorized CA can send reminders');
+        }
 
         const { client_tenant_id, client_phone, client_business_name, ca_business_name } = await req.json();
 
@@ -40,8 +33,9 @@ serve(async (req) => {
         const { data: partnership, error: partnershipError } = await supabase
             .from('ca_partnerships')
             .select('status')
-            .eq('ca_profile_id', user.id)
+            .eq('ca_profile_id', user_id)
             .eq('client_tenant_id', client_tenant_id)
+            .eq('status', 'active')
             .single();
 
         if (partnershipError || !partnership) {
@@ -56,9 +50,14 @@ serve(async (req) => {
         const message = `Hello ${client_business_name || 'Business'},\n\nYour Chartered Accountant (${ca_business_name || 'your CA'}) is requesting access to view your DPDP Compliance Metadata on Kavach.\n\nPlease log in to the Kavach app to grant access and review your compliance status.\n\nThank you,\nKavach Support`;
 
         // Send WhatsApp via Gupshup
+        const gupshupApiKey = Deno.env.get("GUPSHUP_API_KEY");
+        const whatsappBusinessNumber = Deno.env.get("WHATSAPP_BUSINESS_NUMBER");
+        if (!gupshupApiKey || !whatsappBusinessNumber) {
+            throw new Error('WhatsApp provider is not configured');
+        }
         const params = new URLSearchParams();
         params.append("channel", "whatsapp");
-        params.append("source", WHATSAPP_BUSINESS_NUMBER);
+        params.append("source", whatsappBusinessNumber);
         params.append("destination", phone);
         params.append("message", JSON.stringify({ type: "text", text: message }));
         params.append("src.name", "PrivacyKavach");
@@ -68,7 +67,7 @@ serve(async (req) => {
             headers: {
                 "Cache-Control": "no-cache",
                 "Content-Type": "application/x-www-form-urlencoded",
-                "apikey": GUPSHUP_API_KEY,
+                "apikey": gupshupApiKey,
                 "accept": "application/json"
             },
             body: params
@@ -81,9 +80,10 @@ serve(async (req) => {
             status: 200,
         });
     } catch (error) {
+        const status = error instanceof UnauthorizedError ? 401 : 400;
         return new Response(JSON.stringify({ error: error.message }), {
             headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-            status: 400,
+            status,
         });
     }
 });
