@@ -146,7 +146,7 @@ export default function DepartmentsPage() {
                 </div>
                 <button
                     onClick={() => setShowCreateModal(true)}
-                    className="flex items-center gap-2 rounded-xl bg-primary-500 px-4 py-2 font-medium text-white transition hover:bg-primary-600"
+                    className="flex items-center gap-2 rounded-xl bg-primary-500 px-4 py-2 font-medium text-slate-900 transition hover:bg-primary-600"
                 >
                     <Plus className="h-5 w-5" />
                     Add Department
@@ -293,7 +293,7 @@ export default function DepartmentsPage() {
                         <div className="flex gap-2">
                             <button
                                 onClick={() => handleGenerateQR(dept)}
-                                className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary-500 py-2 text-sm font-medium text-white transition hover:bg-primary-600"
+                                className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary-500 py-2 text-sm font-medium text-slate-900 transition hover:bg-primary-600"
                             >
                                 <QrCode className="h-4 w-4" />
                                 Generate QR
@@ -362,7 +362,7 @@ export default function DepartmentsPage() {
                             </button>
                             <button
                                 onClick={() => setShowCreateModal(false)}
-                                className="flex-1 rounded-lg bg-primary-500 py-2 font-medium text-white transition hover:bg-primary-600"
+                                className="flex-1 rounded-lg bg-primary-500 py-2 font-medium text-slate-900 transition hover:bg-primary-600"
                             >
                                 Create Department
                             </button>
@@ -413,7 +413,7 @@ export default function DepartmentsPage() {
                             >
                                 Close
                             </button>
-                            <button className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary-500 py-2 font-medium text-white transition hover:bg-primary-600">
+                            <button className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary-500 py-2 font-medium text-slate-900 transition hover:bg-primary-600">
                                 <Printer className="h-4 w-4" />
                                 Print PDF
                             </button>

@@ -521,7 +521,7 @@ export default function UploadLinkPage({ params }: UploadLinkPageProps) {
                                 disabled={!canUpload || isUploading}
                                 className={`w-full py-4 rounded-2xl font-semibold text-lg flex items-center justify-center gap-2 transition-all duration-300
                                     ${canUpload && !isUploading
-                                        ? 'bg-primary-600 text-white hover:bg-primary-700 shadow-glow-primary hover:-translate-y-1'
+                                        ? 'bg-primary-600 text-slate-900 hover:bg-primary-700 shadow-glow-primary hover:-translate-y-1'
                                         : 'bg-gray-200 text-gray-400 cursor-not-allowed'
                                     }
                                 `}

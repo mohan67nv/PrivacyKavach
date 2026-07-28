@@ -51,7 +51,7 @@ export default function PrivacyPage() {
                                 className="w-7 h-7 rounded-md flex items-center justify-center"
                                 style={{ backgroundColor: colors.accent }}
                             >
-                                <Shield className="h-4 w-4 text-white" />
+                                <Shield className="h-4 w-4 text-slate-900" />
                             </div>
                             <span
                                 className="font-semibold text-[14px]"
@@ -96,7 +96,7 @@ export default function PrivacyPage() {
                             className="px-3 py-1.5 text-[13px] font-medium rounded-md transition-all"
                             style={{
                                 backgroundColor: colors.accent,
-                                color: colors.bg
+                                color: colors.accentContrast
                             }}
                         >
                             Start your project
@@ -336,7 +336,7 @@ export default function PrivacyPage() {
                         <Link
                             href="/data-principal-rights"
                             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md text-[14px] font-medium transition-all hover:opacity-90"
-                            style={{ backgroundColor: colors.accent, color: colors.bg }}
+                            style={{ backgroundColor: colors.accent, color: colors.accentContrast }}
                         >
                             Exercise Your Rights <ChevronRight className="w-4 h-4" />
                         </Link>

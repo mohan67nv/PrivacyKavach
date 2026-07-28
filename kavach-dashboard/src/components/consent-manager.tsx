@@ -136,7 +136,7 @@ export function ConsentManager() {
                                     <button
                                         onClick={handleAcceptAll}
                                         className="flex-1 px-4 py-2 rounded-lg text-sm font-medium transition-opacity hover:opacity-90"
-                                        style={{ backgroundColor: colors.accent, color: colors.bg }}
+                                        style={{ backgroundColor: colors.accent, color: colors.accentContrast }}
                                     >
                                         Accept All
                                     </button>
@@ -256,7 +256,7 @@ export function ConsentManager() {
                                 <button
                                     onClick={handleSavePreferences}
                                     className="flex-1 px-4 py-2 rounded-lg text-sm font-medium transition-opacity hover:opacity-90"
-                                    style={{ backgroundColor: colors.accent, color: colors.bg }}
+                                    style={{ backgroundColor: colors.accent, color: colors.accentContrast }}
                                 >
                                     Save Preferences
                                 </button>

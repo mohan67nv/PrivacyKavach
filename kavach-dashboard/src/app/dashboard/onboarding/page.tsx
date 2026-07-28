@@ -451,7 +451,7 @@ export default function OnboardingPage() {
                                 padding: 16,
                                 fontSize: 15,
                                 fontWeight: 500,
-                                color: '#fff',
+                                color: colors.accentContrast,
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',

@@ -153,7 +153,7 @@ export default function SecureLinkViewerPage({ params }: { params: { linkId: str
             <button
               onClick={handleVerifyOtp}
               disabled={otp.length < 4 || otpLoading}
-              className="w-full py-3 bg-teal-600 hover:bg-teal-500 text-white font-bold rounded-xl transition-colors disabled:opacity-40"
+              className="w-full py-3 bg-teal-600 hover:bg-teal-500 text-slate-900 font-bold rounded-xl transition-colors disabled:opacity-40"
             >
               {otpLoading ? 'Verifying...' : 'Verify & View Document'}
             </button>

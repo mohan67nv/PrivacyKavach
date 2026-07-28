@@ -307,7 +307,7 @@ export default function CertificatesPage() {
                                                 style={{
                                                     width: '100%',
                                                     backgroundColor: colors.accent,
-                                                    color: '#fff',
+                                                    color: colors.accentContrast,
                                                     borderRadius: 6,
                                                     padding: '8px 12px',
                                                     fontSize: 12,
@@ -510,7 +510,7 @@ export default function CertificatesPage() {
                                 disabled={downloading === 'certificate-pdf'}
                                 style={{
                                     backgroundColor: colors.accent,
-                                    color: '#fff',
+                                    color: colors.accentContrast,
                                     borderRadius: 6,
                                     padding: '10px 20px',
                                     fontSize: 12,
@@ -578,7 +578,7 @@ export default function CertificatesPage() {
                             disabled={generating}
                             style={{
                                 backgroundColor: colors.accent,
-                                color: '#fff',
+                                color: colors.accentContrast,
                                 borderRadius: 6,
                                 padding: '8px 14px',
                                 fontSize: 12,

@@ -123,7 +123,7 @@ export default function RightsRequestsPage() {
                         <button
                           disabled={actioningId === req.id}
                           onClick={() => decide(req.id, 'approve')}
-                          className="px-3 py-1 rounded-md text-xs font-medium bg-teal-600 text-white hover:bg-teal-700 disabled:opacity-50"
+                          className="px-3 py-1 rounded-md text-xs font-medium bg-teal-600 text-slate-900 hover:bg-teal-700 disabled:opacity-50"
                         >
                           Approve
                         </button>

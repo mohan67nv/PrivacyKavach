@@ -156,7 +156,7 @@ export default function TeamManagementPage() {
                         alignItems: 'center',
                         gap: 8,
                         backgroundColor: colors.accent,
-                        color: '#fff',
+                        color: colors.accentContrast,
                         padding: '10px 16px',
                         borderRadius: 8,
                         fontSize: 13,

@@ -215,7 +215,7 @@ export default function ProfilePage() {
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
-                                color: '#fff',
+                                color: colors.accentContrast,
                                 fontSize: 28,
                                 fontWeight: 600,
                             }}
