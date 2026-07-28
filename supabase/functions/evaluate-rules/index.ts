@@ -10,6 +10,7 @@ const corsHeaders = {
 interface RuleResult {
   rule_id: string;
   rule_code: string;
+  obligation_id: string | null;
   passed: boolean;
   severity: string;
   message?: string;
@@ -199,6 +200,7 @@ serve(async (req: Request) => {
       results.push({
         rule_id: rule.id,
         rule_code: rule.code,
+        obligation_id: rule.obligation_id ?? null,
         passed,
         severity: rule.severity,
         affected_count: count,

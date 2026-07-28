@@ -21,6 +21,7 @@ import {
     Eye,
     Upload,
     MessageSquare,
+    ClipboardCheck,
     X
 } from 'lucide-react'
 import { useState } from 'react'
@@ -200,6 +201,7 @@ function getNavigationForRole(role: string) {
             { href: '/dashboard/ca/consent', label: 'Consent', icon: FileCheck },
             { href: '/dashboard/ca/erasure', label: 'Erasure Requests', icon: Trash2 },
             { href: '/dashboard/ca/reports', label: 'Reports', icon: BarChart3 },
+            { href: '/dashboard/readiness', label: 'DPDP Readiness', icon: ClipboardCheck },
             { href: '/dashboard/certificates', label: 'Certificates', icon: Award },
             { href: '/dashboard/alerts', label: 'Alerts', icon: Bell, badge: '3' },
             { href: '/dashboard/settings', label: 'Settings', icon: Settings },
@@ -227,6 +229,7 @@ function getNavigationForRole(role: string) {
             { href: '/dashboard/owner/customers', label: 'My Customers', icon: Users },
             { href: '/dashboard/owner/upload', label: 'Upload to CA', icon: Upload },
             { href: '/dashboard/owner/messages', label: 'Message CA', icon: MessageSquare },
+            { href: '/dashboard/readiness', label: 'DPDP Readiness', icon: ClipboardCheck },
             { href: '/dashboard/certificates', label: 'Certificates', icon: Award },
             { href: '/dashboard/settings', label: 'Settings', icon: Settings },
         ]
@@ -240,6 +243,7 @@ function getNavigationForRole(role: string) {
         { href: '/dashboard/solo/consent', label: 'Consent', icon: FileCheck },
         { href: '/dashboard/solo/erasure', label: 'Erasure Requests', icon: Trash2 },
         { href: '/dashboard/solo/reports', label: 'Reports', icon: BarChart3 },
+        { href: '/dashboard/readiness', label: 'DPDP Readiness', icon: ClipboardCheck },
         { href: '/dashboard/certificates', label: 'Certificates', icon: Award },
         { href: '/dashboard/alerts', label: 'Alerts', icon: Bell, badge: '3' },
         { href: '/dashboard/settings', label: 'Settings', icon: Settings },
