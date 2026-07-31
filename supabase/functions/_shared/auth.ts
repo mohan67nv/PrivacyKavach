@@ -19,8 +19,18 @@ export async function requireAuth(req: Request) {
         { global: { headers: { Authorization: authHeader } } }
     );
 
-    const { data: { user }, error: userError } = await authClient.auth.getUser();
-    
+    // auth.getUser() with NO argument validates against the client's own
+    // internal session state (set via a real sign-in call on this same
+    // client instance), NOT the Authorization header configured above --
+    // that header only applies to PostgREST/Storage HTTP calls, a
+    // different code path. Called with no argument, this always failed
+    // with "Invalid or expired token" regardless of how valid the
+    // caller's real token was -- confirmed live: the identical token
+    // succeeds against GoTrue's raw /auth/v1/user endpoint (200, real
+    // user) but failed here. The fix is to pass the token explicitly.
+    const token = authHeader.replace('Bearer ', '');
+    const { data: { user }, error: userError } = await authClient.auth.getUser(token);
+
     if (userError || !user) {
         throw new UnauthorizedError("Invalid or expired token");
     }
