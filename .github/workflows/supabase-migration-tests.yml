@@ -19,21 +19,40 @@ name: Supabase Migration Tests
 # isn't available in this Postgres image (confirmed locally, not a code
 # bug in that migration -- see docs/Audit/KNOWN_GAPS.md). If that image
 # ever ships pgmq, remove the skip below.
+#
+# deno-unit-tests is a separate, lighter job in this same workflow: the
+# five supabase/tests/*.test.ts files (prompt_guard, hallucination_guard,
+# intent_classifier, rules, trend_forecast -- 51 tests total) existed in
+# this repo but were never actually run anywhere in CI until this job was
+# added (found live: `deno test` locally passed 51/51, confirming these
+# were real, correct tests just never wired up -- not a code bug).
 
 on:
   push:
     paths:
       - 'supabase/migrations/**'
       - 'supabase/migrations_down/**'
-      - 'supabase/tests/rls_fuzz/**'
+      - 'supabase/tests/**'
+      - 'supabase/functions/_shared/**'
   pull_request:
     paths:
       - 'supabase/migrations/**'
       - 'supabase/migrations_down/**'
-      - 'supabase/tests/rls_fuzz/**'
+      - 'supabase/tests/**'
+      - 'supabase/functions/_shared/**'
   workflow_call:
 
 jobs:
+  deno-unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v1.x
+      - name: Run supabase/tests/*.test.ts
+        run: deno test --allow-env supabase/tests/*.test.ts
+
   test-migrations:
     runs-on: ubuntu-latest
     services:

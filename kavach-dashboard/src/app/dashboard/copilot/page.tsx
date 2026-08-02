@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
-import { Loader2, Send, ChevronDown, ExternalLink } from 'lucide-react'
+import { Loader2, Send, ChevronDown, ExternalLink, AlertTriangle } from 'lucide-react'
 import { useTheme } from '@/lib/theme-context'
 import { createClient } from '@/lib/supabase/client'
 
@@ -13,6 +13,20 @@ type Message = {
     context?: any
     intent?: string
     cached?: boolean
+    flagged?: boolean
+    flagReasons?: string[]
+}
+
+const FLAG_REASON_LABELS: Record<string, string> = {
+    sparse_context_confident_answer: 'Answered confidently despite having little or no real data to go on',
+    context_fetch_failed_no_hedge: 'A data lookup failed while answering, but the answer did not acknowledge it',
+}
+
+function flagTooltip(reasons: string[] | undefined): string {
+    if (!reasons || reasons.length === 0) {
+        return 'This answer may not be fully grounded in your actual data. Verify before relying on it.'
+    }
+    return reasons.map((r) => FLAG_REASON_LABELS[r] ?? r).join('; ')
 }
 
 /**
@@ -156,6 +170,8 @@ export default function CopilotPage() {
                 context: data.context_used,
                 intent: data.intent,
                 cached: data.cached,
+                flagged: data.flagged,
+                flagReasons: data.flag_reasons,
             }])
         } catch (err: unknown) {
             const message = err instanceof Error ? err.message : 'Failed to get a response. Please try again.'
@@ -188,15 +204,25 @@ export default function CopilotPage() {
                                         className="max-w-[80%] rounded-xl p-4"
                                         style={{
                                             backgroundColor: msg.role === 'user' ? colors.accent : colors.surfaceAlt,
-                                            color: msg.role === 'user' ? '#fff' : colors.textPrimary,
+                                            color: msg.role === 'user' ? colors.accentContrast : colors.textPrimary,
                                         }}
                                     >
                                         {msg.role === 'assistant' && msg.intent && (
                                             <div
-                                                className="uppercase"
+                                                className="uppercase flex items-center gap-1.5"
                                                 style={{ fontSize: 10, fontWeight: 700, letterSpacing: 0.5, color: colors.textMuted, marginBottom: 6 }}
                                             >
                                                 {msg.intent.replace('_', ' ')}{msg.cached ? ' · cached' : ''}
+                                                {msg.flagged && (
+                                                    <span
+                                                        className="inline-flex items-center gap-1 normal-case"
+                                                        style={{ color: colors.warning, fontWeight: 600 }}
+                                                        title={flagTooltip(msg.flagReasons)}
+                                                    >
+                                                        <AlertTriangle className="h-3 w-3" />
+                                                        Unverified
+                                                    </span>
+                                                )}
                                             </div>
                                         )}
                                         <div style={{ fontSize: 13, whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>
