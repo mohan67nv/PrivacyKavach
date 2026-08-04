@@ -1,6 +1,7 @@
 /// Screen: DashboardRouter
 /// Description: Routes the user to the appropriate dashboard view based on their authenticated role.
 /// ZK Snark verification view is feature-flagged for auditors.
+library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

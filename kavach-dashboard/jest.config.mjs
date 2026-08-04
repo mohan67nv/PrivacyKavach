@@ -13,6 +13,15 @@ const config = {
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',
   },
+  // e2e/ holds Playwright specs (run separately via `npx playwright test`,
+  // see the "e2e" job in .github/workflows/dashboard-ci.yml) -- without
+  // this, Jest's default testMatch also picks up *.spec.ts here and fails
+  // every one of them with "Class extends value undefined is not a
+  // constructor" (Playwright's `test`/`expect` executed under Jest's
+  // runtime, not Playwright's). This had never been caught because
+  // dashboard-ci.yml never actually ran against real work (see
+  // docs/Audit/KNOWN_GAPS.md).
+  testPathIgnorePatterns: ['<rootDir>/node_modules/', '<rootDir>/.next/', '<rootDir>/e2e/'],
 }
 
 export default createJestConfig(config)

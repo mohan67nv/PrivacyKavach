@@ -171,7 +171,7 @@ class AuthenticatorService {
     );
 
     final context = navigatorKey.currentContext;
-    if (context != null) {
+    if (context != null && context.mounted) {
       GoRouter.of(context).push('/alerts');
     }
   }

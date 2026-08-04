@@ -2,7 +2,12 @@ name: Flutter Tests
 
 on:
   push:
-    branches: [main, develop]
+    # 'develop' was never a real branch in this repo -- actual work
+    # happens on `dev`. This workflow had accordingly never once run
+    # against real work, only against `main`/`kavach-v1` pushes (mostly
+    # failing) -- confirmed via `gh run list --workflow=flutter-ci.yml`,
+    # zero runs with headBranch "dev" ever.
+    branches: [main, dev]
     paths:
       - 'kavach_app/**'
   pull_request:
@@ -26,6 +31,17 @@ jobs:
           flutter-version: '3.44.4'
           channel: 'stable'
           cache: true
+
+      # test/core/services/upload_queue_service_test.dart uses
+      # sqflite_common_ffi, which dlopen()s "libsqlite3.so" (the
+      # unversioned dev symlink) -- not present on ubuntu-latest by
+      # default (only the runtime libsqlite3-0 package is, providing
+      # libsqlite3.so.0). Without this, those tests fail with
+      # "Failed to load dynamic library 'libsqlite3.so'" regardless of
+      # whether the code under test is correct. Confirmed locally against
+      # the same missing-symlink error, fixed by installing this package.
+      - name: Install libsqlite3-dev (for sqflite_common_ffi tests)
+        run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
 
       - name: Clean
         run: flutter clean
