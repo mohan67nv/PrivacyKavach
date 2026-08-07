@@ -2,9 +2,10 @@
 
 **Product:** Surety — Privacy Intelligence Operating System
 **Purpose:** Official founder decision log. One entry per question from `PROJECT_UNDERSTANDING.md` §37, plus the ratified product philosophy (D0).
-**Author:** CTO recommendation draft — every decision is **PENDING** until the founder marks it approved.
-**Rule:** Nothing is implemented until the relevant decision here is approved. Each approved decision will be recorded as an ADR.
-**Version:** 2.0 — updated for the founder's **Platform-First, Not MVP-First** clarification (2026-07-11). v1.0 recommendations that conflicted with it have been revised in place; all changes are marked **[v2 update]**.
+**Author:** Founder-approved product and business governance record.
+**Approval:** ✅ D0–D16 approved by the founder on 2026-07-11 through the instruction to finalize and freeze the production implementation plan. The approved CTO recommendations in this document are binding unless a later founder decision explicitly supersedes them.
+**Rule:** Founder Decisions remain product/business governance and are not converted mechanically into ADRs. ADRs are created only for architectural decisions where genuine alternatives existed.
+**Version:** 2.1 — founder-approved and released for implementation (2026-07-11).
 
 ---
 
@@ -26,23 +27,23 @@ The founder's clarification (platform-first launch; organization templates as on
 
 | # | Decision | CTO recommendation | Status |
 |---|----------|--------------------|--------|
-| D0 | Platform-first philosophy | **Adopt, with four binding guardrails (quality floor, security non-waivable, flagship journey, maturity honesty)** | ⬜ Pending |
-| D1 | Rebrand-and-evolve vs greenfield | **Evolve in place via strangler-fig migration — no greenfield rewrite** | ⬜ Pending |
-| D2 | V1 definition | **Platform-complete launch: all 19 capabilities present with maturity labels; CA+Individual templates READY; GTM aimed at CA wedge** | ⬜ Pending |
-| D3 | DPDP compliance moat | **Keep — Compliance Center ships READY at launch** | ⬜ Pending |
-| D4 | CA pricing | **Value-anchored: Solo CA ₹1,499/mo, CA Firm ₹2,999/mo (provisional pending CA interviews); professional ≥ Pro; EA features free while in EA** | ⬜ Pending |
-| D5 | V1 platforms | **Flutter mobile + existing Next.js dashboard, unified by a shared design-token pipeline** | ⬜ Pending |
-| D6 | Org model | **Organization → Workspaces with invisible auto-default; template registry is a first-class V1 deliverable** | ⬜ Pending |
-| D7 | E2EE boundary | **Three data classes: vault originals E2EE; derived metadata server-readable; server content-AI opt-in per workspace** | ⬜ Pending |
-| D8 | OCR/AI split | **On-device first, cloud fallback by explicit consent; privacy posture NEVER varies by pricing tier** | ⬜ Pending |
-| D9 | Knowledge graph storage | **Postgres graph projections (keep ADR-0007), with named revisit triggers** | ⬜ Pending |
-| D10 | Payments | **Razorpay primary; web-first checkout for org plans; GST via provider invoices + accountant sign-off** | ⬜ Pending |
-| D11 | V1 themes | **Executive Paper, Cyber Midnight, High Contrast = READY · Terracotta = BETA · Forest, Ocean, Royal Purple = PREVIEW (Labs)** | ⬜ Pending |
-| D12 | Drawer & widget canon | **Grouped platform drawer (Core/Intelligence/Governance/Platform) exposing all capabilities; 5-widget default dashboard; full gallery with maturity labels** | ⬜ Pending |
-| D13 | Free plan | **Never meter documents; meter AI analyses + connectors + workspaces; invited clients free inside inviting org** | ⬜ Pending |
-| D14 | Family / emergency access / e-sign | **E-sign = EARLY ACCESS waitlist at launch → BETA in V1.5; Family = visible "coming soon" template (crypto-gated); Emergency access = V2 (safety-gated)** | ⬜ Pending |
-| D15 | Telemetry | **Privacy-preserving analytics policy; formally strike "every interaction tracked" from canon** | ⬜ Pending |
-| D16 | Doc hygiene | **Archive stray file; CANONICAL.md + version front-matter; this clarification enters canon via D0** | ⬜ Pending |
+| D0 | Platform-first philosophy | **Adopt, with four binding guardrails (quality floor, security non-waivable, flagship journey, maturity honesty)** | ✅ Approved 2026-07-11 |
+| D1 | Rebrand-and-evolve vs greenfield | **Evolve in place via strangler-fig migration — no greenfield rewrite** | ✅ Approved 2026-07-11 |
+| D2 | V1 definition | **Platform-complete launch: all 19 capabilities present with maturity labels; CA+Individual templates READY; GTM aimed at CA wedge** | ✅ Approved 2026-07-11 |
+| D3 | DPDP compliance moat | **Keep — Compliance Center ships READY at launch** | ✅ Approved 2026-07-11 |
+| D4 | CA pricing | **Value-anchored: Solo CA ₹1,499/mo, CA Firm ₹2,999/mo (provisional pending CA interviews); professional ≥ Pro; EA features free while in EA** | ✅ Approved 2026-07-11 |
+| D5 | V1 platforms | **Flutter mobile + existing Next.js dashboard, unified by a shared design-token pipeline** | ✅ Approved 2026-07-11 |
+| D6 | Org model | **Organization → Workspaces with invisible auto-default; template registry is a first-class V1 deliverable** | ✅ Approved 2026-07-11 |
+| D7 | E2EE boundary | **Three data classes: vault originals E2EE; derived metadata server-readable; server content-AI opt-in per workspace** | ✅ Approved 2026-07-11 |
+| D8 | OCR/AI split | **On-device first, cloud fallback by explicit consent; privacy posture NEVER varies by pricing tier** | ✅ Approved 2026-07-11 |
+| D9 | Knowledge graph storage | **Postgres graph projections (keep ADR-0007), with named revisit triggers** | ✅ Approved 2026-07-11 |
+| D10 | Payments | **Razorpay primary; web-first checkout for org plans; GST via provider invoices + accountant sign-off** | ✅ Approved 2026-07-11 |
+| D11 | V1 themes | **Executive Paper, Cyber Midnight, High Contrast = READY · Terracotta = BETA · Forest, Ocean, Royal Purple = PREVIEW (Labs)** | ✅ Approved 2026-07-11 |
+| D12 | Drawer & widget canon | **Grouped platform drawer (Core/Intelligence/Governance/Platform) exposing all capabilities; 5-widget default dashboard; full gallery with maturity labels** | ✅ Approved 2026-07-11 |
+| D13 | Free plan | **Never meter documents; meter AI analyses + connectors + workspaces; invited clients free inside inviting org** | ✅ Approved 2026-07-11 |
+| D14 | Family / emergency access / e-sign | **E-sign = EARLY ACCESS waitlist at launch → BETA in V1.5; Family = visible "coming soon" template (crypto-gated); Emergency access = V2 (safety-gated)** | ✅ Approved 2026-07-11 |
+| D15 | Telemetry | **Privacy-preserving analytics policy; formally strike "every interaction tracked" from canon** | ✅ Approved 2026-07-11 |
+| D16 | Doc hygiene | **Archive stray file; CANONICAL.md + version front-matter; this clarification enters canon via D0** | ✅ Approved 2026-07-11 |
 
 ---
 
@@ -105,7 +106,7 @@ The founder's clarification (platform-first launch; organization templates as on
 
 **9. Risks.** (a) Launch-date pressure vs quality floor — resolved in advance by guardrail 4's pressure valve. (b) Breadth diluting the flagship journey — resolved by guardrail 3's explicit priority. (c) Team size vs surface — the implementation roadmap (next document, after approval) must show the capability×maturity×time grid honestly; if it doesn't fit, the grid comes back to you with options rather than silent cuts.
 
-**10. Founder decision:** Status: ⬜ Pending · Decision: ______ · Date: ______ · Notes: ______
+**10. Founder decision:** Status: ✅ Approved · Decision: Adopt CTO recommendation · Date: 2026-07-11 · Notes: Platform-first execution authorized.
 
 ---
 
@@ -156,7 +157,7 @@ The founder's clarification (platform-first launch; organization templates as on
 
 **9. Risks.** (a) Migration errors on live data — mitigated by expand/backfill/contract + existing migration CI + staged rollout. (b) Dual-paradigm confusion — module map + CANONICAL.md (D16). (c) Preserving weak legacy modules — explicit keep/kill list per feature.
 
-**10. Founder decision:** Status: ⬜ Pending · Decision: ______ · Date: ______ · Notes: ______
+**10. Founder decision:** Status: ✅ Approved · Decision: Adopt CTO recommendation · Date: 2026-07-11 · Notes: Strangler evolution authorized.
 
 ---
 
@@ -248,7 +249,7 @@ The founder's clarification (platform-first launch; organization templates as on
 
 **9. Risks.** (a) The maturity map is ambitious — the implementation roadmap must cost it honestly and return with options if it doesn't fit (D0 §9c). (b) BETA templates generating support load from non-wedge verticals — mitigate with in-product expectations + community-tier support for BETA templates. (c) Waitlist cards perceived as vaporware — mitigate with dated intentions only where confident, otherwise undated "in development."
 
-**10. Founder decision:** Status: ⬜ Pending · Decision: ______ · Date: ______ · Notes: ______
+**10. Founder decision:** Status: ✅ Approved · Decision: Adopt CTO recommendation · Date: 2026-07-11 · Notes: Platform-complete maturity map authorized.
 
 ---
 
@@ -295,7 +296,7 @@ The founder's clarification (platform-first launch; organization templates as on
 
 **9. Risks.** (a) Full READY re-skin adds launch scope — accepted consequence of D0; costed in the roadmap. (b) Workspace-scoping bugs in legal flows — RLS fuzz-suite pattern extended to compliance tables.
 
-**10. Founder decision:** Status: ⬜ Pending · Decision: ______ · Date: ______ · Notes: ______
+**10. Founder decision:** Status: ✅ Approved · Decision: Adopt CTO recommendation · Date: 2026-07-11 · Notes: Compliance Center READY authorized.
 
 ---
 
@@ -346,7 +347,7 @@ The founder's clarification (platform-first launch; organization templates as on
 
 **9. Risks.** (a) Interviews contradict tiers — good, that's their job. (b) Expansion-pricing confusion — plain calculator page + no-surprise-bill caps. (c) Competitor undercutting — moat is network + compliance depth; don't race down.
 
-**10. Founder decision:** Status: ⬜ Pending · Decision: ______ · Date: ______ · Notes: ______
+**10. Founder decision:** Status: ✅ Approved · Decision: Adopt CTO recommendation · Date: 2026-07-11 · Notes: Pricing remains subject to the stated interview validation.
 
 ---
 
@@ -397,7 +398,7 @@ The founder's clarification (platform-first launch; organization templates as on
 
 **9. Risks.** (a) Token/component drift — visual-regression suite against the spec. (b) Dart/TS team split — API-first contracts. (c) Convergence becoming "never" — acceptable; convergence is a means, not a goal.
 
-**10. Founder decision:** Status: ⬜ Pending · Decision: ______ · Date: ______ · Notes: ______
+**10. Founder decision:** Status: ✅ Approved · Decision: Adopt CTO recommendation · Date: 2026-07-11 · Notes: Flutter plus Next.js platform surfaces authorized.
 
 ---
 
@@ -446,7 +447,7 @@ The founder's clarification (platform-first launch; organization templates as on
 
 **9. Risks.** (a) Wrong-level scoping — schema linter + "every new table names its tenancy level" checklist. (b) Dual-ID context bugs — single context resolver. (c) Backfill errors — migration CI + shadow verification.
 
-**10. Founder decision:** Status: ⬜ Pending · Decision: ______ · Date: ______ · Notes: ______
+**10. Founder decision:** Status: ✅ Approved · Decision: Adopt CTO recommendation · Date: 2026-07-11 · Notes: Organization-to-workspaces model authorized.
 
 ---
 
@@ -501,7 +502,7 @@ The founder's clarification (platform-first launch; organization templates as on
 
 **9. Risks.** (a) Key-management bugs catastrophic — written crypto spec, external review before GA, no home-rolled primitives (reuse ChaCha20-Poly1305/HKDF stack). (b) Class confusion — visibility indicator + plain-language onboarding. (c) Web Class-1 access complexity — accepted, sequenced after mobile.
 
-**10. Founder decision:** Status: ⬜ Pending · Decision: ______ · Date: ______ · Notes: ______
+**10. Founder decision:** Status: ✅ Approved · Decision: Adopt CTO recommendation · Date: 2026-07-11 · Notes: Three-class E2EE boundary authorized.
 
 ---
 
@@ -552,7 +553,7 @@ The founder's clarification (platform-first launch; organization templates as on
 
 **9. Risks.** (a) On-device accuracy disappoints → fallback spam → costs; mitigate with taxonomy-narrow models + Learning Engine corrections. (b) Model updates bloating releases — out-of-band model delivery. (c) Pipeline divergence — one contract + shared eval set in CI.
 
-**10. Founder decision:** Status: ⬜ Pending · Decision: ______ · Date: ______ · Notes: ______
+**10. Founder decision:** Status: ✅ Approved · Decision: Adopt CTO recommendation · Date: 2026-07-11 · Notes: On-device-first AI authorized.
 
 ---
 
@@ -600,7 +601,7 @@ The founder's clarification (platform-first launch; organization templates as on
 
 **9. Risks.** (a) CTE performance cliffs — query budget tests in CI. (b) Graph/source drift from out-of-band writes — rebuild-from-events job (projections must be rebuildable by definition).
 
-**10. Founder decision:** Status: ⬜ Pending · Decision: ______ · Date: ______ · Notes: ______
+**10. Founder decision:** Status: ✅ Approved · Decision: Adopt CTO recommendation · Date: 2026-07-11 · Notes: Postgres graph projections authorized.
 
 ---
 
@@ -651,7 +652,7 @@ The founder's clarification (platform-first launch; organization templates as on
 
 **9. Risks.** (a) RBI e-mandate friction — emphasize annual prepaid. (b) App-store policy shifts — web-first insulates V1. (c) GST misconfiguration — accountant sign-off gate.
 
-**10. Founder decision:** Status: ⬜ Pending · Decision: ______ · Date: ______ · Notes: ______
+**10. Founder decision:** Status: ✅ Approved · Decision: Adopt CTO recommendation · Date: 2026-07-11 · Notes: Razorpay web-first payment model authorized.
 
 ---
 
@@ -701,7 +702,7 @@ The founder's clarification (platform-first launch; organization templates as on
 
 **9. Risks.** (a) All seven token files need WCAG-validated values (none exist today) — Phase-1 design work, costed. (b) PREVIEW screenshots judged as final — accepted, mitigated by in-UI labeling.
 
-**10. Founder decision:** Status: ⬜ Pending · Decision: ______ · Date: ______ · Notes: ______
+**10. Founder decision:** Status: ✅ Approved · Decision: Adopt CTO recommendation · Date: 2026-07-11 · Notes: Theme maturity map authorized.
 
 ---
 
@@ -756,7 +757,7 @@ The founder's clarification (platform-first launch; organization templates as on
 
 **9. Risks.** (a) Something you consider sacred still demoted — mark modifications in the decision block. (b) Role/maturity-conditional nav bugs — RBAC test matrix covers nav rendering explicitly.
 
-**10. Founder decision:** Status: ⬜ Pending · Decision: ______ · Date: ______ · Notes: ______
+**10. Founder decision:** Status: ✅ Approved · Decision: Adopt CTO recommendation · Date: 2026-07-11 · Notes: Drawer and first-party widget canon authorized.
 
 ---
 
@@ -810,7 +811,7 @@ The founder's clarification (platform-first launch; organization templates as on
 
 **9. Risks.** (a) Storage abuse — fair-use + abuse detection. (b) 25 analyses mis-tuned — a config value; instrument and adjust. (c) "Analysis" as a unit confusing — plain language ("AI reads of your documents").
 
-**10. Founder decision:** Status: ⬜ Pending · Decision: ______ · Date: ______ · Notes: ______
+**10. Founder decision:** Status: ✅ Approved · Decision: Adopt CTO recommendation · Date: 2026-07-11 · Notes: Fair-use and non-document metering authorized.
 
 ---
 
@@ -857,7 +858,7 @@ The founder's clarification (platform-first launch; organization templates as on
 
 **9. Risks.** (a) Lawyer template (BETA at launch) surfaces e-sign demand early — the EA waitlist measures it, usefully. (b) ESP vendor lead time — diligence starts in V1. (c) Family "coming soon" card generating support questions — acceptable; it also validates demand.
 
-**10. Founder decision:** Status: ⬜ Pending · Decision: ______ · Date: ______ · Notes: ______
+**10. Founder decision:** Status: ✅ Approved · Decision: Adopt CTO recommendation · Date: 2026-07-11 · Notes: E-sign/Family/Emergency staging authorized.
 
 ---
 
@@ -908,7 +909,7 @@ The founder's clarification (platform-first launch; organization templates as on
 
 **9. Risks.** (a) Schema discipline decay — review gate + periodic audit. (b) Insight gaps — run studies. (c) Vendor choice deferred — policy binds either way.
 
-**10. Founder decision:** Status: ⬜ Pending · Decision: ______ · Date: ______ · Notes: ______
+**10. Founder decision:** Status: ✅ Approved · Decision: Adopt CTO recommendation · Date: 2026-07-11 · Notes: Privacy-preserving telemetry authorized.
 
 ---
 
@@ -934,11 +935,11 @@ The founder's clarification (platform-first launch; organization templates as on
 
 **7. Why.** A documentation-driven build process is only as sound as its precedence rules — the cheapest risk elimination in this log.
 
-**8. Impact matrix.** Product through Scalability: negligible direct impact. **Roadmap:** every future conflict has a resolution procedure; this file seeds the ADR process (each approved D# → ADR).
+**8. Impact matrix.** Product through Scalability: negligible direct impact. **Roadmap:** every future conflict has a resolution procedure; architectural choices with genuine alternatives enter the ADR process, while founder decisions remain product/business governance.
 
 **9. Risks.** Only inaction is risky.
 
-**10. Founder decision:** Status: ⬜ Pending · Decision: ______ · Date: ______ · Notes: ______
+**10. Founder decision:** Status: ✅ Approved · Decision: Adopt CTO recommendation · Date: 2026-07-11 · Notes: Documentation governance authorized; ADRs remain architecture-only.
 
 ---
 
@@ -947,6 +948,6 @@ The founder's clarification (platform-first launch; organization templates as on
 1. **Load-bearing order is unchanged:** D0 → D1 → D6 → D7 → D2 are now the spine (philosophy → repo strategy → tenancy → crypto boundary → launch definition); D4/D10/D13 unlock revenue; the rest parallelize.
 2. **What platform-first cost us, honestly:** the launch window grows materially versus the v1.0 wedge cut. I believe the trade is right for an OS positioning — but it is a trade, and D0 §9 asks you to make it with eyes open. Cohort-gated design-partner waves recover much of the lost feedback speed.
 3. **Where I still said no:** desktop agent, browser extension, on-prem relay, third-party marketplace, selectable Family template, and emergency access do not ship as software at launch — each justified by a concrete engineering or safety reason that maturity labels cannot dissolve (D2 exclusions, D14). Everything else the docs promise is present, labeled, and honest.
-4. **Nothing has been implemented, and the implementation roadmap has not been started** — both wait, as instructed, for your approvals of D0–D16.
+4. **Implementation is authorized and underway.** D0–D16 are approved product/business governance. Architectural alternatives continue to be recorded through ADRs; founder decisions are not duplicated mechanically as ADRs.
 
-*End of FOUNDER_DECISIONS.md v2.0 — awaiting founder review.*
+*End of FOUNDER_DECISIONS.md v2.1 — founder-approved 2026-07-11.*

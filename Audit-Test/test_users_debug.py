@@ -1,25 +1,28 @@
 import asyncio
 import httpx
+import os
 import uuid
 import pytest_asyncio
 from datetime import datetime
 import pytest
 
 async def create_auth_user(admin_client, email: str):
+    anon_key = os.environ["SUPABASE_ANON_KEY"]
     resp = await admin_client.post(
         "/auth/v1/signup",
         json={"email": email, "password": "password123!"},
-        headers={"apikey": "sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH"}
+        headers={"apikey": anon_key}
     )
     resp.raise_for_status()
     return resp.json()
 
 async def run():
+    service_role_key = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
     admin_client = httpx.AsyncClient(
         base_url="http://127.0.0.1:54321",
         headers={
-            "apikey": "sb_secret_N7UND0UgjKTVK-Uodkm0Hg_xSvEMPvz",
-            "Authorization": "Bearer sb_secret_N7UND0UgjKTVK-Uodkm0Hg_xSvEMPvz"
+            "apikey": service_role_key,
+            "Authorization": f"Bearer {service_role_key}"
         }
     )
     

@@ -26,6 +26,7 @@ CREDENTIALS.md
 keystore.properties
 google-services.json
 GoogleService-Info.plist
+secrets/
 
 # ============================================
 # DATABASE DUMPS & BACKUPS
