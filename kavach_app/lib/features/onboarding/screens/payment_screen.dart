@@ -135,7 +135,6 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
           'razorpay_order_id': response.orderId,
           'razorpay_payment_id': response.paymentId,
           'razorpay_signature': response.signature,
-          'plan': _selectedPlan,
         },
       );
 

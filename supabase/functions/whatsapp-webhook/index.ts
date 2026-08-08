@@ -74,6 +74,34 @@ serve(async (req) => {
             const messageText = payload.text || payload.message?.text || "";
             const messageId = payload.messageId;
 
+            if (!messageId) {
+                return new Response(JSON.stringify({ error: "Missing provider event ID" }), {
+                    status: 400,
+                    headers: { "Content-Type": "application/json" },
+                });
+            }
+            const providerTimestamp = extractProviderTimestamp(payload);
+            if (providerTimestamp && Math.abs(Date.now() - providerTimestamp.getTime()) > 10 * 60 * 1000) {
+                return new Response(JSON.stringify({ error: "Webhook is outside the replay window" }), {
+                    status: 401,
+                    headers: { "Content-Type": "application/json" },
+                });
+            }
+            const payloadHash = await sha256Hex(rawBody);
+            const { error: eventInsertError } = await supabase.from("inbound_webhook_events").insert({
+                provider: "whatsapp",
+                event_id: messageId,
+                payload_sha256: payloadHash,
+                provider_occurred_at: providerTimestamp?.toISOString() ?? null,
+            });
+            if (eventInsertError?.code === "23505") {
+                return new Response(JSON.stringify({ status: "duplicate_ignored" }), {
+                    status: 200,
+                    headers: { "Content-Type": "application/json" },
+                });
+            }
+            if (eventInsertError) throw eventInsertError;
+
             if (!phone || !messageText) {
                 return new Response(JSON.stringify({ status: "ignored" }), {
                     status: 200,
@@ -200,6 +228,11 @@ serve(async (req) => {
                 p_tenant_id: inventory.tenant_id,
             });
 
+            await supabase.from("inbound_webhook_events").update({
+                status: "processed",
+                processed_at: new Date().toISOString(),
+            }).eq("provider", "whatsapp").eq("event_id", messageId);
+
             return new Response(
                 JSON.stringify({
                     status: "processed",
@@ -224,6 +257,21 @@ serve(async (req) => {
 
     return new Response("Method not allowed", { status: 405 });
 });
+
+function extractProviderTimestamp(payload: Record<string, unknown>): Date | null {
+    const raw = payload.timestamp ?? payload.eventTime ?? payload.createdAt;
+    if (typeof raw !== "string" && typeof raw !== "number") return null;
+    const numeric = Number(raw);
+    const date = Number.isFinite(numeric)
+        ? new Date(numeric < 10_000_000_000 ? numeric * 1000 : numeric)
+        : new Date(String(raw));
+    return Number.isNaN(date.getTime()) ? null : date;
+}
+
+async function sha256Hex(value: string): Promise<string> {
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+    return Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
 
 // Parse user's consent response
 function parseConsentResponse(

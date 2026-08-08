@@ -4,6 +4,7 @@ import { createLogger } from "../_shared/logger.ts";
 import { PostgresRateLimiter } from "../_shared/rate_limiter.ts";
 import { checkPromptInjection } from "../_shared/prompt_guard.ts";
 import { checkGrounding } from "../_shared/hallucination_guard.ts";
+import { requireAuth, UnauthorizedError } from "../_shared/auth.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -41,28 +42,13 @@ serve(async (req: Request) => {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
-
-    // Securely extract tenant_id from user's JWT instead of trusting client
     const authHeader = req.headers.get('Authorization');
-    if (!authHeader) throw new Error('Missing Authorization header');
-
-    const { data: { user }, error: userError } = await supabase.auth.getUser(authHeader.replace('Bearer ', ''));
-    if (userError || !user) throw new Error('Unauthorized');
-
-    // In our architecture, the user profile contains the tenant_id
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('tenant_id')
-      .eq('id', user.id)
-      .single();
-
-    if (!profile || !profile.tenant_id) throw new Error('Tenant ID not found for user');
-    const tenant_id = profile.tenant_id;
+    const { user_id, tenant_id } = await requireAuth(req);
 
     // Rate limit per user -- this endpoint calls a paid LLM API on every
     // uncached request, and had no limit at all before.
     const rateLimiter = new PostgresRateLimiter(supabase, logger);
-    const isAllowed = await rateLimiter.checkLimit(user.id, 'copilot-query', 20, 600);
+    const isAllowed = await rateLimiter.checkLimit(user_id, 'copilot-query', 20, 600);
     if (!isAllowed) {
       return new Response(JSON.stringify({ error: 'Too many questions. Please wait a few minutes and try again.' }), {
         status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -128,7 +114,8 @@ serve(async (req: Request) => {
 
         // Fetch failing rules
         const { data: failedRules, error: rulesError } = await supabase.functions.invoke('evaluate-rules', {
-          body: { tenant_id }
+          body: { tenant_id },
+          headers: { Authorization: authHeader! },
         });
 
         contextFetchFailed = Boolean(snapshotsError || rulesError);
@@ -142,7 +129,8 @@ serve(async (req: Request) => {
       case 'data_location': {
         // Query the graph
         const { data: graphData, error: graphError } = await supabase.functions.invoke('graph-query', {
-          body: { tenant_id, query_type: 'vendors_processing_pii', params: {} }
+          body: { tenant_id, query_type: 'vendors_processing_pii', params: {} },
+          headers: { Authorization: authHeader! },
         });
         contextFetchFailed = Boolean(graphError);
         contextData = {
@@ -314,9 +302,10 @@ ${JSON.stringify(contextData, null, 2)}
 
   } catch (error: any) {
     logger.error('copilot_query_failed', error);
+    const status = error instanceof UnauthorizedError ? 401 : 400;
     return new Response(JSON.stringify({ error: error.message }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      status: 400,
+      status,
     });
   }
 });

@@ -37,14 +37,10 @@ export function NewsletterPopup() {
 
         try {
             const supabase = createClient()
-            const { error } = await supabase
-                .from('newsletter_subscriptions')
-                .insert({ email })
-
-            if (error) {
-                // Ignore unique constraint error (means already subscribed)
-                if (error.code !== '23505') throw error
-            }
+            const { error } = await supabase.functions.invoke('newsletter-subscribe', {
+                body: { email },
+            })
+            if (error) throw error
 
             setState('success')
             localStorage.setItem('kavach_newsletter_dismissed', 'true')

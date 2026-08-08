@@ -96,6 +96,9 @@ export const whatsappWebhookPayloadSchema = z.object({
   text: z.string().optional(),
   message: z.object({ text: z.string().optional() }).passthrough().optional(),
   messageId: z.string().optional(),
+  timestamp: z.union([z.string(), z.number()]).optional(),
+  eventTime: z.union([z.string(), z.number()]).optional(),
+  createdAt: z.union([z.string(), z.number()]).optional(),
 }).passthrough();
 
 export const autonomousComplianceAgentSchema = z.object({

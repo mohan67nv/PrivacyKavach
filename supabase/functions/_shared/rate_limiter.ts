@@ -1,5 +1,8 @@
-import { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { Logger } from './logger.ts';
+
+interface RpcClient {
+  rpc(functionName: string, args: Record<string, unknown>): PromiseLike<{ data: unknown; error: unknown }>;
+}
 
 /**
  * RateLimiter Interface to allow swapping between Postgres, Redis, etc.
@@ -21,7 +24,7 @@ export interface RateLimiter {
  */
 export class PostgresRateLimiter implements RateLimiter {
   constructor(
-    private supabase: SupabaseClient,
+    private supabase: RpcClient,
     private logger: Logger
   ) {}
 
