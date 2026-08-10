@@ -38,7 +38,7 @@ const securityFeatures = [
 const problemSolutions = [
     {
         problem: 'Data breaches cost Indian businesses ₹17.9 Cr average',
-        solution: 'Zero-knowledge encryption protects your data'
+        solution: 'Client-side encryption protects supported document workflows'
     },
     {
         problem: 'DPDP 2026 non-compliance fines up to ₹250 Cr',
@@ -681,7 +681,7 @@ function LoginContent() {
                         <div className="flex items-center gap-2">
                             <FileCheck className="w-4 h-4" style={{ color: colors.textMuted }} />
                             <span className="text-sm" style={{ color: colors.textMuted }}>
-                                ISO 27001 Certified
+                                Security program status in Trust Center
                             </span>
                         </div>
                     </div>

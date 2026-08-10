@@ -46,7 +46,7 @@ const securityFeatures = [
 
 // Why Kavach features
 const whyKavach = [
-    { icon: Clock, title: '5 Minutes Setup', desc: 'Get DPDP compliant in minutes, not months' },
+    { icon: Clock, title: 'Guided Setup', desc: 'Start improving DPDP readiness with guided workflows' },
     { icon: Globe, title: 'Works Everywhere', desc: 'Web, Android, iOS - all synced seamlessly' },
     { icon: Headphones, title: '24/7 Support', desc: 'WhatsApp support for Premium users' },
 ]
@@ -654,7 +654,7 @@ function RegisterContent() {
                         className="text-base mb-6 max-w-md"
                         style={{ color: colors.textSecondary }}
                     >
-                        Join 500+ businesses. Get DPDP compliant. Zero hassle.
+                        Start guided DPDP readiness workflows without unnecessary complexity.
                     </p>
 
                     {/* Security Features */}
@@ -737,7 +737,7 @@ function RegisterContent() {
                         <div className="flex items-center gap-2">
                             <FileCheck className="w-4 h-4" style={{ color: colors.textMuted }} />
                             <span className="text-sm" style={{ color: colors.textMuted }}>
-                                ISO 27001 Certified
+                                Security program status in Trust Center
                             </span>
                         </div>
                     </div>

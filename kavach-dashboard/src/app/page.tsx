@@ -204,11 +204,11 @@ export default function HomeDesign2() {
               <div className="flex items-center gap-4">
                 <div className="flex items-center gap-2">
                   <Shield className="w-4 h-4" style={{ color: colors.accent }} />
-                  <span className="text-[12px]" style={{ color: colors.textMuted }}>DPDP Compliant</span>
+                  <span className="text-[12px]" style={{ color: colors.textMuted }}>DPDP Workflow Support</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Lock className="w-4 h-4" style={{ color: colors.accent }} />
-                  <span className="text-[12px]" style={{ color: colors.textMuted }}>Bank-Grade Security</span>
+                  <span className="text-[12px]" style={{ color: colors.textMuted }}>Documented Security Controls</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Server className="w-4 h-4" style={{ color: colors.accent }} />
@@ -519,7 +519,7 @@ export default function HomeDesign2() {
               {
                 icon: FileCheck,
                 title: 'Consent Management',
-                desc: 'WhatsApp-based consent collection in 22 Indian languages. DPDP compliant artifacts.',
+                desc: 'WhatsApp-based consent collection with versioned, auditable artifacts.',
                 color: '#f59e0b',
                 link: '/docs/consent'
               },

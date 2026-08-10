@@ -55,7 +55,7 @@ class _ZkSnarkDashboardScreenState extends ConsumerState<ZkSnarkDashboardScreen>
     return Scaffold(
       backgroundColor: const Color(0xFF0F172A), // Deep technical background
       appBar: AppBar(
-        title: const Text('Zero-Knowledge Verification', style: TextStyle(fontFamily: 'monospace', color: Colors.greenAccent)),
+        title: const Text('Proof Verification Concept (Labs)', style: TextStyle(fontFamily: 'monospace', color: Colors.greenAccent)),
         backgroundColor: Colors.transparent,
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.greenAccent),

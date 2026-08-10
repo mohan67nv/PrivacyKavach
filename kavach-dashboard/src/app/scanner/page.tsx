@@ -42,7 +42,7 @@ export default function ScannerLandingPage() {
         </div>
         
         <h1 className="text-5xl font-extrabold tracking-tight text-slate-900">
-          Is your website DPDP compliant?
+          What public DPDP readiness signals does your website show?
         </h1>
         
         <p className="text-xl text-slate-600 max-w-2xl mx-auto">

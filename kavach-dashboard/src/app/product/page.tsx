@@ -29,7 +29,7 @@ export default function ProductPage() {
             icon: Lock,
             title: 'Encryption Vault',
             description: 'Store PII (Personally Identifiable Information) in a fragmented, encrypted vault. We use AES-256-GCM and key rotation by default, ensuring that even we cannot see your customers\' data.',
-            highlight: 'Zero-Knowledge Architecture'
+            highlight: 'Client-Side Encryption Direction'
         },
         {
             icon: Database,

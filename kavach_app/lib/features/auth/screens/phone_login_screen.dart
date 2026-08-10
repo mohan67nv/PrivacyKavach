@@ -244,7 +244,7 @@ class _PhoneLoginScreenState extends ConsumerState<PhoneLoginScreen> {
                       runSpacing: 12,
                       alignment: WrapAlignment.center,
                       children: [
-                        _buildBadge(context, Icons.shield_outlined, 'DPDP Compliant'),
+                        _buildBadge(context, Icons.shield_outlined, 'DPDP Workflows'),
                         _buildBadge(context, Icons.lock_outline, 'End-to-End Encrypted'),
                         _buildBadge(context, Icons.cloud_queue, 'India Data Center'),
                       ],
