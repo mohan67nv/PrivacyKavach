@@ -2,8 +2,8 @@
 
 **Product:** Surety — Privacy Intelligence Operating System
 **Document role:** The authoritative program plan for building Surety against the **frozen** platform architecture. It sequences the work, maps it to a team, defines the quality gates that make the platform-first launch honest, and names the milestones and risks. It does **not** redesign the architecture, add engines, or add features — the architecture is frozen (`PLATFORM_FOUNDATION_ARCHITECTURE.md` v1.1).
-**Status:** 🔒 **FROZEN — SINGLE AUTHORITATIVE ENGINEERING EXECUTION GUIDE.** v1.2 finalizes §20.6 as the Post-V1 Roadmap (V1.5 / V2 / Platform Evolution, each with rationale + Architecture-Supported/Implementation-Later axes). All phases, milestones, sequencing, and engineering decisions are final. No further architecture redesign, no additional planning or review documents. Architecture changes are permitted **only** if implementation reveals a genuine architectural issue (ADR-governed). **Implementation is underway** — see the Execution Ledger (§21).
-**Version:** 1.2 (frozen) · **Date:** 2026-07-11
+**Status:** 🔒 **FROZEN — SINGLE AUTHORITATIVE ENGINEERING EXECUTION GUIDE.** v2.0 closes the implementation-validation findings without redesigning the frozen architecture: governance is ratified, V1 scope is canonical, dependencies are corrected, every V1 surface has an owned sprint and acceptance path, and cross-cutting gates run incrementally. No additional planning documents are permitted. Architecture changes are permitted **only** when implementation reveals a genuine architectural issue and only through an ADR. Founder Decisions remain product/business governance and are not duplicated mechanically as ADRs. **Implementation is underway** — see the Execution Ledger (§21).
+**Version:** 2.0 (production freeze) · **Date:** 2026-07-11
 **Precedence honored (in order):** FOUNDER_DECISIONS → PLATFORM_FOUNDATION_ARCHITECTURE (frozen) → PROJECT_UNDERSTANDING → 00/01/02 product docs → Mobile design → Dashboard design → DESIGN_REVIEW → PRICING (entitlements/billing/plans/gating only). Retired architecture-review artifacts are not inputs.
 
 ---
@@ -26,7 +26,7 @@ This plan is generated **only** from the approved specification. Architecture-re
 | **Design** | `docs/design/Mobile/*`, `docs/design/Dashboard/*`, `DESIGN_REVIEW.md` |
 | **Business** | `PRICING.md` |
 
-**Conflict-resolution precedence (applied throughout):** 1) FOUNDER_DECISIONS → 2) PLATFORM_FOUNDATION_ARCHITECTURE → 3) PROJECT_UNDERSTANDING → 4) DESIGN → 5) PRICING. Where an unresolvable conflict were found, this plan would stop and ask; none was found (the resolved ones are logged in §9).
+**Conflict-resolution precedence (applied throughout):** 1) `FOUNDER_DECISIONS` → 2) `PLATFORM_FOUNDATION_ARCHITECTURE` → 3) `PROJECT_UNDERSTANDING` → 4) `00_PROJECT_OVERVIEW` → 5) `01_PRODUCT_VISION` → 6) `02_PRODUCT_PRINCIPLES` → 7) Mobile design → 8) Dashboard design → 9) `DESIGN_REVIEW` → 10) `PRICING`. Retired architecture-review files are historical only and never implementation sources. Resolved conflicts are logged in §9 and §20.7.
 
 ### 0.3 The non-negotiables (bind every phase, every squad)
 
@@ -45,7 +45,7 @@ This plan is generated **only** from the approved specification. Architecture-re
 - **Platform surfaces (D5):** Flutter for mobile (and later desktop agent); the existing Next.js dashboard for web; unified by a shared **design-token pipeline** (`tokens.json` → Flutter theme codegen + CSS variables). One design system, two client codebases — no Flutter-Web rewrite.
 - **Maturity-driven delivery.** Every capability moves PREVIEW → BETA → READY through the maturity gates (§5). The roadmap is a *maturity-promotion schedule*, not only a feature-addition list.
 - **Cohort-gated early waves.** Design-partner CA firms use the real platform pre-launch to recover feedback speed under the platform-first (longer) runway (D0 §9).
-- **ADR-governed change.** Post-freeze, architecture changes only through ADRs (ADR-0012–0047 authored as engines are built), never by editing the frozen core.
+- **ADR-governed architecture change.** ADRs record architectural decisions with genuine alternatives (for example modular monolith, event backbone, capability resolution, sync, KG, tenancy, storage and E2EE). Founder Decisions remain product/business governance; ordinary implementation decomposition and acceptance criteria do not require ADRs.
 
 ---
 
@@ -75,15 +75,18 @@ Phases build **toward the platform-first launch state** — by launch, all capab
 
 ### Phase 0 — Foundation Rails & Migration Spine
 *Goal: the substrate exists and the migration is proven. Nothing user-facing beyond a thin vertical slice.*
+- **Governance and canonical registries:** founder approval recorded; D16 document hygiene complete; capability, maturity, template, permission and purpose catalogs are machine-valid.
 - **Event Backbone (A2):** transactional outbox, event envelope, Event Catalog v1, Consumer Topology, at-least-once + idempotency, event log (partitioned), DLQ. *(ADR-0013)*
 - **Capability Resolution (A1):** resolver, capability catalog, manifest, the frozen clarifications (event-projected membership + entitlements, free-tier default, permission-definition ownership). *(ADR-0012)*
 - **Preference Resolution (A4):** cascade (platform→org→workspace→role→user→a11y), `locked` governance. *(ADR-0015)*
-- **Document Lifecycle (A6):** state machine, D7 three-class key model + per-document/per-subject key wrapping, versioning, **crypto-shred erasure** (the erasure⟷audit resolution). *(ADR-0017)*
+- **E2EE architecture before implementation:** review-ready D7 key hierarchy and ceremonies precede A6 key code; then Document Lifecycle implements state, wrapping, rotation/recovery, versioning and **crypto-shred erasure**. *(ADR-0017)*
 - **Consent Processing (A5) — purpose gate core:** purpose gate + lifecycle skeleton (existing consent machinery adapted). *(ADR-0016)*
 - **Unified Ingestion (A3) — pipeline + adapter framework skeleton.** *(ADR-0014)*
 - **Tenancy model (D6):** organizations→workspaces→memberships, RLS predicate pattern, `workspace_id` universal key. *(ADR-0020)*
 - **Migration (A7):** expand/backfill/contract runner + integrity gates; **prove on the first live table** (e.g. `consent_artifacts`) with shadow-read equivalence + RLS fuzz. *(ADR-0018)*
-- **Exit gate M0:** a thin slice works end-to-end on the new spine — a capability resolves (with free-tier default), an event fans out to a consumer, a document commits + emits + is erasable, one live table migrated and verified. The E2EE key spec (D7 detail: rotation, escrow, recovery) is written and externally reviewable.
+- **Durable Jobs + C3 foundation:** long-running work and localization exist before any dependent surface.
+- **B6/B7 internal foundations:** on-device OCR/classification and minimum policy rules exist before Scanner, Score and Mission Control.
+- **Exit gate M0:** governance catalogs validate; a thin slice resolves authorization, emits and consumes an event, runs a recoverable job, ingests/commits/erases a document, proves purpose evidence, rebuilds a projection and verifies one migrated live table. The D7 specification is approved before key implementation.
 
 ### Phase 1 — Platform Spine & Experience Foundation
 *Goal: a signed-in user is in a workspace, can switch workspaces, and sees a themed, navigable, customizable, offline-capable shell.*
@@ -93,7 +96,7 @@ Phases build **toward the platform-first launch state** — by launch, all capab
 - **Widget Engine (B3):** manifest, lifecycle, **error isolation**, data batching, gallery (first-party), realtime subscription + ARIA live announcements. *(ADR-0025)*
 - **Sync (B9) foundations:** offline queue, per-device/workspace cursor, conflict policy (§0.4), per-workspace key-cache. *(ADR-0021)*
 - **Shells:** mobile app shell (bottom nav + drawer + switcher) and dashboard shell on the new model.
-- **Exit gate M1:** sign-in → workspace context → switch workspace → themed, navigable shell with an empty customizable Mission Control; offline read works; invitations create linked identities.
+- **Exit gate M1:** sign-in/biometric → onboarding → workspace/RBAC context → linked invitation/private vault → safe switch → themed, responsive shell → complete widget customization → Settings/Labs/Profile; offline read and original-workspace replay work without context leakage.
 
 ### Phase 2 — Core Value Loop & Flagship Journey *(obsessive polish)*
 *Goal: the scan→vault→consent→score loop is real and beautiful; the CA journey is the demo.*
@@ -103,7 +106,7 @@ Phases build **toward the platform-first launch state** — by launch, all capab
 - **Privacy Score (B8)** + **Mission Control dashboard**: hero (score+greeting+AI-summary+CTA), **My Day** work queue, Recent Activity, Quick Actions, role widget — event-driven live updates. *(ADR-0030)*
 - **Inbox + Notifications (B5)** (READY): workflow center + multi-channel delivery, digests, preference matrix. *(ADR-0027)*
 - **Flagship CA journey** polished to the D0 guardrail-3 bar.
-- **Exit gate M2:** a CA invites a client; the client scans/uploads; documents classify, consent is captured, the vault fills, the score moves live — end to end, on device, offline-capable, at flagship polish.
+- **Exit gate M2:** the complete D0 flagship passes: CA invites → requests → client scans/uploads → classifies → consent is captured → vault fills → report is generated; score/activity/inbox update live; the journey is offline/reconnect-capable, accessible, secure and at flagship polish.
 
 ### Phase 3 — Intelligence Layer
 *Goal: the "Intelligence" capabilities live at their D2 maturities.*
@@ -122,7 +125,7 @@ Phases build **toward the platform-first launch state** — by launch, all capab
 - **Compliance Center (D3) — READY:** grievance workflows, breach assessment/notification, RoPA generation, rights portal, privacy-policy generator, WhatsApp consent capture, guardian consent, multilingual templates. *(the shipped moat, re-skinned + workspace-scoped)*
 - **Reports & Evidence (C2) (core READY, engine BETA):** Privacy/DPDP/Client/Audit reports; **sealed evidence bundles** (hash+signature tied to the audit chain). *(ADR-0032)*
 - **Sync (B9) hardening:** the offline×realtime×E2EE triangle proven on **real devices**; conflict surfacing for legal artifacts; remote-wipe key eviction.
-- **Exit gate M4:** a CA and client collaborate end-to-end; compliance obligations are generated, tracked, and evidenced; sync is device-proven.
+- **Exit gate M4:** a CA and client collaborate end-to-end; sharing, DSAR, compliance obligations, reports, evidence, Audit Center and Security Center are complete at target maturity; E2EE ceremonies and sync are device-proven.
 
 ### Phase 5 — Monetization & Platform Completeness
 *Goal: the full platform-first sitemap is present at target maturities; revenue is live.*
@@ -130,14 +133,14 @@ Phases build **toward the platform-first launch state** — by launch, all capab
 - **Entitlement mapping** (§7): plans → capability gates + AI/connector/workspace meters (D4/D13).
 - **Connectors:** Google Drive (READY), Gmail (BETA); connector framework live; OneDrive/Dropbox/SharePoint/Outlook as **PREVIEW (Labs)** adapters.
 - **Org templates to D2 maturity:** Lawyer/Advisor/SME (BETA), Hospital/School (PREVIEW), Enterprise/Government (EA contact); Family "coming soon" card.
-- **Themes:** Terracotta (BETA, CA-vertical), Forest/Ocean/Royal Purple (PREVIEW/Labs); co-branding (org layer, A4/A9).
+- **Themes:** Terracotta (BETA, CA-vertical), Forest/Ocean/Royal Purple (PREVIEW/Labs); co-branding through the organization layer of A4.
 - **Advanced AI automation (EARLY ACCESS):** policy-driven auto-actions (D8 formula), human-approval-gated.
 - **E-sign (EARLY ACCESS waitlist)** seeded via the existing `surety_sign` module.
 - **Exit gate M5:** every capability + template is present at its D2 maturity; a customer can pay; Labs + waitlist cards render honestly.
 
 ### Phase 6 — GA Hardening & Launch
 *Goal: production-grade quality across the whole surface; launch.*
-- **Platform Services hardening:** Observability & SLOs (C6), Error & Resilience framework + degradation contracts (C5), Localization engine (C3) with all V1 strings externalized, privacy-preserving Telemetry (C4, D15).
+- **Platform Services completion:** Observability/SLOs (C6), Error/Resilience (C5), backup/restore/DR, completed Localization (C3; foundation existed since S0.7), and privacy-preserving Telemetry (C4, D15).
 - **Security-review pipeline** completed across **every** launched capability (D0 guardrail 2); threat model; E2EE external crypto review; RLS fuzz across every tenant table.
 - **Performance budgets** enforced in CI (cold-start, frame, payload, on-device model-size, bundle-size) on low-end Android tiers.
 - **Accessibility audit** to WCAG 2.2 AA (AAA where feasible); realtime a11y announcements.
@@ -187,15 +190,30 @@ The Kavach→Surety migration runs **alongside** Phases 0–2, not as a phase-en
 - Telemetry obeys D15 (pseudonymous, aggregate, no content-derived events, published policy); the "every interaction tracked" line is struck.
 - E2EE class model (D7) with visible "who can read this" indicators; external crypto review before GA.
 
+### 5.4 Incremental cross-cutting feature gate
+
+Phase 6 independently audits and closes the system; it does not postpone quality. **Every user-facing Feature must pass this matrix in its own sprint before its declared maturity is exposed:** security/privacy sign-off; loading/empty/error/offline/success plus denied/locked/upgrade/known-limitation states; keyboard/focus/screen-reader/dynamic-type/reduced-motion/touch-target checks; mobile and web performance budgets; original-workspace offline replay and conflict behavior; realtime subscription/unsubscription and stale-state behavior; locale externalization; D15 telemetry schema review; documentation/support content. A feature that has not passed is internal-only regardless of the label shown in planning.
+
+| Concern | Per-feature acceptance requirement |
+|---|---|
+| Security | Server-side A1/RLS enforcement; input validation; rate/abuse limits; least-privilege service access; sensitive mutation audit; reauthentication for destructive/privileged actions |
+| Privacy | Declared purpose/lawful basis; D7 class boundary; metadata minimization; no content in event/log/telemetry; erasure propagation; visible readership/processing status |
+| Accessibility | WCAG 2.2 AA; semantic names/order; keyboard and screen reader; 44×44 touch target; dynamic text/zoom; reduced motion; chart/table alternative |
+| Performance | Device/browser-tier latency, frame/Core Web Vitals, payload/bundle/memory; pagination/streaming/chunking where applicable; no unbounded query |
+| Offline | Explicit read/write support level; stale indicator; durable queue; original workspace binding; retry/cancel; legal-artifact conflict surfaced |
+| Realtime | Event→projection→surface SLO; duplicate/out-of-order idempotency; unsubscribe on switch/offboard; accessible announcement without focus theft |
+| UX states | Loading, empty with next action, recoverable error, offline, success, permission denied, entitlement upgrade, governance locked, maturity limitation |
+| Operations | Logs/traces/metrics without content; SLO/error budget; job progress/retry if asynchronous; runbook and support ownership |
+
 ---
 
 ## 6. Milestones & gates (summary)
 
 | Milestone | Phase | Exit criterion (headline) |
 |---|---|---|
-| **M0** Foundations | 0 | Spine works end-to-end on a thin slice; first live table migrated + verified; E2EE key spec written |
-| **M1** Spine | 1 | Themed, navigable, customizable, offline-capable multi-workspace shell |
-| **M2** Flagship loop | 2 | CA→client scan→consent→vault→score loop, at flagship polish |
+| **M0** Foundations | 0 | Governance/security baseline, dependency foundations and thin slice green; first live table migrated; D7 spec precedes key code |
+| **M1** Spine | 1 | Onboarded, RBAC-governed, themed, responsive, customizable, offline-capable multi-workspace shell |
+| **M2** Complete flagship | 2 | Invite→request→scan/classify→consent→vault→report, at flagship polish |
 | **M3** Intelligence | 3 | Copilot (cited, metered), federated search, policy-driven retention, WHY-explained insights |
 | **M4** Compliance & collab | 4 | Compliance Center READY; CA↔client collaboration; sync device-proven |
 | **M5** Monetization & completeness | 5 | Full platform-first sitemap at target maturities; billing live |
@@ -298,70 +316,82 @@ Subtask        atomic, individually reviewable step (≤ ~1 day)
 | Sprint | Objective | Exit criteria | Deliverables |
 |---|---|---|---|
 | S0.1 Event Backbone core | The nervous system exists | Outbox write is transactional with state change; relay delivers at-least-once; replay rebuilds a test projection; DLQ traps poison events | `outbox`, `event_log`, envelope, Event Catalog v1, Consumer Topology v1, relay, DLQ (ADR-0013) |
-| S0.2 Capability + Preference engines | Gating and cascade exist | `resolve()` composes all 5 dimensions with free-tier default; manifest served + invalidated by events; cascade resolves 6 layers with `locked` + a11y-wins | Capability catalog, resolver, manifest API; `preferences` store + cascade (ADR-0012, ADR-0015) |
-| S0.3 Tenancy + Migration runner | The workspace model is real on live data | Orgs/workspaces/memberships schema live; first live table (consent_artifacts) migrated with shadow-read RLS-equivalence + checksum gates passing | D6 schema, RLS predicate pattern, expand/backfill/contract runner + integrity gates (ADR-0018, ADR-0020) |
-| S0.4 Document Lifecycle + Consent gate | The spine entity and purpose gate exist | Document commits emit events; versioning immutable; crypto-shred erasure verified (key destroyed → content unrecoverable, audit intact); purpose gate blocks unconsented processing | Document state machine, key wrapping, shred engine; PurposeGate + consent lifecycle core (ADR-0016, ADR-0017) |
-| S0.5 Ingestion skeleton + thin slice | M0 gate | The M0 thin slice runs end-to-end (capability→event→document→erasure, one migrated table); E2EE key spec written & review-ready | Pipeline skeleton + camera adapter stub; `MIGRATION_ARCHITECTURE` runbook v1; D7 key spec (ADR-0014) |
+| S0.2 Governance + production security baseline | Execution is authorized and no known P0 remains | D0–D16 approval is recorded; D16 hygiene complete; all committed credentials are rotated/purged by an authorized human, secret scanning blocks recurrence, protected APIs use shared auth/tenant resolution, permissive RLS is removed, public rate limits fail closed, inbound/provider webhooks verify signatures and marketing claims match maturity | Governance release; security remediation evidence; schema/function compatibility and legacy-module inventory; canonical registries; `CANONICAL.md`; architecture-only ADR policy |
+| S0.3 Capability + Preference + RBAC core | Authorization and governance resolve fail-closed | `resolve()` composes permission, entitlement, maturity, flag and template gates; free-tier default and never-widen semantics pass; six-layer preference cascade honors locks and a11y-wins; custom roles/permission sets can be created, assigned and invalidated | A1/A4 contracts; RBAC definitions and assignments within B2 ownership; manifest API; preference store; authorization audit events |
+| S0.4 Tenancy + Migration runner | The workspace model is real on live data | Orgs/workspaces/memberships/groups/roles schema live; first live table migrated with counts, checksum and shadow-read RLS equivalence; all legacy functions enter the port registry | D6 schema; RLS pattern; expand/backfill/contract runner; function-port registry; integrity gates (ADR-0018, ADR-0020) |
+| S0.5 E2EE architecture + key ceremonies | Cryptographic behavior is specified before implementation | External-review-ready D7 specification covers strict/recoverable personal modes, org recovery, enrollment, rotation, escrow, lost device, membership removal, cross-workspace grants, revocation, signed URLs and class visibility; threat model approved | D7 implementation contract and test vectors; KeyBinder/ShredEngine contracts; recovery and rotation runbooks (ADR-0017) |
+| S0.6 Document Lifecycle + Consent gate | The spine entity and purpose gate exist | Document commits emit events; immutable versions; key wrapping and crypto-shred pass test vectors; class boundary and metadata-minimization tests pass; purpose gate blocks unconsented processing and records lawful basis | A6 state machine, key implementation, deletion certificates; A5 PurposeGate/lifecycle core (ADR-0016, ADR-0017) |
+| S0.7 Durable jobs + localization/report foundations | Later asynchronous/localized/report surfaces have real dependencies | Durable jobs support lease, retry/backoff, idempotency, scheduling, progress, cancellation, DLQ and replay; locale catalogs/cascade and template rendering work; C2 internal contract renders one permission-scoped queued report | Shared A2-backed job runtime; C3 core; C2 internal-BETA renderer/sealer contract; worker/job observability |
+| S0.8 AI/model + policy/usage foundations | Scanner, score, Mission Control and onboarding have internal-BETA dependencies | B6 routes on-device OCR/classify/PII with registry/calibration and purpose-gated fallback; B7 evaluates minimum rules; D13 usage counter, free-tier defaults and C1 trial-eligibility contract work without synchronous Billing | Internal-BETA B6/B7 slices; usage/trial projection contract; model/cost contracts; AI eval baseline |
+| S0.9 Ingestion skeleton + thin slice | M0 gate | Capability→event→ingestion→document→purpose evidence→erasure works; one live table is verified; one queued job recovers after failure; one projection rebuilds identically | A3 pipeline/adapter skeleton; M0 runbook; projection equivalence proof |
 
 **Phase 1 — Platform Spine & Experience Foundation → M1**
 
 | Sprint | Objective | Exit criteria | Deliverables |
 |---|---|---|---|
-| S1.1 Identity | One identity, secured | Auth (OTP + passkey), sessions, device registry, remote-wipe hook; identity events flow to A1 read model | Identity bounded context inside B2 (frozen ownership) |
-| S1.2 Org/Workspace/Invitations | Multi-workspace is real | Org+default workspace auto-created; invitations (email/SMS/WhatsApp/QR/link) create isolation-preserving linked identities; Template Descriptor instantiates CA + Individual | B2 core, template registry, invitation flows (ADR-0024) |
-| S1.3 Design system | The 2031 look exists | `tokens.json` → Flutter + CSS codegen; 3 READY themes WCAG-validated; component library states complete | Token pipeline, Executive Paper/Cyber Midnight/High Contrast, Part-1 component set |
-| S1.4 Navigation + shells | The skeleton is navigable | Grouped drawer + bottom nav + Cmd-K render capability-filtered with maturity chips on both surfaces | B1 + mobile/dashboard shells (ADR-0023) |
-| S1.5 Widget engine | Mission Control scaffold | Widget contract + lifecycle + error isolation + batched hydration; layout persists via A4; gallery lists first-party manifests | B3 host + registry + gallery (ADR-0025) |
-| S1.6 Sync foundations | Offline is real | Offline queue + cursor + §0.4 conflict policies enforced; workspace key-cache; capability re-validation on sync | B9 core (ADR-0021); **M1 demo** |
+| S1.1 Identity + biometric security | One identity, secured | OTP, passkey and biometric enrollment/unlock work with secure fallback; sessions/devices, reauthentication, revoke and remote-wipe hooks pass abuse tests; events update A1 | Identity bounded context inside B2; profile seed; biometric/key-store integration |
+| S1.2 Organization, workspace + RBAC administration | Multi-workspace authorization is usable | Org/default workspace auto-created; custom roles, permission sets, members, groups/departments/teams and scoped assignments are CRUD-capable; admin cannot self-promote; last-owner and offboarding safeguards pass | B2 administration APIs/UI; role editor; effective-permission inspector; template role seeds |
+| S1.3 Invitations + private-vault linking | Every invited identity joins without leakage | Email/SMS/WhatsApp/QR/link/CSV invitations track lifecycle; existing/new identities link without cross-workspace disclosure; client receives or links a private personal workspace/vault; resend/cancel/expiry pass | B2 invitation flows; B5 channel adapter contract; private-vault provisioning |
+| S1.4 Onboarding | Individual and CA reach first value | First-run, personal workspace, CA setup, template choice, invite acceptance, privacy/E2EE explanation, role/permission explanation, accessibility choice, trial eligibility and resume/failure paths pass E2E | Onboarding feature on both surfaces; activation events respecting D15 |
+| S1.5 Design system + incremental a11y | The 2031 look is usable by everyone | Tokens generate Flutter/CSS; three READY themes pass contrast; High Contrast meets its declared AAA token target; dynamic type, reduced motion, 44×44 targets, screen-reader semantics and keyboard/focus pass component tests | Token pipeline; component/state/motion library; no-hardcoded-color check |
+| S1.6 Navigation, shells + responsive web | The skeleton is navigable everywhere | Grouped drawer, top/bottom bars, contextual FAB and non-AI Cmd-K commands render capability/maturity filtered; responsive dashboard viewport/browser matrix and workspace switch under 300 ms pass | B1 mobile/dashboard shells; responsive grid; deep-link/context safeguards |
+| S1.7 Widget engine + full customization | Mission Control is safely customizable | Formal widget manifest covers permissions/API/realtime/cache/refresh/theme/a11y/states; users move/resize/hide/pin/favorite, create sections/layouts, import/export/restore; keyboard alternatives and invalid-layout recovery pass; canonical first-party catalog is complete | B3 host/registry/gallery; A4 layout UX; organization locks and personal overrides |
+| S1.8 Settings, Labs, Profile + Trust Center | Platform controls and trust are user-facing | Settings covers appearance, Labs, privacy/AI, security, notifications, storage, connectors, billing, members, audit, support/about; PREVIEW appears only after opt-in; Profile covers identity, role/plan, devices, API keys, export/account deletion; public Trust Center shows real processing locations, encryption, uptime, processors, retention and incident history | READY Settings/Labs/Profile; public Trust Center backed by C6/C4/security registries |
+| S1.9 Sync foundations + M1 | Offline and switching are safe | Queue/cursor/conflict policies, workspace key cache, original-workspace replay and capability revalidation pass; switch clears subscriptions, caches, AI/search/widget context; M1 onboarding→switch→customize→offline-read demo passes | B9 core (ADR-0021); confused-deputy test suite; M1 demo |
 
 **Phase 2 — Core Value Loop & Flagship Journey → M2**
 
 | Sprint | Objective | Exit criteria | Deliverables |
 |---|---|---|---|
-| S2.1 Scanner + on-device pipeline | Scan classifies locally | Camera/gallery/file adapters → on-device OCR/classify/PII < 3 s mid-device; dedup stage; recommendation cards with confidence | A3 adapters + stages live |
-| S2.2 Vault + Document page | The vault is READY-grade | Approval-gated vaulting; encrypt→R2→events; document page complete (preview, versions, timeline, actions) | A6 surfaces |
-| S2.3 Consent Center | Consent is READY-grade | Collect/track/renew/withdraw; multilingual notices; guardian flow; purpose gate live on all processing paths | A5 surfaces (existing machinery, workspace-scoped) |
-| S2.4 Score + Mission Control | The dashboard is alive | Score with attribution breakdown recomputes on events; hero + My Day + Recent Activity + Quick Actions + role widget live-update | B8 + dashboard assembly (ADR-0030) |
-| S2.5 Inbox + Notifications | The workflow center works | Inbox tabs actionable; preference matrix routes categories; digests batch; branded+localized templates | B5 (ADR-0027) |
-| S2.6 Flagship polish | M2 gate | The CA→client loop passes the D0 guardrail-3 polish bar in review; **M2 demo** end-to-end offline-capable | Flagship journey hardening |
+| S2.1 Scanner + on-device pipeline | Scan classifies locally and efficiently | Camera/gallery/file/PDF adapters perform preprocessing, deskew, language detection, OCR/classify/PII, metadata/person matching and dedup under device-tier budgets; calibrated confidence and Protect/Delete/Ignore/Move/Encrypt/Archive decisions pass | A3 adapters/stages; B6 on-device client; battery/thermal/memory tests |
+| S2.2 Vault + Document page | The vault is READY-grade | Approval-gated encrypt→R2→event; folders/tags/categories/smart collections, duplicates, versions, OCR, relationships, owner/source, consent, retention, sharing/deletion/audit history and all actions pass; who-can-read/class indicators are visible | A6 mobile/web surfaces; metadata taxonomy mapping; signed-URL controls |
+| S2.3 Consent Center + bulk consent | Consent is READY-grade | Request/grant/deny/details/renew/withdraw/archive, status/history, multilingual versioned notices, guardian/minor age verification, WhatsApp/web/mobile capture, webhook evidence and school-scale bulk collection pass online/offline; purpose gate covers every processing path | A5 surfaces; bulk jobs; expiry jobs; B5 notice hooks |
+| S2.4 Privacy Score + Privacy Center | Privacy posture is explainable | Personal/workspace/org score, attribution, previous/trend views, methodology, risks, consent/retention/sharing/system exposure and recommendations recompute from events; detailed analytics is accessible | B8 + B7/A5/A6 Privacy Center surfaces (ADR-0030) |
+| S2.5 Mission Control + Activity | The dashboard is alive | Five-widget D12 default, complete first-party gallery, Hero/My Day/Recent Activity/Quick Actions/role widget, trend drill-down, Activity Center search/filter/export and role-sensitive organization status live-update without refresh | B3/B8/B6/B7 dashboard assembly; mobile/web parity |
+| S2.6 Inbox, client messaging + Notifications | Collaboration has a workflow center | Activity/Requests/Approvals/AI Alerts/Organizations/Clients/Messages tabs; secure workspace-scoped messaging, assignment/mentions/labels/search/bulk actions; in-app/push/email/SMS/WhatsApp routing, fallback, digests and prefs pass | B5 surfaces/adapters; messaging tables/API under B5 ownership |
+| S2.7 Document requests + minimal reports | The complete flagship dependencies exist | CA creates purpose/due-date request; client receives and fulfills it; minimal permission-scoped Privacy/Client report generation through C2 internal-BETA path completes asynchronously and is downloadable | Request workflow; C2 internal-BETA renderer/job slice |
+| S2.8 Flagship polish + M2 | Full D0 journey passes | Invite→request→scan/upload→classify→consent→vault→report passes on mobile+dashboard, online/offline/reconnect, with no dead action, WCAG/perf/security/privacy gates and Apple-grade review | Complete flagship E2E; M2 demo |
 
 **Phase 3 — Intelligence Layer → M3**
 
 | Sprint | Objective | Exit criteria | Deliverables |
 |---|---|---|---|
-| S3.1 AI Gateway + KG | AI is governed | All AI calls route through gateway (purpose-gated, permission-scoped, metered, cached); KG projected from events, rebuildable via replay | B6 + KG projections (ADR-0028) |
+| S3.1 AI Gateway + KG completion | AI is governed | All AI calls route through gateway; purpose/scoping/meter/cache/guardrails pass; confidence is calibrated by language/class/device route; cloud artifacts are deletion-attested; KG rebuild equivalence and sensitive-edge controls pass | B6 + KG projections (ADR-0028) |
 | S3.2 Copilot + Insights | AI explains WHY | Copilot (BETA) answers with citations + confidence; insight feed with Fix/Ignore/Learn-more; eval harness gates in CI | Copilot, reasoning surfaces |
 | S3.3 Federated Search | Search is honest | Server metadata search (READY) + on-device content search federated with provenance labels; semantic metadata search BETA | B4 (ADR-0026) |
-| S3.4 Policy + Discovery | Rules drive action | Policies evaluate on events/schedule; obligations drive A6 retention + score + recommendations; on-device Discovery BETA | B7 + discovery adapters (ADR-0029); **M3 demo** |
+| S3.4 Policy + Discovery | Rules drive action | Retention/consent/encryption/sharing/deletion/storage/audit/classification policies evaluate with cited provenance/version; obligations drive A6/score/recommendations; Discovery covers selected local sources with cadence, permission, battery and pause/resume controls | B7 completion + discovery adapters (ADR-0029); M3 demo |
 
 **Phase 4 — Collaboration & Compliance → M4**
 
 | Sprint | Objective | Exit criteria | Deliverables |
 |---|---|---|---|
-| S4.1 CA firm console | The flagship template is READY | Client management, document requests, staff/approvals, tax categories, deadlines on the dashboard | CA console (Experience-Dashboard) |
-| S4.2 Sharing + Rights | Data moves accountably | Shares carry purpose/expiry/audit, consent-gated, revocable; rights portal intake → DSAR flows | Sharing + rights surfaces |
-| S4.3 Compliance Center | The moat is READY | Grievance, breach, RoPA, privacy-policy generator, WhatsApp consent, guardian consent — workspace-scoped, re-skinned | D3 port complete |
-| S4.4 Reports & Evidence | Compliance is deliverable | Core reports generate async; evidence bundles hash-sealed against the audit chain | C2 core (ADR-0032) |
-| S4.5 Sync hardening | Devices are proven | Offline×realtime×keys matrix passes on real devices; legal-artifact conflicts surface explicitly; remote-wipe evicts keys | B9 hardening; **M4 demo** |
+| S4.1 CA firm console | The flagship template is READY | Client management, assignments, requests, reusable approvals, staff/custom roles, tax categories, deadlines and private-vault boundaries pass | CA console; request/approval APIs and role tests |
+| S4.2 Sharing + E2EE lifecycle | Data moves accountably | Incoming/outgoing/requested views; purpose/expiry/access audit/revoke; explicit cross-workspace re-encryption grants; rotation, recovery, escrow, member removal and cached-download limitations pass external-review vectors | A6 sharing/key ceremonies; A5/B2 integration |
+| S4.3 Rights + complete DSAR | Rights are fulfilled end-to-end | Intake→identity verification→locate→review→package→export→delete/reject→respond→certificate passes; legal holds/exemptions explain; erasure propagates to search/KG/AI/report/connector/device projections | Rights portal/mobile workflow; A6/B7/C2 jobs and evidence |
+| S4.4 Compliance Center | The moat is READY | Grievance, breach assessment/notification, RoPA, privacy-policy generation/versioning, statutory timers, WhatsApp/guardian consent and multilingual templates pass legal provenance, human-approval, RLS and evidence tests | D3 port complete; breach workflow; policy-content registry |
+| S4.5 Reports & Evidence | Compliance is deliverable | Privacy/DPDP/Client/Audit reports × PDF/CSV pass; supported Excel/JSON renderers, versioning, scheduling, permission/purpose scoping and reproducibility pass; evidence bundles/certificates seal, verify and detect tampering | C2 completion (ADR-0032); report/evidence matrix |
+| S4.6 Audit Center | Immutable history is READY | Timeline/query/detail/filter/export/replay administration, actor/role/device/IP/time/workspace/action/result/reason/evidence fields, tamper detection and role-scoped mobile/web views pass | Audit projector/API/UI on A2; export via C2 |
+| S4.7 Security Center | Security visibility is BETA-complete | Devices/sessions/revoke/remote wipe, key/recovery/class/encryption indicators, who-can-read, security history and recommendations pass cross-workspace and offline states | B2/B9/A2/D7 Security Center surfaces |
+| S4.8 Sync hardening + M4 | Devices are proven | Offline×realtime×keys matrix passes on real devices; legal conflicts surface; offboarding evicts access/keys; full event propagation reaches vault/score/activity/search/AI/reports/notifications within SLOs | B9 hardening; M4 demo |
 
 **Phase 5 — Monetization & Platform Completeness → M5**
 
 | Sprint | Objective | Exit criteria | Deliverables |
 |---|---|---|---|
-| S5.1 Billing + Entitlements | Revenue is live | Razorpay subscriptions + e-mandates; web checkout; GST invoices (accountant-signed); `plan.changed` → A1 projections; meters enforce D13 | C1 (ADR-0031) |
-| S5.2 Connectors | Sources at honest maturity | Google Drive READY, Gmail BETA through the one pipeline; OneDrive/Dropbox/SharePoint/Outlook PREVIEW in Labs | A3 adapters |
-| S5.3 Templates + Themes to D2 maturity | The platform sitemap is complete | Lawyer/Advisor/SME BETA; Hospital/School PREVIEW; Enterprise/Gov EA cards; Family "coming soon"; Terracotta BETA + 3 PREVIEW themes; co-branding | Template/theme rollout |
+| S5.1 Billing + Entitlements | Revenue is live and predictable | Razorpay/e-mandates/web checkout/GST; 14-day no-card Pro trial and org trial request; monthly/annual, upgrade/downgrade/proration/cancel/reactivate/refund/dunning/grace/suspension pass; D13 AI/connector/workspace meters and fair-use warnings enforce without document metering | C1 completion (ADR-0031); billing state machine and UX |
+| S5.2 Connected Systems management | Sources are operable at honest maturity | Google Drive READY, Gmail BETA, OneDrive/Dropbox/SharePoint/Outlook PREVIEW; management page covers permission, credentials, vendor/DPA/residency, processing activities/data flows, health, sync history/frequency, items/errors/logs, reconnect/remove and recovery; Labs gating passes | A3 adapters + mobile/web management, vendor/processing registries |
+| S5.3 Templates + Themes to D2 maturity | The canonical platform matrix is complete | Every canonical §20.7.1 descriptor passes roles, permissions, terminology, nav, widgets, workflows, reports, onboarding, theme and known-limitations contract; all seven themes pass their maturity-specific a11y/visual matrix; co-branding passes contrast | Canonical template/theme rollout |
 | S5.4 EA surfaces | Ambition is visible, honestly | Advanced-automation EA (policy-gated, human-approval); e-sign waitlist card; desktop/extension/relay waitlist cards | EA program; **M5 demo** |
 
 **Phase 6 — GA Hardening & Launch → M6**
 
 | Sprint | Objective | Exit criteria | Deliverables |
 |---|---|---|---|
-| S6.1 Observability + Perf | Budgets are enforced | SLOs + tracing live; perf budgets green in CI on low-end Android tier | C6 |
-| S6.2 Resilience | Failure is graceful | Degradation contracts verified per dependency (AI/R2/realtime/connector down drills) | C5 |
-| S6.3 i18n + Telemetry | Global-ready, privacy-clean | All strings externalized; locale cascade works; D15 telemetry live with published policy | C3, C4 |
-| S6.4 Security completion | Non-waivable gate | Security review signed for every capability; external E2EE crypto review passed; pen test remediated; RLS fuzz green on all tables | Security program close-out |
-| S6.5 A11y + Launch | GA | WCAG 2.2 AA audit passed; release waves executed per §19; **M6 = GA** | Launch |
+| S6.1 Observability + capacity | Budgets are enforced | SLOs/tracing/crash reporting live; mobile and web budgets, event/job lag, search, hydration, RLS and projected load profiles pass; AI-cost-per-DAU observable | C6 completion |
+| S6.2 Resilience + disaster recovery | Failure and loss are survivable | AI/R2/realtime/connector/job degradation drills pass; Postgres/R2/event-log/key-boundary backup policy meets approved RPO/RTO; full restore and every rebuildable projection equivalence drill pass | C5; backup/restore/DR runbooks and evidence |
+| S6.3 Localization + Telemetry completion | Global-ready, privacy-clean | All strings externalized from inception remain complete; locale/RTL cascade passes; D15 schema proves no content, pseudonym rotation, retention/opt-out and published policy | C3 completion, C4 |
+| S6.4 Security + privacy completion | Non-waivable gate | Per-capability reviews signed before exposure; external E2EE review and pen test remediated; RLS/privilege/offboarding/class-boundary/metadata-leakage/rate-limit/secret/signed-URL/upload-malware/webhook-SSRF/signature/idempotency/MFA/supply-chain tests green; India hosting/cross-border legal determination recorded; Surety-incident tabletop complete | Security/privacy program close-out; SBOM/dependency/secret scan evidence |
+| S6.5 Independent a11y + launch | GA | Independent WCAG 2.2 AA audit passes both clients; High Contrast token system meets AAA target; screen-reader/keyboard/zoom/reduced-motion/real-device matrices pass; release and rollback waves execute; M6=GA | Launch |
 
 ---
 
@@ -388,6 +418,8 @@ One modular-monolith repository (D1 strangler; current root `PrivacyKavach/`, br
 
 **Rule:** an engine's *contract* lives once in `packages/platform/<engine>/`; each surface *implements* against it. No surface defines platform behavior locally.
 
+**Feature placement rule:** user-facing capabilities live under each client's `features/<capability>/` and compose the existing engines below. The required V1 feature modules are: `onboarding`, `profile`, `settings-labs`, `privacy-center`, `audit-center`, `security-center`, `activity-center`, `client-messaging`, `rights-dsar`, `connected-systems`, `billing`, and each canonical template console. None is a new engine. Shared durable-job contracts live under `packages/platform/events/jobs/` and execute through the Event Backbone; RBAC definitions/assignments live under B2 and are resolved by A1.
+
 | Engine | Contract home (`packages/platform/…`) | Backend (`supabase/functions/_platform/…`) | Flutter (`kavach_app/lib/platform/…`) | Dashboard (`kavach-dashboard/src/platform/…`) | DB ownership (tables) | API ownership | Test ownership |
 |---|---|---|---|---|---|---|---|
 | A1 Capability | `capability/` | `capability/` | `capability/` (manifest cache, optimistic gate) | `capability/` | `capability_catalog`, `capability_maturity`, `feature_flags` | `/capabilities/*` + `requireCapability` middleware | Foundation squad — resolver unit + manifest contract tests |
@@ -398,10 +430,10 @@ One modular-monolith repository (D1 strangler; current root `PrivacyKavach/`, br
 | A6 Document | `documents/` | `documents/` (state machine, keys, shred) | `documents/` (local encrypt/queue, vault UI) | `documents/` (document page, WebCrypto path) | `documents`, `document_versions`, `document_keys`, `deletion_requests`, `deletion_certificates` | `/documents/*`, `/subjects/{id}/erase` | Foundation — state machine, erasure-verification, R2 tests |
 | A7 Migration | `migration/` | migration runner + `supabase/migrations/` | — | — | (transforms all) | internal runner CLI | Migration — integrity gates, shadow-read, RLS-equivalence |
 | B1 Navigation | `navigation/` | — (client-resolved) | `navigation/` (drawer/bottom-nav/palette) | `navigation/` (sidebar/Cmd-K) | (prefs via A4) | — | Experience squads — nav resolution + palette tests |
-| B2 Org Lifecycle | `organization/` (incl. `identity/`) | `organization/`, `identity/` | `organization/` (switcher, invites) | `organization/` (org admin, SCIM) | `identities`, `organizations`, `workspaces`, `memberships`, `groups`, `invitations`, `template_descriptors` | `/organizations/*`, `/workspaces/*`, `/invitations/*`, `/me/*` | Identity & Tenancy — isolation-preserving linking + template tests |
+| B2 Org Lifecycle | `organization/` (incl. `identity/`, `rbac/`) | `organization/`, `identity/`, `rbac/` | `organization/` (onboarding, switcher, invites, profile, role admin) | `organization/` (onboarding, org/RBAC admin, SCIM-EA) | `identities`, `devices`, `sessions`, `organizations`, `workspaces`, `memberships`, `groups`, `roles`, `permission_definitions`, `role_permissions`, `membership_role_assignments`, `invitations`, `template_descriptors` | `/organizations/*`, `/workspaces/*`, `/roles/*`, `/permissions/*`, `/members/*`, `/invitations/*`, `/me/*` | Identity & Tenancy — auth/biometric, dynamic RBAC, isolation, offboarding, onboarding/templates |
 | B3 Widget | `widgets/` | `widgets/` (hydration batcher) | `widgets/` (host, error boundaries) | `widgets/` (host) | `widget_registry` (+layout via A4) | `/dashboard/hydrate` | Experience — lifecycle, isolation, batching tests |
 | B4 Search | `search/` | `search/` (metadata index, query) | `search/` (device index, federator) | `search/` (server search UI) | `search_index` | `/search` | Intelligence — relevance + permission-filter tests |
-| B5 Notification | `notifications/` | `notifications/` (router, adapters, digests) | `notifications/` (in-app, push) | `notifications/` (in-app, prefs UI) | `notifications`, `notification_preferences`, `delivery_log` | `/notifications*`, `/notification-preferences` | Data & Sync — routing/dedup/digest tests |
+| B5 Notification | `notifications/` (incl. `messaging/`) | `notifications/` (router, adapters, digests, secure messaging) | `notifications/` (inbox, messaging, push) | `notifications/` (inbox, messaging, prefs UI) | `notifications`, `notification_preferences`, `delivery_log`, `message_threads`, `messages`, `message_receipts`, `assignments` | `/notifications*`, `/notification-preferences`, `/message-threads/*`, `/messages/*` | Data & Sync — routing/dedup/digest, message isolation/retention/offline tests |
 | B6 AI Gateway | `ai/` (incl. `knowledge-graph/`) | `ai/` (gateway, KG projectors, evals) | `ai/` (on-device models, copilot UI) | `ai/` (copilot UI) | `knowledge_nodes/edges`, `ai_usage`, `model_registry`, `ai_cache` | `/copilot/query` + internal `AIGateway.invoke` | Intelligence — eval harness, scoped-retrieval security tests |
 | B7 Policy | `policy/` | `policy/` | `policy/` (recommendation surfaces) | `policy/` (authoring UI) | `policies`, `policy_evaluations`, `obligations` | `/policies/*` | Intelligence — rule/conflict/lifecycle tests |
 | B8 Privacy Score | `score/` | `score/` (signals, computer) | `score/` (hero/widgets) | `score/` | `score_snapshots` | `/score*` | Data & Sync — signal + attribution tests |
@@ -413,6 +445,21 @@ One modular-monolith repository (D1 strangler; current root `PrivacyKavach/`, br
 | C5 Error/Resilience | `resilience/` | `resilience/` (error envelope, breakers) | `resilience/` (boundaries, states) | `resilience/` | — | error envelope contract | Platform Services — degradation drills |
 | C6 Observability | `observability/` | `observability/` (tracing, SLOs) | `observability/` (perf beacons) | `observability/` | — | health endpoints | Platform Services — budget gates in CI |
 | D1–D8 (P3) | `packages/platform/<engine>/` reserved | — | — | — | — | — | Future (ADR-gated) |
+
+### 12.1 Feature composition mapping (mandatory V1 surfaces)
+
+| Feature module | Engines composed | Client homes | Backend/API owner | Database owner | Sprint |
+|---|---|---|---|---|---|
+| Onboarding | B2 · A1 · A4 · B1 · C1(trial eligibility) | both `features/onboarding/` | B2 | B2/C1 | S1.4 |
+| Profile/account lifecycle | B2 · A6 · C2 · C1 | both `features/profile/` | B2 with A6/C2 commands | B2/A6/C2 | S1.8, S4.3 |
+| Settings & Labs | A4 · A1 · B1 · B3 · C3/C4 | both `features/settings-labs/` | A4 | A4 | S1.8 |
+| Privacy Center | B8 · B7 · A5 · A6 · B6 | both `features/privacy-center/` | B8 aggregate query | owning engines only | S2.4 |
+| Activity/Audit Center | A2 · C2 · A1 | both `features/activity-center/`, `audit-center/` | A2/C2 | event/audit projection | S2.5, S4.6 |
+| Security Center | B2 · B9 · A2 · A6/D7 | both `features/security-center/` | B2 aggregate query | B2/A6 | S4.7 |
+| Client messaging | B5 · B2 · A1 · A2 | both `features/messaging/` | B5 | B5 | S2.6 |
+| Rights/DSAR | A6 · A5 · B7 · C2 · B2 | mobile + public/dashboard portal | A6/C2 workflow | A6/C2 | S4.3 |
+| Connected Systems | A3 · A1 · A2 · B5 | both `features/connected-systems/` | A3 | A3 | S5.2 |
+| Template consoles | B2 descriptor + capability-specific engines | `features/templates/<id>/` | composed APIs only | owning engines only | S4.1/S5.3 |
 
 ---
 
@@ -430,10 +477,10 @@ One modular-monolith repository (D1 strangler; current root `PrivacyKavach/`, br
 | A6 Documents | `POST /documents`, `GET /documents/{id}`, `GET /documents/{id}/content` (signed URL), `POST …/versions`, `POST …/share`, `POST …/deletion-request`, `POST /subjects/{id}/erase` | state-machine transitions; `KeyBinder`; `ShredEngine` | vault, add-version, share/unshare, request-deletion, erase, legal-hold | metadata, versions, timeline | `document.*`, `retention.warning` |
 | A7 Migration | — | runner CLI: plan/expand/backfill/verify/dual-write/contract/rollback | migration steps | integrity reports | `migration.step_completed`, `migration.integrity_failed` |
 | B1 Navigation | — (client-side over manifest) | `NavResolver.resolve(ctx)`; `CommandRegistry.register/execute` | execute command | nav tree, palette set | `navigation.item_opened` (telemetry) |
-| B2 Org/Identity | `POST /organizations`, `POST /workspaces`, `POST /invitations`, `POST /invitations/{token}/accept`, `GET /me/workspaces`, `POST /me/active-workspace`; auth endpoints (OTP/passkey/session/device) | `IdentityResolver.linkOrCreate`; `TemplateInstantiator.instantiate` | create org/workspace, invite, accept, switch, register device, revoke session | switcher list, members, groups, templates | `workspace.created`, `member.*`, `workspace.switched`, identity events |
+| B2 Org/Identity | `POST /organizations`, `POST /workspaces`, `/roles*`, `/permissions*`, `/members*`, `POST /invitations`, `POST /invitations/{token}/accept`, `GET /me/workspaces`, `POST /me/active-workspace`; OTP/passkey/biometric/session/device/profile endpoints | `IdentityResolver.linkOrCreate`; `TemplateInstantiator.instantiate`; `EffectivePermissionResolver`; `OffboardingCoordinator` | create org/workspace/role, assign permission/role, invite/accept/switch, enroll biometric/device, revoke/offboard | switcher, effective permissions, members/groups/roles/templates/profile/security posture | `workspace.created`, `role.*`, `permission.*`, `member.*`, `workspace.switched`, `session.*`, `device.*` |
 | B3 Widget | `POST /dashboard/hydrate` | widget manifest registration; host lifecycle hooks | install/remove/reorder (via A4 layout) | batched widget data | `widget.opened/interacted` (telemetry) |
 | B4 Search | `GET /search?q=&facets=` | `DeviceIndexer` API; `Federator.merge` | (re)index — event-driven | federated results, facets, suggestions | `search.performed` (telemetry) |
-| B5 Notification | `GET /notifications`, `GET/PUT /notification-preferences` | `NotificationRouter.route(event)`; channel adapter interface | mark/archive/mute/pin; set matrix | inbox feed, prefs | `notification.dispatched/delivered/failed` |
+| B5 Notification | `GET /notifications`, `GET/PUT /notification-preferences`, `/message-threads*`, `/messages*` | `NotificationRouter.route(event)`; channel adapter; message authorization/retention | mark/archive/mute/pin; set matrix; create thread/send/edit-with-audit/archive message; assign/mention | inbox feed, prefs, threads/messages/receipts | `notification.dispatched/delivered/failed`, `message.sent/read/archived` |
 | B6 AI Gateway | `POST /copilot/query` | `AIGateway.invoke(task, ctx)`; `ContextAssembler`; KG query views | (none public beyond copilot) | copilot answers (cited), KG traversals, insights | `ai.generated`, `ai.cost_metered` (+`processing.performed` via A5) |
 | B7 Policy | `GET/POST /policies`, `GET /policies/evaluations` | `RuleEvaluator.evaluate(doc/ctx)`; exemption lookup for A5 | create/update/retire policy, legal-hold | policies, evaluations, obligations | `policy.evaluated/violated`, `retention.warning` |
 | B8 Score | `GET /score`, `GET /score/trend` | signal interface `signal(workspaceState) → (subscore, reason)` | — (event-driven recompute) | score + attribution + trend | `score.recomputed` |
@@ -441,6 +488,8 @@ One modular-monolith repository (D1 strangler; current root `PrivacyKavach/`, br
 | C1 Billing | `GET /plans`, `POST /billing/checkout`, `GET /billing/invoices`, provider webhooks | entitlement projector (`plan.changed` → A1) | subscribe/change/cancel, record usage | plan status, invoices, usage | `plan.changed`, `invoice.issued`, `payment.failed` |
 | C2 Reports | `POST /reports/generate`, `GET /reports/{id}`, `GET /evidence/{id}` | template registry; renderer interface; sealer | generate, schedule, seal | report status/downloads, evidence verification | `report.generated`, `evidence.sealed` |
 | C3–C6 | — (cross-cutting) | catalog/relay/breaker/tracing interfaces | — | — | telemetry lane events (C4) |
+
+**API completeness gate:** every V1 feature in §12.1 must have reviewed OpenAPI (or explicitly internal typed contract), generated Dart/TypeScript clients, canonical errors, cursor pagination where applicable, A1 enforcement on mutations and reads, A5 purpose enforcement where personal data is processed, event registrations, and contract tests before its sprint exits. No traceability row alone counts as implementation.
 
 ---
 
@@ -453,16 +502,16 @@ One modular-monolith repository (D1 strangler; current root `PrivacyKavach/`, br
 | # | Migration | Contents | Phase |
 |---|---|---|---|
 | 1 | Event substrate (expand) | `outbox`, `event_log` (monthly partitions), `dead_letter`, `consumer_cursors` | 0 |
-| 2 | Tenancy (expand) | `organizations`, `workspaces`, `memberships`, `groups`, `invitations`, `template_descriptors`; nullable `workspace_id` on all tenant tables | 0 |
+| 2 | Tenancy + RBAC (expand) | `organizations`, `workspaces`, `memberships`, `groups`, `roles`, `permission_definitions`, `role_permissions`, `membership_role_assignments`, `invitations`, `template_descriptors`; nullable `workspace_id` on all tenant tables | 0 |
 | 3 | Tenancy (backfill) | tenant → org + default workspace; `workspace_id` populated; **integrity-gated** (counts, checksums, shadow-read RLS equivalence) | 0 |
 | 4 | Gating & preferences | `capability_catalog`, `capability_maturity`, `feature_flags`, `preferences`, `brand_bundles` | 0 |
 | 5 | Document/keys/consent | `documents` evolution, `document_versions`, `document_keys`, `deletion_*`; `consents`, `consent_notices`, `processing_log`; per-subject pseudonym keys | 0 |
 | 6 | Audit pseudonymization (backfill) | historical audit subjects → pseudonymous keys (crypto-shred readiness on legacy data) | 0–1 |
-| 7 | Identity & sessions | `identities`, devices, sessions, verified contacts, isolation-preserving links | 1 |
+| 7 | Identity & sessions | `identities`, devices, biometric enrollment metadata (never biometric secrets), sessions, verified contacts, isolation-preserving links | 1 |
 | 8 | RLS switch (dual-predicate → workspace) | workspace predicates alongside tenant predicates; module-by-module read-switch behind flags | 1 |
 | 9 | Experience & sync | `widget_registry`, `ingestion_items`, `connectors`, `dedup_index`, sync version columns/tombstones | 1–2 |
 | 10 | Intelligence | `knowledge_nodes/edges` (workspace-scoped evolution), `search_index`, `policies`, `policy_evaluations`, `obligations`, `ai_usage`, `model_registry`, `ai_cache`, `score_snapshots` | 2–3 |
-| 11 | Notifications/Reports | `notifications`, `notification_preferences`, `delivery_log`, `reports`, `evidence_bundles` | 2–4 |
+| 11 | Notifications/Messaging/Reports | `notifications`, `notification_preferences`, `delivery_log`, `message_threads`, `messages`, `message_receipts`, `assignments`, `reports`, `evidence_bundles`, durable job records | 0–4 |
 | 12 | Billing | `subscriptions`, `entitlements`, `usage_counters`, `invoices`, `payment_events`, `mandates` | 5 |
 | 13 | **Contract** | drop `tenant_id`, legacy RLS policies, legacy functions — only after verified dual-write bake per module | 5–6 |
 
@@ -474,13 +523,13 @@ One modular-monolith repository (D1 strangler; current root `PrivacyKavach/`, br
 
 | Phase | New test classes introduced | Gate (blocks the milestone) |
 |---|---|---|
-| 0 | Engine unit tests (resolver, cascade, outbox, state machines); **migration tests** (expand/backfill/contract on CI Postgres); **RLS-equivalence fuzz** (old vs new predicates); erasure-verification test (shred → unrecoverable, audit intact); event replay tests | M0: thin slice green + first-table migration verified |
-| 1 | Integration tests (engine-to-engine via events); contract tests against `packages/contracts` (backend ↔ generated clients); golden/theme tests (3 themes × component states); capability-manifest security tests (never-widen, fail-closed); invitation-isolation tests (cross-workspace linkage never leaks); offline queue tests | M1: platform spine integration suite green |
-| 2 | **End-to-end tests** (flagship CA journey, Playwright + Flutter integration); on-device pipeline accuracy tests (CA taxonomy eval set); purpose-gate enforcement tests (unconsented processing blocked on every path); widget error-isolation tests; realtime fan-out tests (event → widgets < 2 s) | M2: flagship E2E green, on-device accuracy baseline met |
+| 0 | Governance/catalog validation; resolver/cascade/RBAC/outbox/state-machine units; migration and RLS-equivalence fuzz; D7 vectors and class-boundary/metadata-leakage tests; durable-job failure recovery; locale contracts; B6 calibration baseline; erasure and projection-rebuild equivalence | M0: catalogs consistent, dependency foundations internal-BETA, thin slice and first-table migration verified |
+| 1 | Engine integration/contracts/generated clients; custom-role/effective-permission/privilege abuse/offboarding; biometric/session/device; onboarding and invitation/private-vault E2E; theme/state/a11y/responsive matrices; full widget customization; Settings/Labs/Profile; workspace-switch confused-deputy and offline queue tests | M1: platform spine, onboarding and experience foundation green |
+| 2 | **Complete flagship E2E** (invite→request→scan→classify→consent→vault→report; Playwright + Flutter); scanner accuracy/calibration/battery/thermal; Vault action matrix; Consent lifecycle; Privacy Center methodology/trends; dashboard/widget/activity; Inbox/messaging/channel matrix; per-feature §5.4 gates; realtime propagation | M2: complete flagship and all READY core surfaces green |
 | 3 | **AI eval harness in CI** (classification/reasoning/copilot regression gates); scoped-retrieval security tests (copilot cannot exceed §A1); search relevance + permission-filter tests; policy conflict-resolution tests | M3: eval harness green; no scoped-retrieval escape |
-| 4 | Real-device sync matrix (offline×realtime×keys, low-end Android tier); legal-artifact conflict-surfacing tests; compliance workflow E2E (grievance/breach/RoPA/rights); evidence-seal verification (tamper detection); remote-wipe key-eviction tests | M4: device matrix green; evidence verifiable |
-| 5 | Billing webhook idempotency + entitlement-gate tests (free-tier default, live plan changes); connector contract tests per adapter; template instantiation tests (all 11 descriptors); meter-enforcement tests (D13: AI/connectors/workspaces — never documents) | M5: entitlement matrix green |
-| 6 | **Performance budgets in CI** (cold-start/frame/payload/model-size per device tier); **WCAG 2.2 AA audit** (+ live-region announcements); degradation drills (kill AI/R2/realtime/connector — platform stays calm); load tests (event fan-out, hydration batching at scale); pen test + external crypto review remediation verification | M6/GA: every gate green, security sign-off complete |
+| 4 | E2EE share/recovery/rotation matrix; complete DSAR/erasure propagation; compliance legal-state E2E; Reports/Evidence matrix; Audit tamper/export; Security Center; real-device offline×realtime×keys; offboarding and remote wipe | M4: compliance, evidence, audit, security and device matrices green |
+| 5 | Full billing lifecycle/trial/dunning/fair-use matrix; connector management and adapter contracts; all canonical descriptor/seed-pack contracts; seven-theme maturity matrix; EA truthfulness/security/support tests | M5: entitlement, connector, template and maturity matrices green |
+| 6 | Independent mobile/web performance and WCAG audits; capacity/load profiles; degradation and Surety-incident drills; Postgres/R2/event/key-boundary restore and RPO/RTO proof; all projection rebuilds; pen test/external crypto remediation; migration/function-port/brand rollback | M6/GA: every gate green, security/privacy sign-off and recovery evidence complete |
 
 ---
 
@@ -498,6 +547,9 @@ A Feature may enter a sprint **only** when all of the following hold (DoR comple
 8. **Maturity target declared** — READY/BETA/PREVIEW/EA per D2, with its §5.1 DoD understood.
 9. **Entitlement mapping declared** — which plans gate it (§7), or "ungated"; never gates privacy posture or a11y (D8/D11 rules).
 10. **Localization ready** — all user-facing strings externalized from the first commit (C3 discipline).
+11. **Implementation mapping complete** — owning squad, sprint, platform engines, repository modules on both applicable clients/backend, OpenAPI/internal contract, database owner/tables and event consumers are linked; a traceability-only row is insufficient.
+12. **Cross-cutting acceptance attached** — the applicable §5.4 security, privacy, accessibility, performance, offline, realtime, UX-state and operational cases are executable and have owners.
+13. **No dead path** — every visible CTA, command, `View All`, notification deep link and maturity card has a working destination or an explicitly truthful waitlist/contact behavior.
 
 ---
 
@@ -507,6 +559,8 @@ A Feature may enter a sprint **only** when all of the following hold (DoR comple
 
 | Feature / Capability | Dependent platform engines |
 |---|---|
+| Onboarding | B2 · A1 · A4 · B1 · C1 trial-eligibility contract |
+| Profile / Account Export / Account Closure | B2 · A6 · C2 · C1 |
 | Vault | A1 · A6 · A2 · B9 · A4 (prefs) · D7 keys |
 | Scanner | A3 · B6 (on-device models) · A6 · A5 (cloud-fallback gate) · A2 |
 | Discovery (on-device) | A3 · A1 (maturity gate) · A2 · B6 |
@@ -515,7 +569,8 @@ A Feature may enter a sprint **only** when all of the following hold (DoR comple
 | Hero + My Day | B3 · B8 · B6 (AI summary) · B7 (obligations feed) · A2 |
 | Privacy Score | B8 · A2 · B7 · A5 · A6 |
 | Inbox | B5 · A2 · A1 · B9 |
-| Notifications (channels) | B5 · A4 (matrix) · C3 (localized) · A9-branding via A4 |
+| Client Messaging | B5 · B2 · A1 · A2 · B9 · C3 |
+| Notifications (channels) | B5 · A4 (matrix and branding) · C3 (localized) |
 | Universal Search | B4 · A2 · A1 · B6 (NL/semantic) · D7 boundary |
 | AI Copilot | B6 · A5 (purpose gate) · A1 (scoped retrieval) · KG · C1 meters |
 | Insights / Recommendations | B6 · B7 · B8 · A2 |
@@ -532,10 +587,11 @@ A Feature may enter a sprint **only** when all of the following hold (DoR comple
 | Themes / Branding / Co-brand | A4 · design-token pipeline · A1 (plan tier) |
 | Privacy Center | B8 · B7 · A5 · B6 · A6 |
 | Security Center | D7 surfaces · B2 (devices/sessions) · B9 (key-cache) · A2 (audit) |
-| Onboarding | B2 · A4 (template seed) · A1 · B1 |
+| Audit Center / Activity Center | A2 · A1 · C2 (exports) · B9 |
 | Billing & Plans | C1 · A1 (projections) · A2 |
 | Command Palette | B1 (registry) · A1 · B6 (AI commands) |
 | Rights Portal (public) | A5 · A6 · C2 · dashboard SSR surface |
+| Connected Systems Management | A3 · A1 · A2 · B5 · C3 |
 | E-sign *(V1.5)* | A6 (evidence version) · A5 · external ESP · C2 |
 | Family *(V2)* | B2 (template) · D7 shared keys · A5 (guardian) |
 | Emergency Access *(V2)* | D7 escrow · B2 · A2 (audit) |
@@ -607,27 +663,27 @@ Every significant requirement from the approved specification, traced to its imp
 | D2 launch maturity map (capabilities + templates + exclusions) | Phases 2–5, §11 sprints S5.3/S5.4, EA waitlist cards |
 | D3 Compliance Center READY | S4.3, §17 row, C2 |
 | D4 CA pricing + rules | §7, S5.1, C1 |
-| D5 platforms + token pipeline | S1.3, §12 packages/design-tokens |
-| D6 Org→Workspaces + template registry | S0.3, S1.2, B2, §14 migrations 2–3 |
-| D7 three-class E2EE + visibility | S0.4 key spec, A6/B4/B6 class handling, Security Center, S6.4 external review |
+| D5 platforms + token pipeline | S1.5–S1.6, §12 packages/design-tokens |
+| D6 Org→Workspaces + template registry | S0.4, S1.2–S1.4, B2, §14 migrations 2–3 |
+| D7 three-class E2EE + visibility | S0.5 specification, S0.6 implementation, S4.2 lifecycle, A6/B4/B6 class handling, S4.7 Security Center, S6.4 external review |
 | D8 on-device-first AI, posture never tiered | S2.1, B6 routing, §16-DoR item 9 |
 | D9 KG on Postgres projections | S3.1 (frozen ownership: AI Gateway) |
 | D10 Razorpay web-first + GST | S5.1, C1 |
-| D11 themes 3 READY +1 BETA +3 PREVIEW; a11y never gated | S1.3, S5.3 |
-| D12 grouped drawer + 5-widget default | S1.4, S1.5, B1/B3 |
+| D11 themes 3 READY +1 BETA +3 PREVIEW; a11y never gated | S1.5, S5.3 |
+| D12 grouped drawer + 5-widget default | S1.6, S1.7, S2.5, B1/B3 |
 | D13 meter AI/connectors/workspaces, never documents; invited clients free | §7, S5.1 meter tests (§15 P5) |
 | D14 e-sign **V1.5** · Family **V2** · Emergency access **V2** | Marked deferred (§20.6); waitlist/"coming soon" surfaces in S5.4 |
-| D15 privacy-preserving telemetry | C4 (S6.3), §16 DoR item 6 |
-| D16 doc hygiene / ADR governance | §1 ADR-governed change; ADR index in PFA |
+| D15 privacy-preserving telemetry | C4 (S6.3), §5.4, §16 DoR item 6 |
+| D16 doc hygiene / ADR governance | S0.2 governance/canonical registries; §1 architecture-only ADR policy |
 
 ### 20.2 PROJECT_UNDERSTANDING — 19 capabilities × 11 templates
-All 19 capabilities have phase homes (Dashboard S2.4 · Vault S2.2 · Scanner S2.1 · Discovery S3.4 · Privacy Center S2.4/S3.x · Security Center S0.4+S4.5 surfaces · Consent S2.3 · Reports S4.4 · Copilot S3.2 · Organizations/Workspaces/RBAC S1.1–S1.2 · Integrations S5.2 · Policies S3.4 · Audit S0.1 (audit lane) · Evidence S4.4 · Notifications S2.5 · Search S3.3 · Settings S1.3–S1.5 · Marketplace-widget-gallery S1.5 first-party). All 11 templates instantiate from descriptors (S1.2) and reach their D2 maturity in S5.3.
+All 19 capabilities have concrete paths in §20.7.2. In particular, Audit is a user-facing READY center in S4.6 rather than only an event lane; Security Center is S4.7; Settings/Labs/Profile is S1.8; Privacy Center is S2.4; custom RBAC is S0.3/S1.2; and the first-party gallery/customization is S1.7. The canonical 11-entry template matrix is §20.7.1 and every selectable descriptor reaches its D2 maturity through S5.3.
 
 ### 20.3 Mobile design (Part 1/2/3 + scan workflow)
-Design DNA/tokens/themes → S1.3; navigation/drawer/FAB → S1.4; Hero/dashboard/widgets → S2.4; scan module (approval-gated, local-first — per precedence) → S2.1; vault/document page → S2.2; inbox → S2.5; consent/sharing/deletion → S2.3/S4.2; reports → S4.4; copilot → S3.2; connected systems → S5.2; profile/settings/customization → S1.3–S1.5 + A4; organizations/switching → S1.2; loading/empty/error/success states → §16 DoR item 4 + C5; offline-first → B9 (S1.6/S4.5); role-based experiences → template descriptors.
+Design DNA/tokens/themes → S1.5/S5.3; navigation/drawer/FAB/responsive shell → S1.6; onboarding → S1.4; widgets/customization → S1.7; Profile/Settings/Labs → S1.8; Scanner → S2.1; Vault/document → S2.2; Consent → S2.3; Privacy Center → S2.4; Mission Control/Activity → S2.5; Inbox/messaging → S2.6; sharing/E2EE → S4.2; deletion/DSAR/account closure → S4.3; reports/evidence → S2.7/S4.5; Copilot → S3.2; Connected Systems → S5.2. All surface states and accessibility/offline/realtime behavior are enforced by §5.4, §15 and §16.
 
 ### 20.4 Dashboard design (Master Prompt + Workspace Architecture)
-Mission Control structure → S2.4; role dashboards → templates + role widgets; widget engine/customization/gallery → B3+A4; workspace switcher → S1.2; member management + SCIM → B2 (SCIM at Enterprise-EA maturity); command palette → S1.4; global search → S3.3; realtime everywhere → A2+B9; AI everywhere → B6 clients; **Dashboard Marketplace (third-party)** → Future (§20.6); analytics line superseded by D15 (precedence).
+Mission Control/analytics/activity → S2.4–S2.5; role dashboards → S4.1/S5.3 template contracts; widget engine/customization/gallery → S1.7; workspace switcher/responsive shell → S1.6/S1.9; member/custom-role management → S1.2 (SCIM remains Enterprise-EA); command palette → S1.6 with AI commands activated after B6 completion; global search → S3.3; realtime matrix → A2+B9/§5.4; screen-level governed AI → B6 clients/S3.2; **third-party Marketplace** → §20.6; indiscriminate interaction tracking is superseded by D15.
 
 ### 20.5 PRICING (entitlements/billing/gating only)
 Plans/trial/annual → S5.1 + §7; feature gating → A1 entitlement projections; AI/connector/workspace meters → D13 enforcement tests; storage as generous fair-use → A6/§7; add-ons & AI credits → V1.5 (C1 extension point); CA/vertical plans beyond launch set → with their template promotions.
@@ -661,13 +717,99 @@ These capabilities are **intentionally scheduled for future releases**, not drop
 | **Third-party Marketplace + SDK** (widgets/connectors/modules) | ✓ Already Supported — every V1 extension seam is marketplace-shaped (Widget Manifest B3, Source Adapter A3, Command Registry B1, Feature/Module/Settings Registries §D3–D5) | ✗ Planned Later — Post-GA (P3) | Third-party *code execution* requires a sandbox + review + permission-governance model that must not be shortcut in a privacy product (a widget is a data-exfiltration vector). First-party gallery ships at launch; third-party follows the security model. | §D3–D6 registries + SDK; sandbox security ADR mandatory first |
 | **Autonomous agents** (Discovery/Compliance/Consent/Retention/Audit/Policy/Security agents) | ✓ Already Supported — agents are Event Backbone consumers (A2) + AI Gateway clients (B6) + Command executors (B1); the seam exists from V1 | ✗ Planned Later — Post-GA (P3) | Autonomy over privacy decisions requires a mandatory approval-matrix + kill-switch enforced in the event bus (human approval for high-impact actions, D8/PU §15) — governance that must be designed before any agent acts. | §D8; approval-matrix + kill-switch ADR |
 | **AI Memory / Learning Engine · Workflow Builder** | ✓ Already Supported — AI Memory plugs in behind the AI Gateway (B6) as a consented context source; Workflow Builder composes existing events (A2) + commands (B1) | ✗ Planned Later — Post-GA (P3) | These generalize existing seams (RAG source; event→command automation) and add most value once real usage data and correction streams exist post-launch. | §D1/§D2 over existing seams |
-| **Full white-label + custom domains** | ✓ Already Supported — branding is the org-default layer of the Preference cascade (A4/A9); co-branding ships in V1 | ✗ Planned Later — Post-GA | Co-branding (org logo/accent, "Secured by Surety") ships in V1; full white-label (custom domain, no Surety mention) adds domain routing + template overrides + email-domain setup that belong with the Enterprise segment (EA at launch). | A4 org layer (V1 co-brand) → Enterprise white-label |
+| **Full white-label + custom domains** | ✓ Already Supported — branding is the org-default layer of the A4 Preference cascade; co-branding ships in V1 | ✗ Planned Later — Post-GA | Co-branding (org logo/accent, "Secured by Surety") ships in V1; full white-label (custom domain, no Surety mention) adds domain routing + template overrides + email-domain setup that belong with the Enterprise segment (EA at launch). | A4 org layer (V1 co-brand) → Enterprise white-label |
 | **International** (GDPR/CCPA packs, data-residency) · **Government air-gapped** | ✓ Already Supported — jurisdiction is a Policy attribute (B7); locales are a C3 concern; residency binds to `workspace`/region | ✗ Planned Later — Phase-3 market | V1 is India-first (DPDP); international is an explicit market phase. The architecture is jurisdiction- and locale-parameterized so new countries are policy packs + locales + a region binding, not a redesign; air-gapped/government is per-deal infra engineering. | B7 jurisdiction attribute + C3 locales + workspace-region seam |
 | **DB / NAS / S3-class connectors** | ✓ Already Supported — additional **Source Adapters** on A3 | ✗ Planned Later — Post-GA | V1 ships Google Drive (READY) + Gmail (BETA) + PREVIEW cloud connectors; deeper enterprise sources follow the same adapter interface — "add connector #N" is a new adapter, never new plumbing. | A3 adapter slots |
 
 **The architectural point (why this list is safe):** not one item on this roadmap requires touching a frozen engine. Every future capability was *architected for* on day one — the seams (adapters, registries, event consumers, the D7 key hierarchy, the policy/locale parameters, the preference/branding cascade) are built into V1. This is the payoff of platform-first: the roadmap is a schedule of *implementation*, never a queue of *redesign*.
 
 **Validation verdict:** every requirement in the approved specification is either scheduled in Phases 0–6 with an owning squad, sprint, and test gate — or scheduled in the Post-V1 Roadmap above with its release, rationale, and existing architectural seam named. No requirement is silently dropped; no implementation path is missing; no future capability needs a redesign.
+
+---
+
+## 20.7 Production-freeze completeness matrices
+
+### 20.7.1 Canonical Organization Template Matrix
+
+The D2 launch canon contains **11 launch entries**: ten selectable/contact templates plus the non-selectable Family roadmap entry. Lower-precedence synonyms are normalized rather than silently dropped: SME includes MSME/Startup; Hospital includes Clinic; School includes College/University; Enterprise covers NGO/Trust, Real Estate and Insurance through **Custom Organization** configuration until a dedicated descriptor is promoted. These configurations receive template fixtures and role packs in V1; they are not separate engines or codebases.
+
+| # | Canonical entry | V1 maturity/selectability | Required V1 descriptor contract |
+|---:|---|---|---|
+| 1 | Individual | READY/selectable | personal vault, privacy/security/settings, personal role, default five widgets, onboarding |
+| 2 | Chartered Accountant | READY/selectable | owner/admin/staff/assistant/client roles, assignments, requests/approvals, tax deadlines, client reports, flagship onboarding |
+| 3 | Lawyer | BETA/selectable | cases/clients/evidence/contracts/deadlines; e-sign is clearly labeled EA waitlist per D14 |
+| 4 | Financial Advisor | BETA/selectable | clients/KYC/investment/tax/insurance/reminders and scoped advisor roles |
+| 5 | SME | BETA/selectable | SME/MSME/Startup terminology packs; employees/HR/finance/vendors/policies/compliance |
+| 6 | Hospital | PREVIEW/Labs | Hospital/Clinic terminology; patient/doctor/nurse/reception/billing/lab roles; medical consent/retention; sector-content limitations shown |
+| 7 | School | PREVIEW/Labs | School/College/University terminology; admin/teacher/parent/student roles; certificates/consent; sector-content limitations shown |
+| 8 | Enterprise | EARLY ACCESS/contact | departments/teams/DPO/security/compliance roles; policies/incidents/heatmap; SSO/SCIM/private deployment honestly unavailable until cohort implementation |
+| 9 | Government | EARLY ACCESS/contact | security-review and procurement intake; air-gapped/private deployment remains explicit post-GA external-dependency work |
+| 10 | Custom Organization | BETA/selectable | configurable terminology, roles, permissions, widgets, navigation, reports and workflows; V1 seed packs for NGO/Trust, Real Estate and Insurance |
+| 11 | Family | Coming-soon/not selectable | demand card only; no hollow shared-vault software; V2 per D14 after shared-key/child-safety work |
+
+Every selectable descriptor must declare: capability/maturity map, roles/permissions/scopes, terminology, onboarding, nav, default widgets/layout, quick actions, workflows, reports, policy defaults, theme/branding, localization and known limitations. Contract tests instantiate all 11 entries, and functional tests exercise every selectable seed pack. Family/contact-only entries test truthful non-access behavior.
+
+### 20.7.2 V1 capability implementation and acceptance matrix
+
+| Capability | Maturity | User-facing completion | Sprint | Core acceptance proof |
+|---|---|---|---|---|
+| Dashboard/Mission Control | READY | mobile+web dashboard, detailed analytics, activity, full first-party gallery/customization | S1.7, S2.4–S2.5 | five-widget default, role/template layouts, realtime/offline/a11y/perf |
+| Vault | READY | vault/document/folder/tag/collection/action surfaces | S2.2 | encryption/class/readership, complete action/timeline matrix |
+| Scanner | READY | camera/gallery/file/PDF and decision workflow | S2.1 | local-first accuracy/calibration, device energy/thermal budgets |
+| Discovery | BETA | permissioned selected-source discovery/status | S3.4 | cadence, pause/resume, minimization, battery, limitations shown |
+| Privacy Center | READY | score/risks/recommendations/methodology/trends | S2.4 | explainable recompute and detailed analytics |
+| Security Center | BETA | devices/sessions/keys/classes/recovery/history | S4.7 | revoke/wipe/cross-workspace/security-state matrix |
+| Consent Center | READY | lifecycle/history/notices/guardian/channels | S2.3 | purpose gate and evidence on every processing path |
+| Compliance Center | READY | grievance/breach/RoPA/rights/policy generation | S4.4 | legal provenance, timers, RLS, multilingual evidence |
+| Reports | READY | Privacy/DPDP/Client/Audit reports | S2.7, S4.5 | PDF/CSV matrix, permission/purpose/reproducibility |
+| Copilot | BETA | cited scoped chat and safe actions | S3.2 | eval/calibration/cost/security/abstention |
+| Organizations/Workspaces/RBAC | READY | org/workspace/member/group/role/permission/switching admin | S0.3–S1.3 | dynamic RBAC, custom roles, offboarding, isolation |
+| Integrations | mixed D2 | connected-system widget and management page | S5.2 | adapter contract, health/permission/sync/recovery/Labs |
+| Policies | BETA | rule authoring/evaluation/obligations | S3.4 | all policy families, provenance/version/conflict tests |
+| Audit | READY | Activity/Audit Center, detail/filter/export/replay admin | S2.5, S4.6 | append-only/tamper/permission/export tests |
+| Evidence | BETA | bundles/certificates/verification UX | S4.5 | seal/reproduce/tamper/large-job tests |
+| Notifications/Inbox/Messaging | READY | workflow inbox, secure messages, all launch channels | S2.6 | isolation, routing/fallback/digest/offline/read-state |
+| Search | metadata READY/semantic BETA | federated entity/content search | S3.3 | class boundary, permission, erasure, provenance/relevance |
+| Settings/Labs/Profile | READY | complete settings/profile/account lifecycle | S1.8, S4.3 | locks/a11y override/Labs/export/delete-account |
+| First-party Widget Gallery | READY | complete install/customize gallery | S1.7 | catalog completeness, permissions, states, keyboard customization |
+
+**Supporting V1 product workflows:** Onboarding (S1.4), document requests/approvals (S2.7/S4.1), client messaging (S2.6), sharing (S4.2), DSAR/account export/closure (S4.3), billing/trial (S5.1), and connected-system management (S5.2) are mandatory product paths even though they compose the capability list rather than add engines.
+
+### 20.7.3 Acceptance matrices that block maturity promotion
+
+**E2EE matrix:** strict/recoverable personal mode; org recovery/escrow; device enroll/remove/loss; rotation resume; membership offboarding; share grant/revoke/re-encryption; signed URL; crypto-shred; class-1/2/3 boundary; temporary cloud artifact deletion attestation; who-can-read UI; search/KG/cache/device erasure propagation.
+
+**RBAC/security matrix:** custom-role CRUD; every permission family; organization/workspace/entity scope; API/RLS/nav/widget/search/AI enforcement; no self-promotion; last-owner protection; reauthentication; session/manifest/offline invalidation; invitation abuse/rate limits; service-role least privilege; immutable privilege audit.
+
+**Reports/evidence matrix:** Privacy/DPDP/Client/Audit × PDF/CSV mandatory; Excel/JSON renderer compatibility; online/queued/scheduled; permission/purpose/locale/version; retry/idempotency/cancel; reproducibility; seal/certificate/verification/tamper; large dataset and erasure behavior.
+
+**Billing matrix:** free/Plus/Pro/Solo CA/CA Firm/Enterprise-contact catalog; 14-day no-card Pro trial and org-request trial; monthly/annual; subscribe/change/prorate/downgrade/cancel/reactivate/refund; e-mandate/webhook replay/dunning/grace/suspend; GST; invited-client/EA-free; 25-analysis reset/configuration; connector/workspace/device limits; fair-use warning/abuse; documents never hard-metered.
+
+**Operational matrix:** job lease/retry/backoff/idempotency/schedule/progress/cancel/DLQ/replay; backup encryption/cadence/retention; Postgres PITR and R2/event/key-boundary restore; approved RPO/RTO; projection rebuild equivalence; dependency degradation; incident tabletop; migration/function-port/brand-flip rollback.
+
+**Surface-state matrix:** every feature supplies the §5.4 states on mobile and web as applicable; every CTA/`View All`/swipe/menu/command is route-tested; list destinations support required search/filter/sort/export/select/bulk actions; realtime updates announce accessibly and never steal focus.
+
+### 20.7.4 Dependency-correctness proof
+
+The corrected order is binding: governance/catalogs → A2 → A1/A4/RBAC → tenancy/migration → D7 specification → A6/A5 → jobs/C3 → B6/B7 internal foundations → A3 thin slice → identity/org/onboarding/experience/B9 → Scanner/Vault/Consent/Score/Dashboard/B5 → intelligence completion → collaboration/C2/Audit/Security → C1/connectors/templates → independent GA closure. Earlier surfaces may consume only a versioned internal-BETA contract delivered by a named prior sprint; placeholders and dead actions do not satisfy a dependency.
+
+### 20.7.5 Audit recommendation disposition
+
+All valid recommendations that completed, clarified, sequenced, tested or exposed a missing path for an approved capability were incorporated in §§5.4, 11–17 and 20.7. The following were not pulled into V1 software because an explicit higher-precedence decision or major external/new-domain dependency governs them: licensed e-sign execution (V1.5; waitlist in V1), selectable Family/shared vault and Emergency Access (V2), third-party Marketplace/SDK, Workflow Builder, generalized AI Memory, Autonomous Agents, full white-label platform, international GDPR/CCPA packs, government air-gapped deployment, desktop/browser/relay programs and deep DB/NAS/S3 connectors. Retired architecture reviews contributed no requirements. No other validated implementation finding was excluded.
+
+### 20.7.6 Freeze checklist
+
+- Founder approval and governance state: **PASS**.
+- Canonical capability and 11-entry template matrices: **PASS**.
+- Engine-before-surface sprint ordering: **PASS**, subject to the explicit internal-BETA contract rule.
+- READY/BETA user-facing paths: **PASS**.
+- Complete invite→request→scan→classify→consent→vault→report flagship at M2: **PASS**.
+- Repository/API/database/sprint/engine ownership for every V1 feature: **PASS** through §§12–14 and §20.7.2.
+- Incremental security/privacy/a11y/performance/offline/realtime/observability: **PASS** through §5.4 and per-sprint exits.
+- Durable jobs, backup/restore/DR and operational acceptance: **PASS** through S0.7, S6.2 and §20.7.3.
+- Explicit reason for every post-V1 exclusion: **PASS** through §20.6 and §20.7.5.
+
+**Production-freeze verdict:** the approved specification has a complete, testable and dependency-correct implementation path without changing the frozen architecture. §21 is the only section that changes during execution, except a formally approved founder-governance amendment or an implementation-revealed architectural ADR that requires a versioned plan amendment.
 
 ---
 
@@ -679,8 +821,10 @@ These capabilities are **intentionally scheduled for future releases**, not drop
 
 | Sprint | Status | Completed deliverables | Verification | Notes |
 |---|---|---|---|---|
-| **S0.1 Event Backbone core** | ✅ Complete | Migration `20260816000000_platform_s0_1_event_backbone.sql` (`platform` schema: outbox, month-partitioned event_log, dead_letter, consumer_cursors/failures, event_types catalog; `emit_event`/`relay_outbox`/`read_events`/`advance_cursor`/`reset_cursor`/`consume` + app-tier helper RPCs; RLS service_role-only; guarded pg_cron relay). Contract package `packages/platform/events/` (envelope, catalog v1, topology v1). Backend helpers `supabase/functions/_platform/events/` (emit, runConsumer). `ADR-0013`. CI wired (SQL test step + deno glob). | SQL suite `platform_event_backbone.sql` — **9/9** (atomicity ✓, relay at-least-once ✓, idempotency ✓, consumer+cursor ✓, replay rebuild ✓, DLQ isolation ✓) standalone **and** on the full migration chain; deno contract suite **10/10**; full deno suite **61/61**; full migration chain applies clean; tenant-isolation fuzz still 90/90. | Phase 0 / M0. Exit criteria met. DoD met (implemented, tested, ADR + README documented, self-reviewed). Next: **S0.2 Capability + Preference engines**. |
+| **S0.1 Event Backbone core** | ✅ Complete | Migration `20260816000000_platform_s0_1_event_backbone.sql` (`platform` schema: outbox, month-partitioned event_log, dead_letter, consumer_cursors/failures, event_types catalog; `emit_event`/`relay_outbox`/`read_events`/`advance_cursor`/`reset_cursor`/`consume` + app-tier helper RPCs; RLS service_role-only; guarded pg_cron relay). Contract package `packages/platform/events/` (envelope, catalog v1, topology v1). Backend helpers `supabase/functions/_platform/events/` (emit, runConsumer). `ADR-0013`. CI wired (SQL test step + deno glob). | SQL suite `platform_event_backbone.sql` — **9/9** (atomicity ✓, relay at-least-once ✓, idempotency ✓, consumer+cursor ✓, replay rebuild ✓, DLQ isolation ✓) standalone **and** on the full migration chain; deno contract suite **10/10**; full deno suite **61/61**; full migration chain applies clean; tenant-isolation fuzz still 90/90. | Phase 0 / M0. Exit criteria met. DoD met. Next: **S0.2 Governance + production security baseline**. |
+| **S0.2 Governance + production security baseline** | ✅ Engineering complete · 🟡 Deployment pending Founder/DevOps/QA | Governance/canonical registries and inventories complete; secret-scan controls active; credential literals removed; protected auth converged. Closed non-allowlisted anonymous RLS/direct writes; added safe newsletter intake and hardened website scanner; fixed remote-wipe tenant audit integrity and Copilot/remediation identity propagation; persisted and bound Razorpay orders with provider-state/idempotency checks; added inbound webhook event idempotency/replay ledger; remediated prohibited public claims and added claim inventory. | Changed Edge Functions pass `deno check`; complete Deno suite **77/77**; public claim scan green; disposable Supabase Postgres full migration replay and expanded `platform_s0_2_security_baseline.sql` pass. | Engineering may proceed to **S0.3**. Credential rotation, provider-secret configuration, and real WhatsApp/Razorpay sandbox validation continue as parallel deployment gates and must close before production exposure of affected integrations. Full workspace port registry/live contract migration remains S0.4. |
+| **S0.3 Capability + Preference + RBAC core** | ✅ Complete | A1/A4 contract core; five-gate fail-closed resolver; explicit free-tier never-widen defaults; six-layer persisted preference cascade with locks and accessibility-wins; custom permission sets/roles, links and assignments; revision invalidation; transactional mutation RPC with S0.1 outbox events; authenticated manifest and preference APIs; authorization audit records; recent AAL2 required for sensitive administration. | Manifest/mutation/preference APIs pass `deno check`; focused S0.3 contracts **9/9**; disposable full migration replay plus persistence/mutation/RLS/outbox/cross-tenant test passes; full Deno suite **86/86**; editor diagnostics clean. | Exit criteria and DoD met. S0.2 deployment validation continues independently. Next engineering sprint: **S0.4 Tenancy + Migration runner**. |
 
 ---
 
-*IMPLEMENTATION_MASTER_PLAN.md v1.2 — FROZEN. The single authoritative engineering execution guide for Surety. Parts I & II are final; only the §21 Execution Ledger is appended during implementation. Architecture changes only via ADR upon a genuine implementation-revealed issue. Implementation is underway from Phase 0 / Sprint S0.1.*
+*IMPLEMENTATION_MASTER_PLAN.md v2.0 — PRODUCTION FROZEN. The single authoritative engineering execution guide for Surety. Only §21 is appended during normal implementation. Founder-governance amendments remain founder decisions; architecture changes require an implementation-revealed issue and ADR. Implementation continues from Phase 0; S0.1 is complete and S0.2 is next.*
