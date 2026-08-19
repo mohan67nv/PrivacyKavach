@@ -74,6 +74,17 @@ export const EVENT_CATALOG_V1 = [
   // migration (A7)
   { type: "migration.step_completed", version: 1, lane: "domain", description: "A migration step completed" },
   { type: "migration.integrity_failed", version: 1, lane: "domain", description: "A migration integrity gate failed" },
+  // E2EE key ceremonies (D7 / ADR-0019 — added S0.5)
+  { type: "key.device_enrolled", version: 1, lane: "domain", description: "A device public key was enrolled for a user" },
+  { type: "key.device_revoked", version: 1, lane: "audit", description: "A device was revoked; its wrapped keys were destroyed" },
+  { type: "key.workspace_created", version: 1, lane: "domain", description: "A workspace key version was created (client-generated)" },
+  { type: "key.workspace_rotated", version: 1, lane: "audit", description: "A workspace key was rotated to a new version" },
+  { type: "key.access_granted", version: 1, lane: "domain", description: "The workspace key was wrapped to a member device" },
+  { type: "key.access_revoked", version: 1, lane: "audit", description: "A member device's wrapped workspace key was destroyed" },
+  { type: "key.escrow_deposited", version: 1, lane: "audit", description: "An escrow share was deposited for a recoverable workspace" },
+  { type: "key.subject_shredded", version: 1, lane: "audit", description: "A subject key was crypto-shredded (right-to-erasure)" },
+  { type: "key.document_registered", version: 1, lane: "domain", description: "A document key was registered under a workspace/subject key" },
+  { type: "privacy_policy.changed", version: 1, lane: "audit", description: "A workspace privacy policy (Class-3 opt-in / recovery mode) changed" },
 ] as const satisfies readonly EventTypeDef[];
 
 /** Union of all valid event type strings. */
