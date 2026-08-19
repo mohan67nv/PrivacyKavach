@@ -85,6 +85,13 @@ export const EVENT_CATALOG_V1 = [
   { type: "key.subject_shredded", version: 1, lane: "audit", description: "A subject key was crypto-shredded (right-to-erasure)" },
   { type: "key.document_registered", version: 1, lane: "domain", description: "A document key was registered under a workspace/subject key" },
   { type: "privacy_policy.changed", version: 1, lane: "audit", description: "A workspace privacy policy (Class-3 opt-in / recovery mode) changed" },
+  // Consent / purpose gate (A5, ADR-0016 — added S0.6)
+  { type: "consent.basis_recorded", version: 1, lane: "audit", description: "A non-consent lawful basis was recorded for a subject/purpose" },
+  { type: "processing.denied", version: 1, lane: "audit", description: "Processing was refused by the purpose gate (no lawful basis)" },
+  // Document lifecycle (A6, ADR-0017 — added S0.6)
+  { type: "document.legal_hold_applied", version: 1, lane: "audit", description: "A legal hold was placed on a document (blocks deletion)" },
+  { type: "document.legal_hold_released", version: 1, lane: "audit", description: "A legal hold was released" },
+  { type: "document.discarded", version: 1, lane: "domain", description: "A pending document was discarded before vaulting" },
 ] as const satisfies readonly EventTypeDef[];
 
 /** Union of all valid event type strings. */

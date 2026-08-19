@@ -172,6 +172,16 @@ jobs:
         env:
           PGPASSWORD: postgres
 
+      - name: Document lifecycle + purpose gate test (Platform S0.6)
+        # Proves ADR-0016 (INV-4: no processing without a lawful basis; the gate
+        # fails closed) and ADR-0017 (immutable versions, legal hold overrides
+        # deletion, crypto-shred erasure WITH the audit chain surviving).
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -f supabase/tests/platform_s0_6_document_consent.sql
+        env:
+          PGPASSWORD: postgres
+
       - name: E2EE key ceremonies test (Platform S0.5)
         # Proves the D7/ADR-0019 invariants: SK-1 (no plaintext key material),
         # SK-2/SK-3 (grant/revoke/rotate), strict-vs-recoverable escrow, the
