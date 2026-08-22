@@ -1,6 +1,6 @@
 # ADR-0014: Unified Ingestion Pipeline and Source Adapters
 
-**Status:** Accepted — implemented in Sprint S0.7
+**Status:** Accepted — implemented in Sprint S0.9
 **Decided:** 2026-07-12
 **Engine:** A3 Unified Ingestion (Foundation, P0) · Frozen spec: `PLATFORM_FOUNDATION_ARCHITECTURE.md` §A3
 **Depends on:** ADR-0013 (events) · ADR-0016 (purpose gate) · ADR-0017 (document lifecycle) · ADR-0019 (keys)
@@ -47,7 +47,7 @@ adapter → normalize → DEDUP → process → recommend
 
 **5. The pipeline never sees plaintext.** The client encrypts before submitting: items carry the **hash of the ciphertext**, the R2 object key, and the **wrapped** document key. Connector credentials are stored **wrapped** too.
 
-**6. Intelligence stages are pluggable.** In S0.7 `classification`/`confidence` arrive from the (on-device) adapter. The AI Gateway (B6) becomes their producer in its sprint **without changing this contract** — the stage boundary already exists.
+**6. Intelligence stages are pluggable.** In S0.9 `classification`/`confidence` arrive from the (on-device) adapter. The AI Gateway (B6) becomes their producer in its sprint **without changing this contract** — the stage boundary already exists.
 
 ## Consequences
 
@@ -57,6 +57,6 @@ adapter → normalize → DEDUP → process → recommend
 
 ## Verification
 
-`supabase/tests/platform_s0_7_ingestion.sql` (10 checks): adapters carry D2 maturity; **EARLY_ACCESS adapters cannot ingest**; high confidence recommends but **vaults nothing** (approval-gated); low confidence recommends review; approval hands off to A6 with the key bound; **cross-source dedup collapses camera + Gmail to one document**; an ignored duplicate creates no second document; an item cannot be decided twice; **INV-4 is not bypassable via the pipeline**; connectors store wrapped credentials and sync is evented.
+`supabase/tests/platform_s0_9_ingestion.sql` (10 checks): adapters carry D2 maturity; **EARLY_ACCESS adapters cannot ingest**; high confidence recommends but **vaults nothing** (approval-gated); low confidence recommends review; approval hands off to A6 with the key bound; **cross-source dedup collapses camera + Gmail to one document**; an ignored duplicate creates no second document; an item cannot be decided twice; **INV-4 is not bypassable via the pipeline**; connectors store wrapped credentials and sync is evented.
 
 `supabase/tests/platform_m0_thin_slice.sql` — the **M0 exit gate**: tenancy → keys → consent → ingestion → document → events → erasure → **surviving audit**, as one causal chain.

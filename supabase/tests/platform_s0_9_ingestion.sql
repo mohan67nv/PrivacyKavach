@@ -1,5 +1,5 @@
 -- =============================================================================
--- Platform S0.7 — Unified Ingestion Pipeline (A3) test suite
+-- Platform S0.9 — Unified Ingestion Pipeline (A3) test suite
 -- Verifies ADR-0014.
 --
 --   * ONE pipeline, MANY adapters (adding a source = a new adapter row)
@@ -182,7 +182,7 @@ BEGIN
     RAISE NOTICE 'ok % - connectors register with WRAPPED credentials and sync is evented (incremental cursor)', n; n := n + 1;
 
     PERFORM pg_temp.as_postgres();
-    RAISE NOTICE 'UNIFIED INGESTION PIPELINE (S0.7) SUITE: ALL % CHECKS PASSED', n - 1;
+    RAISE NOTICE 'UNIFIED INGESTION PIPELINE (S0.9) SUITE: ALL % CHECKS PASSED', n - 1;
 END $$;
 
 ROLLBACK;

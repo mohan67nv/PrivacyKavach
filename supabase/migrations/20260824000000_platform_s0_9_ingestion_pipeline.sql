@@ -1,5 +1,5 @@
 -- =============================================================================
--- Platform Sprint S0.7 — A3 Unified Ingestion Pipeline
+-- Platform Sprint S0.9 — A3 Unified Ingestion Pipeline
 -- Spec: PLATFORM_FOUNDATION_ARCHITECTURE.md §A3 · ADR-0014.
 --
 -- ONE pipeline, MANY source adapters. Scanner, Discovery and Connectors are not
@@ -82,7 +82,7 @@ CREATE TABLE IF NOT EXISTS platform.ingestion_items (
     storage_path   text NOT NULL CHECK (btrim(storage_path) <> ''),
     wrapped_doc_key text NOT NULL CHECK (btrim(wrapped_doc_key) <> ''),
     size_bytes     bigint,
-    -- Intelligence-stage outputs. In S0.7 these arrive from the (on-device)
+    -- Intelligence-stage outputs. In S0.9 these arrive from the (on-device)
     -- adapter; the AI Gateway (B6) becomes their producer in its sprint without
     -- changing this contract.
     classification text,
