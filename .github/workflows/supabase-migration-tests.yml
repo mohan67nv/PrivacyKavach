@@ -185,6 +185,19 @@ jobs:
         env:
           PGPASSWORD: postgres
 
+      - name: AI gateway + policy + usage test (Platform S0.8)
+        # Proves ADR-0028/0029/0031: ocr/classify/pii route ON-DEVICE (D8); a cloud
+        # task is REFUSED without a Class-3 opt-in AND refused again without a lawful
+        # basis (INV-4 is not routable-around); a regressing model cannot be promoted;
+        # policy conflicts resolve MOST-RESTRICTIVE and B7 never deletes; entitlements
+        # resolve from an EVENT PROJECTION with no synchronous Billing call, an unknown
+        # workspace gets the FREE tier, and `documents` cannot be metered (D13).
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -f supabase/tests/platform_s0_8_ai_policy_usage.sql
+        env:
+          PGPASSWORD: postgres
+
       - name: Unified ingestion pipeline test (Platform S0.9)
         # Proves ADR-0014: one pipeline / many adapters; adapters carry the D2
         # maturity (EARLY_ACCESS cannot ingest); cross-source dedup; vaulting is
