@@ -92,6 +92,22 @@ export const EVENT_CATALOG_V1 = [
   { type: "document.legal_hold_applied", version: 1, lane: "audit", description: "A legal hold was placed on a document (blocks deletion)" },
   { type: "document.legal_hold_released", version: 1, lane: "audit", description: "A legal hold was released" },
   { type: "document.discarded", version: 1, lane: "domain", description: "A pending document was discarded before vaulting" },
+
+  // --- S0.7 · Durable job runtime (A2-backed) -------------------------------
+  { type: "job.enqueued", version: 1, lane: "domain", description: "A durable job was enqueued" },
+  { type: "job.started", version: 1, lane: "domain", description: "A worker leased and started a job" },
+  { type: "job.succeeded", version: 1, lane: "domain", description: "A job completed successfully" },
+  { type: "job.failed", version: 1, lane: "domain", description: "A job attempt failed and will be retried with backoff" },
+  { type: "job.dead_lettered", version: 1, lane: "audit", description: "A job exhausted its attempts and was dead-lettered" },
+  { type: "job.cancelled", version: 1, lane: "domain", description: "A job was cancelled" },
+  { type: "job.replayed", version: 1, lane: "audit", description: "A dead-lettered job was replayed" },
+  { type: "job.lease_expired", version: 1, lane: "domain", description: "A worker died holding a lease; the job was recovered to the queue" },
+
+  // --- S0.7 · Reports & Evidence (C2, internal BETA) ------------------------
+  { type: "report.requested", version: 1, lane: "domain", description: "A report was requested and queued" },
+  { type: "report.rendered", version: 1, lane: "domain", description: "A report was rendered from permission-scoped data" },
+  { type: "report.sealed", version: 1, lane: "audit", description: "A report was cryptographically sealed into the evidence chain" },
+  { type: "report.failed", version: 1, lane: "domain", description: "A report failed to render" },
 ] as const satisfies readonly EventTypeDef[];
 
 /** Union of all valid event type strings. */

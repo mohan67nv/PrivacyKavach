@@ -172,13 +172,26 @@ jobs:
         env:
           PGPASSWORD: postgres
 
-      - name: Unified ingestion pipeline test (Platform S0.7)
+      - name: Durable jobs + i18n + reports test (Platform S0.7)
+        # Proves ADR-0015/0032/0033: lease exclusivity and CRASH RECOVERY (a job
+        # whose worker died returns to the queue by itself), exponential backoff,
+        # idempotency, DLQ + replay, cooperative cancellation, the locale cascade
+        # with locks, and the C2 contract -- the same report template renders
+        # DIFFERENT data for an owner and a member, because the scope is
+        # re-derived from the requester, not from the privileged worker.
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -f supabase/tests/platform_s0_7_jobs_i18n_reports.sql
+        env:
+          PGPASSWORD: postgres
+
+      - name: Unified ingestion pipeline test (Platform S0.9)
         # Proves ADR-0014: one pipeline / many adapters; adapters carry the D2
         # maturity (EARLY_ACCESS cannot ingest); cross-source dedup; vaulting is
         # approval-gated (never automatic); INV-4 is not bypassable via the pipeline.
         run: |
           PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
-            -f supabase/tests/platform_s0_7_ingestion.sql
+            -f supabase/tests/platform_s0_9_ingestion.sql
         env:
           PGPASSWORD: postgres
 
