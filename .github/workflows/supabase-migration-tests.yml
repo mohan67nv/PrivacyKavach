@@ -199,6 +199,19 @@ jobs:
         env:
           PGPASSWORD: postgres
 
+      - name: Identity + biometric security ABUSE TESTS (Platform S1.1)
+        # 15 checks, NINE of which are attacks: OTP brute force + replay + expiry,
+        # cloned passkey (counter regression -> factor revoked), cross-user session
+        # revocation, confused-deputy reauth (Mallory's factor must not elevate
+        # Rahul's session), reauth expiry + fail-closed on unknown actions, remote
+        # wipe DESTROYING the wrapped keys, device resurrection, and a stale event
+        # replay failing to resurrect a REMOVED member's access.
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -f supabase/tests/platform_s1_1_identity.sql
+        env:
+          PGPASSWORD: postgres
+
       - name: Durable jobs + i18n + reports test (Platform S0.7)
         # Proves ADR-0015/0032/0033: lease exclusivity and CRASH RECOVERY (a job
         # whose worker died returns to the queue by itself), exponential backoff,

@@ -17,6 +17,7 @@ SUITES=(
   platform_s0_7_jobs_i18n_reports
   platform_s0_8_ai_policy_usage
   platform_s0_9_ingestion
+  platform_s1_1_identity
   platform_m0_thin_slice
   rls_fuzz/tenant_isolation_fuzz
   rights_request_human_approval_gate

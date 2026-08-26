@@ -120,6 +120,20 @@ export const EVENT_CATALOG_V1 = [
   { type: "usage.limit_reached", version: 1, lane: "domain", description: "A workspace reached its usage allowance" },
   { type: "trial.started", version: 1, lane: "domain", description: "A workspace started its trial" },
   { type: "trial.ended", version: 1, lane: "domain", description: "A workspace trial ended" },
+
+  // --- S1.1 · Identity (a bounded context inside B2) ------------------------
+  { type: "identity.registered", version: 1, lane: "domain", description: "An identity was registered" },
+  { type: "identity.contact_verified", version: 1, lane: "audit", description: "A contact (phone/email) was verified for an identity" },
+  { type: "identity.factor_enrolled", version: 1, lane: "audit", description: "An authentication factor was enrolled" },
+  { type: "identity.factor_revoked", version: 1, lane: "audit", description: "An authentication factor was revoked" },
+  { type: "identity.factor_cloned", version: 1, lane: "audit", description: "A passkey signature counter went BACKWARDS — the authenticator is cloned" },
+  { type: "session.started", version: 1, lane: "domain", description: "A session was started on a device" },
+  { type: "session.revoked", version: 1, lane: "audit", description: "A session was revoked" },
+  { type: "session.reauthenticated", version: 1, lane: "audit", description: "A session was elevated to AAL2 by a step-up challenge" },
+  { type: "otp.locked_out", version: 1, lane: "audit", description: "An OTP challenge was locked out after too many attempts" },
+  { type: "device.revoked", version: 1, lane: "audit", description: "A device was revoked; its key material was destroyed" },
+  { type: "device.wipe_ordered", version: 1, lane: "audit", description: "A remote wipe was ordered for a device" },
+  { type: "device.wipe_acknowledged", version: 1, lane: "audit", description: "A device acknowledged its remote wipe" },
 ] as const satisfies readonly EventTypeDef[];
 
 /** Union of all valid event type strings. */
