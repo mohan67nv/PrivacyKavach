@@ -1,0 +1,10 @@
+# Build and dependency directories
+build/
+.dart_tool/
+node_modules/
+.git/
+
+# Documentation and large assets
+docs/
+*.md
+assets/
