@@ -29,8 +29,14 @@ SUITES=(
   platform_s2_1_scanner
   platform_s2_2_vault
   platform_s2_3_consent_center
+  platform_s2_4_privacy_score
+  platform_s2_5_mission_control
+  platform_s2_6_inbox_messaging
+  platform_s2_7_document_requests
+  platform_s3_1_ai_gateway
   platform_m0_thin_slice
   platform_m1_spine
+  platform_m2_flagship
   rls_fuzz/tenant_isolation_fuzz
   rights_request_human_approval_gate
 )
