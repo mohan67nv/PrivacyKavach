@@ -313,6 +313,17 @@ export const EVENT_CATALOG_V1 = [
   { type: "eval.run_completed", version: 1, lane: "domain", description: "Eval harness run completed" },
   { type: "eval.threshold_breached", version: 1, lane: "analytics", description: "Eval metric breached threshold" },
   { type: "eval.model_blocked", version: 1, lane: "domain", description: "Model promotion blocked by eval" },
+  // S3.3 — Federated Search
+  { type: "search.query_performed", version: 1, lane: "analytics", description: "User performed a search query" },
+  { type: "search.result_clicked", version: 1, lane: "analytics", description: "User clicked a search result" },
+  { type: "search.zero_results", version: 1, lane: "analytics", description: "Search returned zero results" },
+  { type: "search.index_built", version: 1, lane: "domain", description: "A search index was built or rebuilt" },
+  { type: "search.index_stale", version: 1, lane: "domain", description: "A search index became stale" },
+  { type: "search.suggestion_used", version: 1, lane: "analytics", description: "User selected a search suggestion" },
+  { type: "search.federated_merge", version: 1, lane: "domain", description: "Server and device results were federated" },
+  { type: "search.device_indexed", version: 1, lane: "domain", description: "On-device content was indexed" },
+  { type: "search.permission_filtered", version: 1, lane: "audit", description: "Results were filtered by permission" },
+  { type: "search.semantic_fallback", version: 1, lane: "domain", description: "Semantic search fell back to lexical" },
 ] as const satisfies readonly EventTypeDef[];
 
 /** Union of all valid event type strings. */
