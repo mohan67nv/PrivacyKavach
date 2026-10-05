@@ -37,6 +37,7 @@ SUITES=(
   platform_s3_2_copilot_insights
   platform_s3_3_federated_search
   platform_s3_4_policy_discovery
+  platform_s4_1_ca_console
   platform_m0_thin_slice
   platform_m1_spine
   platform_m2_flagship
