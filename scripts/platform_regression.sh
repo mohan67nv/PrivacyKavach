@@ -39,6 +39,7 @@ SUITES=(
   platform_s3_4_policy_discovery
   platform_s4_1_ca_console
   platform_s4_2_sharing_e2ee
+  platform_s4_3_rights_dsar
   platform_m0_thin_slice
   platform_m1_spine
   platform_m2_flagship
