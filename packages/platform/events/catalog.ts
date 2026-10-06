@@ -390,6 +390,24 @@ export const EVENT_CATALOG_V1 = [
   { type: "rights.legal_hold_released", version: 1, lane: "audit", description: "A legal hold was released" },
   { type: "rights.exemption_applied", version: 1, lane: "audit", description: "An exemption was applied to a request" },
   { type: "rights.deadline_approaching", version: 1, lane: "domain", description: "DSAR deadline is approaching" },
+
+  // ─── S4.4 Compliance Center ────────────────────────────────────────────────
+  { type: "compliance.grievance_submitted", version: 1, lane: "domain", description: "A grievance was submitted" },
+  { type: "compliance.grievance_acknowledged", version: 1, lane: "domain", description: "A grievance was acknowledged" },
+  { type: "compliance.grievance_resolved", version: 1, lane: "domain", description: "A grievance was resolved" },
+  { type: "compliance.grievance_escalated", version: 1, lane: "audit", description: "A grievance was escalated" },
+  { type: "compliance.breach_detected", version: 1, lane: "audit", description: "A data breach was detected" },
+  { type: "compliance.breach_assessed", version: 1, lane: "audit", description: "A breach severity was assessed" },
+  { type: "compliance.breach_contained", version: 1, lane: "audit", description: "A breach was contained" },
+  { type: "compliance.breach_notified", version: 1, lane: "audit", description: "Affected parties were notified of breach" },
+  { type: "compliance.regulator_notified", version: 1, lane: "audit", description: "Regulator was notified of breach" },
+  { type: "compliance.ropa_updated", version: 1, lane: "domain", description: "RoPA entry was updated" },
+  { type: "compliance.policy_published", version: 1, lane: "domain", description: "Privacy policy was published" },
+  { type: "compliance.policy_versioned", version: 1, lane: "domain", description: "Privacy policy version was created" },
+  { type: "compliance.consent_template_created", version: 1, lane: "domain", description: "Consent template was created" },
+  { type: "compliance.timer_started", version: 1, lane: "domain", description: "A statutory timer was started" },
+  { type: "compliance.timer_completed", version: 1, lane: "domain", description: "A statutory timer was completed" },
+  { type: "compliance.timer_breached", version: 1, lane: "audit", description: "A statutory timer was breached" },
 ] as const satisfies readonly EventTypeDef[];
 
 /** Union of all valid event type strings. */
