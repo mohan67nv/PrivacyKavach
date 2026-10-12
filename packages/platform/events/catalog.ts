@@ -199,6 +199,19 @@ export const EVENT_CATALOG_V1 = [
   { type: "sync.key_cached", version: 1, lane: "audit", description: "Workspace key cached on device" },
   { type: "sync.key_evicted", version: 1, lane: "audit", description: "Workspace key evicted from device (switch/wipe)" },
   { type: "sync.state_changed", version: 1, lane: "analytics", description: "Sync state machine transition" },
+  // S4.8 — Sync Hardening
+  { type: "sync.propagation_started", version: 1, lane: "domain", description: "Event propagation started to target" },
+  { type: "sync.propagation_delivered", version: 1, lane: "domain", description: "Event propagation delivered within SLO" },
+  { type: "sync.propagation_failed", version: 1, lane: "domain", description: "Event propagation failed after retries" },
+  { type: "sync.propagation_slo_breached", version: 1, lane: "audit", description: "Propagation exceeded SLO threshold" },
+  { type: "sync.offboarding_initiated", version: 1, lane: "audit", description: "User offboarding process started" },
+  { type: "sync.keys_revoked", version: 1, lane: "audit", description: "User keys revoked during offboarding" },
+  { type: "sync.sessions_terminated", version: 1, lane: "audit", description: "User sessions terminated during offboarding" },
+  { type: "sync.access_evicted", version: 1, lane: "audit", description: "User access evicted after offboarding" },
+  { type: "sync.offboarding_completed", version: 1, lane: "audit", description: "User offboarding process completed" },
+  { type: "sync.legal_conflict_surfaced", version: 1, lane: "audit", description: "Legal conflict surfaced requiring user action" },
+  { type: "sync.offline_queue_full", version: 1, lane: "domain", description: "Offline queue reached capacity" },
+  { type: "sync.connectivity_changed", version: 1, lane: "domain", description: "Device connectivity state changed" },
   { type: "workspace.switch_cleared", version: 1, lane: "audit", description: "Workspace switch cleared all context targets" },
   { type: "workspace.replay_validated", version: 1, lane: "audit", description: "Queued mutations replayed against original workspace" },
   // S2.1 — Scanner + On-Device Pipeline
@@ -421,6 +434,38 @@ export const EVENT_CATALOG_V1 = [
   { type: "evidence.certificate_issued", version: 1, lane: "audit", description: "An evidence certificate was issued" },
   { type: "evidence.certificate_verified", version: 1, lane: "audit", description: "An evidence certificate was verified" },
   { type: "evidence.bundle_expired", version: 1, lane: "domain", description: "An evidence bundle expired" },
+
+  // ─── S4.6 Audit Center ────────────────────────────────────────────────────
+  { type: "audit_center.entry_created", version: 1, lane: "audit", description: "An audit entry was created" },
+  { type: "audit_center.entry_queried", version: 1, lane: "analytics", description: "Audit entries were queried" },
+  { type: "audit_center.entry_viewed", version: 1, lane: "analytics", description: "An audit entry detail was viewed" },
+  { type: "audit_center.timeline_viewed", version: 1, lane: "analytics", description: "Audit timeline was viewed" },
+  { type: "audit_center.filter_applied", version: 1, lane: "analytics", description: "An audit filter was applied" },
+  { type: "audit_center.export_requested", version: 1, lane: "audit", description: "An audit export was requested" },
+  { type: "audit_center.export_completed", version: 1, lane: "audit", description: "An audit export was completed" },
+  { type: "audit_center.export_failed", version: 1, lane: "audit", description: "An audit export failed" },
+  { type: "audit_center.replay_started", version: 1, lane: "audit", description: "An audit replay was started" },
+  { type: "audit_center.replay_completed", version: 1, lane: "audit", description: "An audit replay completed" },
+  { type: "audit_center.replay_cancelled", version: 1, lane: "audit", description: "An audit replay was cancelled" },
+  { type: "audit_center.tamper_detected", version: 1, lane: "audit", description: "Tampering was detected in audit hash chain" },
+  { type: "audit_center.tamper_check_passed", version: 1, lane: "audit", description: "Audit tamper check passed (chain intact)" },
+  { type: "audit_center.role_scope_updated", version: 1, lane: "audit", description: "An audit role scope view was updated" },
+
+  // ─── S4.7 Security Center ─────────────────────────────────────────────────
+  { type: "security.device_trusted", version: 1, lane: "audit", description: "A device was marked as trusted" },
+  { type: "security.device_revoked", version: 1, lane: "audit", description: "A device was revoked from the security center" },
+  { type: "security.wipe_ordered", version: 1, lane: "audit", description: "A remote wipe was ordered for a device" },
+  { type: "security.wipe_acknowledged", version: 1, lane: "audit", description: "A device acknowledged the remote wipe order" },
+  { type: "security.session_revoked", version: 1, lane: "audit", description: "A session was revoked from security center" },
+  { type: "security.encryption_class_changed", version: 1, lane: "audit", description: "Document encryption class was changed" },
+  { type: "security.key_rotated", version: 1, lane: "audit", description: "An encryption key was rotated" },
+  { type: "security.access_granted", version: 1, lane: "audit", description: "Document access was granted to a principal" },
+  { type: "security.access_revoked", version: 1, lane: "audit", description: "Document access was revoked from a principal" },
+  { type: "security.recommendation_issued", version: 1, lane: "domain", description: "A security recommendation was issued" },
+  { type: "security.recommendation_dismissed", version: 1, lane: "audit", description: "A security recommendation was dismissed" },
+  { type: "security.recommendation_actioned", version: 1, lane: "audit", description: "A security recommendation was actioned" },
+  { type: "security.history_exported", version: 1, lane: "audit", description: "Security history was exported" },
+  { type: "security.cross_workspace_synced", version: 1, lane: "domain", description: "Cross-workspace security state was synced" },
 ] as const satisfies readonly EventTypeDef[];
 
 /** Union of all valid event type strings. */
