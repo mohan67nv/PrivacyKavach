@@ -604,6 +604,12 @@ export const EVENT_CATALOG_V1 = [
   { type: "launch.ga_reached", version: 1, lane: "domain", description: "General availability was reached" },
   { type: "launch.checklist_signed", version: 1, lane: "audit", description: "A launch checklist was signed off" },
   { type: "launch.rollback_completed", version: 1, lane: "audit", description: "A rollback was completed" },
+
+  // S7.1 DigiLocker
+  { type: "digilocker.connected", version: 1, lane: "audit", description: "DigiLocker account was connected" },
+  { type: "digilocker.document_imported", version: 1, lane: "domain", description: "A document was imported from DigiLocker" },
+  { type: "digilocker.disconnected", version: 1, lane: "audit", description: "DigiLocker account was disconnected" },
+  { type: "digilocker.error", version: 1, lane: "domain", description: "An error occurred during DigiLocker integration" },
 ] as const satisfies readonly EventTypeDef[];
 
 /** Union of all valid event type strings. */
