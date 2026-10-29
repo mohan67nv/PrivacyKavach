@@ -1,0 +1,127 @@
+Read [](file:///home/mnvgowda/.config/Code/User/workspaceStorage/7e428a582b46239e9b1549e944d8fa0f/GitHub.copilot-chat/chat-session-resources/7adfed07-e9bc-4568-8f84-917bd534729d/call_CUoFD1KWmb8QBqpyDU7QEmG4__vscode-1784133496190/content.txt)
+
+Ran terminal command: cd /home/mnvgowda/MNVProjects/PrivacyKavach/kavach_app && flutter --version && flutter analyze && flutter test
+
+Read [](file:///home/mnvgowda/.config/Code/User/workspaceStorage/7e428a582b46239e9b1549e944d8fa0f/GitHub.copilot-chat/chat-session-resources/7adfed07-e9bc-4568-8f84-917bd534729d/call_nmUFG4ETAvMjgLfLjF9KrK3v__vscode-1784133496192/content.txt)
+
+Ran terminal command: cd /home/mnvgowda/MNVProjects/PrivacyKavach/kavach_app; flutter --version | sed -n '1,3p'; flutter test
+
+Read [](file:///home/mnvgowda/.config/Code/User/workspaceStorage/7e428a582b46239e9b1549e944d8fa0f/GitHub.copilot-chat/chat-session-resources/7adfed07-e9bc-4568-8f84-917bd534729d/call_1YFomwDIkKJ7CHPBZGH9ewnr__vscode-1784133496194/content.txt#1-1), lines 1 to 320
+
+Ran terminal command: cd /home/mnvgowda/MNVProjects/PrivacyKavach/kavach_app; flutter --version | sed -n '1,3p'; flutter test 2>&1 | tail -n 35; printf 'EXIT_CODES ' $pipestatus '\n'
+
+Starting: *Create FR-0 evidence tracker* (5/6)
+
+Created [](file:///home/mnvgowda/MNVProjects/PrivacyKavach/docs/design/IMPLEMENTATION/FR0_EXECUTION_TRACKER.md)
+
+Checked [](file:///home/mnvgowda/MNVProjects/PrivacyKavach/docs/design/IMPLEMENTATION/FR0_MOBILE_PRESERVATION_LEDGER.md), [](file:///home/mnvgowda/MNVProjects/PrivacyKavach/docs/design/IMPLEMENTATION/FR0_DASHBOARD_BASELINE.md), [](file:///home/mnvgowda/MNVProjects/PrivacyKavach/docs/design/IMPLEMENTATION/FR0_EXECUTION_TRACKER.md), [](file:///home/mnvgowda/MNVProjects/PrivacyKavach/.gitignore), no problems found
+
+Starting: *Report FR-0 checkpoint* (6/6)
+
+Ran terminal command: cd /home/mnvgowda/MNVProjects/PrivacyKavach && git status --short -- .gitignore docs/design/IMPLEMENTATION/FR0_MOBILE_PRESERVATION_LEDGER.md docs/design/IMPLEMENTATION/FR0_DASHBOARD_BASELINE.md docs/design/IMPLEMENTATION/FR0_EXECUTION_TRACKER.md kavach-dashboard kavach_app surety_app && printf '\nTAG=' && git rev-list -n 1 fr0-dashboard-baseline-20260715 && printf '\nBACKUP=' && du -sh kavach-dashboard.old && git check-ignore kavach-dashboard.old
+
+Completed: *Report FR-0 checkpoint* (6/6)
+
+## FR-0 checkpoint completed
+
+Created:
+
+- FR0_MOBILE_PRESERVATION_LEDGER.md
+- FR0_DASHBOARD_BASELINE.md
+- FR0_EXECUTION_TRACKER.md
+
+Preservation controls:
+
+- Git tag: `fr0-dashboard-baseline-20260715`
+- Baseline commit: `47a65d0b9e4ce4167ce591f6b92dbbaba4d0b442`
+- Filtered local backup: kavach-dashboard.old — 7 MB
+- Backup is ignored by Git.
+- Dependencies, builds, caches, test outputs, and .env.local were excluded.
+- Included dashboard files match the source.
+- kavach_app was **not deleted**.
+- `surety_app` was **not created**.
+
+### Baseline verification
+
+**Dashboard**
+
+- Jest: **4/4 passed**
+- TypeScript: **passed**
+- Production build: **passed**
+- 71 routes generated
+- Open warnings: React hook dependencies, Node 18 deprecation, stale Browserslist data
+
+**Legacy mobile**
+
+- Flutter 3.38.6
+- Analysis: **failed with 583 issues**
+- Tests: **697 passed, 10 failed**
+- Main failures include missing test dependency/imports and a widget test requiring initialized Supabase.
+- Production Android signing remains unresolved.
+- No iOS project currently exists.
+
+The existing mobile modifications shown by Git predated FR-0 and were not changed.
+
+## Seeing mobile changes live
+
+Yes. Once `surety_app` is created, live development can use Flutter hot reload:
+
+1. Run the app on an Android emulator or connected phone.
+2. Keep `flutter run` active.
+3. Saving Dart UI changes triggers hot reload in VS Code.
+4. State-preserving UI updates usually appear within seconds.
+5. Native Android configuration, plugin, Gradle, or manifest changes require a full restart/rebuild.
+
+Recommended setup:
+
+- **Primary:** physical Android phone over USB for accurate layout, performance, camera, biometrics, and notifications.
+- **Secondary:** Android emulator for rapid responsive/theme checks.
+- **Additional:** Flutter web or Linux preview for fast layout inspection only—not as proof of mobile-native behavior.
+
+A persistent development run can be started during FR-1 after the clean app is created.
+
+FR-0 now awaits the explicit evidence checkpoint approval before deleting kavach_app and starting FR-1.
+
+Made changes.## Recommended next step
+
+Approve the **FR-0 evidence checkpoint**, then begin **FR-1**.
+
+FR-1 should proceed in this order:
+
+1. Preserve the reviewed mobile compatibility information:
+   - Android application/package identity
+   - Native channel IDs
+   - Crypto formats and secure-storage aliases
+   - Notification channel IDs
+   - Environment variable names
+   - Share MIME contracts
+   - Backend RPC and Edge Function contracts
+
+2. Delete the legacy kavach_app.
+
+3. Generate the clean Flutter project at `surety_app`.
+
+4. Configure:
+   - Android identity and permissions
+   - Production-safe environment loading
+   - Riverpod and GoRouter
+   - Supabase bootstrap
+   - Secure storage and platform adapters
+   - Flutter hot reload on an emulator or physical Android device
+
+5. Establish mandatory clean-baseline gates:
+   - `flutter analyze` passes
+   - Starter tests pass
+   - No demo authentication bypass
+   - No embedded secrets or demo endpoints
+   - Production configuration fails closed when missing
+
+6. Implement the shared design-token pipeline and component foundation.
+
+7. Add the themes additively:
+   - Seven official Surety themes
+   - Compatibility handling for existing theme IDs
+
+The dashboard should remain unchanged during the initial mobile creation, except for shared token compatibility work explicitly included in FR-1.
+
+**Required decision:** explicitly approve the FR-0 evidence checkpoint and authorize deletion of kavach_app plus creation of `surety_app`.
