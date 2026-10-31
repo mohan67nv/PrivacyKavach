@@ -12,8 +12,19 @@
 // D15: theme choice is a preference, not PII.
 // =============================================================================
 
-export type ThemeId = "light" | "dark" | "wise_green" | "high_contrast" | "obsidian";
-export type ThemeMaturity = "ready" | "preview";
+export type ThemeId =
+  | "light"
+  | "dark"
+  | "wise_green"
+  | "high_contrast"
+  | "obsidian"
+  | "executive_paper"
+  | "cyber_midnight"
+  | "forest_professional"
+  | "terracotta_executive"
+  | "ocean_blue"
+  | "royal_purple";
+export type ThemeMaturity = "ready" | "beta" | "preview" | "compatibility";
 
 export interface ColorToken {
   hex: string;
@@ -58,10 +69,12 @@ export const SPACING_SCALE = {
 } as const;
 
 export const RADIUS_SCALE = {
-  sm: 6,
-  md: 10,
-  lg: 16,
-  xl: 24,
+  button: 18,
+  search: 20,
+  card: 24,
+  hero: 28,
+  sheet: 30,
+  fab: 32,
   full: 9999,
 } as const;
 
@@ -80,7 +93,7 @@ export const TYPE_SCALE = {
 export const MOTION = {
   durationFast: 150,
   durationNormal: 250,
-  durationSlow: 400,
+  durationSlow: 350,
   easingStandard: "cubic-bezier(0.4, 0.0, 0.2, 1)",
   easingDecelerate: "cubic-bezier(0.0, 0.0, 0.2, 1)",
   easingAccelerate: "cubic-bezier(0.4, 0.0, 1, 1)",
@@ -89,10 +102,148 @@ export const MOTION = {
 export const TOUCH_TARGET_MIN = 44;
 
 export const THEMES: Record<ThemeId, ThemeDefinition> = {
+  executive_paper: {
+    id: "executive_paper",
+    name: "Executive Paper",
+    maturity: "ready",
+    brightness: "light",
+    contrastTarget: "AA",
+    colors: {
+      bg: { hex: "#F7F4EC", label: "Warm Off White" },
+      surface: { hex: "#FFFEFA", label: "Paper White" },
+      surfaceAlt: { hex: "#EEE9DD", label: "Warm Surface" },
+      border: { hex: "#D8D2C5", label: "Paper Border" },
+      textPrimary: { hex: "#17211B", label: "Forest Ink" },
+      textSecondary: { hex: "#465149", label: "Ink Gray" },
+      textMuted: { hex: "#6B746D", label: "Muted Ink" },
+      accent: { hex: "#166534", label: "Executive Green" },
+      accentOnDark: { hex: "#5BC482", label: "Green Light" },
+      highlight: { hex: "#E9D99A", label: "Paper Gold" },
+      success: { hex: "#15803D", label: "Success" },
+      warning: { hex: "#B45309", label: "Warning" },
+      error: { hex: "#B42318", label: "Danger" },
+      info: { hex: "#1D4ED8", label: "Information" },
+    },
+  },
+  cyber_midnight: {
+    id: "cyber_midnight",
+    name: "Cyber Midnight",
+    maturity: "ready",
+    brightness: "dark",
+    contrastTarget: "AA",
+    colors: {
+      bg: { hex: "#090D12", label: "Midnight" },
+      surface: { hex: "#151C22", label: "Glass Surface" },
+      surfaceAlt: { hex: "#0D2928", label: "Deep Teal" },
+      border: { hex: "#29413F", label: "Teal Border" },
+      textPrimary: { hex: "#E6FFFB", label: "Aqua White" },
+      textSecondary: { hex: "#B4CFCA", label: "Aqua Gray" },
+      textMuted: { hex: "#78918D", label: "Muted Aqua" },
+      accent: { hex: "#00BFAE", label: "Aqua" },
+      accentOnDark: { hex: "#57E6D7", label: "Aqua Light" },
+      highlight: { hex: "#57E6D7", label: "Glow" },
+      success: { hex: "#4ADE80", label: "Success" },
+      warning: { hex: "#FBBF24", label: "Warning" },
+      error: { hex: "#FF7A7A", label: "Danger" },
+      info: { hex: "#60A5FA", label: "Information" },
+    },
+  },
+  forest_professional: {
+    id: "forest_professional",
+    name: "Forest Professional",
+    maturity: "preview",
+    brightness: "light",
+    contrastTarget: "AA",
+    colors: {
+      bg: { hex: "#F3F8F4", label: "Forest Wash" },
+      surface: { hex: "#FFFFFF", label: "White" },
+      surfaceAlt: { hex: "#E3EFE6", label: "Leaf Surface" },
+      border: { hex: "#C4D8C9", label: "Forest Border" },
+      textPrimary: { hex: "#15261A", label: "Forest Ink" },
+      textSecondary: { hex: "#3D5544", label: "Forest Gray" },
+      textMuted: { hex: "#68806E", label: "Muted Forest" },
+      accent: { hex: "#216E3A", label: "Forest Green" },
+      accentOnDark: { hex: "#66C782", label: "Forest Light" },
+      highlight: { hex: "#D9EDB7", label: "Leaf Highlight" },
+      success: { hex: "#15803D", label: "Success" },
+      warning: { hex: "#B45309", label: "Warning" },
+      error: { hex: "#B42318", label: "Danger" },
+      info: { hex: "#1D4ED8", label: "Information" },
+    },
+  },
+  terracotta_executive: {
+    id: "terracotta_executive",
+    name: "Terracotta Executive",
+    maturity: "beta",
+    brightness: "light",
+    contrastTarget: "AA",
+    colors: {
+      bg: { hex: "#F8F1E8", label: "Warm Sand" },
+      surface: { hex: "#FFFCF7", label: "Warm White" },
+      surfaceAlt: { hex: "#F0DED0", label: "Terracotta Wash" },
+      border: { hex: "#DCC4B4", label: "Sand Border" },
+      textPrimary: { hex: "#2E211B", label: "Brown Ink" },
+      textSecondary: { hex: "#5C493F", label: "Brown Gray" },
+      textMuted: { hex: "#806E64", label: "Muted Brown" },
+      accent: { hex: "#9A4F35", label: "Terracotta" },
+      accentOnDark: { hex: "#E6A487", label: "Terracotta Light" },
+      highlight: { hex: "#E9C890", label: "Sand Gold" },
+      success: { hex: "#397A42", label: "Success" },
+      warning: { hex: "#9A5B00", label: "Warning" },
+      error: { hex: "#9B1C1C", label: "Danger" },
+      info: { hex: "#1E5A9A", label: "Information" },
+    },
+  },
+  ocean_blue: {
+    id: "ocean_blue",
+    name: "Ocean Blue",
+    maturity: "preview",
+    brightness: "light",
+    contrastTarget: "AA",
+    colors: {
+      bg: { hex: "#F0F7FF", label: "Ocean Wash" },
+      surface: { hex: "#FFFFFF", label: "White" },
+      surfaceAlt: { hex: "#DCEEFF", label: "Sky Surface" },
+      border: { hex: "#B9D8F5", label: "Ocean Border" },
+      textPrimary: { hex: "#10233F", label: "Navy Ink" },
+      textSecondary: { hex: "#3B5577", label: "Ocean Gray" },
+      textMuted: { hex: "#6B819D", label: "Muted Ocean" },
+      accent: { hex: "#0759C7", label: "Ocean Blue" },
+      accentOnDark: { hex: "#60A5FA", label: "Sky Blue" },
+      highlight: { hex: "#67E8F9", label: "Cyan" },
+      success: { hex: "#15803D", label: "Success" },
+      warning: { hex: "#B45309", label: "Warning" },
+      error: { hex: "#B42318", label: "Danger" },
+      info: { hex: "#0759C7", label: "Information" },
+    },
+  },
+  royal_purple: {
+    id: "royal_purple",
+    name: "Royal Purple",
+    maturity: "preview",
+    brightness: "light",
+    contrastTarget: "AA",
+    colors: {
+      bg: { hex: "#F7F4FF", label: "Lavender Wash" },
+      surface: { hex: "#FFFFFF", label: "White" },
+      surfaceAlt: { hex: "#EAE2FF", label: "Lavender Surface" },
+      border: { hex: "#D4C5F7", label: "Purple Border" },
+      textPrimary: { hex: "#241946", label: "Royal Ink" },
+      textSecondary: { hex: "#52436F", label: "Purple Gray" },
+      textMuted: { hex: "#7C6C99", label: "Muted Purple" },
+      accent: { hex: "#5B3CC4", label: "Royal Purple" },
+      accentOnDark: { hex: "#B7A4F7", label: "Lavender" },
+      highlight: { hex: "#D8B4FE", label: "Purple Highlight" },
+      success: { hex: "#15803D", label: "Success" },
+      warning: { hex: "#B45309", label: "Warning" },
+      error: { hex: "#B42318", label: "Danger" },
+      info: { hex: "#4338CA", label: "Information" },
+    },
+  },
   light: {
     id: "light",
     name: "Light",
-    maturity: "ready",
+    maturity: "compatibility",
     brightness: "light",
     contrastTarget: "AA",
     colors: {
@@ -115,7 +266,7 @@ export const THEMES: Record<ThemeId, ThemeDefinition> = {
   dark: {
     id: "dark",
     name: "Dark",
-    maturity: "ready",
+    maturity: "compatibility",
     brightness: "dark",
     contrastTarget: "AA",
     colors: {
@@ -138,7 +289,7 @@ export const THEMES: Record<ThemeId, ThemeDefinition> = {
   wise_green: {
     id: "wise_green",
     name: "Wise Green",
-    maturity: "ready",
+    maturity: "compatibility",
     brightness: "light",
     contrastTarget: "AA",
     colors: {
@@ -184,7 +335,7 @@ export const THEMES: Record<ThemeId, ThemeDefinition> = {
   obsidian: {
     id: "obsidian",
     name: "Obsidian",
-    maturity: "preview",
+    maturity: "compatibility",
     brightness: "dark",
     contrastTarget: "AA",
     colors: {
