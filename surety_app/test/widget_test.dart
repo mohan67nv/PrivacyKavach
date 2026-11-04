@@ -212,6 +212,7 @@ void main() {
     expect(find.byKey(const ValueKey('otp-input')), findsOneWidget);
     expect(find.textContaining('sent an SMS code'), findsOneWidget);
   });
+
 }
 
 final class _MemorySecureValueStore implements SecureValueStore {
