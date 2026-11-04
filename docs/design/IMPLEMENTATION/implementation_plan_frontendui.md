@@ -207,7 +207,35 @@ Safe parallel examples include mobile/dashboard token work, mobile/dashboard Vau
 
 **Dashboard:** Evolve existing org/team pages; add workspace switching, role editor, permission inspector, invitation channels, owner/offboarding safeguards.
 
-**Exit:** sign-in→onboard→join/create→switch passes without identity/workspace leakage; real revocation/wipe state shown.
+### FR-2 identity additions / required TODOs
+
+**Surety mobile push authentication (Google-style number matching):**
+
+- Firebase project/app configuration for the preserved Android identity and future iOS identity.
+- FCM device-token registration, refresh, revocation, and device/session binding.
+- Push challenge notification reception in foreground/background/terminated states.
+- Number-matching approval screen with challenge context and expiry.
+- Biometric confirmation before approval; never treat a local biometric flag as server authorization.
+- Challenge expiry, one-time use, replay protection, mismatch/deny behavior, and audit events.
+- Dashboard polling and real Supabase session creation after approval.
+- Device revoke, offboarding, lost-device, and remote-wipe handling.
+
+**Google account login through Supabase OAuth (approved identity enhancement; distinct from Gmail/Drive connectors):**
+
+- Google Cloud OAuth consent screen and approved scopes.
+- Web OAuth client.
+- Android OAuth client with production signing fingerprints.
+- iOS OAuth client when iOS signing/bundle support is enabled.
+- Supabase Google provider configuration.
+- Exact dashboard and mobile redirect URL configuration.
+- Dashboard callback and safe return-route handling.
+- Mobile deep-link callback and PKCE handling.
+- Secure identity linking so an existing phone account is not duplicated or taken over.
+- Cross-workspace isolation, recovery, unlink/relink, provider-revocation, and abuse tests.
+
+**Provider checkpoints:** Firebase/Google console configuration, OAuth client secrets, production signing fingerprints, and live provider validation are authorized-human actions. Engineering stops at those checkpoints; no secret may enter chat or source control.
+
+**Exit:** phone OTP, passkey/biometric fallback, push number matching, and Google OAuth each create the same canonical identity/session without duplicate accounts or workspace leakage; sign-in→onboard→join/create→switch passes; real revoke/wipe and provider-unlink behavior is shown.
 
 ## FR-3 — Shells, navigation, More, Settings/Profile/Labs/Trust
 
@@ -343,6 +371,7 @@ No unsupported calendar estimate is asserted. Dates/team assignment follow FR-0 
 - Dashboard backup deletion: FR-11 explicit approval.
 - Dates/staffing: after FR-0.
 - Authorized human secret rotation/configuration and sandbox/provider validation remain deployment gates for affected integrations. WhatsApp and Razorpay production claims, callbacks, and payment exits cannot be promoted until their real sandbox evidence passes; secrets must be entered directly through approved secret-management channels, never chat or source files.
+- Firebase/FCM push authentication and Google OAuth require provider-console configuration, production signing fingerprints, redirect allowlists, and live-device validation in FR-2.
 
 ---
 

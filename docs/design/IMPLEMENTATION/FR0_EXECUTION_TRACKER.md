@@ -180,3 +180,34 @@ FR-0 is closed. Mobile deletion and `surety_app` creation were authorized and co
 ### Active blocker
 
 `FR1-INTEGRATION-001`: A real authenticated Supabase session, selected workspace, and `capability-manifest` response have not been exercised on the new client. Do not mark FR-1 Integrated complete or begin user-visible identity flows against production until a safe development/test account and backend environment are available. No credentials should be entered through chat or committed to source.
+
+### Demo authentication readiness — 2026-07-16
+
+- Root cause of unexpected phone call identified: dashboard phone login used custom `send-otp`, which called 2Factor `AUTOGEN`; this is not Supabase native SMS transport and can inherit provider account routing.
+- Replaced AUTOGEN with an explicit custom-OTP `/SMS/{phone}/{otp}/{template}` request. The implementation cannot select a voice endpoint.
+- Added mandatory `TWOFACTOR_SMS_TEMPLATE`; function fails closed when absent.
+- Mobile `surety_app` now has phone/SMS-code UI, secure Edge Function verification, real Supabase token redemption, and a session-aware router guard.
+- Local verification: OTP transport **4/4**, shared token **14/14**, Flutter analyzer clean, Flutter **14/14**, APK build pass, dashboard TypeScript pass, Jest **4/4**.
+
+`DEMO-AUTH-PROVIDER-001` — **deployment/live-validation action required before live demo**:
+
+1. Confirmed by user: `TWOFACTOR_API_KEY` and `TWOFACTOR_SMS_TEMPLATE` already exist in Supabase secrets; approved template name is `PrivacyKavach`.
+2. Deploy the changed `send-otp` function and its shared module.
+3. Test one approved demo phone end-to-end on dashboard and mobile: SMS received (not call) → OTP accepted → Supabase session created → dashboard/mobile protected route opens.
+
+Until these four actions pass, authentication is engineering-complete locally but **not live-demo certified**.
+
+`PUBLIC-ONBOARD-DEPLOYMENT-001` — **production deployment/security blocker**:
+
+- `https://www.privacykavach.com/onboard/text-token` currently renders the public upload/signature portal without login. Public access itself is intentional: the unguessable, scoped, expiring token is the credential.
+- `text-token` is not a known development token and should render an invalid/expired state unless it is a real active database token.
+- The current `dev` branch no longer contains `/onboard/[token]`; it was deleted in commit `bc6659a`. The final historical implementation before deletion did call `/api/upload-link/{token}` and rejected invalid tokens.
+- Therefore production is serving a stale/different revision or different validation behavior. Do not claim this route fixed from current source.
+
+Required authorized deployment actions:
+
+1. Identify the exact Vercel/production commit serving `privacykavach.com`.
+2. Check whether `text-token` is an active `upload_links.link_code`; revoke it immediately if it is unintended.
+3. Confirm production `/api/upload-link/text-token` returns 404/410 for an invalid/expired token.
+4. Redeploy the approved current dashboard revision or explicitly restore a hardened onboarding route that performs server-side token validation before rendering uploader content.
+5. Verify invalid, expired, exhausted, revoked, and valid token cases; no client/firm/purpose data may render before validation.

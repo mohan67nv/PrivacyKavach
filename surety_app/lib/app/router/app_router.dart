@@ -3,23 +3,41 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/shell/presentation/shell_placeholder_page.dart';
+import '../../features/auth/presentation/phone_login_screen.dart';
+import '../../core/backend/supabase_providers.dart';
 import 'app_routes.dart';
 import 'surety_shell.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
+  final backendReady = ref.watch(supabaseClientProvider) != null;
+  final session = ref.watch(sessionProvider);
   final router = GoRouter(
-    initialLocation: AppRoutes.home,
+    initialLocation: backendReady && session == null
+        ? AppRoutes.login
+        : AppRoutes.home,
+    redirect: (context, state) {
+      final onLogin = state.uri.path == AppRoutes.login;
+      if (backendReady && session == null && !onLogin) return AppRoutes.login;
+      if (backendReady && session != null && onLogin) return AppRoutes.home;
+      return null;
+    },
     errorBuilder: (context, state) => Scaffold(
       appBar: AppBar(title: const Text('Page unavailable')),
       body: const Center(child: Text('This destination is not available.')),
     ),
     routes: [
-      GoRoute(path: '/', redirect: (_, _) => AppRoutes.home),
+      GoRoute(
+        path: '/',
+        redirect: (_, _) =>
+            backendReady && session == null ? AppRoutes.login : AppRoutes.home,
+      ),
+      GoRoute(
+        path: AppRoutes.login,
+        builder: (_, _) => const PhoneLoginScreen(),
+      ),
       ShellRoute(
-        builder: (context, state, child) => SuretyShell(
-          location: state.uri.path,
-          child: child,
-        ),
+        builder: (context, state, child) =>
+            SuretyShell(location: state.uri.path, child: child),
         routes: [
           GoRoute(
             path: AppRoutes.home,
@@ -34,7 +52,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             builder: (_, _) => const ShellPlaceholderPage(
               title: 'Inbox',
               icon: Icons.inbox_outlined,
-              description: 'Requests, approvals, and activity will appear here.',
+              description:
+                  'Requests, approvals, and activity will appear here.',
             ),
           ),
           GoRoute(
