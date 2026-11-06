@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/backend/supabase_providers.dart';
 import '../../../core/platform/platform_failure.dart';
+import 'phone_number.dart';
 
 abstract interface class PhoneAuthRepository {
   Future<void> sendOtp(String nationalNumber);
@@ -14,23 +15,9 @@ final class SupabasePhoneAuthRepository implements PhoneAuthRepository {
 
   final SupabaseClient client;
 
-  String _normalize(String input) {
-    final digits = input.replaceAll(RegExp(r'\D'), '');
-    final national = digits.startsWith('91') && digits.length == 12
-        ? digits.substring(2)
-        : digits;
-    if (!RegExp(r'^\d{10}$').hasMatch(national)) {
-      throw const PlatformFailure(
-        PlatformFailureKind.invalidInput,
-        'Enter a valid 10-digit mobile number.',
-      );
-    }
-    return national;
-  }
-
   @override
   Future<void> sendOtp(String nationalNumber) async {
-    final phone = _normalize(nationalNumber);
+    final phone = normalizeIndianMobile(nationalNumber);
     try {
       final response = await client.functions.invoke(
         'send-otp',
@@ -61,7 +48,7 @@ final class SupabasePhoneAuthRepository implements PhoneAuthRepository {
 
   @override
   Future<Session> verifyOtp(String nationalNumber, String otp) async {
-    final phone = _normalize(nationalNumber);
+    final phone = normalizeIndianMobile(nationalNumber);
     if (!RegExp(r'^\d{6}$').hasMatch(otp)) {
       throw const PlatformFailure(
         PlatformFailureKind.invalidInput,

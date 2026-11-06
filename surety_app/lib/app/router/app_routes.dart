@@ -4,4 +4,6 @@ abstract final class AppRoutes {
   static const inbox = '/inbox';
   static const vault = '/vault';
   static const more = '/more';
+  static const sessionsDevices = '/more/sessions';
+  static const securityFactors = '/more/security';
 }
