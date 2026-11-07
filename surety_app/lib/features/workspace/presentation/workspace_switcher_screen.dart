@@ -31,8 +31,13 @@ class _WorkspaceSwitcherScreenState
 
   void _reload() {
     final repository = ref.read(workspaceRepositoryProvider);
+    // See the matching comment in sessions_devices_screen.dart: `.ignore()`
+    // prevents a synchronous repository rejection from being flagged as an
+    // unhandled future before FutureBuilder attaches its own listener.
+    final future = repository?.listMyMemberships() ?? Future.value(const []);
+    future.ignore();
     setState(() {
-      _future = repository?.listMyMemberships() ?? Future.value(const []);
+      _future = future;
     });
   }
 

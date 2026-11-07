@@ -97,4 +97,7 @@ export const ADMIN_RPC = {
   assignGroupRole: "admin_assign_group_role",
   revokeGroupRole: "admin_revoke_group_role",
   effectivePermissions: "effective_permissions",
+  // FR-2 addendum (20260865000000): the roster-read RPC S1.2 shipped without.
+  // Owner/admin only — mirrors effectivePermissions' "inspect others" rule.
+  listMembers: "list_workspace_members",
 } as const;

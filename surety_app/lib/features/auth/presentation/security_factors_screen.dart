@@ -47,8 +47,13 @@ class _SecurityFactorsScreenState
 
   void _reload() {
     final repository = ref.read(identityRepositoryProvider);
+    // See the matching comment in sessions_devices_screen.dart: `.ignore()`
+    // prevents a synchronous repository rejection from being flagged as an
+    // unhandled future before FutureBuilder attaches its own listener.
+    final future = repository?.listFactors() ?? Future.value(const []);
+    future.ignore();
     setState(() {
-      _future = repository?.listFactors() ?? Future.value(const []);
+      _future = future;
     });
   }
 

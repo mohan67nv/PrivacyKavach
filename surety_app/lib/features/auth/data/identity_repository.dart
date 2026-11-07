@@ -185,8 +185,9 @@ final class SupabaseIdentityRepository implements IdentityRepository {
       throw PlatformFailure(
         PlatformFailureKind.unauthorized,
         switch (error.code) {
-          'check_violation' =>
-            'Removing this would lock you out of your own vault.',
+          // Postgres SQLSTATE for check_violation — PostgREST surfaces the
+          // raw code, not the symbolic ERRCODE name.
+          '23514' => 'Removing this would lock you out of your own vault.',
           _ => 'That sign-in method could not be removed.',
         },
         cause: error,

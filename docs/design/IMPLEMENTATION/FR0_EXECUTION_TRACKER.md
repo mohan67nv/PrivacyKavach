@@ -283,3 +283,42 @@ Full detail: `docs/Audit/KNOWN_GAPS.md` ("FR-2 tranche 1" entry) and `IMPLEMENTA
 - **No member-roster read path** (table RLS or RPC) exists for `memberships`/`membership_role_assignments` beyond the caller's own row. This is a backend/RLS design decision (should any member see the roster, or only admins?), not a UI gap — needs a short design decision before the next S1.2 tranche can build member/role/group management UI. See `KNOWN_GAPS.md` "FR-2 tranche 2" entry.
 - Role CRUD, group CRUD, member lifecycle (suspend/remove/reactivate), and the effective-permission inspector are not started, pending the above.
 - `create_organization` (likely S1.4 onboarding territory) not attempted.
+
+## FR-2 tranche 3 execution status — 2026-07-16
+
+**Scope:** Resolving tranche 2's blocker, then building member management on top of it.
+
+**Decision made:** added `public.list_workspace_members(p_workspace_id)` (migration `20260865000000_platform_fr2_s1_2_member_roster.sql`) requiring owner/admin — mirrors `effective_permissions`'s existing "inspect others" rule. This is a documented, revisitable choice (a more permissive "any member can see the roster" policy is equally defensible) rather than a silent pick; recorded in the migration's own header comment. SQL test `platform_fr2_s1_2_member_roster.sql`: 5/5 (owner sees full roster; plain member denied; non-member denied; cross-workspace isolation; removed members excluded).
+
+**Unrelated bugs found and fixed while validating locally (`scripts/platform_local_chain.sh`):** the full migration chain had been silently broken since S6.4/S7.1 shipped — see `KNOWN_GAPS.md` for full detail. Two chain-breaking bugs fixed (preference-category check constraint; S7.1's `ON CONFLICT` target). Five further stale-assertion/inventory findings (S1.5/S1.7/S1.9 SQL tests, two deno checks) identified but left open — out of scope for FR-2.
+
+| Dimension | Status | Evidence |
+|---|---|---|
+| Backend/domain | RESOLVED for the roster read | New RPC + SQL test, 5/5; registered as `ADMIN_RPC.listMembers` (deno contract test 18→19 endpoints, 8/8) |
+| Mobile UI | PARTIAL-COMPLETE | Members screen: roster, change system role, suspend/reactivate, remove — all gated by the RPC's own owner/admin check. Custom role CRUD, group/department/team CRUD, and a dedicated effective-permissions inspector UI **not built** (deliberately deferred as lower-value than member lifecycle management, not blocked) |
+| Dashboard UI | NOT STARTED | No dashboard work in this tranche |
+| Integrated | PARTIAL | All member/role mutations are real RPC calls, no mocks |
+| Promotion/quality | PASS for shipped scope, plus two independent pre-existing chain-breaking bugs fixed | `flutter analyze` 0 issues; `flutter test` 53/53 (21 new); full local migration chain applies clean (124 files); pre-existing S1.2 SQL suite unaffected (13/13) |
+
+### Completed deliverables
+
+- `public.list_workspace_members` RPC + SQL test.
+- `WorkspaceRepository`: `listMembers`, `listRoles`, `assignRole`, `revokeRole`, `suspendMember`, `removeMember`, `reactivateMember`.
+- Members screen + action sheet, reachable from More → Members.
+- Two pre-existing chain-breaking migration bugs fixed (see `KNOWN_GAPS.md`).
+- A repeated `.ignore()`-shaped bug fixed across four screens (this tranche's Members screen plus tranche 1/2's Sessions & Devices, Sign-in-methods, Workspace Switcher) where a synchronously-rejecting repository future raced `FutureBuilder`'s listener attachment and was flagged as an unhandled zone error.
+- `identity_repository.dart`'s `revokeFactor` error-code match corrected from the symbolic `'check_violation'` to the actual PostgREST SQLSTATE `'23514'`.
+
+### Verification
+
+- `flutter analyze`: 0 issues.
+- `flutter test`: 53/53 (21 new).
+- SQL: full local chain (124 migrations) applies clean; new roster test 5/5; existing `platform_s1_2_org_workspace_admin.sql` 13/13 unaffected.
+- deno: `platform_s1_2_admin_contract.test.ts` 8/8.
+
+### Open items
+
+- Custom role CRUD, group/department/team CRUD, effective-permissions inspector UI — deferred, not started.
+- `create_organization` (S1.4 onboarding territory) not attempted.
+- Five stale-assertion/inventory findings from the chain-validation pass remain open (see `KNOWN_GAPS.md`) — recommend a dedicated remediation pass.
+- Next: S1.3 (invitations + private-vault linking), then S1.4 (onboarding).

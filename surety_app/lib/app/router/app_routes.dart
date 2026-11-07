@@ -7,4 +7,5 @@ abstract final class AppRoutes {
   static const sessionsDevices = '/more/sessions';
   static const securityFactors = '/more/security';
   static const workspaceSwitcher = '/more/workspaces';
+  static const members = '/more/members';
 }

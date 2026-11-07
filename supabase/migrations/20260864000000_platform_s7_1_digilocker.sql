@@ -8,6 +8,6 @@ INSERT INTO platform.event_types (type, version, lane, description) VALUES
 ('digilocker.document_imported', 1, 'domain', 'A document was imported from DigiLocker'),
 ('digilocker.disconnected', 1, 'audit', 'DigiLocker account was disconnected'),
 ('digilocker.error', 1, 'domain', 'An error occurred during DigiLocker integration')
-ON CONFLICT (type, version) DO NOTHING;
+ON CONFLICT (type) DO NOTHING;
 
 COMMIT;

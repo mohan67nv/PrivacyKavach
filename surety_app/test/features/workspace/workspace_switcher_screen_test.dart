@@ -11,6 +11,35 @@ final class _FakeWorkspaceRepository implements WorkspaceRepository {
 
   @override
   Future<List<WorkspaceMembership>> listMyMemberships() async => memberships;
+
+  @override
+  Future<List<WorkspaceMember>> listMembers(String workspaceId) async => [];
+
+  @override
+  Future<List<WorkspaceRole>> listRoles(String workspaceId) async => [];
+
+  @override
+  Future<void> assignRole(
+    String workspaceId,
+    String userId,
+    String roleId,
+  ) async {}
+
+  @override
+  Future<void> revokeRole(
+    String workspaceId,
+    String userId,
+    String roleId,
+  ) async {}
+
+  @override
+  Future<void> suspendMember(String workspaceId, String userId) async {}
+
+  @override
+  Future<void> removeMember(String workspaceId, String userId) async {}
+
+  @override
+  Future<void> reactivateMember(String workspaceId, String userId) async {}
 }
 
 WorkspaceMembership _membership(
