@@ -7,8 +7,8 @@ import '../../../core/backend/supabase_providers.dart';
 import '../../../core/theme/surety_tokens.dart';
 import '../../auth/application/identity_session_controller.dart';
 
-/// Entry point for account/security surfaces. Expands as S1.2–S1.4 land
-/// (organization switcher, invitations, onboarding-adjacent settings).
+/// Entry point for account/security surfaces. Expands as S1.3–S1.4 land
+/// (invitations, onboarding-adjacent settings).
 class MorePage extends ConsumerWidget {
   const MorePage({super.key});
 
@@ -25,6 +25,20 @@ class MorePage extends ConsumerWidget {
       child: ListView(
         padding: const EdgeInsets.all(SuretySpacing.md),
         children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: SuretySpacing.sm),
+            child: Text('Workspace', style: Theme.of(context).textTheme.titleMedium),
+          ),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.corporate_fare_rounded),
+              title: const Text('Switch workspace'),
+              subtitle: const Text('One identity, many workspaces'),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => context.push(AppRoutes.workspaceSwitcher),
+            ),
+          ),
+          const SizedBox(height: SuretySpacing.lg),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: SuretySpacing.sm),
             child: Text('Security', style: Theme.of(context).textTheme.titleMedium),

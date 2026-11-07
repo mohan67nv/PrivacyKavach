@@ -7,6 +7,7 @@ import '../../features/auth/presentation/phone_login_screen.dart';
 import '../../features/auth/presentation/security_factors_screen.dart';
 import '../../features/auth/presentation/sessions_devices_screen.dart';
 import '../../features/more/presentation/more_page.dart';
+import '../../features/workspace/presentation/workspace_switcher_screen.dart';
 import '../../core/backend/supabase_providers.dart';
 import 'app_routes.dart';
 import 'surety_shell.dart';
@@ -80,6 +81,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.securityFactors,
         builder: (_, _) => const SecurityFactorsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.workspaceSwitcher,
+        builder: (_, _) => const WorkspaceSwitcherScreen(),
       ),
     ],
   );
