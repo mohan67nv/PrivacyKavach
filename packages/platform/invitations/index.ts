@@ -91,4 +91,7 @@ export const INVITATION_RPC = {
   resend: "resend_invitation",
   cancel: "cancel_invitation",
   expireStale: "expire_stale_invitations",
+  // FR-2 addendum (20260866000000): the roster-read RPC S1.3 shipped
+  // without. Owner/admin only — same rule as administration's listMembers.
+  list: "list_workspace_invitations",
 } as const;

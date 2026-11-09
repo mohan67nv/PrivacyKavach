@@ -8,4 +8,6 @@ abstract final class AppRoutes {
   static const securityFactors = '/more/security';
   static const workspaceSwitcher = '/more/workspaces';
   static const members = '/more/members';
+  static const invitations = '/more/invitations';
+  static const acceptInvitation = '/more/join';
 }

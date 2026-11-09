@@ -322,3 +322,40 @@ Full detail: `docs/Audit/KNOWN_GAPS.md` ("FR-2 tranche 1" entry) and `IMPLEMENTA
 - `create_organization` (S1.4 onboarding territory) not attempted.
 - Five stale-assertion/inventory findings from the chain-validation pass remain open (see `KNOWN_GAPS.md`) — recommend a dedicated remediation pass.
 - Next: S1.3 (invitations + private-vault linking), then S1.4 (onboarding).
+
+## FR-2 tranche 4 execution status — 2026-07-16
+
+**Scope:** S1.3 (invitations + private-vault linking), the third of FR-2's four mapped sprints.
+
+**Finding:** Same shape as tranche 3's S1.2 gap — `platform.invitations` has no RLS policy and no GRANT to `authenticated` at all, despite a complete create/view/accept/resend/cancel/expire RPC surface. No way to list a workspace's invitations for an admin console.
+
+**Resolution:** `public.list_workspace_invitations(p_workspace_id)` (migration `20260866000000_platform_fr2_s1_3_invitation_roster.sql`), owner/admin only, same rule as `list_workspace_members`. SQL test `platform_fr2_s1_3_invitation_roster.sql`: 5/5. Registered as `INVITATION_RPC.list` (deno contract 6→7 endpoints, 10/10).
+
+| Dimension | Status | Evidence |
+|---|---|---|
+| Backend/domain | RESOLVED for the invitation-list read | New RPC + SQL test, 5/5; `INVITATION_RPC.list` registered |
+| Mobile UI | PARTIAL-COMPLETE | Invitations screen (list/create/resend/cancel) + Accept-invitation screen (preview/accept, auto-switches to the joined workspace). CSV bulk import present in the channel picker but not functional as bulk import (creates one invitation, same as email) |
+| Dashboard UI | NOT STARTED | No dashboard work in this tranche |
+| Integrated | PARTIAL | All invitation mutations are real RPCs, no mocks; deep-link handling for `invitation.accept` (listed pending in `FR0_MOBILE_PRESERVATION_LEDGER.md`) not wired — accepting requires manually pasting the code; channel-delivery worker (SMS/email/WhatsApp dispatch) existence not verified — the UI shows a copyable code instead of claiming automatic delivery |
+| Promotion/quality | PASS for shipped scope | `flutter analyze` 0 issues; `flutter test` 73/73 (20 new) |
+
+### Completed deliverables
+
+- `public.list_workspace_invitations` RPC + SQL test.
+- `InvitationRepository`: `listInvitations`, `createInvitation`, `resendInvitation`, `cancelInvitation`, `viewInvitation`, `acceptInvitation`.
+- Invitations screen (admin) + Accept-invitation screen (invitee), reachable from More → Invitations / Join a workspace.
+- Private-vault linking required no dedicated UI: `accept_invitation`'s server-side auto-provisioned "Personal Vault" workspace appears via tranche 2's workspace switcher.
+
+### Verification
+
+- `flutter analyze`: 0 issues.
+- `flutter test`: 73/73 (20 new).
+- SQL: full local chain applies clean; new invitation-roster test 5/5; existing `platform_s1_3_invitations.sql` 15/15 unaffected.
+- deno: `platform_s1_3_invitation_contract.test.ts` 10/10.
+
+### Open items
+
+- CSV bulk import (real file upload + batch creation) not built.
+- Deep-link handling for invitation URLs (`invitation.accept` typed action) not wired.
+- Whether the async channel-delivery job (SMS/email/WhatsApp) actually exists was not verified — out of scope for this tranche.
+- Next: S1.4 (onboarding) — the last of FR-2's four mapped sprints.

@@ -93,9 +93,9 @@ Deno.test("default expiry is 7 days", () => {
   assertEquals(DEFAULT_EXPIRY_DAYS, 7);
 });
 
-Deno.test("INVITATION_RPC lists all 6 endpoints", () => {
+Deno.test("INVITATION_RPC lists all 7 endpoints", () => {
   const endpoints = Object.values(INVITATION_RPC);
-  assertEquals(endpoints.length, 6);
+  assertEquals(endpoints.length, 7);
   assertEquals(endpoints.length, new Set(endpoints).size, "duplicate RPC names");
   assert(endpoints.includes("create_invitation"));
   assert(endpoints.includes("accept_invitation"));
