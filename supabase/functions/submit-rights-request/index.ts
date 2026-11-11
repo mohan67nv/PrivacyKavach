@@ -4,6 +4,7 @@ import { createLogger } from "../_shared/logger.ts";
 import { PostgresRateLimiter } from "../_shared/rate_limiter.ts";
 import { parseJsonBody, ValidationError, validationErrorResponse } from "../_shared/validation.ts";
 import { submitRightsRequestSchema } from "../_shared/schemas.ts";
+import { extractIndianNationalNumber } from "../_shared/phone.ts";
 
 const corsHeaders = {
     'Access-Control-Allow-Origin': '*',
@@ -222,10 +223,12 @@ async function sendCustomOtpSms(phone: string, otp: string): Promise<boolean> {
         return false;
     }
 
-    let formattedPhone = phone.replace(/\+/g, '').replace(/\s/g, '');
-    if (!formattedPhone.startsWith('91')) {
-        formattedPhone = '91' + formattedPhone;
+    const nationalNumber = extractIndianNationalNumber(phone);
+    if (!nationalNumber) {
+        console.error('sendCustomOtpSms: not a valid 10-digit mobile number');
+        return false;
     }
+    const formattedPhone = '91' + nationalNumber;
 
     const templateName = Deno.env.get('TWOFACTOR_OTP_TEMPLATE_NAME') || 'OTP1';
     const url = `https://2factor.in/API/V1/${apiKey}/SMS/${formattedPhone}/${otp}/${templateName}`;

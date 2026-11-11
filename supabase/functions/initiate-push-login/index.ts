@@ -13,6 +13,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { createLogger } from "../_shared/logger.ts";
 import { PostgresRateLimiter } from "../_shared/rate_limiter.ts";
 import { sendFCMNotification } from "../_shared/fcm.ts";
+import { extractIndianNationalNumber } from "../_shared/phone.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -60,10 +61,13 @@ serve(async (req: Request) => {
       });
     }
 
-    let normalizedPhone = phone.replace(/\s/g, '');
-    if (!normalizedPhone.startsWith('+')) {
-      normalizedPhone = normalizedPhone.startsWith('91') ? `+${normalizedPhone}` : `+91${normalizedPhone}`;
+    const nationalNumber = extractIndianNationalNumber(phone);
+    if (!nationalNumber) {
+      return new Response(JSON.stringify({ error: 'Enter a valid 10-digit mobile number.' }), {
+        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
     }
+    const normalizedPhone = `+91${nationalNumber}`;
 
     // Also rate limit per-phone so an attacker can't push-bomb one victim from many IPs.
     const phoneAllowed = await rateLimiter.checkLimit(normalizedPhone, 'initiate-push-login-phone', 10, 600);

@@ -4,6 +4,7 @@ import { createLogger } from "../_shared/logger.ts"
 import { PostgresRateLimiter } from "../_shared/rate_limiter.ts"
 import { parseJsonBody, ValidationError, validationErrorResponse } from "../_shared/validation.ts"
 import { verifyOtpSchema } from "../_shared/schemas.ts"
+import { extractIndianNationalNumber } from "../_shared/phone.ts"
 
 const corsHeaders = {
     'Access-Control-Allow-Origin': '*',
@@ -37,11 +38,17 @@ serve(async (req) => {
 
         const { phone, otp, sessionId } = await parseJsonBody(req, verifyOtpSchema)
 
-        // Format phone number
-        let formattedPhone = phone.replace(/\+/g, '').replace(/\s/g, '')
-        if (!formattedPhone.startsWith('91')) {
-            formattedPhone = '91' + formattedPhone
+        // Same national-number extraction as send-otp -- must stay consistent
+        // so the otp_sessions/profiles lookups below use the same key that
+        // send-otp stored them under.
+        const nationalNumber = extractIndianNationalNumber(phone)
+        if (!nationalNumber) {
+            return new Response(
+                JSON.stringify({ error: 'Enter a valid 10-digit mobile number.' }),
+                { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+            )
         }
+        const formattedPhone = '91' + nationalNumber
 
         // Get 2Factor API key
         const apiKey = Deno.env.get('TWOFACTOR_API_KEY')
