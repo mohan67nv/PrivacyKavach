@@ -359,3 +359,45 @@ Full detail: `docs/Audit/KNOWN_GAPS.md` ("FR-2 tranche 1" entry) and `IMPLEMENTA
 - Deep-link handling for invitation URLs (`invitation.accept` typed action) not wired.
 - Whether the async channel-delivery job (SMS/email/WhatsApp) actually exists was not verified — out of scope for this tranche.
 - Next: S1.4 (onboarding) — the last of FR-2's four mapped sprints.
+
+## FR-2 tranche 5 execution status — 2026-07-16
+
+**Scope:** S1.4 (onboarding), the fourth and last of FR-2's four mapped sprints.
+
+**Finding:** No roster-read gap this time — all five onboarding RPCs are self-scoped and fully granted. Template/step catalogs are static, unwritable reference data mirrored as Dart constants rather than fetched.
+
+**Real gap found (not fixed — a design disconnect, not a blocking bug):** `platform.template_descriptors.roles` is not wired to actual role creation. `create_organization` (S1.2) only seeds from `platform.template_role_seeds`, which has one entry (`'default'`, 5 generic roles). Every template today produces the same 5 roles regardless of which one was chosen.
+
+| Dimension | Status | Evidence |
+|---|---|---|
+| Backend/domain | PASS (pre-existing, self-scoped, no gap) | 5 RPCs granted to `authenticated`; static template/step catalogs need no RLS |
+| Mobile UI | PARTIAL-COMPLETE | Full 13-step onboarding wizard real and working for the generic-role path (template picker → workspace creation → step-by-step flow → resume support). Template-specific role/capability/terminology seeding not wired; several smaller steps are explanatory-only (see Open items) |
+| Dashboard UI | NOT STARTED | No dashboard work in this tranche |
+| Integrated | PARTIAL | All onboarding RPCs are real, no mocks |
+| Promotion/quality | PASS for shipped scope | `flutter analyze` 0 issues; `flutter test` 87/87 (14 new) |
+
+### Completed deliverables
+
+- `OnboardingRepository`: `start`, `completeStep`, `getProgress`, `checkTrialEligibility`, `abandon`.
+- `WorkspaceRepository.createOrganization` (wraps S1.2's `create_organization`, needed to turn a template choice into a real workspace).
+- `OnboardingScreen`: template picker, generic step renderer for all 13 step keys, resume-at-`current_step` support, invite-team step links to the FR-2 tranche 4 Invitations screen.
+- Login now checks for an existing active membership and routes to onboarding instead of Home when the user has none; More page also offers manual "Set up a new workspace" re-entry.
+
+### Verification
+
+- `flutter analyze`: 0 issues.
+- `flutter test`: 87/87 (14 new).
+- No new SQL migration or test needed.
+
+### Open items
+
+- Template-specific role/capability/terminology/widget/policy seeding is not wired (the gap above) — the single most significant open item from this tranche.
+- Resume only checks the caller's first active membership, not a specific workspace.
+- No workspace-rename affordance during setup steps.
+- Accessibility-choice step has no real settings screen to link to yet.
+- Trial-eligibility step shows truthful eligibility but cannot start a trial (S5.1 Billing scope).
+- `abandon_onboarding` has no UI trigger.
+
+## FR-2 status: S1.1–S1.4 mobile scope complete
+
+All four sprints FR-2 maps to (S1.1 Identity, S1.2 Org/Workspace/RBAC, S1.3 Invitations, S1.4 Onboarding) now have a real, working mobile surface, with every open item honestly logged in `KNOWN_GAPS.md` rather than hidden. Dashboard UI across all of FR-2 remains NOT STARTED. Next: FR-3 (shells/navigation/More/Settings) per `implementation_plan_frontendui.md`, or dashboard parity for FR-2 — user's call.

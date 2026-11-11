@@ -7,8 +7,7 @@ import '../../../core/backend/supabase_providers.dart';
 import '../../../core/theme/surety_tokens.dart';
 import '../../auth/application/identity_session_controller.dart';
 
-/// Entry point for account/security surfaces. Expands as S1.3–S1.4 land
-/// (invitations, onboarding-adjacent settings).
+/// Entry point for account/security surfaces.
 class MorePage extends ConsumerWidget {
   const MorePage({super.key});
 
@@ -62,6 +61,14 @@ class MorePage extends ConsumerWidget {
                   subtitle: const Text('Have an invite code? Use it here'),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => context.push(AppRoutes.acceptInvitation),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.add_business_outlined),
+                  title: const Text('Set up a new workspace'),
+                  subtitle: const Text('Create another workspace from scratch'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => context.push(AppRoutes.onboarding),
                 ),
               ],
             ),

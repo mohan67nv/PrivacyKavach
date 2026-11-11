@@ -10,4 +10,5 @@ abstract final class AppRoutes {
   static const members = '/more/members';
   static const invitations = '/more/invitations';
   static const acceptInvitation = '/more/join';
+  static const onboarding = '/onboarding';
 }

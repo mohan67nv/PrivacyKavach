@@ -13,6 +13,10 @@ final class _FakeWorkspaceRepository implements WorkspaceRepository {
   Future<List<WorkspaceMembership>> listMyMemberships() async => memberships;
 
   @override
+  Future<CreatedWorkspace> createOrganization(String name) async =>
+      throw UnimplementedError();
+
+  @override
   Future<List<WorkspaceMember>> listMembers(String workspaceId) async => [];
 
   @override

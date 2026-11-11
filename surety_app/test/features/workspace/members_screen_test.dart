@@ -18,6 +18,10 @@ final class _FakeWorkspaceRepository implements WorkspaceRepository {
   Future<List<WorkspaceMembership>> listMyMemberships() async => const [];
 
   @override
+  Future<CreatedWorkspace> createOrganization(String name) async =>
+      throw UnimplementedError();
+
+  @override
   Future<List<WorkspaceMember>> listMembers(String workspaceId) async {
     if (membersError case final error?) throw error;
     return members;

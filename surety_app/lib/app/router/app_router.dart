@@ -9,6 +9,7 @@ import '../../features/auth/presentation/sessions_devices_screen.dart';
 import '../../features/more/presentation/more_page.dart';
 import '../../features/invitations/presentation/accept_invitation_screen.dart';
 import '../../features/invitations/presentation/invitations_screen.dart';
+import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/workspace/presentation/members_screen.dart';
 import '../../features/workspace/presentation/workspace_switcher_screen.dart';
 import '../../core/backend/supabase_providers.dart';
@@ -41,6 +42,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.login,
         builder: (_, _) => const PhoneLoginScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.onboarding,
+        builder: (_, _) => const OnboardingScreen(),
       ),
       ShellRoute(
         builder: (context, state, child) =>

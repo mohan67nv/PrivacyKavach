@@ -1,3 +1,33 @@
+/// The result of `create_organization` (S1.2): a fresh org + default
+/// workspace + template role seeds, with the caller assigned owner.
+class CreatedWorkspace {
+  const CreatedWorkspace({
+    required this.organizationId,
+    required this.workspaceId,
+    required this.membershipId,
+  });
+
+  factory CreatedWorkspace.fromJson(Map<String, dynamic> json) {
+    final organizationId = json['organization_id'];
+    final workspaceId = json['workspace_id'];
+    final membershipId = json['membership_id'];
+    if (organizationId is! String ||
+        workspaceId is! String ||
+        membershipId is! String) {
+      throw const FormatException('Malformed create-organization response.');
+    }
+    return CreatedWorkspace(
+      organizationId: organizationId,
+      workspaceId: workspaceId,
+      membershipId: membershipId,
+    );
+  }
+
+  final String organizationId;
+  final String workspaceId;
+  final String membershipId;
+}
+
 /// A single membership row (ADR-0024 / `packages/platform/administration`)
 /// joined with its workspace, organization, and assigned role names — exactly
 /// what a workspace switcher needs, and exactly what `memberships_self_read`
