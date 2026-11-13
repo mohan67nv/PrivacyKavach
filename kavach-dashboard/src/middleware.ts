@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
-import { createServerClient } from '@supabase/ssr'
+import { createServerClient, type CookieOptions } from '@supabase/ssr'
 
 // Routes that require specific roles
 const roleProtectedRoutes: Record<string, string[]> = {
@@ -32,21 +32,30 @@ export async function middleware(request: NextRequest) {
         return NextResponse.redirect(new URL('/error/config', request.url))
     }
 
-    // Create Supabase client
-    const response = NextResponse.next()
+    // Create Supabase client. The installed @supabase/ssr version (0.1.0) expects
+    // the singular get/set/remove cookie methods -- it silently no-ops (no error,
+    // no session) if only getAll/setAll are provided, since those are a later
+    // API from @supabase/ssr 0.5+. This must stay in sync with the same shape
+    // used in lib/supabase/server.ts.
+    let response = NextResponse.next()
 
     const supabase = createServerClient(
         process.env.NEXT_PUBLIC_SUPABASE_URL!,
         process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
         {
             cookies: {
-                getAll() {
-                    return request.cookies.getAll()
+                get(name: string) {
+                    return request.cookies.get(name)?.value
                 },
-                setAll(cookiesToSet: Array<{ name: string, value: string, options?: any }>) {
-                    cookiesToSet.forEach(({ name, value, options }) => {
-                        response.cookies.set(name, value, options)
-                    })
+                set(name: string, value: string, options: CookieOptions) {
+                    request.cookies.set({ name, value, ...options })
+                    response = NextResponse.next({ request: { headers: request.headers } })
+                    response.cookies.set({ name, value, ...options })
+                },
+                remove(name: string, options: CookieOptions) {
+                    request.cookies.set({ name, value: '', ...options })
+                    response = NextResponse.next({ request: { headers: request.headers } })
+                    response.cookies.set({ name, value: '', ...options })
                 },
             },
         }
