@@ -146,12 +146,25 @@ serve(async (req) => {
                 // user_role enum value (this insert would have failed for every new
                 // user) -- default to 'solo_owner'; complete-registration overwrites
                 // this with the real role once the user picks one and creates a tenant.
-                await supabase.from('profiles').insert({
+                const { error: profileInsertError } = await supabase.from('profiles').insert({
                     id: userId,
                     phone: '+' + formattedPhone,
                     role: 'solo_owner',
                     created_at: new Date().toISOString(),
                 })
+
+                if (profileInsertError) {
+                    // Without this check, a failed insert here leaves a confirmed
+                    // auth.users row with no profile -- permanently orphaned, since
+                    // any retry finds no existing profile, tries to create the auth
+                    // user again, and fails on the now-taken bridging email/phone.
+                    console.error('Error creating profile:', profileInsertError)
+                    await supabase.auth.admin.deleteUser(userId)
+                    return new Response(
+                        JSON.stringify({ error: 'Failed to create user account' }),
+                        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+                    )
+                }
             }
 
             // Generate a redeemable token the client can exchange for a real session.

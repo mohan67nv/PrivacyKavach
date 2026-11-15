@@ -32,6 +32,7 @@ import {
 import KavachLogo from '@/components/KavachLogo'
 import { useTheme, Theme } from '@/lib/theme-context'
 import { createClient } from '@/lib/supabase/client'
+import { resolveInvokeErrorMessage } from '@/lib/resolve-invoke-error'
 
 type Plan = 'basic' | 'premium'
 type Step = 'role' | 'plan' | 'details' | 'otp' | 'complete'
@@ -162,8 +163,7 @@ function RegisterContent() {
             if (fnError) throw fnError
             setStep('otp')
         } catch (err: unknown) {
-            const message = err instanceof Error ? err.message : 'Failed to send OTP. Please try again.'
-            setError(message)
+            setError(await resolveInvokeErrorMessage(err, 'Failed to send OTP. Please try again.'))
         } finally {
             setLoading(false)
         }
@@ -206,8 +206,7 @@ function RegisterContent() {
 
             setStep('complete')
         } catch (err: unknown) {
-            const message = err instanceof Error ? err.message : 'Failed to verify OTP. Please try again.'
-            setError(message)
+            setError(await resolveInvokeErrorMessage(err, 'Failed to verify OTP. Please try again.'))
         } finally {
             setLoading(false)
         }
