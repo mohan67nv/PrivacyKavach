@@ -2,23 +2,17 @@
 
 import React, { useState } from 'react'
 import { useTheme, type Theme } from '@/lib/theme-context'
-import { Sun, Moon, Monitor, Ghost, Check, Leaf, Waves, Crown, Accessibility, Palette } from 'lucide-react'
+import { Sun, Moon, Monitor, Ghost, Check, Briefcase } from 'lucide-react'
 
 export function ThemeSwitcher() {
     const { theme, setTheme, colors } = useTheme()
     const [isOpen, setIsOpen] = useState(false)
 
-    const themes: { id: Theme; name: string; icon: typeof Sun; badge?: string }[] = [
-        { id: 'executive_paper', name: 'Executive Paper', icon: Sun },
-        { id: 'cyber_midnight', name: 'Cyber Midnight', icon: Moon },
-        { id: 'high_contrast', name: 'High Contrast', icon: Accessibility },
-        { id: 'terracotta_executive', name: 'Terracotta', icon: Palette, badge: 'Beta' },
-        { id: 'forest_professional', name: 'Forest', icon: Leaf, badge: 'Labs' },
-        { id: 'ocean_blue', name: 'Ocean', icon: Waves, badge: 'Labs' },
-        { id: 'royal_purple', name: 'Royal Purple', icon: Crown, badge: 'Labs' },
-        { id: 'light', name: 'Legacy Light', icon: Sun, badge: 'Legacy' },
-        { id: 'dark', name: 'Legacy Dark', icon: Moon, badge: 'Legacy' },
-        { id: 'ghost', name: 'Ghost', icon: Ghost, badge: 'Legacy' },
+    const themes: { id: Theme; name: string; icon: typeof Sun }[] = [
+        { id: 'light', name: 'Light', icon: Sun },
+        { id: 'dark', name: 'Dark', icon: Moon },
+        { id: 'ghost', name: 'Ghost', icon: Ghost },
+        { id: 'executive_paper', name: 'Executive', icon: Briefcase },
         { id: 'system', name: 'System', icon: Monitor },
     ]
 
@@ -34,7 +28,11 @@ export function ThemeSwitcher() {
                 }}
                 title="Theme Options"
             >
-                <Palette className="w-4 h-4" />
+                {theme === 'light' && <Sun className="w-4 h-4" />}
+                {theme === 'dark' && <Moon className="w-4 h-4" />}
+                {theme === 'ghost' && <Ghost className="w-4 h-4" />}
+                {theme === 'executive_paper' && <Briefcase className="w-4 h-4" />}
+                {theme === 'system' && <Monitor className="w-4 h-4" />}
             </button>
 
             {isOpen && (
@@ -44,7 +42,7 @@ export function ThemeSwitcher() {
                         onClick={() => setIsOpen(false)}
                     />
                     <div
-                        className="absolute right-0 top-full mt-2 w-56 max-h-[70vh] overflow-y-auto rounded-lg shadow-xl border z-50"
+                        className="absolute right-0 top-full mt-2 w-40 rounded-lg shadow-xl border z-50 overflow-hidden"
                         style={{
                             backgroundColor: colors.surface,
                             borderColor: colors.border
@@ -76,9 +74,6 @@ export function ThemeSwitcher() {
                                 <div className="flex items-center gap-2">
                                     <t.icon className="w-3.5 h-3.5" />
                                     <span>{t.name}</span>
-                                    {t.badge && (
-                                        <span className="text-[10px] opacity-70">{t.badge}</span>
-                                    )}
                                 </div>
                                 {theme === t.id && <Check className="w-3 h-3" style={{ color: colors.accent }} />}
                             </button>
