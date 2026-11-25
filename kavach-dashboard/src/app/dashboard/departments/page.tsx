@@ -384,7 +384,7 @@ export default function DepartmentsPage() {
                         <div className="mx-auto mb-6 flex h-64 w-64 flex-col items-center justify-center rounded-2xl border-2 border-dashed border-primary-500/50 bg-white p-4">
                             <QrCode className="h-32 w-32 text-gray-900" />
                             <p className="mt-2 text-sm font-bold text-gray-900">{showQRModal.code}</p>
-                            <p className="text-xs text-gray-500">Scan to join Kavach</p>
+                            <p className="text-xs text-gray-500">Scan to join Surety</p>
                         </div>
 
                         {/* Code Display */}
@@ -399,7 +399,7 @@ export default function DepartmentsPage() {
                         <div className="mb-6 text-left">
                             <p className="mb-2 text-sm font-medium">Instructions for Staff:</p>
                             <ol className="space-y-1 text-sm text-gray-400">
-                                <li>1. Download the Kavach app</li>
+                                <li>1. Download the Surety app</li>
                                 <li>2. Scan this QR code to activate</li>
                                 <li>3. Your professional data is now protected</li>
                             </ol>

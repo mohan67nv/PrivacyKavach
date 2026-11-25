@@ -211,8 +211,8 @@ export default function ClientManagementPage() {
                 </h3>
                 <p style={{ fontSize: 13, color: colors.textSecondary, lineHeight: 1.6 }}>
                     1. Add a client → 2. Send permission request via{' '}
-                    <span style={{ color: colors.accent }}>Kavach App</span> (push notification) → 
-                    3. For non-Kavach users: <span style={{ color: colors.textPrimary }}>WhatsApp/SMS</span> → 
+                    <span style={{ color: colors.accent }}>Surety App</span> (push notification) → 
+                    3. For non-Surety users: <span style={{ color: colors.textPrimary }}>WhatsApp/SMS</span> → 
                     4. Client grants/denies access → 5. Once granted, view their compliance data (metadata only, not document content)
                 </p>
             </div>
@@ -432,11 +432,11 @@ export default function ClientManagementPage() {
                                         <Mail style={{ width: 12, height: 12 }} />
                                         {client.email}
                                     </div>
-                                    {/* Kavach App indicator */}
+                                    {/* Surety App indicator */}
                                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11 }}>
                                         <Smartphone style={{ width: 12, height: 12, color: client.hasKavachApp ? colors.success : colors.textMuted }} />
                                         <span style={{ color: client.hasKavachApp ? colors.success : colors.textMuted }}>
-                                            {client.hasKavachApp ? 'Kavach App User' : 'Non-Kavach User'}
+                                            {client.hasKavachApp ? 'Surety App User' : 'Non-Surety User'}
                                         </span>
                                     </div>
                                 </div>

@@ -56,7 +56,7 @@ export default function PartnersPage() {
                                 className="font-semibold text-[14px]"
                                 style={{ color: colors.textPrimary }}
                             >
-                                Kavach
+                                Surety
                             </span>
                         </Link>
 
@@ -118,7 +118,7 @@ export default function PartnersPage() {
                             className="text-4xl sm:text-5xl font-bold mb-6 tracking-tight"
                             style={{ color: colors.textPrimary }}
                         >
-                            Partner with Kavach
+                            Partner with Surety
                         </h1>
                         <p className="text-xl max-w-2xl mx-auto" style={{ color: colors.textSecondary }}>
                             Join our ecosystem of Chartered Accountants, Law Firms, and Tech Consultants helping India attain DPDP compliance.
@@ -139,7 +139,7 @@ export default function PartnersPage() {
                             </div>
                             <h3 className="text-xl font-bold mb-3" style={{ color: colors.textPrimary }}>Consulting Partners</h3>
                             <p className="text-[14px] mb-6" style={{ color: colors.textSecondary }}>
-                                For CAs, Law Firms, and Compliance Consultants who want to offer Kavach as a solution to their clients.
+                                For CAs, Law Firms, and Compliance Consultants who want to offer Surety as a solution to their clients.
                             </p>
                             <ul className="space-y-2 mb-6">
                                 {['Recurring Revenue Share', 'Dedicated Support', 'Co-Marketing'].map((item, i) => (
@@ -164,7 +164,7 @@ export default function PartnersPage() {
                             </div>
                             <h3 className="text-xl font-bold mb-3" style={{ color: colors.textPrimary }}>Technology Partners</h3>
                             <p className="text-[14px] mb-6" style={{ color: colors.textSecondary }}>
-                                For System Integrators and specialized agencies building on top of Kavach APIs.
+                                For System Integrators and specialized agencies building on top of Surety APIs.
                             </p>
                             <ul className="space-y-2 mb-6">
                                 {['Early Access to APIs', 'Technical Training', 'Listing in Marketplace'].map((item, i) => (
@@ -212,7 +212,7 @@ export default function PartnersPage() {
                         <div className="relative z-10">
                             <h2 className="text-2xl font-bold mb-4" style={{ color: colors.textPrimary }}>Ready to grow with us?</h2>
                             <p className="mb-8 max-w-xl mx-auto" style={{ color: colors.textSecondary }}>
-                                Join the Kavach Partner Network and help Indian businesses become DPDP 2026 compliant while growing your revenue.
+                                Join the Surety Partner Network and help Indian businesses become DPDP 2026 compliant while growing your revenue.
                             </p>
                             <div className="flex flex-col sm:flex-row gap-4 justify-center">
                                 <Link

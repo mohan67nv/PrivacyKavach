@@ -195,7 +195,7 @@ export default function InviteClientPage() {
                         border: `1px solid ${colors.accent}30`
                     }}
                 >
-                    <h3 className="mb-2 font-medium" style={{ color: colors.accent }}>Why clients love Kavach Plans</h3>
+                    <h3 className="mb-2 font-medium" style={{ color: colors.accent }}>Why clients love Surety Plans</h3>
                     <div className="grid gap-4 md:grid-cols-3">
                         <div className="flex items-start gap-2">
                             <Lock className="mt-1 h-4 w-4" style={{ color: colors.accent }} />
@@ -246,7 +246,7 @@ export default function InviteClientPage() {
                 <h1 className="text-2xl font-bold" style={{ color: colors.textPrimary }}>Invitation Sent!</h1>
                 <p style={{ color: colors.textSecondary }}>
                     We've sent a WhatsApp message to <strong style={{ color: colors.textPrimary }}>+91 {phone}</strong> with instructions
-                    to download the Kavach app.
+                    to download the Surety app.
                 </p>
 
                 {/* Plan Summary */}

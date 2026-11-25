@@ -57,7 +57,7 @@ export default function TermsPage() {
                                 className="font-semibold text-[14px]"
                                 style={{ color: colors.textPrimary }}
                             >
-                                Kavach
+                                Surety
                             </span>
                         </Link>
 
@@ -176,7 +176,7 @@ export default function TermsPage() {
                         >
                             <ul className="space-y-3">
                                 {[
-                                    'The Kavach application is licensed, not sold, to you for business data protection purposes only.',
+                                    'The Surety application is licensed, not sold, to you for business data protection purposes only.',
                                     'You agree to provide accurate business information during registration.',
                                     'You are responsible for maintaining the confidentiality of your account credentials.',
                                     'Unauthorized use or distribution of the application is strictly prohibited.',

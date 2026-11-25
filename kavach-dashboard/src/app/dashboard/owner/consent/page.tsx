@@ -37,7 +37,7 @@ export default function ConsentDashboard() {
         action: 'withdrawn',
         consent_purpose: consentPurpose,
         ip_address: '127.0.0.1', // Dashboard IP proxy
-        user_agent: 'Kavach Dashboard Operator',
+        user_agent: 'Surety Dashboard Operator',
         metadata: { revoked_by: user?.email, reason: 'Operator initiated' }
       });
 

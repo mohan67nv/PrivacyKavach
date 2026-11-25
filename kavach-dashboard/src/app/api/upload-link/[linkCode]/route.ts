@@ -43,7 +43,7 @@ export async function GET(req: Request, { params }: { params: { linkCode: string
 
     // Cast the nested relational object properly
     const tenantData = link.tenants as unknown as { business_name: string } | null;
-    const firmName = tenantData?.business_name || 'Kavach Partner';
+    const firmName = tenantData?.business_name || 'Surety Partner';
 
     return NextResponse.json({
         clientName: link.client_name,

@@ -8,7 +8,7 @@ import {
     Shield, Lock, Eye, Database,
     FileCheck, Users, ShieldCheck, AlertTriangle, ArrowLeft
 } from 'lucide-react'
-import KavachLogo from '@/components/KavachLogo'
+import SuretyLogo from '@/components/SuretyLogo'
 import { useTheme, Theme } from '@/lib/theme-context'
 import { createClient } from '@/lib/supabase/client'
 import { KEEP_SIGNED_IN_STORAGE_KEY } from '@/components/SessionIdleGuard'
@@ -385,7 +385,7 @@ function LoginContent() {
                         </div>
                         <div>
                             <p className="font-medium" style={{ color: colors.textPrimary }}>
-                                Open Kavach on your phone
+                                Open Surety on your phone
                             </p>
                             <p className="text-sm mt-1" style={{ color: colors.textSecondary }}>
                                 Tap the number above when prompted to approve this login.
@@ -574,7 +574,7 @@ function LoginContent() {
                 {/* Content */}
                 <div className="relative z-10 pt-20">
                     <Link href="/" className="inline-flex mb-8">
-                        <KavachLogo size="lg" animate={true} />
+                        <SuretyLogo size="lg" animate={true} />
                     </Link>
 
                     <h1
@@ -649,7 +649,7 @@ function LoginContent() {
                             </div>
                             <div>
                                 <p className="text-xs uppercase tracking-wider mb-1" style={{ color: colors.success }}>
-                                    Kavach Solution
+                                    Surety Solution
                                 </p>
                                 <p className="font-medium" style={{ color: colors.textPrimary }}>
                                     {problemSolutions[activeProblem].solution}
@@ -678,7 +678,7 @@ function LoginContent() {
                         <div className="flex items-center gap-2">
                             <Users className="w-4 h-4" style={{ color: colors.textMuted }} />
                             <span className="text-sm" style={{ color: colors.textMuted }}>
-                                500+ Businesses Trust Kavach
+                                500+ Businesses Trust Surety
                             </span>
                         </div>
                         <div className="flex items-center gap-2">
@@ -737,7 +737,7 @@ function LoginContent() {
                     {/* Mobile Logo - Only visible on small screens */}
                     <div className="text-center lg:hidden">
                         <Link href="/" className="inline-flex">
-                            <KavachLogo size="md" animate={true} />
+                            <SuretyLogo size="md" animate={true} />
                         </Link>
                     </div>
 

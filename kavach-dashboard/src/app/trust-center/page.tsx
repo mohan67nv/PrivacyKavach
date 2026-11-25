@@ -56,7 +56,7 @@ export default function TrustPage() {
                                 className="font-semibold text-[14px]"
                                 style={{ color: colors.textPrimary }}
                             >
-                                Kavach
+                                Surety
                             </span>
                         </Link>
 
@@ -118,7 +118,7 @@ export default function TrustPage() {
                             className="text-4xl sm:text-5xl font-bold mb-6 tracking-tight"
                             style={{ color: colors.textPrimary }}
                         >
-                            The Kavach Trust Center
+                            The Surety Trust Center
                         </h1>
                         <p className="text-lg" style={{ color: colors.textSecondary }}>
                             Enterprise-Grade Security Architecture for Indian Businesses

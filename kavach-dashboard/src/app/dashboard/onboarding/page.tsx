@@ -460,7 +460,7 @@ export default function OnboardingPage() {
                             className="transition hover:opacity-90"
                         >
                             <Zap className="h-5 w-5" />
-                            Launch Kavach
+                            Launch Surety
                         </button>
                     </div>
                 </div>

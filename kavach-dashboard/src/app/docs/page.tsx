@@ -87,7 +87,7 @@ export default function DocsPage() {
                                 <Shield className="h-4 w-4 text-slate-900" />
                             </div>
                             <span className="font-semibold text-[14px]" style={{ color: colors.textPrimary }}>
-                                Kavach
+                                Surety
                             </span>
                         </Link>
 
@@ -144,7 +144,7 @@ export default function DocsPage() {
                 <div className="mx-auto max-w-[1000px] text-center">
                     <h1 className="text-4xl font-bold mb-4" style={{ color: colors.textPrimary }}>Documentation</h1>
                     <p className="text-lg mb-8" style={{ color: colors.textSecondary }}>
-                        Learn how to integrate Kavach's privacy infrastructure into your application.
+                        Learn how to integrate Surety's privacy infrastructure into your application.
                     </p>
                 </div>
             </div>

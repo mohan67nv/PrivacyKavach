@@ -233,7 +233,7 @@ export default function CADashboardPage() {
             {/* Overview Stats */}
             <div className="grid gap-4 grid-cols-2 md:grid-cols-5">
                 <StatCard colors={colors} icon={<Building2 />} value={totalStats.clients} label="Active Clients" />
-                <StatCard colors={colors} icon={<Smartphone />} value={totalStats.kavachClients} label="Kavach App" accentIcon />
+                <StatCard colors={colors} icon={<Smartphone />} value={totalStats.kavachClients} label="Surety App" accentIcon />
                 <StatCard colors={colors} icon={<TrendingUp />} value={`${totalStats.avgCompliance}%`} label="Avg Compliance" />
                 <StatCard colors={colors} icon={<FileText />} value={totalStats.totalConsents} label="Total Consents" />
                 <StatCard colors={colors} icon={<AlertTriangle />} value={totalStats.totalPending} label="Pending" warning={totalStats.totalPending > 0} />
@@ -278,7 +278,7 @@ export default function CADashboardPage() {
                             }}
                             className="hover:opacity-80 transition-opacity capitalize"
                         >
-                            {status === 'kavach' ? '📱 Kavach' : status === 'non-kavach' ? '🌐 Web' : status}
+                            {status === 'kavach' ? '📱 Surety' : status === 'non-kavach' ? '🌐 Web' : status}
                         </button>
                     ))}
                 </div>

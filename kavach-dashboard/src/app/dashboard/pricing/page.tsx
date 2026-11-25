@@ -208,7 +208,7 @@ export default function CurrentPlanPage() {
                         <div>
                             <h3 style={{ color: colors.success, fontSize: 17, fontWeight: 700 }}>You're a Premium Customer!</h3>
                             <p style={{ color: colors.textSecondary, fontSize: 13 }}>
-                                Thank you for supporting Kavach. You have access to all premium features and priority support.
+                                Thank you for supporting Surety. You have access to all premium features and priority support.
                             </p>
                         </div>
                     </div>

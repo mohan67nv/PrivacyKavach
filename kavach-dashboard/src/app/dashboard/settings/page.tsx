@@ -655,7 +655,7 @@ function PushLoginSetting({ colors }: { colors: any }) {
                     )}
                     <div>
                         <p style={{ fontSize: 13, fontWeight: 500, color: colors.textPrimary }}>
-                            Push Login (Kavach Mobile App)
+                            Push Login (Surety Mobile App)
                         </p>
                         <p style={{ fontSize: 11, color: colors.textSecondary }}>
                             {status === 'enabled'
@@ -663,7 +663,7 @@ function PushLoginSetting({ colors }: { colors: any }) {
                                     ? `Enabled -- your phone last synced ${new Date(lastSynced).toLocaleString()}`
                                     : 'Enabled -- approve logins with a tap instead of an SMS code'
                                 : status === 'not_setup'
-                                    ? 'Not set up -- enable this in the Kavach mobile app under Settings > Security'
+                                    ? 'Not set up -- enable this in the Surety mobile app under Settings > Security'
                                     : ''}
                         </p>
                     </div>

@@ -1,33 +1,33 @@
 import React from 'react'
 import { render } from '@testing-library/react'
 import '@testing-library/jest-dom'
-import KavachLogo, { KavachIconOnly } from '../KavachLogo'
+import SuretyLogo, { SuretyIconOnly } from '../SuretyLogo'
 
 // Mock the theme context hook
 jest.mock('@/lib/theme-context', () => ({
   useTheme: () => ({ isDark: false })
 }))
 
-describe('KavachLogo', () => {
+describe('SuretyLogo', () => {
   it('renders without crashing', () => {
-    const { container } = render(<KavachLogo />)
+    const { container } = render(<SuretyLogo />)
     expect(container.firstChild).toBeTruthy()
   })
 
   it('renders with large size', () => {
-    const { container } = render(<KavachLogo size="lg" />)
+    const { container } = render(<SuretyLogo size="lg" />)
     expect(container.firstChild).toBeTruthy()
   })
 
   it('renders without text and animation', () => {
-    const { container } = render(<KavachLogo showText={false} animate={false} />)
+    const { container } = render(<SuretyLogo showText={false} animate={false} />)
     expect(container.firstChild).toBeTruthy()
   })
 })
 
-describe('KavachIconOnly', () => {
+describe('SuretyIconOnly', () => {
   it('renders without crashing', () => {
-    const { container } = render(<KavachIconOnly />)
+    const { container } = render(<SuretyIconOnly />)
     expect(container.firstChild).toBeTruthy()
   })
 })

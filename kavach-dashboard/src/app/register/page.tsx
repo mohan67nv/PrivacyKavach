@@ -29,7 +29,7 @@ import {
     Globe,
     Headphones
 } from 'lucide-react'
-import KavachLogo from '@/components/KavachLogo'
+import SuretyLogo from '@/components/SuretyLogo'
 import { useTheme, Theme } from '@/lib/theme-context'
 import { createClient } from '@/lib/supabase/client'
 import { resolveInvokeErrorMessage } from '@/lib/resolve-invoke-error'
@@ -45,8 +45,8 @@ const securityFeatures = [
     { icon: Database, text: 'Tamper-Proof Audit Trail', delay: 0.6 },
 ]
 
-// Why Kavach features
-const whyKavach = [
+// Why Surety features
+const whySurety = [
     { icon: Clock, title: 'Guided Setup', desc: 'Start improving DPDP readiness with guided workflows' },
     { icon: Globe, title: 'Works Everywhere', desc: 'Web, Android, iOS - all synced seamlessly' },
     { icon: Headphones, title: '24/7 Support', desc: 'WhatsApp support for Premium users' },
@@ -80,7 +80,7 @@ function RegisterContent() {
     // Cycle through features
     useEffect(() => {
         const interval = setInterval(() => {
-            setActiveFeature((prev) => (prev + 1) % whyKavach.length)
+            setActiveFeature((prev) => (prev + 1) % whySurety.length)
         }, 4000)
         return () => clearInterval(interval)
     }, [])
@@ -220,7 +220,7 @@ function RegisterContent() {
                 <div className="space-y-6">
                     <div className="text-center">
                         <h2 className="text-xl font-bold" style={{ color: colors.textPrimary }}>
-                            How will you use Kavach?
+                            How will you use Surety?
                         </h2>
                         <p style={{ color: colors.textSecondary }}>
                             Select your business type
@@ -566,7 +566,7 @@ function RegisterContent() {
                     </div>
                     <div>
                         <h2 className="text-2xl font-bold" style={{ color: colors.textPrimary }}>
-                            Welcome to Kavach!
+                            Welcome to Surety!
                         </h2>
                         <p className="mt-2" style={{ color: colors.textSecondary }}>
                             Your account has been created.
@@ -637,7 +637,7 @@ function RegisterContent() {
                 {/* Content */}
                 <div className="relative z-10 pt-20">
                     <Link href="/" className="inline-flex mb-8">
-                        <KavachLogo size="lg" animate={true} />
+                        <SuretyLogo size="lg" animate={true} />
                     </Link>
 
                     <h1
@@ -677,7 +677,7 @@ function RegisterContent() {
                     </div>
                 </div>
 
-                {/* Why Kavach Carousel */}
+                {/* Why Surety Carousel */}
                 <div className="relative z-10">
                     <div
                         className="p-6 rounded-xl transition-all duration-500"
@@ -692,26 +692,26 @@ function RegisterContent() {
                                 style={{ backgroundColor: `${colors.success}20` }}
                             >
                                 {(() => {
-                                    const Icon = whyKavach[activeFeature].icon
+                                    const Icon = whySurety[activeFeature].icon
                                     return <Icon className="w-6 h-6" style={{ color: colors.success }} />
                                 })()}
                             </div>
                             <div>
                                 <p className="text-xs uppercase tracking-wider mb-1" style={{ color: colors.success }}>
-                                    Why Kavach
+                                    Why Surety
                                 </p>
                                 <p className="font-bold text-lg" style={{ color: colors.textPrimary }}>
-                                    {whyKavach[activeFeature].title}
+                                    {whySurety[activeFeature].title}
                                 </p>
                                 <p style={{ color: colors.textSecondary }}>
-                                    {whyKavach[activeFeature].desc}
+                                    {whySurety[activeFeature].desc}
                                 </p>
                             </div>
                         </div>
 
                         {/* Carousel Dots */}
                         <div className="flex justify-center gap-2 mt-4">
-                            {whyKavach.map((_, index) => (
+                            {whySurety.map((_, index) => (
                                 <button
                                     key={index}
                                     onClick={() => setActiveFeature(index)}
@@ -730,7 +730,7 @@ function RegisterContent() {
                         <div className="flex items-center gap-2">
                             <Users className="w-4 h-4" style={{ color: colors.textMuted }} />
                             <span className="text-sm" style={{ color: colors.textMuted }}>
-                                500+ Businesses Trust Kavach
+                                500+ Businesses Trust Surety
                             </span>
                         </div>
                         <div className="flex items-center gap-2">
@@ -790,7 +790,7 @@ function RegisterContent() {
                     {/* Mobile Logo */}
                     <div className="text-center lg:hidden">
                         <Link href="/" className="inline-flex">
-                            <KavachLogo size="md" animate={true} />
+                            <SuretyLogo size="md" animate={true} />
                         </Link>
                     </div>
 

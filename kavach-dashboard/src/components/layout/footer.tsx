@@ -10,7 +10,7 @@ import { useTheme } from '@/lib/theme-context'
 // Examples/Changelog) and a "Product" column (Database/Auth/Storage/
 // Edge Functions/Realtime) whose links were entirely dead -- the
 // "Product" column in particular was Supabase's own product names, not
-// Kavach's, an unmistakable copy-paste artifact. Replaced both with a
+// Surety's, an unmistakable copy-paste artifact. Replaced both with a
 // single Product column pointing at this app's real top-level pages.
 const FOOTER_SECTIONS = [
   {
@@ -45,7 +45,7 @@ const FOOTER_SECTIONS = [
   {
     title: 'Company',
     links: [
-      { label: 'About Kavach', href: '/about-kavach' },
+      { label: 'About Surety', href: '/about-surety' },
       { label: 'Impressum', href: '/impressum' },
       { label: 'Contact Us', href: '/contact-us' },
       { label: 'Partners', href: '/partners' },
@@ -75,7 +75,7 @@ export function Footer() {
                 <Shield className="h-4 w-4 text-slate-900" />
               </div>
               <span className="font-semibold text-[14px]" style={{ color: colors.textPrimary }}>
-                Kavach
+                Surety
               </span>
             </div>
             <p className="text-[13px] leading-relaxed mb-4" style={{ color: colors.textMuted }}>

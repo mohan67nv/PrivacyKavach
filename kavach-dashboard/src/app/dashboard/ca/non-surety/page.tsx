@@ -16,7 +16,7 @@ import {
 } from 'lucide-react'
 import { useTheme } from '@/lib/theme-context'
 
-interface NonKavachClient {
+interface NonSuretyClient {
     id: string
     name: string
     phone: string
@@ -32,13 +32,13 @@ interface NonKavachClient {
     purpose: string
 }
 
-export default function NonKavachClientsPage() {
+export default function NonSuretyClientsPage() {
     const { colors } = useTheme()
     const [searchQuery, setSearchQuery] = useState('')
     const [showCreateModal, setShowCreateModal] = useState(false)
     const [copiedLink, setCopiedLink] = useState<string | null>(null)
 
-    const clients: NonKavachClient[] = [
+    const clients: NonSuretyClient[] = [
         {
             id: '1',
             name: 'Rahul Traders',
@@ -109,7 +109,7 @@ export default function NonKavachClientsPage() {
             {/* Header */}
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 style={{ color: colors.textPrimary, fontSize: 22, fontWeight: 700 }}>Non-Kavach Clients</h1>
+                    <h1 style={{ color: colors.textPrimary, fontSize: 22, fontWeight: 700 }}>Non-Surety Clients</h1>
                     <p style={{ color: colors.textSecondary, fontSize: 13, marginTop: 4 }}>
                         Manage clients who upload via web links instead of the app
                     </p>
@@ -331,7 +331,7 @@ export default function NonKavachClientsPage() {
                     <Users style={{ color: colors.textMuted }} className="mx-auto h-12 w-12" />
                     <h3 style={{ color: colors.textPrimary, fontSize: 16, fontWeight: 500, marginTop: 16 }}>No clients found</h3>
                     <p style={{ color: colors.textSecondary, fontSize: 13 }}>
-                        Generate an upload link for clients without the Kavach app
+                        Generate an upload link for clients without the Surety app
                     </p>
                 </div>
             )}

@@ -58,7 +58,7 @@ export default function AboutPage() {
                                 className="font-semibold text-[14px]"
                                 style={{ color: colors.textPrimary }}
                             >
-                                Kavach
+                                Surety
                             </span>
                         </Link>
 
@@ -122,7 +122,7 @@ export default function AboutPage() {
                         >
                             From Germany to Bharat
                         </h1>
-                        <p className="text-xl" style={{ color: colors.accent }}>The Kavach Story</p>
+                        <p className="text-xl" style={{ color: colors.accent }}>The Surety Story</p>
                     </div>
 
                     {/* Origin Story */}
@@ -145,7 +145,7 @@ export default function AboutPage() {
                             </div>
 
                             <p className="text-[16px] leading-relaxed" style={{ color: colors.textSecondary }}>
-                                Kavach was born out of a simple observation at the <strong style={{ color: '#3b82f6' }}>University of Hildesheim, Germany</strong>.
+                                Surety was born out of a simple observation at the <strong style={{ color: '#3b82f6' }}>University of Hildesheim, Germany</strong>.
                                 Our founder, <strong style={{ color: colors.textPrimary }}>Mohana Nyamanahalli Venkatesha</strong>, while pursuing his M.Sc. in Data Analytics,
                                 realized that while Europe was protected by GDPR, Indian small and medium enterprises (MSMEs) were dangerously
                                 exposed to data leaks via common apps like WhatsApp.

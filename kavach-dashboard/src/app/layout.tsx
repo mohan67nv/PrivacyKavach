@@ -8,12 +8,12 @@ import { NewsletterPopup } from '@/components/newsletter-popup'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-    title: 'Kavach Dashboard - DPDP Compliance Platform',
+    title: 'Surety Dashboard - DPDP Compliance Platform',
     description: 'Enterprise compliance dashboard for DPDP Act 2023 - Protect your business data',
     keywords: ['DPDP', 'compliance', 'privacy', 'data protection', 'MSME', 'India'],
-    authors: [{ name: 'Privacy Kavach' }],
+    authors: [{ name: 'Privacy Surety' }],
     openGraph: {
-        title: 'Kavach Dashboard',
+        title: 'Surety Dashboard',
         description: 'DPDP Compliance Platform for Indian MSMEs',
         type: 'website',
     },

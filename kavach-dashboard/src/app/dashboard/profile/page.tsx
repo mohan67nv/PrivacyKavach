@@ -115,7 +115,7 @@ export default function ProfilePage() {
             }
 
             setProfile({
-                name: profileRow.full_name || user.email || 'Kavach User',
+                name: profileRow.full_name || user.email || 'Surety User',
                 email: profileRow.email || user.email || '',
                 phone: profileRow.phone || '',
                 role: profileRow.user_type || 'solo',
