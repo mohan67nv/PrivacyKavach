@@ -63,8 +63,8 @@ export function RecentActivityCard({ items, viewAllHref }: { items: ActivityItem
                             >
                                 <span
                                     style={{
-                                        width: 30,
-                                        height: 30,
+                                        width: 28,
+                                        height: 28,
                                         borderRadius: 999,
                                         backgroundColor: `${color}1A`,
                                         color,
@@ -74,16 +74,17 @@ export function RecentActivityCard({ items, viewAllHref }: { items: ActivityItem
                                         flexShrink: 0,
                                     }}
                                 >
-                                    <Icon className="h-4 w-4" aria-hidden />
+                                    <Icon className="h-3.5 w-3.5" aria-hidden />
                                 </span>
-                                <span style={{ flex: 1, minWidth: 0 }}>
-                                    <span style={{ display: 'block', fontSize: 13, fontWeight: 500, color: colors.textPrimary }}>
-                                        {item.title}
-                                    </span>
-                                    <span style={{ fontSize: 11, color: colors.textMuted }}>{item.source}</span>
+                                {/* Title/source/time run on one left-aligned line rather than
+                                    anchoring title-left + time-right -- that space-between
+                                    pattern is what left a wide empty gap down the middle of
+                                    each row once this card sits at its (now narrower) width. */}
+                                <span style={{ flex: 1, minWidth: 0, fontSize: 12.5, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                    <span style={{ fontWeight: 500, color: colors.textPrimary }}>{item.title}</span>
+                                    <span style={{ color: colors.textMuted }}> · {item.source} · {item.time}</span>
                                 </span>
-                                <span style={{ fontSize: 11, color: colors.textMuted, flexShrink: 0 }}>{item.time}</span>
-                                {clickable && <ChevronRight className="h-4 w-4" style={{ color: colors.textMuted }} aria-hidden />}
+                                {clickable && <ChevronRight className="h-3.5 w-3.5" style={{ color: colors.textMuted, flexShrink: 0 }} aria-hidden />}
                             </li>
                         )
                     })}

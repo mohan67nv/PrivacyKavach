@@ -24,7 +24,11 @@ export function ComplianceInsightsCard({ cells }: { cells: InsightCell[] }) {
 
     return (
         <OverviewCard title="Compliance Insights">
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+            {/* auto-fit rather than a fixed column count: fits 3-per-row when
+                this card has room (its usual placement, next to Recent
+                Activity) without leaving cells sparse, but still degrades
+                gracefully to 2-per-row in a narrower placement. */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 16 }}>
                 {cells.map((cell) => (
                     <div key={cell.label}>
                         <p style={{ fontSize: 26, fontWeight: 700, color: toneColor(cell.tone), lineHeight: 1.1 }}>

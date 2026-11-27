@@ -120,7 +120,6 @@ export default function CADashboardPage() {
                             { icon: Trash2, label: 'Erasure', href: '/dashboard/ca/erasure-requests' },
                             { icon: LinkIcon, label: 'Upload Links', href: '/dashboard/ca/upload-links' },
                         ]}
-                        manageHref="/dashboard/ca/clients"
                         addHref="/dashboard/ca/invite"
                     />
                 </div>
@@ -137,7 +136,7 @@ export default function CADashboardPage() {
                     />
                 </div>
 
-                <div className="lg:col-span-8">
+                <div className="lg:col-span-4">
                     <RecentActivityCard
                         viewAllHref="/dashboard/alerts"
                         items={[
@@ -176,7 +175,7 @@ export default function CADashboardPage() {
                         ]}
                     />
                 </div>
-                <div className="lg:col-span-4">
+                <div className="lg:col-span-8">
                     <ComplianceInsightsCard
                         cells={[
                             { value: STATS.totalConsents, label: 'Consents captured', tone: 'accent' },
