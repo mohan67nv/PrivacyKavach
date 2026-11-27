@@ -55,6 +55,14 @@ export default function VaultPage() {
     const [presenceUser, setPresenceUser] = useState<PresenceUser | null>(null)
     const [presenceChannel, setPresenceChannel] = useState<string | null>(null)
 
+    // Seed the search box from a ?q= deep link -- the Overview's vault search
+    // bar routes here as /dashboard/vault?q=<phone|client id|doc name>. Read
+    // from window.location to avoid the useSearchParams() Suspense boundary.
+    useEffect(() => {
+        const q = new URLSearchParams(window.location.search).get('q')
+        if (q) setSearchQuery(q)
+    }, [])
+
     const fetchDocuments = useCallback(async (tenant_id: string) => {
         const supabase = createClient()
         const { data, error } = await supabase

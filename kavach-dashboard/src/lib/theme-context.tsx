@@ -11,6 +11,9 @@ import { THEMES as suretyThemes } from '../../../packages/platform/design-tokens
  * - light: Clean white (#ffffff)
  * - ghost: Ghost white (#E8ECF0) - Better for daytime
  * - executive_paper: Warm paper/executive palette (shared with mobile's design tokens)
+ * - meridian: Soft off-white canvas + white cards + deep teal-green accent,
+ *   with a WHITE sidebar rail (the one theme that opts out of the shared
+ *   dark ink rail -- see meridianSidebarColors / layout.tsx)
  * - system: Follows OS preference
  *
  * The mobile app has its own, separate multi-theme system driven by the full
@@ -18,7 +21,7 @@ import { THEMES as suretyThemes } from '../../../packages/platform/design-tokens
  * a small, curated set here rather than every token theme.
  */
 
-export type Theme = 'dark' | 'light' | 'ghost' | 'executive_paper' | 'system'
+export type Theme = 'dark' | 'light' | 'ghost' | 'executive_paper' | 'meridian' | 'system'
 
 export interface ThemeColors {
     bg: string
@@ -131,6 +134,32 @@ const themeConfigs: Record<Exclude<Theme, 'system'>, ThemeColors> = {
         info: '#2563eb',
         infoContrast: '#ffffff',
     },
+    meridian: {
+        // "Meridian" palette (final theme): soft warm off-white canvas +
+        // white cards + deep teal-green accent used sparingly (score gauge,
+        // trend line, primary button, status dots), warm-red priority
+        // indicator, restrained neutral text. Unlike the other light themes
+        // this one keeps a WHITE sidebar with a sage active pill instead of
+        // the shared dark ink rail (see meridianSidebarColors + layout.tsx).
+        bg: '#F5F6F5',
+        surface: '#FFFFFF',
+        surfaceAlt: '#EFF1EF',
+        border: 'rgba(16, 16, 16, 0.06)',
+        borderHover: 'rgba(16, 16, 16, 0.12)',
+        textPrimary: '#1A1A1A',
+        textSecondary: '#6B7280',
+        textMuted: '#9AA0A6',
+        accent: '#1F6F5C',
+        accentHover: '#185A4A',
+        accentContrast: readableText('#1F6F5C'),
+        success: '#1F6F5C',
+        warning: '#B45309',
+        warningContrast: readableText('#B45309'),
+        error: '#E2574C',
+        errorContrast: readableText('#E2574C'),
+        info: '#3E6DB5',
+        infoContrast: readableText('#3E6DB5'),
+    },
     executive_paper: {
         bg: executiveColors.bg.hex,
         surface: executiveColors.surface.hex,
@@ -164,6 +193,20 @@ export const sidebarColors = {
     textActive: '#FFFFFF',
 }
 
+// Meridian is the one theme that deliberately opts OUT of the dark ink rail:
+// its reference is a white sidebar with a soft sage/mint active pill and dark
+// text/icons (see layout.tsx, which switches to these when theme === 'meridian').
+export const meridianSidebarColors = {
+    bg: '#FFFFFF',
+    border: 'rgba(16, 16, 16, 0.07)',
+    textMuted: '#8A9199',
+    inactiveText: '#4B5563',
+    inactiveIcon: '#9AA0A6',
+    textActive: '#14342B',
+    activePill: '#E3F1E9',
+    roleBoxBg: '#F1F4F1',
+}
+
 interface ThemeContextValue {
     theme: Theme
     setTheme: (theme: Theme) => void
@@ -181,7 +224,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     useEffect(() => {
         if (typeof window !== 'undefined') {
             const savedTheme = localStorage.getItem('kavach-theme') as Theme | null
-            const supportedThemes: Theme[] = ['dark', 'light', 'ghost', 'executive_paper', 'system']
+            const supportedThemes: Theme[] = ['dark', 'light', 'ghost', 'executive_paper', 'meridian', 'system']
             if (savedTheme && supportedThemes.includes(savedTheme)) {
                 setThemeState(savedTheme)
             }

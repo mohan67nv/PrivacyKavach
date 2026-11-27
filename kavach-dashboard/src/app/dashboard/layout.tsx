@@ -4,12 +4,13 @@ import { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { 
-    Shield, LayoutDashboard, Users, FileStack, Settings, Bell, 
+    Shield, LayoutDashboard, Users, FileStack, Settings, Bell,
     ChevronDown, LogOut, User, Moon, Sun, Monitor, Palette,
     Menu, X, ChevronLeft, ChevronRight, Link as LinkIcon,
-    FileCheck, Trash2, BarChart3, Award, Eye, Upload, MessageSquare
+    FileCheck, Trash2, BarChart3, Award, Eye, Upload, MessageSquare,
+    Briefcase, Sunrise
 } from 'lucide-react'
-import { useTheme, sidebarColors, type Theme } from '@/lib/theme-context'
+import { useTheme, sidebarColors, meridianSidebarColors, type Theme } from '@/lib/theme-context'
 import { createClient } from '@/lib/supabase/client'
 import SessionIdleGuard, { KEEP_SIGNED_IN_STORAGE_KEY } from '@/components/SessionIdleGuard'
 import { SkipLink } from '@/components/a11y/SkipLink'
@@ -38,7 +39,10 @@ export default function PortalLayout({
     // The dark-ink rail only reads well against a light canvas -- in the
     // Dark theme itself (canvas already near-black) it looked odd, so Dark
     // keeps its original sidebar treatment (plain surface/border colors)
-    // while every other theme gets the ink rail.
+    // while every other theme gets the ink rail. Meridian is the deliberate
+    // exception: its design calls for a white rail with a soft sage active
+    // pill and dark text (see meridianSidebarColors), not the ink rail.
+    const isMeridian = theme === 'meridian'
     const sidebar = isDark
         ? {
             bg: colors.surface,
@@ -51,6 +55,19 @@ export default function PortalLayout({
             activeText: colors.textPrimary,
             navActiveBg: colors.surfaceAlt,
             roleBoxBg: colors.surfaceAlt,
+        }
+        : isMeridian
+        ? {
+            bg: meridianSidebarColors.bg,
+            border: meridianSidebarColors.border,
+            logoText: meridianSidebarColors.textActive,
+            subtleText: meridianSidebarColors.textMuted,
+            collapseIcon: meridianSidebarColors.textMuted,
+            inactiveText: meridianSidebarColors.inactiveText,
+            inactiveIcon: meridianSidebarColors.inactiveIcon,
+            activeText: meridianSidebarColors.textActive,
+            navActiveBg: meridianSidebarColors.activePill,
+            roleBoxBg: meridianSidebarColors.roleBoxBg,
         }
         : {
             bg: sidebarColors.bg,
@@ -135,6 +152,8 @@ export default function PortalLayout({
         { value: 'dark', label: 'Dark', icon: <Moon className="h-3.5 w-3.5" /> },
         { value: 'light', label: 'Light', icon: <Sun className="h-3.5 w-3.5" /> },
         { value: 'ghost', label: 'Ghost White', icon: <Palette className="h-3.5 w-3.5" /> },
+        { value: 'executive_paper', label: 'Executive', icon: <Briefcase className="h-3.5 w-3.5" /> },
+        { value: 'meridian', label: 'Meridian', icon: <Sunrise className="h-3.5 w-3.5" /> },
         { value: 'system', label: 'System', icon: <Monitor className="h-3.5 w-3.5" /> },
     ]
 

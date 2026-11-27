@@ -61,6 +61,9 @@ export default function ClientManagementPage() {
     const { colors } = useTheme()
     const [searchQuery, setSearchQuery] = useState('')
     const [filterStatus, setFilterStatus] = useState<FilterStatus>('all')
+    // Channel filter (App / Web) -- moved here from the overview page, which
+    // previously carried the mobile/web/pending chips beside its search bar.
+    const [channelFilter, setChannelFilter] = useState<'all' | 'app' | 'web'>('all')
     const [viewMode, setViewMode] = useState<ViewMode>('grid')
     const [showDeleteModal, setShowDeleteModal] = useState<string | null>(null)
     const [sendingRequest, setSendingRequest] = useState<string | null>(null)
@@ -177,7 +180,10 @@ export default function ClientManagementPage() {
             client.gstin.toLowerCase().includes(searchQuery.toLowerCase())
         const matchesFilter =
             filterStatus === 'all' || client.permissionStatus === filterStatus
-        return matchesSearch && matchesFilter
+        const matchesChannel =
+            channelFilter === 'all' ||
+            (channelFilter === 'app' ? Boolean(client.hasKavachApp) : !client.hasKavachApp)
+        return matchesSearch && matchesFilter && matchesChannel
     })
 
     const stats = {
@@ -276,6 +282,33 @@ export default function ClientManagementPage() {
                             outline: 'none',
                         }}
                     />
+                </div>
+
+                {/* Channel filter (App / Web) -- moved from the overview page */}
+                <div style={{ display: 'flex', gap: 6 }} role="group" aria-label="Filter by client channel">
+                    {([
+                        { key: 'all', label: 'All' },
+                        { key: 'app', label: '📱 App' },
+                        { key: 'web', label: '🌐 Web' },
+                    ] as const).map((c) => (
+                        <button
+                            key={c.key}
+                            onClick={() => setChannelFilter(c.key)}
+                            aria-pressed={channelFilter === c.key}
+                            style={{
+                                backgroundColor: channelFilter === c.key ? colors.accent : colors.surface,
+                                border: `1px solid ${channelFilter === c.key ? colors.accent : colors.border}`,
+                                borderRadius: 8,
+                                padding: '9px 12px',
+                                fontSize: 12,
+                                color: channelFilter === c.key ? colors.accentContrast : colors.textSecondary,
+                                cursor: 'pointer',
+                                whiteSpace: 'nowrap',
+                            }}
+                        >
+                            {c.label}
+                        </button>
+                    ))}
                 </div>
 
                 {/* View Toggle */}
