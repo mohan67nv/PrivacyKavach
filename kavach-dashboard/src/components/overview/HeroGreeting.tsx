@@ -1,17 +1,17 @@
 'use client'
 
 // Hero greeting: time-aware greeting + one-line subtitle + a primary
-// call-to-action, with a "Summary" link top-right. Copy is real (no
-// reference-mockup typos). In Meridian specifically, the hero is a
-// lemon-green gradient panel -- the same brand treatment used on the Surety
-// mobile app's homescreen (docs/design/homescreen/surety_homescreen_dark_v6.html,
-// "Green Hero + Dark"), so the web dashboard's first-screen moment matches
-// the mobile app rather than reading as a disconnected product. Other themes
-// (Dark/Light/Ghost/Executive) are untouched -- this treatment wasn't asked
-// for there and their sidebar/canvas colors weren't designed around it.
+// call-to-action, with a "Summary" link and compact KPI chips top-right --
+// the chips are what used to be dead gradient space with nothing in it.
+// In Meridian specifically, the hero is a lemon-green gradient panel -- the
+// same brand treatment used on the Surety mobile app's homescreen
+// (docs/design/homescreen/surety_homescreen_dark_v6.html, "Green Hero +
+// Dark"). Other themes (Dark/Light/Ghost/Executive) are untouched.
+// Kept deliberately short (compact type scale, tight spacing) so it doesn't
+// eat into the "most important cards visible without scrolling" budget.
 
 import { useRouter } from 'next/navigation'
-import { ArrowRight, ShieldCheck } from 'lucide-react'
+import { ArrowRight, ShieldCheck, type LucideIcon } from 'lucide-react'
 import { useTheme } from '@/lib/theme-context'
 
 function greetingFor(date: Date): string {
@@ -21,18 +21,25 @@ function greetingFor(date: Date): string {
     return 'Good evening'
 }
 
+export interface HeroStat {
+    icon: LucideIcon
+    value: string | number
+    label: string
+}
+
 interface HeroGreetingProps {
     name: string
     subtitle: string
     primaryLabel: string
     primaryHref: string
     summaryHref: string
+    stats?: HeroStat[]
 }
 
 // Identical gradient stops to the mobile v6 "Green Hero" header-zone.
 const LEMON_GRADIENT = 'linear-gradient(135deg, #a8d830 0%, #b8e63c 50%, #cef052 100%)'
 
-export function HeroGreeting({ name, subtitle, primaryLabel, primaryHref, summaryHref }: HeroGreetingProps) {
+export function HeroGreeting({ name, subtitle, primaryLabel, primaryHref, summaryHref, stats }: HeroGreetingProps) {
     const { colors, theme } = useTheme()
     const router = useRouter()
     const firstName = name.split(' ')[0] || name
@@ -43,6 +50,8 @@ export function HeroGreeting({ name, subtitle, primaryLabel, primaryHref, summar
     const textPrimary = isMeridian ? '#14210F' : colors.textPrimary
     const textSecondary = isMeridian ? 'rgba(20,33,15,0.7)' : colors.textSecondary
     const textMuted = isMeridian ? 'rgba(20,33,15,0.6)' : colors.textSecondary
+    const chipBg = isMeridian ? 'rgba(0,0,0,0.08)' : colors.surfaceAlt
+    const chipBorder = isMeridian ? 'none' : `1px solid ${colors.border}`
 
     return (
         <div
@@ -50,87 +59,96 @@ export function HeroGreeting({ name, subtitle, primaryLabel, primaryHref, summar
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'flex-start',
-                gap: 16,
+                gap: 20,
+                flexWrap: 'wrap',
                 ...(isMeridian
-                    ? { background: LEMON_GRADIENT, borderRadius: 20, padding: '26px 28px' }
+                    ? { background: LEMON_GRADIENT, borderRadius: 18, padding: '18px 24px' }
                     : {}),
             }}
         >
             <div style={{ minWidth: 0 }}>
-                <h1 style={{ fontSize: 28, fontWeight: 700, color: textPrimary, letterSpacing: -0.6 }}>
+                <h1 style={{ fontSize: 22, fontWeight: 700, color: textPrimary, letterSpacing: -0.4 }}>
                     {greetingFor(new Date())}, {firstName} <span aria-hidden>👋</span>
                 </h1>
-                <p
-                    style={{
-                        fontSize: 14,
-                        color: textSecondary,
-                        marginTop: 6,
-                        maxWidth: 520,
-                        lineHeight: 1.5,
-                        fontWeight: isMeridian ? 500 : 400,
-                    }}
-                >
+                <p style={{ fontSize: 13, color: textSecondary, marginTop: 4, maxWidth: 480, lineHeight: 1.4, fontWeight: isMeridian ? 500 : 400 }}>
                     {subtitle}
                 </p>
-                {isMeridian && (
-                    <div
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 10, flexWrap: 'wrap' }}>
+                    <button
+                        type="button"
+                        onClick={() => router.push(primaryHref)}
                         style={{
                             display: 'inline-flex',
                             alignItems: 'center',
-                            gap: 6,
-                            marginTop: 12,
-                            fontSize: 11,
+                            gap: 7,
+                            backgroundColor: isMeridian ? 'rgba(0,0,0,0.75)' : colors.accent,
+                            color: isMeridian ? '#F5F6F5' : colors.accentContrast,
+                            border: 'none',
+                            borderRadius: 9,
+                            padding: '8px 14px',
+                            fontSize: 12.5,
                             fontWeight: 600,
-                            color: textMuted,
-                            letterSpacing: 0.2,
+                            cursor: 'pointer',
                         }}
+                        className="hover:opacity-90 transition-opacity focus-visible:ring-2"
                     >
-                        <ShieldCheck className="h-3.5 w-3.5" aria-hidden />
-                        AES-256 · Zero-Knowledge · DPDP 2023
-                    </div>
-                )}
+                        {primaryLabel}
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                    </button>
+                    {isMeridian && (
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 10.5, fontWeight: 600, color: textMuted, letterSpacing: 0.2 }}>
+                            <ShieldCheck className="h-3 w-3" aria-hidden />
+                            AES-256 · Zero-Knowledge · DPDP 2023
+                        </div>
+                    )}
+                </div>
+            </div>
+
+            {/* Right column: what used to be empty gradient real-estate now
+                carries the summary link + a compact at-a-glance KPI strip. */}
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 8, flexShrink: 0 }}>
                 <button
                     type="button"
-                    onClick={() => router.push(primaryHref)}
+                    onClick={() => router.push(summaryHref)}
                     style={{
-                        marginTop: 16,
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 8,
-                        backgroundColor: isMeridian ? 'rgba(0,0,0,0.75)' : colors.accent,
-                        color: isMeridian ? '#F5F6F5' : colors.accentContrast,
+                        background: 'transparent',
                         border: 'none',
-                        borderRadius: 10,
-                        padding: '10px 16px',
-                        fontSize: 13,
-                        fontWeight: 600,
+                        color: textSecondary,
+                        fontSize: 12.5,
+                        fontWeight: 500,
                         cursor: 'pointer',
+                        padding: 0,
                     }}
-                    className="hover:opacity-90 transition-opacity focus-visible:ring-2"
+                    className="hover:opacity-70 focus-visible:underline"
                 >
-                    {primaryLabel}
-                    <ArrowRight className="h-4 w-4" aria-hidden />
+                    Summary ›
                 </button>
+                {stats && stats.length > 0 && (
+                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                        {stats.map((s) => {
+                            const Icon = s.icon
+                            return (
+                                <div
+                                    key={s.label}
+                                    style={{
+                                        backgroundColor: chipBg,
+                                        border: chipBorder,
+                                        borderRadius: 10,
+                                        padding: '7px 12px',
+                                        minWidth: 82,
+                                    }}
+                                >
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                                        <Icon className="h-3 w-3" style={{ color: textMuted, flexShrink: 0 }} aria-hidden />
+                                        <span style={{ fontSize: 16, fontWeight: 700, color: textPrimary, lineHeight: 1 }}>{s.value}</span>
+                                    </div>
+                                    <span style={{ fontSize: 10, fontWeight: 600, color: textMuted }}>{s.label}</span>
+                                </div>
+                            )
+                        })}
+                    </div>
+                )}
             </div>
-            <button
-                type="button"
-                onClick={() => router.push(summaryHref)}
-                style={{
-                    flexShrink: 0,
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 4,
-                    background: 'transparent',
-                    border: 'none',
-                    color: textSecondary,
-                    fontSize: 13,
-                    fontWeight: 500,
-                    cursor: 'pointer',
-                }}
-                className="hover:opacity-70 focus-visible:underline"
-            >
-                Summary ›
-            </button>
         </div>
     )
 }

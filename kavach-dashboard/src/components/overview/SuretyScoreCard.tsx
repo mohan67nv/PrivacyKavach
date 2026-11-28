@@ -18,7 +18,10 @@ interface SuretyScoreCardProps {
     contributors: { label: string; value: string | number }[]
 }
 
-const GAUGE_SIZE = 232
+// Kept modest on purpose: a big gauge was what forced this card (and its
+// row-neighbor Needs Attention, which now matches its height) to be much
+// taller than everything else on the page.
+const GAUGE_SIZE = 168
 
 function scoreTier(score: number, colors: { success: string; accent: string; warning: string; error: string }) {
     if (score >= 90) return { label: 'Excellent', color: colors.success }
@@ -33,20 +36,20 @@ export function SuretyScoreCard({ score, trend = null, contributors }: SuretySco
 
     return (
         <OverviewCard ariaLabel="Surety compliance score">
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 28, alignItems: 'center' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20, alignItems: 'center' }}>
                 {/* Gauge side -- fixed-width column, centered as a unit so the
                     arc and the overlaid number never drift apart regardless
                     of how wide the surrounding flex item is. */}
                 <div style={{ flex: '0 0 auto', width: GAUGE_SIZE, margin: '0 auto' }}>
-                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, justifyContent: 'center' }}>
-                        <span style={{ fontSize: 15, fontWeight: 600, color: colors.textPrimary }}>Surety Score</span>
+                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, justifyContent: 'center' }}>
+                        <span style={{ fontSize: 13, fontWeight: 600, color: colors.textPrimary }}>Surety Score</span>
                         {trend !== null && (
                             <span
                                 style={{
                                     display: 'inline-flex',
                                     alignItems: 'center',
                                     gap: 3,
-                                    fontSize: 12,
+                                    fontSize: 11,
                                     fontWeight: 600,
                                     color: trend >= 0 ? colors.success : colors.error,
                                 }}
@@ -58,7 +61,7 @@ export function SuretyScoreCard({ score, trend = null, contributors }: SuretySco
                         )}
                     </div>
 
-                    <div style={{ position: 'relative', marginTop: 14 }}>
+                    <div style={{ position: 'relative', marginTop: 8 }}>
                         <SemiGauge value={score} size={GAUGE_SIZE} tone={tier.color} />
                         <div
                             style={{
@@ -68,23 +71,23 @@ export function SuretyScoreCard({ score, trend = null, contributors }: SuretySco
                                 flexDirection: 'column',
                                 alignItems: 'center',
                                 justifyContent: 'center',
-                                gap: 2,
+                                gap: 1,
                             }}
                         >
-                            <div style={{ display: 'flex', alignItems: 'baseline', gap: 3 }}>
-                                <span style={{ fontSize: 42, fontWeight: 800, color: colors.textPrimary, letterSpacing: -1.2 }}>
+                            <div style={{ display: 'flex', alignItems: 'baseline', gap: 2 }}>
+                                <span style={{ fontSize: 30, fontWeight: 800, color: colors.textPrimary, letterSpacing: -1 }}>
                                     {score}
                                 </span>
-                                <span style={{ fontSize: 15, fontWeight: 600, color: colors.textMuted }}>/100</span>
+                                <span style={{ fontSize: 12, fontWeight: 600, color: colors.textMuted }}>/100</span>
                             </div>
                             <span
                                 style={{
-                                    fontSize: 11,
+                                    fontSize: 10,
                                     fontWeight: 700,
                                     color: tier.color,
                                     backgroundColor: `${tier.color}17`,
                                     borderRadius: 999,
-                                    padding: '2px 9px',
+                                    padding: '1px 8px',
                                     letterSpacing: 0.2,
                                 }}
                             >
@@ -92,7 +95,7 @@ export function SuretyScoreCard({ score, trend = null, contributors }: SuretySco
                             </span>
                         </div>
                     </div>
-                    <p style={{ fontSize: 12, color: colors.textSecondary, marginTop: 6, textAlign: 'center' }}>
+                    <p style={{ fontSize: 11, color: colors.textSecondary, marginTop: 4, textAlign: 'center' }}>
                         Portfolio average compliance
                     </p>
                 </div>
@@ -100,28 +103,28 @@ export function SuretyScoreCard({ score, trend = null, contributors }: SuretySco
                 {/* Divider between gauge and contributors on wide screens. */}
                 <div
                     aria-hidden
-                    style={{ width: 1, alignSelf: 'stretch', backgroundColor: colors.border, minHeight: 120 }}
+                    style={{ width: 1, alignSelf: 'stretch', backgroundColor: colors.border, minHeight: 90 }}
                     className="hidden md:block"
                 />
 
                 {/* Contributors side (real data in place of a fabricated trend line) */}
                 <div style={{ flex: '1 1 240px', minWidth: 220 }}>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: `repeat(${contributors.length}, 1fr)`, gap: 10 }}>
                         {contributors.map((c) => (
                             <div
                                 key={c.label}
                                 style={{
                                     backgroundColor: colors.surfaceAlt,
-                                    borderRadius: 12,
-                                    padding: '12px 14px',
+                                    borderRadius: 10,
+                                    padding: '10px 12px',
                                 }}
                             >
-                                <p style={{ fontSize: 22, fontWeight: 700, color: colors.textPrimary }}>{c.value}</p>
-                                <p style={{ fontSize: 11, color: colors.textSecondary, marginTop: 2 }}>{c.label}</p>
+                                <p style={{ fontSize: 19, fontWeight: 700, color: colors.textPrimary }}>{c.value}</p>
+                                <p style={{ fontSize: 10.5, color: colors.textSecondary, marginTop: 1 }}>{c.label}</p>
                             </div>
                         ))}
                     </div>
-                    <p style={{ fontSize: 11, color: colors.textMuted, marginTop: 12, lineHeight: 1.5 }}>
+                    <p style={{ fontSize: 10.5, color: colors.textMuted, marginTop: 8, lineHeight: 1.4 }}>
                         30-day trend charting begins once enough score history is recorded.
                     </p>
                 </div>

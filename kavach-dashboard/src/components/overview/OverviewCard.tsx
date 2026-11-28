@@ -19,7 +19,7 @@ interface OverviewCardProps {
     style?: React.CSSProperties
 }
 
-export function OverviewCard({ title, action, children, padding = 20, ariaLabel, style }: OverviewCardProps) {
+export function OverviewCard({ title, action, children, padding = 16, ariaLabel, style }: OverviewCardProps) {
     const { colors, isDark } = useTheme()
     return (
         <section
@@ -53,11 +53,11 @@ export function OverviewCard({ title, action, children, padding = 20, ariaLabel,
                         alignItems: 'center',
                         justifyContent: 'space-between',
                         gap: 12,
-                        marginBottom: 16,
+                        marginBottom: 12,
                     }}
                 >
                     {title && (
-                        <h2 style={{ fontSize: 15, fontWeight: 600, color: colors.textPrimary, letterSpacing: -0.2 }}>
+                        <h2 style={{ fontSize: 14, fontWeight: 600, color: colors.textPrimary, letterSpacing: -0.2 }}>
                             {title}
                         </h2>
                     )}

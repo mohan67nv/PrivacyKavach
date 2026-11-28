@@ -45,7 +45,7 @@ export function ClientChannelsCard({ appClients, webClients, manageHref }: Clien
                     return (
                         <li
                             key={row.key}
-                            style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 4px' }}
+                            style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 4px' }}
                         >
                             <span
                                 style={{

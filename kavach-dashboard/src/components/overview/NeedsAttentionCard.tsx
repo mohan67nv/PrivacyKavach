@@ -43,7 +43,7 @@ export function NeedsAttentionCard({ items }: { items: AttentionItem[] }) {
                                         display: 'flex',
                                         alignItems: 'center',
                                         gap: 12,
-                                        padding: '11px 4px',
+                                        padding: '9px 4px',
                                         border: 'none',
                                         borderRadius: 10,
                                         backgroundColor: 'transparent',
