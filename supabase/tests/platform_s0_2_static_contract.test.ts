@@ -112,7 +112,7 @@ Deno.test("public claim policy prohibits unsupported categorical claims", async 
 });
 
 Deno.test("public source surfaces contain no prohibited categorical claims", async () => {
-  const roots = ["kavach-dashboard/src/", "kavach_app/lib/"];
+  const roots = ["kavach-dashboard/src/", "surety_app/lib/"];
   const prohibited = [
     /dpdp compliant/i,
     /100% compliant/i,
