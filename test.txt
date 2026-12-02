@@ -1,0 +1,44 @@
+S0.1 S0.2 and S0.3 are complete.
+
+Begin implementation from Sprint S0.4 in IMPLEMENTATION_MASTER_PLAN.md.
+
+Do NOT redesign the architecture or implementation plan.
+
+Read only the current Sprint and any architecture or design documents explicitly referenced by Sprint S0.3.
+
+Do NOT reread the entire documentation corpus.
+
+Complete Sprint S0.4 fully before moving to the next Sprint.
+
+Requirements:
+
+- Follow dependency order.
+- Produce production-quality code.
+- Keep the repository buildable at all times.
+- Run formatting, linting, static analysis and all tests.
+- Fix all issues before considering the Sprint complete.
+
+Documentation:
+
+- Do NOT create Sprint-specific markdown documents.
+- Do NOT create inventories, reports, analysis, review or policy documents unless explicitly requested.
+- Update only:
+  - IMPLEMENTATION_LOG.md
+  - CHANGELOG.md
+  - KNOWN_GAPS2.md (only for genuine implementation blockers)
+
+Git:
+
+- Create small, meaningful commits.
+- Push changes after Sprint S0.3 is successfully completed.
+
+
+Revised implementation process:
+
+Read only the sprint row, dependencies, exit criteria, and directly affected files.
+Do not scan the entire repository, unless if needed
+Do not read archived/audit documents unless a concrete conflict appears.
+Do not create extra planning or inventory documents unless explicitly required or approved.
+Run targeted tests first, then one full suite at the end.
+Keep one blocker file and update only §21 of the master plan.
+Report token-expensive repository exploration before doing it.

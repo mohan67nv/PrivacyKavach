@@ -1,0 +1,709 @@
+This is the palette I would standardize for **Surety**. It feels modern, trustworthy, premium, and works exceptionally well for both light and dark modes. It's also close to the visual language used by products like Notion, Stripe, Linear, Arc Browser, and Apple's design system, while remaining distinct.
+
+---
+
+# Surety Design System v1.0
+
+## Brand Colors
+
+| Purpose      | Color          | Hex         |
+| ------------ | -------------- | ----------- |
+| Primary      | Deep Teal      | **#0F766E** |
+| Secondary    | Aqua           | **#22D3EE** |
+| Accent       | Emerald        | **#10B981** |
+| Background   | Warm Off White | **#F8FAFC** |
+| Text Primary | Slate          | **#0F172A** |
+
+---
+
+# Extended Color Palette
+
+## Background
+
+Main Background
+
+```
+#F8FAFC
+```
+
+Alternative Background
+
+```
+#F1F5F9
+```
+
+Section Background
+
+```
+#EEF5F7
+```
+
+Card Background
+
+```
+#FFFFFF
+```
+
+Elevated Card
+
+```
+#FFFFFF
+```
+
+Glass Overlay
+
+```
+rgba(255,255,255,0.70)
+```
+
+---
+
+# Brand Colors
+
+Primary
+
+```
+#0F766E
+```
+
+Primary Hover
+
+```
+#115E59
+```
+
+Primary Pressed
+
+```
+#134E4A
+```
+
+---
+
+Secondary
+
+```
+#22D3EE
+```
+
+Hover
+
+```
+#06B6D4
+```
+
+Pressed
+
+```
+#0891B2
+```
+
+---
+
+Accent
+
+```
+#10B981
+```
+
+Hover
+
+```
+#059669
+```
+
+Pressed
+
+```
+#047857
+```
+
+---
+
+# Neutral Colors
+
+Heading
+
+```
+#0F172A
+```
+
+Body
+
+```
+#334155
+```
+
+Secondary Text
+
+```
+#64748B
+```
+
+Disabled
+
+```
+#94A3B8
+```
+
+Placeholder
+
+```
+#CBD5E1
+```
+
+Divider
+
+```
+#E2E8F0
+```
+
+Border
+
+```
+#DCE6EC
+```
+
+---
+
+# Semantic Colors
+
+## Success
+
+Primary
+
+```
+#10B981
+```
+
+Background
+
+```
+#ECFDF5
+```
+
+Border
+
+```
+#A7F3D0
+```
+
+Text
+
+```
+#065F46
+```
+
+---
+
+## Info
+
+Primary
+
+```
+#22D3EE
+```
+
+Background
+
+```
+#ECFEFF
+```
+
+Border
+
+```
+#A5F3FC
+```
+
+Text
+
+```
+#155E75
+```
+
+---
+
+## Warning
+
+Primary
+
+```
+#F59E0B
+```
+
+Background
+
+```
+#FFFBEB
+```
+
+Border
+
+```
+#FCD34D
+```
+
+Text
+
+```
+#92400E
+```
+
+---
+
+## Danger
+
+Primary
+
+```
+#EF4444
+```
+
+Background
+
+```
+#FEF2F2
+```
+
+Border
+
+```
+#FECACA
+```
+
+Text
+
+```
+#991B1B
+```
+
+---
+
+# Hero Card Gradient
+
+Background
+
+```
+linear-gradient(
+135deg,
+#FFFFFF 0%,
+#F5FCFC 40%,
+#EAF9FB 100%
+)
+```
+
+Glow
+
+```
+rgba(34,211,238,0.18)
+```
+
+---
+
+# Buttons
+
+## Primary Button
+
+Background
+
+```
+#0F766E
+```
+
+Text
+
+```
+#FFFFFF
+```
+
+Hover
+
+```
+#115E59
+```
+
+---
+
+## Secondary Button
+
+Background
+
+```
+#ECFEFF
+```
+
+Border
+
+```
+#A5F3FC
+```
+
+Text
+
+```
+#0F766E
+```
+
+---
+
+## Ghost
+
+Background
+
+```
+Transparent
+```
+
+Text
+
+```
+#0F766E
+```
+
+---
+
+# Search Bar
+
+Background
+
+```
+#FFFFFF
+```
+
+Border
+
+```
+#DCE6EC
+```
+
+Icon
+
+```
+#64748B
+```
+
+Placeholder
+
+```
+#94A3B8
+```
+
+Focus Border
+
+```
+#22D3EE
+```
+
+---
+
+# Cards
+
+Card
+
+```
+#FFFFFF
+```
+
+Border
+
+```
+#E2E8F0
+```
+
+Radius
+
+```
+24px
+```
+
+Shadow
+
+```
+0 8px 30px rgba(15,23,42,0.08)
+```
+
+Hover Shadow
+
+```
+0 18px 45px rgba(15,23,42,0.12)
+```
+
+---
+
+# Mini Cards
+
+Background
+
+```
+#FFFFFF
+```
+
+Border
+
+```
+1px solid #EDF2F7
+```
+
+Shadow
+
+```
+0 6px 20px rgba(15,23,42,0.05)
+```
+
+---
+
+# Privacy Score
+
+Progress Ring
+
+```
+#0F766E
+```
+
+Gradient
+
+```
+#0F766E
+↓
+
+#22D3EE
+```
+
+Background Ring
+
+```
+#DCEFF2
+```
+
+---
+
+# Charts
+
+Primary Line
+
+```
+#0F766E
+```
+
+Gradient Fill
+
+```
+#22D3EE → Transparent
+```
+
+Grid
+
+```
+#E2E8F0
+```
+
+Point
+
+```
+#10B981
+```
+
+---
+
+# Icon Colors
+
+Documents
+
+```
+#22D3EE
+```
+
+Consent
+
+```
+#10B981
+```
+
+Delete
+
+```
+#F97316
+```
+
+Reminder
+
+```
+#14B8A6
+```
+
+Share
+
+```
+#0EA5E9
+```
+
+Vault
+
+```
+#0F766E
+```
+
+Report
+
+```
+#06B6D4
+```
+
+---
+
+# Notification Badges
+
+New
+
+```
+Background
+#DCFCE7
+
+Text
+#15803D
+```
+
+Pending
+
+```
+Background
+#ECFDF5
+
+Text
+#059669
+```
+
+Review
+
+```
+Background
+#E0F2FE
+
+Text
+#0369A1
+```
+
+Overdue
+
+```
+Background
+#FEF2F2
+
+Text
+#DC2626
+```
+
+Warning
+
+```
+Background
+#FEF3C7
+
+Text
+#B45309
+```
+
+---
+
+# Bottom Navigation
+
+Background
+
+```
+#FFFFFF
+```
+
+Active Icon
+
+```
+#0F766E
+```
+
+Inactive
+
+```
+#64748B
+```
+
+Center FAB
+
+```
+Background
+#0F766E
+
+Icon
+White
+
+Outer Glow
+rgba(34,211,238,0.25)
+```
+
+---
+
+# Elevation
+
+Level 1
+
+```
+0 2px 8px rgba(15,23,42,0.05)
+```
+
+Level 2
+
+```
+0 8px 24px rgba(15,23,42,0.08)
+```
+
+Level 3
+
+```
+0 18px 45px rgba(15,23,42,0.12)
+```
+
+Hero Card
+
+```
+0 25px 60px rgba(15,23,42,0.12)
+```
+
+---
+
+# Typography
+
+Primary Font
+
+```
+SF Pro Display
+```
+
+Fallback
+
+```
+Inter
+```
+
+Headings
+
+```
+Bold
+```
+
+Body
+
+```
+Medium
+```
+
+Caption
+
+```
+Regular
+```
+
+---
+
+## Overall design language
+
+The visual style should communicate **trust, clarity, and calm** rather than looking futuristic or overly decorative. Use a warm off-white canvas, crisp white cards with generous spacing, soft shadows, rounded 24–28 px corners, subtle teal gradients, and restrained aqua highlights. Animations should be minimal and purposeful—small hover elevations, gentle button ripples, smooth chart transitions, and soft glowing focus states. The overall feeling should be **Apple Wallet meets Linear meets Stripe**, giving users confidence that their most important documents and privacy controls are secure without overwhelming them.
+

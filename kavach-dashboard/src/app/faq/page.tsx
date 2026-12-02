@@ -3,17 +3,14 @@
 import React, { useState } from 'react'
 import Link from 'next/link'
 import {
-    Shield,
-    Plus,
-    Minus,
-    ChevronRight,
-    Search,
-    Twitter,
-    Github,
-    Linkedin,
-    Heart
+  Shield,
+  Plus,
+  Minus,
+  ChevronRight,
+  Search
 } from 'lucide-react'
 import { useTheme } from '@/lib/theme-context'
+import { Footer } from '@/components/layout/footer'
 
 export default function FAQPage() {
     const { colors, isDark } = useTheme()
@@ -25,15 +22,15 @@ export default function FAQPage() {
             category: 'General',
             questions: [
                 {
-                    q: 'What is Kavach?',
-                    a: 'Kavach is India\'s first privacy compliance platform designed specifically for the Digital Personal Data Protection (DPDP) Act, 2026. We help businesses automate consent management, data encryption, and grievance redressal.'
+                    q: 'What is Surety?',
+                    a: 'Surety is India\'s first privacy compliance platform designed specifically for the Digital Personal Data Protection (DPDP) Act, 2026. We help businesses automate consent management, data encryption, and grievance redressal.'
                 },
                 {
-                    q: 'How does Kavach help with DPDP Act 2026 compliance?',
+                    q: 'How does Surety help with DPDP Act 2026 compliance?',
                     a: 'We provide an end-to-end stack: A Consent Manager for collecting verifiable consent, a Data Vault for encrypted storage within India, and a Rights Center for handling customer data requests (access, erasure, correction) automatically.'
                 },
                 {
-                    q: 'Is Kavach only for Indian companies?',
+                    q: 'Is Surety only for Indian companies?',
                     a: 'While our primary focus is compliance with Indian law (DPDP Act), our security standards (AES-256, Zero Trust) meet global benchmarks like GDPR and CCPA, making it suitable for any privacy-conscious business operating in or out of India.'
                 }
             ]
@@ -46,8 +43,8 @@ export default function FAQPage() {
                     a: 'All data is stored exclusively on servers located within India (Mumbai and Bangalore regions) to comply with data residency requirements. We partner with E2E Networks and Hetzner India.'
                 },
                 {
-                    q: 'Can Kavach employees see my customer data?',
-                    a: 'No. We use a Zero-Knowledge architecture for sensitive data. Your customer records are encrypted with keys that only you control. Our staff has no technical ability to decrypt this information.'
+                    q: 'Can Surety employees see my customer data?',
+                    a: 'Sensitive documents are encrypted before upload in supported workflows. Access and key-handling behavior depends on the documented data class and recovery mode; see the Trust Center for the current reviewed design.'
                 }
             ]
         },
@@ -108,13 +105,13 @@ export default function FAQPage() {
                                 className="w-7 h-7 rounded-md flex items-center justify-center"
                                 style={{ backgroundColor: colors.accent }}
                             >
-                                <Shield className="h-4 w-4 text-white" />
+                                <Shield className="h-4 w-4 text-slate-900" />
                             </div>
                             <span
                                 className="font-semibold text-[14px]"
                                 style={{ color: colors.textPrimary }}
                             >
-                                Kavach
+                                Surety
                             </span>
                         </Link>
 
@@ -153,7 +150,7 @@ export default function FAQPage() {
                             className="px-3 py-1.5 text-[13px] font-medium rounded-md transition-all"
                             style={{
                                 backgroundColor: colors.accent,
-                                color: colors.bg
+                                color: colors.accentContrast
                             }}
                         >
                             Start your project
@@ -179,7 +176,7 @@ export default function FAQPage() {
                             Frequently Asked Questions
                         </h1>
                         <p style={{ color: colors.textSecondary }} className="mb-8">
-                            Everything you need to know about Kavach and DPDP compliance.
+                            Everything you need to know about Surety and DPDP compliance.
                         </p>
 
                         {/* Search */}
@@ -276,7 +273,7 @@ export default function FAQPage() {
                         <Link
                             href="/contact-us"
                             className="inline-flex items-center justify-center px-4 py-2 rounded-lg text-sm font-medium transition-opacity hover:opacity-90"
-                            style={{ backgroundColor: colors.accent, color: colors.bg }}
+                            style={{ backgroundColor: colors.accent, color: colors.accentContrast }}
                         >
                             Get in touch
                         </Link>
@@ -285,108 +282,7 @@ export default function FAQPage() {
             </div>
 
             {/* Footer - Updated Version */}
-            <footer
-                className="border-t px-4 py-12"
-                style={{ borderColor: colors.border, backgroundColor: colors.bg }}
-            >
-                <div className="mx-auto max-w-[1200px]">
-                    <div className="grid grid-cols-1 md:grid-cols-8 gap-8 mb-12">
-                        {/* Logo Column */}
-                        <div className="md:col-span-3">
-                            <div className="flex items-center gap-2 mb-4">
-                                <div
-                                    className="w-7 h-7 rounded-md flex items-center justify-center"
-                                    style={{ backgroundColor: colors.accent }}
-                                >
-                                    <Shield className="h-4 w-4 text-white" />
-                                </div>
-                                <span className="font-semibold text-[14px]" style={{ color: colors.textPrimary }}>
-                                    Kavach
-                                </span>
-                            </div>
-                            <p className="text-[13px] leading-relaxed mb-4" style={{ color: colors.textMuted }}>
-                                India's first DPDP 2026 compliant privacy platform for businesses.
-                            </p>
-                            <div className="flex gap-3">
-                                {[Twitter, Github, Linkedin].map((Icon, i) => (
-                                    <a
-                                        key={i}
-                                        href="#"
-                                        className="w-8 h-8 rounded-md flex items-center justify-center transition-colors"
-                                        style={{
-                                            backgroundColor: colors.surfaceAlt,
-                                            color: colors.textMuted
-                                        }}
-                                    >
-                                        <Icon className="w-4 h-4" />
-                                    </a>
-                                ))}
-                            </div>
-                        </div>
-
-                        {/* Link Columns */}
-                        {[
-                            {
-                                title: 'Legal',
-                                links: ['Privacy Policy', 'Terms of Service', 'Grievance Redressal', 'Data Principal Rights']
-                            },
-                            {
-                                title: 'Resources',
-                                links: ['Trust Center', 'SLA', 'FAQ', 'Pricing']
-                            },
-                            {
-                                title: 'Developers',
-                                links: ['Documentation', 'API Reference', 'Guides', 'Examples', 'Changelog']
-                            },
-                            {
-                                title: 'Product',
-                                links: ['Database', 'Auth', 'Storage', 'Edge Functions', 'Realtime']
-                            },
-                            {
-                                title: 'Company',
-                                links: ['About Kavach', 'Impressum', 'Contact Us', 'Partners', 'Careers', 'Blog']
-                            },
-                        ].map((section, i) => (
-                            <div key={i}>
-                                <h4
-                                    className="text-[12px] font-medium uppercase tracking-wider mb-4"
-                                    style={{ color: colors.textPrimary }}
-                                >
-                                    {section.title}
-                                </h4>
-                                <ul className="space-y-2">
-                                    {section.links.map((link, j) => (
-                                        <li key={j}>
-                                            <Link
-                                                href={`/${link.toLowerCase().replace(/ /g, '-')}`}
-                                                className="text-[13px] transition-colors hover:underline"
-                                                style={{ color: colors.textMuted }}
-                                            >
-                                                {link}
-                                            </Link>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-                        ))}
-                    </div>
-
-                    {/* Bottom Bar */}
-                    <div
-                        className="pt-8 border-t flex flex-col md:flex-row items-center justify-between gap-4"
-                        style={{ borderColor: colors.border }}
-                    >
-                        <p className="text-[12px]" style={{ color: colors.textMuted }}>
-                            © 2026 Kavach Privacy Technologies Pvt. Ltd.
-                        </p>
-                        <div className="flex items-center gap-2">
-                            <p className="text-[12px] flex items-center gap-1.5" style={{ color: colors.textMuted }}>
-                                Made with <Heart className="w-3 h-3 text-red-500 fill-red-500" /> in Hassan, KA, India.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </footer>
+            <Footer />
         </main>
     )
 }

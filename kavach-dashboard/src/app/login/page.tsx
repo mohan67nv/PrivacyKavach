@@ -1,24 +1,31 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import {
-    ArrowRight, CheckCircle, Sun, Moon, Monitor, Ghost, Smartphone,
-    Shield, RefreshCw, MessageCircle, Lock, Eye, Database,
-    FileCheck, Users, Zap, ShieldCheck, AlertTriangle, ArrowLeft
+    ArrowRight, CheckCircle, Sun, Moon, Monitor, Ghost,
+    Shield, Lock, Eye, Database,
+    FileCheck, Users, ShieldCheck, AlertTriangle, ArrowLeft
 } from 'lucide-react'
-import KavachLogo from '@/components/KavachLogo'
+import SuretyLogo from '@/components/SuretyLogo'
 import { useTheme, Theme } from '@/lib/theme-context'
+import { createClient } from '@/lib/supabase/client'
+import { KEEP_SIGNED_IN_STORAGE_KEY } from '@/components/SessionIdleGuard'
+import { resolveInvokeErrorMessage } from '@/lib/resolve-invoke-error'
 
-type LoginStep = 'phone' | 'otp' | 'push_auth'
+type LoginStep = 'phone' | 'push' | 'otp' | 'mfa'
+type PushStatus = 'pending' | 'denied' | 'expired' | 'mismatched'
 
-interface PushAuthState {
-    challengeToken: string
-    expiresAt: string
-    status: 'pending' | 'approved' | 'denied' | 'expired'
-    canUsePush: boolean
-    fallbackAvailable: boolean
+function getDeviceInfo() {
+    if (typeof navigator === 'undefined') return 'Web Browser'
+    const ua = navigator.userAgent
+    if (ua.includes('Windows')) return 'Chrome on Windows'
+    if (ua.includes('Mac')) return 'Browser on Mac'
+    if (ua.includes('Linux')) return 'Browser on Linux'
+    if (ua.includes('Android')) return 'Browser on Android'
+    if (ua.includes('iPhone') || ua.includes('iPad')) return 'Browser on iOS'
+    return 'Web Browser'
 }
 
 // Animated security features
@@ -32,7 +39,7 @@ const securityFeatures = [
 const problemSolutions = [
     {
         problem: 'Data breaches cost Indian businesses ₹17.9 Cr average',
-        solution: 'Zero-knowledge encryption protects your data'
+        solution: 'Client-side encryption protects supported document workflows'
     },
     {
         problem: 'DPDP 2026 non-compliance fines up to ₹250 Cr',
@@ -44,16 +51,25 @@ const problemSolutions = [
     },
 ]
 
-export default function LoginPage() {
-    const router = useRouter()
+function LoginContent() {
+    const searchParams = useSearchParams()
     const { colors, theme, setTheme } = useTheme()
+    const supabase = createClient()
+
     const [step, setStep] = useState<LoginStep>('phone')
     const [phone, setPhone] = useState('')
     const [otp, setOtp] = useState('')
+    const [mfaCode, setMfaCode] = useState('')
+    const [mfaFactorId, setMfaFactorId] = useState('')
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState('')
-    const [pushAuth, setPushAuth] = useState<PushAuthState | null>(null)
     const [activeProblem, setActiveProblem] = useState(0)
+
+    const [pushChallengeToken, setPushChallengeToken] = useState('')
+    const [pushDisplayCode, setPushDisplayCode] = useState('')
+    const [pushSecondsRemaining, setPushSecondsRemaining] = useState(90)
+    const [pushStatus, setPushStatus] = useState<PushStatus>('pending')
+    const [keepSignedIn, setKeepSignedIn] = useState(false)
 
     const themeOptions: { value: Theme; icon: React.ReactNode; label: string }[] = [
         { value: 'dark', icon: <Moon className="w-4 h-4" />, label: 'Dark' },
@@ -70,143 +86,48 @@ export default function LoginPage() {
         return () => clearInterval(interval)
     }, [])
 
-    // Poll for push auth status
-    const pollPushStatus = useCallback(async () => {
-        if (!pushAuth?.challengeToken) return
+    const completeLoginRedirect = async () => {
+        // Vault/Settings always enforce their own short idle timeout regardless
+        // of this preference -- it only relaxes the timeout for general browsing.
+        localStorage.setItem(KEEP_SIGNED_IN_STORAGE_KEY, keepSignedIn ? 'true' : 'false')
+        const redirectTo = searchParams.get('redirect') || '/dashboard'
+        // A client-side router.push() here races the auth cookie: @supabase/ssr
+        // persists the new session asynchronously (via its onAuthStateChange
+        // listener), and a fast RSC transition can reach middleware before that
+        // write lands, bouncing the user straight back to /login?redirect=...
+        // with no visible error. A full navigation guarantees the browser sends
+        // the request only once the cookie is actually committed.
+        window.location.assign(redirectTo)
+    }
 
-        try {
-            const response = await fetch(
-                `${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/push-auth-challenge/status?token=${pushAuth.challengeToken}`,
-                {
-                    headers: {
-                        'Authorization': `Bearer ${process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY}`,
-                    },
-                }
-            )
-            const data = await response.json()
-
-            if (data.status === 'approved') {
-                setPushAuth(prev => prev ? { ...prev, status: 'approved' } : null)
-                router.push('/dashboard')
-            } else if (data.status === 'denied') {
-                setPushAuth(prev => prev ? { ...prev, status: 'denied' } : null)
-                setError('Login denied from your Kavach app')
-            } else if (data.status === 'expired') {
-                setPushAuth(prev => prev ? { ...prev, status: 'expired' } : null)
-                setError('Push authentication expired')
-            }
-        } catch (err) {
-            console.error('Poll error:', err)
-        }
-    }, [pushAuth?.challengeToken, router])
-
-    // Start polling when in push_auth step
-    useEffect(() => {
-        if (step !== 'push_auth' || !pushAuth || pushAuth.status !== 'pending') return
-
-        const interval = setInterval(() => {
-            pollPushStatus()
-        }, 2000)
-
-        const timeout = setTimeout(() => {
-            clearInterval(interval)
-            setPushAuth(prev => prev ? { ...prev, status: 'expired' } : null)
-        }, 60000)
-
-        return () => {
-            clearInterval(interval)
-            clearTimeout(timeout)
-        }
-    }, [step, pushAuth, pollPushStatus])
-
-    // Check if user can use push auth
-    const checkPushAuthAvailable = async (phoneNumber: string): Promise<boolean> => {
-        try {
-            const response = await fetch(
-                `${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/push-auth-challenge/can-use-push`,
-                {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY}`,
-                    },
-                    body: JSON.stringify({ phone: `+91${phoneNumber}` }),
-                }
-            )
-            const data = await response.json()
-            return data.canUsePush
-        } catch (err) {
-            console.error('Check push auth error:', err)
-            return false
+    // Redeems a server-issued token for a real, cookie-persisted Supabase session.
+    const redeemSession = async (tokenHash: string) => {
+        const { data: sessionData, error: verifyError } = await supabase.auth.verifyOtp({
+            token_hash: tokenHash,
+            type: 'email',
+        })
+        if (verifyError || !sessionData?.session) {
+            throw verifyError || new Error('Failed to establish session')
         }
     }
 
-    // Initiate push auth
-    const initiatePushAuth = async () => {
-        setLoading(true)
+    const sendOtpFallback = async () => {
         setError('')
-
+        setLoading(true)
         try {
-            const response = await fetch(
-                `${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/push-auth-challenge/initiate`,
-                {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY}`,
-                    },
-                    body: JSON.stringify({
-                        phone: `+91${phone}`,
-                        deviceInfo: getDeviceInfo(),
-                        ipAddress: await getClientIP(),
-                    }),
-                }
-            )
-            const data = await response.json()
-
-            if (data.success) {
-                setPushAuth({
-                    challengeToken: data.challengeToken,
-                    expiresAt: data.expiresAt,
-                    status: 'pending',
-                    canUsePush: true,
-                    fallbackAvailable: true,
-                })
-                setStep('push_auth')
-            } else {
-                throw new Error(data.error || 'Failed to initiate push auth')
-            }
+            const { error: fnError } = await supabase.functions.invoke('send-otp', {
+                body: { phone },
+            })
+            if (fnError) throw fnError
+            setStep('otp')
         } catch (err: unknown) {
-            const errorMessage = err instanceof Error ? err.message : 'Failed to send push notification'
-            console.error('Push auth initiation error:', err)
-            setError(errorMessage)
-            router.push('/dashboard')
+            setError(await resolveInvokeErrorMessage(err, 'Failed to send OTP. Please try again.'))
         } finally {
             setLoading(false)
         }
     }
 
-    const getDeviceInfo = () => {
-        const ua = navigator.userAgent
-        if (ua.includes('Windows')) return 'Windows Computer'
-        if (ua.includes('Mac')) return 'Mac Computer'
-        if (ua.includes('Linux')) return 'Linux Computer'
-        if (ua.includes('iPhone')) return 'iPhone'
-        if (ua.includes('Android')) return 'Android Device'
-        return 'Web Browser'
-    }
-
-    const getClientIP = async () => {
-        try {
-            const res = await fetch('https://api.ipify.org?format=json')
-            const data = await res.json()
-            return data.ip
-        } catch {
-            return 'Unknown'
-        }
-    }
-
-    const handleSendOTP = async (e: React.FormEvent) => {
+    const handlePhoneSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
         if (phone.length !== 10) {
             setError('Please enter a valid 10-digit phone number')
@@ -215,12 +136,89 @@ export default function LoginPage() {
         setError('')
         setLoading(true)
 
-        // Simulate OTP send
-        await new Promise(r => setTimeout(r, 1500))
+        try {
+            const { data, error: fnError } = await supabase.functions.invoke('initiate-push-login', {
+                body: { phone, deviceInfo: getDeviceInfo() },
+            })
+            if (fnError) throw fnError
 
-        setLoading(false)
-        setStep('otp')
+            if (data?.canUsePush && data?.challengeToken && data?.displayCode) {
+                setPushChallengeToken(data.challengeToken)
+                setPushDisplayCode(data.displayCode)
+                setPushSecondsRemaining(data.expiresInSeconds || 90)
+                setPushStatus('pending')
+                setStep('push')
+                setLoading(false)
+                return
+            }
+
+            // No push available for this account -- fall back to SMS OTP.
+            await sendOtpFallback()
+        } catch (err: unknown) {
+            setError(await resolveInvokeErrorMessage(err, 'Failed to start login. Please try again.'))
+            setLoading(false)
+        }
     }
+
+    // Poll push login status while on the push step.
+    useEffect(() => {
+        if (step !== 'push' || !pushChallengeToken) return
+
+        let cancelled = false
+        let pollTimer: ReturnType<typeof setInterval>
+        let countdownTimer: ReturnType<typeof setInterval>
+
+        const stopPolling = () => {
+            clearInterval(pollTimer)
+            clearInterval(countdownTimer)
+        }
+
+        const poll = async () => {
+            try {
+                const { data } = await supabase.functions.invoke('push-login-status', {
+                    body: { token: pushChallengeToken },
+                })
+                if (cancelled || !data) return
+
+                if (data.status === 'approved' && data.tokenHash) {
+                    stopPolling()
+                    try {
+                        await redeemSession(data.tokenHash)
+                        await completeLoginRedirect()
+                    } catch {
+                        setError('Failed to establish session. Please try again.')
+                        setStep('phone')
+                    }
+                    return
+                }
+
+                if (data.status === 'denied' || data.status === 'expired' || data.status === 'mismatched') {
+                    setPushStatus(data.status)
+                    stopPolling()
+                }
+            } catch {
+                // transient network error -- keep polling, next tick may succeed
+            }
+        }
+
+        pollTimer = setInterval(poll, 1500)
+        countdownTimer = setInterval(() => {
+            setPushSecondsRemaining((prev) => {
+                if (prev <= 1) {
+                    setPushStatus('expired')
+                    stopPolling()
+                    return 0
+                }
+                return prev - 1
+            })
+        }, 1000)
+
+        return () => {
+            cancelled = true
+            stopPolling()
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [step, pushChallengeToken])
 
     const handleVerifyOTP = async (e: React.FormEvent) => {
         e.preventDefault()
@@ -231,18 +229,74 @@ export default function LoginPage() {
         setError('')
         setLoading(true)
 
-        // Simulate OTP verification
-        await new Promise(r => setTimeout(r, 1500))
+        try {
+            const { data, error: fnError } = await supabase.functions.invoke('verify-otp', {
+                body: { phone, otp },
+            })
+            if (fnError) throw fnError
+            if (!data?.success || !data?.tokenHash) {
+                throw new Error(data?.error || 'Invalid OTP')
+            }
 
-        // Check if user has Kavach app with push auth enabled
-        const canUsePush = await checkPushAuthAvailable(phone)
+            // Redeem the server-issued token for a real, cookie-persisted session.
+            const { data: sessionData, error: verifyError } = await supabase.auth.verifyOtp({
+                token_hash: data.tokenHash,
+                type: 'email',
+            })
+            if (verifyError || !sessionData?.session) {
+                throw verifyError || new Error('Failed to establish session')
+            }
 
-        if (canUsePush) {
-            await initiatePushAuth()
-        } else {
-            // Non-Kavach user - proceed directly to dashboard after OTP
+            // If the account has an enrolled MFA factor, challenge for it before
+            // granting access (Supabase reports this via the AAL claim).
+            const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
+            if (aalData?.nextLevel === 'aal2' && aalData.nextLevel !== aalData.currentLevel) {
+                const { data: factors } = await supabase.auth.mfa.listFactors()
+                const totpFactor = factors?.totp?.find((f) => f.status === 'verified')
+                if (totpFactor) {
+                    setMfaFactorId(totpFactor.id)
+                    setStep('mfa')
+                    setLoading(false)
+                    return
+                }
+            }
+
+            await completeLoginRedirect()
+        } catch (err: unknown) {
+            setError(await resolveInvokeErrorMessage(err, 'Failed to verify OTP. Please try again.'))
+        } finally {
             setLoading(false)
-            router.push('/dashboard')
+        }
+    }
+
+    const handleVerifyMFA = async (e: React.FormEvent) => {
+        e.preventDefault()
+        if (mfaCode.length !== 6) {
+            setError('Please enter a valid 6-digit code')
+            return
+        }
+        setError('')
+        setLoading(true)
+
+        try {
+            const { data: challenge, error: challengeError } = await supabase.auth.mfa.challenge({
+                factorId: mfaFactorId,
+            })
+            if (challengeError || !challenge) throw challengeError
+
+            const { error: verifyError } = await supabase.auth.mfa.verify({
+                factorId: mfaFactorId,
+                challengeId: challenge.id,
+                code: mfaCode,
+            })
+            if (verifyError) throw verifyError
+
+            await completeLoginRedirect()
+        } catch (err: unknown) {
+            const message = err instanceof Error ? err.message : 'Incorrect code. Please try again.'
+            setError(message)
+        } finally {
+            setLoading(false)
         }
     }
 
@@ -250,7 +304,7 @@ export default function LoginPage() {
     const renderStepContent = () => {
         if (step === 'phone') {
             return (
-                <form onSubmit={handleSendOTP} className="space-y-4">
+                <form onSubmit={handlePhoneSubmit} className="space-y-4">
                     <div>
                         <label className="mb-2 block text-sm" style={{ color: colors.textSecondary }}>
                             Phone Number
@@ -284,6 +338,19 @@ export default function LoginPage() {
                         </div>
                     </div>
 
+                    <label className="flex items-center gap-2 cursor-pointer select-none">
+                        <input
+                            type="checkbox"
+                            checked={keepSignedIn}
+                            onChange={(e) => setKeepSignedIn(e.target.checked)}
+                            className="h-4 w-4 rounded"
+                            style={{ accentColor: colors.accent }}
+                        />
+                        <span className="text-sm" style={{ color: colors.textSecondary }}>
+                            Keep me signed in on this device
+                        </span>
+                    </label>
+
                     {error && (
                         <p className="text-sm" style={{ color: colors.error }}>{error}</p>
                     )}
@@ -291,14 +358,87 @@ export default function LoginPage() {
                     <button
                         type="submit"
                         disabled={loading || phone.length !== 10}
-                        className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold text-white transition-all duration-200 disabled:opacity-50"
-                        style={{ backgroundColor: colors.accent }}
+                        className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold transition-all duration-200 disabled:opacity-50"
+                        style={{ backgroundColor: colors.accent, color: colors.accentContrast }}
                     >
-                        {loading ? 'Sending OTP...' : (
-                            <>Send OTP <ArrowRight className="h-4 w-4" /></>
+                        {loading ? 'Continuing...' : (
+                            <>Continue <ArrowRight className="h-4 w-4" /></>
                         )}
                     </button>
                 </form>
+            )
+        }
+
+        if (step === 'push') {
+            if (pushStatus === 'pending') {
+                return (
+                    <div className="space-y-6 text-center">
+                        <div
+                            className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl text-3xl font-bold tracking-widest"
+                            style={{
+                                backgroundColor: colors.surfaceAlt,
+                                border: `2px solid ${colors.accent}`,
+                                color: colors.accent,
+                            }}
+                        >
+                            {pushDisplayCode}
+                        </div>
+                        <div>
+                            <p className="font-medium" style={{ color: colors.textPrimary }}>
+                                Open Surety on your phone
+                            </p>
+                            <p className="text-sm mt-1" style={{ color: colors.textSecondary }}>
+                                Tap the number above when prompted to approve this login.
+                            </p>
+                        </div>
+                        <p className="text-xs" style={{ color: colors.textMuted }}>
+                            Expires in {Math.floor(pushSecondsRemaining / 60)}:{String(pushSecondsRemaining % 60).padStart(2, '0')}
+                        </p>
+
+                        {error && (
+                            <p className="text-sm" style={{ color: colors.error }}>{error}</p>
+                        )}
+
+                        <button
+                            type="button"
+                            onClick={sendOtpFallback}
+                            className="w-full text-center text-sm transition-colors"
+                            style={{ color: colors.textSecondary }}
+                        >
+                            Use SMS code instead
+                        </button>
+                    </div>
+                )
+            }
+
+            const statusMessage: Record<Exclude<PushStatus, 'pending'>, string> = {
+                denied: 'Login request denied on your phone.',
+                expired: 'This login request expired.',
+                mismatched: 'Incorrect number selected on your phone.',
+            }
+
+            return (
+                <div className="space-y-4 text-center">
+                    <p className="text-sm" style={{ color: colors.error }}>
+                        {statusMessage[pushStatus as Exclude<PushStatus, 'pending'>]}
+                    </p>
+                    <button
+                        type="button"
+                        onClick={() => { setStep('phone'); setPushStatus('pending'); setError('') }}
+                        className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold transition-all duration-200"
+                        style={{ backgroundColor: colors.accent, color: colors.accentContrast }}
+                    >
+                        Try Again
+                    </button>
+                    <button
+                        type="button"
+                        onClick={sendOtpFallback}
+                        className="w-full text-center text-sm transition-colors"
+                        style={{ color: colors.textSecondary }}
+                    >
+                        Use SMS code instead
+                    </button>
+                </div>
             )
         }
 
@@ -331,8 +471,8 @@ export default function LoginPage() {
                     <button
                         type="submit"
                         disabled={loading || otp.length !== 6}
-                        className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold text-white transition-all duration-200 disabled:opacity-50"
-                        style={{ backgroundColor: colors.accent }}
+                        className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold transition-all duration-200 disabled:opacity-50"
+                        style={{ backgroundColor: colors.accent, color: colors.accentContrast }}
                     >
                         {loading ? 'Verifying...' : (
                             <><CheckCircle className="h-4 w-4" /> Verify & Login</>
@@ -341,7 +481,7 @@ export default function LoginPage() {
 
                     <button
                         type="button"
-                        onClick={() => setStep('phone')}
+                        onClick={() => { setStep('phone'); setOtp(''); setError('') }}
                         className="w-full text-center text-sm transition-colors"
                         style={{ color: colors.textSecondary }}
                     >
@@ -351,149 +491,43 @@ export default function LoginPage() {
             )
         }
 
-        if (step === 'push_auth') {
+        if (step === 'mfa') {
             return (
-                <div className="space-y-6">
-                    {/* Device Animation */}
-                    <div className="flex flex-col items-center">
-                        <div
-                            className="relative w-24 h-40 rounded-2xl flex items-center justify-center mb-4"
+                <form onSubmit={handleVerifyMFA} className="space-y-4">
+                    <div>
+                        <label className="mb-2 block text-sm" style={{ color: colors.textSecondary }}>
+                            Enter code from your authenticator app
+                        </label>
+                        <input
+                            type="text"
+                            value={mfaCode}
+                            onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                            placeholder="• • • • • •"
+                            className="w-full rounded-xl px-4 py-3 text-center text-2xl tracking-[0.5em] focus:outline-none transition-colors"
                             style={{
                                 backgroundColor: colors.surfaceAlt,
-                                border: `2px solid ${pushAuth?.status === 'approved' ? colors.success :
-                                    pushAuth?.status === 'denied' ? colors.error : colors.accent
-                                    }`,
+                                border: `1px solid ${colors.border}`,
+                                color: colors.textPrimary
                             }}
-                        >
-                            <Smartphone
-                                className="w-12 h-12"
-                                style={{
-                                    color: pushAuth?.status === 'approved' ? colors.success :
-                                        pushAuth?.status === 'denied' ? colors.error : colors.accent
-                                }}
-                            />
-                            {pushAuth?.status === 'pending' && (
-                                <div
-                                    className="absolute -top-1 -right-1 w-4 h-4 rounded-full animate-pulse"
-                                    style={{ backgroundColor: colors.accent }}
-                                />
-                            )}
-                            {pushAuth?.status === 'approved' && (
-                                <div className="absolute -top-1 -right-1">
-                                    <CheckCircle className="w-6 h-6" style={{ color: colors.success }} />
-                                </div>
-                            )}
-                        </div>
-
-                        {pushAuth?.status === 'pending' && (
-                            <>
-                                <p style={{ color: colors.textPrimary }} className="font-medium">
-                                    Check your Kavach app
-                                </p>
-                                <p className="text-sm text-center" style={{ color: colors.textSecondary }}>
-                                    Tap &quot;Approve&quot; on the notification to sign in
-                                </p>
-                                <div className="flex items-center gap-2 mt-4" style={{ color: colors.textMuted }}>
-                                    <RefreshCw className="w-4 h-4 animate-spin" />
-                                    <span className="text-xs">Waiting for approval...</span>
-                                </div>
-                            </>
-                        )}
-
-                        {pushAuth?.status === 'approved' && (
-                            <div className="text-center">
-                                <p className="font-medium" style={{ color: colors.success }}>
-                                    ✓ Login Approved!
-                                </p>
-                                <p className="text-sm" style={{ color: colors.textSecondary }}>
-                                    Redirecting to dashboard...
-                                </p>
-                            </div>
-                        )}
-
-                        {pushAuth?.status === 'denied' && (
-                            <div className="text-center">
-                                <p className="font-medium" style={{ color: colors.error }}>
-                                    Login Denied
-                                </p>
-                                <p className="text-sm" style={{ color: colors.textSecondary }}>
-                                    The login request was denied from your Kavach app
-                                </p>
-                            </div>
-                        )}
-
-                        {pushAuth?.status === 'expired' && (
-                            <div className="text-center">
-                                <p className="font-medium" style={{ color: colors.warning }}>
-                                    Request Expired
-                                </p>
-                                <p className="text-sm" style={{ color: colors.textSecondary }}>
-                                    The login request has expired
-                                </p>
-                            </div>
-                        )}
+                            autoFocus
+                        />
                     </div>
 
                     {error && (
-                        <p className="text-sm text-center" style={{ color: colors.error }}>{error}</p>
+                        <p className="text-sm" style={{ color: colors.error }}>{error}</p>
                     )}
 
-                    {/* Security Info */}
-                    <div
-                        className="flex items-start gap-3 p-3 rounded-lg"
-                        style={{ backgroundColor: colors.surfaceAlt }}
+                    <button
+                        type="submit"
+                        disabled={loading || mfaCode.length !== 6}
+                        className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold transition-all duration-200 disabled:opacity-50"
+                        style={{ backgroundColor: colors.accent, color: colors.accentContrast }}
                     >
-                        <Shield className="w-5 h-5 mt-0.5 flex-shrink-0" style={{ color: colors.accent }} />
-                        <div>
-                            <p className="text-sm font-medium" style={{ color: colors.textPrimary }}>
-                                Secure 2-Step Verification
-                            </p>
-                            <p className="text-xs" style={{ color: colors.textSecondary }}>
-                                This additional step helps protect your account from unauthorized access
-                            </p>
-                        </div>
-                    </div>
-
-                    {/* Actions */}
-                    <div className="space-y-3">
-                        {(pushAuth?.status === 'expired' || pushAuth?.status === 'denied') && (
-                            <button
-                                onClick={() => initiatePushAuth()}
-                                disabled={loading}
-                                className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold text-white transition-all duration-200 disabled:opacity-50"
-                                style={{ backgroundColor: colors.accent }}
-                            >
-                                <RefreshCw className="w-4 h-4" />
-                                Try Again
-                            </button>
+                        {loading ? 'Verifying...' : (
+                            <><Shield className="h-4 w-4" /> Verify & Continue</>
                         )}
-
-                        <button
-                            onClick={() => router.push('/dashboard')}
-                            className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold transition-all duration-200"
-                            style={{
-                                backgroundColor: 'transparent',
-                                border: `1px solid ${colors.border}`,
-                                color: colors.textSecondary,
-                            }}
-                        >
-                            <MessageCircle className="w-4 h-4" />
-                            Use OTP Instead
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setPushAuth(null)
-                                setStep('phone')
-                            }}
-                            className="w-full text-center text-sm transition-colors"
-                            style={{ color: colors.textSecondary }}
-                        >
-                            ← Start Over
-                        </button>
-                    </div>
-                </div>
+                    </button>
+                </form>
             )
         }
 
@@ -514,7 +548,6 @@ export default function LoginPage() {
             >
                 {/* Animated Background Elements */}
                 <div className="absolute inset-0 overflow-hidden pointer-events-none">
-                    {/* Floating Icons - smaller subtle elements */}
                     <div
                         className="absolute bottom-32 right-20 opacity-10 animate-pulse"
                         style={{ animationDuration: '4s', animationDelay: '1s' }}
@@ -528,7 +561,6 @@ export default function LoginPage() {
                         <Database className="w-14 h-14" style={{ color: colors.accent }} />
                     </div>
 
-                    {/* Connecting Lines Animation */}
                     <svg className="absolute inset-0 w-full h-full opacity-5">
                         <defs>
                             <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
@@ -542,7 +574,7 @@ export default function LoginPage() {
                 {/* Content */}
                 <div className="relative z-10 pt-20">
                     <Link href="/" className="inline-flex mb-8">
-                        <KavachLogo size="lg" animate={true} />
+                        <SuretyLogo size="lg" animate={true} />
                     </Link>
 
                     <h1
@@ -613,11 +645,11 @@ export default function LoginPage() {
                                 className="p-2 rounded-lg flex-shrink-0"
                                 style={{ backgroundColor: `${colors.success}20` }}
                             >
-                                <Zap className="w-5 h-5" style={{ color: colors.success }} />
+                                <FileCheck className="w-5 h-5" style={{ color: colors.success }} />
                             </div>
                             <div>
                                 <p className="text-xs uppercase tracking-wider mb-1" style={{ color: colors.success }}>
-                                    Kavach Solution
+                                    Surety Solution
                                 </p>
                                 <p className="font-medium" style={{ color: colors.textPrimary }}>
                                     {problemSolutions[activeProblem].solution}
@@ -646,13 +678,13 @@ export default function LoginPage() {
                         <div className="flex items-center gap-2">
                             <Users className="w-4 h-4" style={{ color: colors.textMuted }} />
                             <span className="text-sm" style={{ color: colors.textMuted }}>
-                                500+ Businesses Trust Kavach
+                                500+ Businesses Trust Surety
                             </span>
                         </div>
                         <div className="flex items-center gap-2">
                             <FileCheck className="w-4 h-4" style={{ color: colors.textMuted }} />
                             <span className="text-sm" style={{ color: colors.textMuted }}>
-                                ISO 27001 Certified
+                                Security program status in Trust Center
                             </span>
                         </div>
                     </div>
@@ -661,7 +693,6 @@ export default function LoginPage() {
 
             {/* Right Side - Login Form */}
             <div className="w-full lg:w-1/2 xl:w-2/5 flex flex-col justify-center items-center p-8 relative overflow-hidden">
-                {/* Animated Shield Background */}
                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-0">
                     <div
                         className="opacity-[0.02]"
@@ -706,7 +737,7 @@ export default function LoginPage() {
                     {/* Mobile Logo - Only visible on small screens */}
                     <div className="text-center lg:hidden">
                         <Link href="/" className="inline-flex">
-                            <KavachLogo size="md" animate={true} />
+                            <SuretyLogo size="md" animate={true} />
                         </Link>
                     </div>
 
@@ -730,9 +761,11 @@ export default function LoginPage() {
                         >
                             {step === 'phone'
                                 ? 'Enter your phone number to continue'
-                                : step === 'otp'
-                                    ? `Enter OTP sent to +91 ${phone}`
-                                    : 'Approve login on your Kavach app'}
+                                : step === 'push'
+                                    ? 'Approve this login on your phone'
+                                    : step === 'otp'
+                                        ? `Enter OTP sent to +91 ${phone}`
+                                        : 'Complete two-factor verification'}
                         </p>
 
                         {renderStepContent()}
@@ -774,5 +807,13 @@ export default function LoginPage() {
                 }
             `}</style>
         </div>
+    )
+}
+
+export default function LoginPage() {
+    return (
+        <Suspense fallback={null}>
+            <LoginContent />
+        </Suspense>
     )
 }

@@ -68,7 +68,7 @@ export default function CertificatesPage() {
             id: 'enterprise',
             tier: 'enterprise',
             title: 'ENTERPRISE DATA VAULT',
-            description: '24/7 Monitoring with bank-grade security for institutions',
+            description: 'Continuous monitoring with documented security controls for institutions',
             conditions: ['Enterprise subscription', 'All staff devices enrolled', 'Real-time monitoring active', 'Zero incidents in 30 days'],
             isEarned: true,
             issuedDate: '2024-01-15',
@@ -307,7 +307,7 @@ export default function CertificatesPage() {
                                                 style={{
                                                     width: '100%',
                                                     backgroundColor: colors.accent,
-                                                    color: '#fff',
+                                                    color: colors.accentContrast,
                                                     borderRadius: 6,
                                                     padding: '8px 12px',
                                                     fontSize: 12,
@@ -497,7 +497,7 @@ export default function CertificatesPage() {
                                     <p className="mt-1 text-[10px] text-gray-500">Scan to Verify</p>
                                 </div>
                                 <div className="text-right">
-                                    <p className="text-sm text-gray-600 italic">Kavach Compliance Officer</p>
+                                    <p className="text-sm text-gray-600 italic">Surety Compliance Officer</p>
                                     <p className="text-[10px] text-gray-400 border-t pt-1">Digitally Signed</p>
                                 </div>
                             </div>
@@ -510,7 +510,7 @@ export default function CertificatesPage() {
                                 disabled={downloading === 'certificate-pdf'}
                                 style={{
                                     backgroundColor: colors.accent,
-                                    color: '#fff',
+                                    color: colors.accentContrast,
                                     borderRadius: 6,
                                     padding: '10px 20px',
                                     fontSize: 12,
@@ -578,7 +578,7 @@ export default function CertificatesPage() {
                             disabled={generating}
                             style={{
                                 backgroundColor: colors.accent,
-                                color: '#fff',
+                                color: colors.accentContrast,
                                 borderRadius: 6,
                                 padding: '8px 14px',
                                 fontSize: 12,

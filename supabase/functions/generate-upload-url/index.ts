@@ -1,7 +1,7 @@
 import { serve } from "https://deno.land/std@0.177.0/http/server.ts"
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.38.4"
 import { S3Client, PutObjectCommand } from "https://esm.sh/@aws-sdk/client-s3@3.454.0"
 import { getSignedUrl } from "https://esm.sh/@aws-sdk/s3-request-presigner@3.454.0"
+import { requireAuth, UnauthorizedError } from "../_shared/auth.ts"
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -14,20 +14,7 @@ serve(async (req) => {
   }
 
   try {
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!
-    const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY')!
-    const supabaseClient = createClient(supabaseUrl, supabaseAnonKey, {
-      global: { headers: { Authorization: req.headers.get('Authorization')! } }
-    })
-
-    // Validate user session
-    const { data: { user }, error: userError } = await supabaseClient.auth.getUser()
-    if (userError || !user) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      })
-    }
+    const { tenant_id } = await requireAuth(req)
 
     const { filename, contentType } = await req.json()
     if (!filename) {
@@ -36,10 +23,6 @@ serve(async (req) => {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       })
     }
-
-    // In a real app, you would fetch the user's active tenantId here
-    // For Kavach MSME context, we assume user.id maps 1:1 to tenant.id or we isolate by user.id
-    const tenantId = user.id
 
     const accountId = Deno.env.get('R2_ACCOUNT_ID')!
     const accessKeyId = Deno.env.get('R2_ACCESS_KEY_ID')!
@@ -55,8 +38,9 @@ serve(async (req) => {
       },
     })
 
-    // Construct the path: tenantId/UUID_filename
-    const s3Key = `${tenantId}/${crypto.randomUUID()}_${filename}`
+    // Canonical object namespace is tenant-owned, never supplied by the client.
+    const safeFilename = String(filename).replace(/[^a-zA-Z0-9._-]/g, '_').slice(-180)
+    const s3Key = `${tenant_id}/${crypto.randomUUID()}_${safeFilename}`
 
     const command = new PutObjectCommand({
       Bucket: bucket,
@@ -71,8 +55,9 @@ serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })
   } catch (error) {
+    const status = error instanceof UnauthorizedError ? 401 : 500
     return new Response(JSON.stringify({ error: error.message }), {
-      status: 500,
+      status,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })
   }

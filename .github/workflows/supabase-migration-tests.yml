@@ -1,0 +1,384 @@
+name: Supabase Migration Tests
+
+# Sprint 8 Story 4: prove the migration chain applies cleanly, and that
+# this sprint's down-migrations actually reverse and re-apply cleanly,
+# before anything reaches deploy-migrations in supabase-deploy.yml.
+#
+# Runs the full supabase/migrations/*.sql chain against a disposable
+# Postgres service container (same image tag as the local dev stack this
+# was developed and verified against: public.ecr.aws/supabase/postgres:
+# 15.6.1.115), then this sprint's down-migrations in reverse order, then
+# re-applies the same up-migrations to prove a clean round-trip. Plain
+# `psql -v ON_ERROR_STOP=1`, not `supabase db reset` / `supabase start`:
+# supabase/config.toml doesn't have [db]/[api]/project_id sections
+# checked in (see docs/Audit/KNOWN_GAPS.md), and a raw Postgres container
+# is lighter-weight for CI than the full CLI stack (Auth/Storage/
+# Realtime/Studio) that migration testing doesn't need anyway.
+#
+# 20260707_pgmq_ledger.sql is deliberately skipped: the pgmq extension
+# isn't available in this Postgres image (confirmed locally, not a code
+# bug in that migration -- see docs/Audit/KNOWN_GAPS.md). If that image
+# ever ships pgmq, remove the skip below.
+#
+# deno-unit-tests is a separate, lighter job in this same workflow: the
+# five supabase/tests/*.test.ts files (prompt_guard, hallucination_guard,
+# intent_classifier, rules, trend_forecast -- 51 tests total) existed in
+# this repo but were never actually run anywhere in CI until this job was
+# added (found live: `deno test` locally passed 51/51, confirming these
+# were real, correct tests just never wired up -- not a code bug).
+
+on:
+  # NOTE: the workflow file itself is in the paths filter. Without it, a fix to
+  # THIS workflow never re-triggers it, so a broken CI gate cannot prove its own
+  # repair (exactly what happened with the Deno v1/v2 flag mismatch).
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/supabase-migration-tests.yml'
+      - 'supabase/migrations/**'
+      - 'supabase/migrations_down/**'
+      - 'supabase/tests/**'
+      - 'supabase/functions/_shared/**'
+      - 'packages/platform/**'
+  pull_request:
+    paths:
+      - 'supabase/migrations/**'
+      - 'supabase/migrations_down/**'
+      - 'supabase/tests/**'
+      - 'supabase/functions/_shared/**'
+      - 'packages/platform/**'
+  workflow_call:
+
+jobs:
+  deno-unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          # Deno 2.x required: the test command below uses `--node-modules-dir=auto`,
+          # which is a Deno-2 flag (Deno 1.x rejects the `auto` value and the job
+          # fails before running a single test). The npm/node-typed transitive deps
+          # pulled in by the platform contract tests need that node_modules mode.
+          deno-version: v2.x
+      # The test graph pulls in supabase/functions/_shared/*, which imports
+      # @supabase/supabase-js from esm.sh. esm.sh intermittently returns HTTP 522
+      # (Cloudflare origin timeout) to GitHub's runner IP ranges -- it did so twice
+      # in a row on 2026-07-12 while being perfectly reachable from elsewhere. A
+      # third-party CDN must not be able to fail our test suite, so: cache the
+      # module graph across runs (a warm cache does not touch the network at all),
+      # and retry the cold fetch before giving up.
+      - name: Cache Deno module graph
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/deno
+          key: deno-${{ runner.os }}-${{ hashFiles('supabase/tests/**/*.ts', 'supabase/functions/_shared/**/*.ts', 'packages/platform/**/*.ts') }}
+          restore-keys: |
+            deno-${{ runner.os }}-
+
+      - name: Warm the module cache (retries a flaky CDN)
+        run: |
+          for attempt in 1 2 3; do
+            if deno cache --node-modules-dir=auto supabase/tests/*.test.ts; then
+              echo "module graph cached on attempt $attempt"; exit 0
+            fi
+            echo "cache attempt $attempt failed; backing off..." >&2
+            sleep $((attempt * 15))
+          done
+          echo "::error::could not fetch the module graph after 3 attempts" >&2
+          exit 1
+
+      - name: Run supabase/tests/*.test.ts
+        run: deno test --node-modules-dir=auto --allow-env --allow-read supabase/tests/*.test.ts
+
+  test-migrations:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: public.ecr.aws/supabase/postgres:15.6.1.115
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Wait for Postgres
+        run: |
+          for i in $(seq 1 30); do
+            PGPASSWORD=postgres pg_isready -h localhost -U postgres && break
+            sleep 2
+          done
+        env:
+          PGPASSWORD: postgres
+
+      - name: Shim auth.users to modern GoTrue schema
+        # public.ecr.aws/supabase/postgres:15.6.1.115 ships an auth.users
+        # table from an older GoTrue schema version (has `confirmed_at`
+        # only) than what a real Supabase project (hosted or `supabase
+        # start`, both of which run GoTrue's own migrations on top of this
+        # image) actually has (`email_confirmed_at` as a real column, with
+        # `confirmed_at` becoming a GENERATED column derived from it).
+        # 20260810000000_sprint_12_agent_human_approval_gate.sql inserts
+        # into auth.users using email_confirmed_at -- correct against a
+        # real Supabase target, but fails here with "column
+        # email_confirmed_at does not exist" since this raw image's schema
+        # predates that GoTrue migration. Confirmed live: this exact error
+        # is what broke this job on every push since Sprint 12 merged. Add
+        # the missing column so the replay matches what a real deployment
+        # target actually looks like -- same spirit as the pgmq skip below
+        # (a raw-image test-harness gap, not a bug in our own migration).
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c \
+            "ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS email_confirmed_at timestamptz;"
+        env:
+          PGPASSWORD: postgres
+
+      - name: Apply full up-migration chain
+        working-directory: supabase/migrations
+        run: |
+          set -e
+          for f in $(ls *.sql | sort); do
+            if [[ "$f" == *pgmq* ]]; then
+              echo "Skipping $f (pgmq extension unavailable in this Postgres image)"
+              continue
+            fi
+            echo "Applying $f"
+            PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f "$f"
+          done
+        env:
+          PGPASSWORD: postgres
+
+      - name: Restore standard Supabase role grants
+        # A raw psql migration replay (as opposed to `supabase start`,
+        # which config.toml can't drive here -- see KNOWN_GAPS.md) does
+        # not include the anon/authenticated/service_role grants a real
+        # Supabase project bootstraps automatically. The tenant-isolation
+        # fuzz test below runs real queries AS the authenticated role, so
+        # it needs these -- without them every query fails with
+        # "permission denied", not a useful signal either way.
+        # supabase/scripts/grant_local_dev_roles.sql is the single
+        # source of truth for these grants (also documented there for
+        # reproducing this same replay locally, outside CI).
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -f supabase/scripts/grant_local_dev_roles.sql
+        env:
+          PGPASSWORD: postgres
+
+      - name: Tenant-isolation fuzz test (Sprint 9 Story 2)
+        # Runs inside its own rolled-back transaction (see the file's own
+        # header) -- doesn't affect the down-migration testing that
+        # follows.
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -f supabase/tests/rls_fuzz/tenant_isolation_fuzz.sql
+        env:
+          PGPASSWORD: postgres
+
+      - name: Rights-request human-approval gate test (Sprint 12)
+        # Also runs inside its own rolled-back transaction.
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -f supabase/tests/rights_request_human_approval_gate.sql
+        env:
+          PGPASSWORD: postgres
+
+      - name: Event Backbone test (Platform S0.1)
+        # Proves the S0.1 exit criteria (outbox atomicity, relay at-least-once,
+        # replay rebuild, DLQ). Runs inside its own rolled-back transaction.
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -f supabase/tests/platform_event_backbone.sql
+        env:
+          PGPASSWORD: postgres
+
+      - name: Identity + biometric security ABUSE TESTS (Platform S1.1)
+        # 15 checks, NINE of which are attacks: OTP brute force + replay + expiry,
+        # cloned passkey (counter regression -> factor revoked), cross-user session
+        # revocation, confused-deputy reauth (Mallory's factor must not elevate
+        # Rahul's session), reauth expiry + fail-closed on unknown actions, remote
+        # wipe DESTROYING the wrapped keys, device resurrection, and a stale event
+        # replay failing to resurrect a REMOVED member's access.
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -f supabase/tests/platform_s1_1_identity.sql
+        env:
+          PGPASSWORD: postgres
+
+      - name: Org/workspace + RBAC administration test (Platform S1.2)
+        # 13 checks: org/default-workspace auto-creation with template role seeds,
+        # custom role CRUD, group CRUD + membership, group role assignments,
+        # effective-permission inspector, THEN THE ATTACKS: admin cannot self-promote
+        # to owner (direct or proxy), member cannot perform admin operations,
+        # last-owner safeguard (revoke/suspend/remove), offboarding cascade,
+        # system roles are immutable.
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -f supabase/tests/platform_s1_2_org_workspace_admin.sql
+        env:
+          PGPASSWORD: postgres
+
+      - name: Durable jobs + i18n + reports test (Platform S0.7)
+        # Proves ADR-0015/0032/0033: lease exclusivity and CRASH RECOVERY (a job
+        # whose worker died returns to the queue by itself), exponential backoff,
+        # idempotency, DLQ + replay, cooperative cancellation, the locale cascade
+        # with locks, and the C2 contract -- the same report template renders
+        # DIFFERENT data for an owner and a member, because the scope is
+        # re-derived from the requester, not from the privileged worker.
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -f supabase/tests/platform_s0_7_jobs_i18n_reports.sql
+        env:
+          PGPASSWORD: postgres
+
+      - name: AI gateway + policy + usage test (Platform S0.8)
+        # Proves ADR-0028/0029/0031: ocr/classify/pii route ON-DEVICE (D8); a cloud
+        # task is REFUSED without a Class-3 opt-in AND refused again without a lawful
+        # basis (INV-4 is not routable-around); a regressing model cannot be promoted;
+        # policy conflicts resolve MOST-RESTRICTIVE and B7 never deletes; entitlements
+        # resolve from an EVENT PROJECTION with no synchronous Billing call, an unknown
+        # workspace gets the FREE tier, and `documents` cannot be metered (D13).
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -f supabase/tests/platform_s0_8_ai_policy_usage.sql
+        env:
+          PGPASSWORD: postgres
+
+      - name: Unified ingestion pipeline test (Platform S0.9)
+        # Proves ADR-0014: one pipeline / many adapters; adapters carry the D2
+        # maturity (EARLY_ACCESS cannot ingest); cross-source dedup; vaulting is
+        # approval-gated (never automatic); INV-4 is not bypassable via the pipeline.
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -f supabase/tests/platform_s0_9_ingestion.sql
+        env:
+          PGPASSWORD: postgres
+
+      - name: "M0 MILESTONE GATE: Phase-0 thin slice (end to end)"
+        # The Phase-0 exit gate. Proves the whole platform spine as ONE causal
+        # chain: tenancy -> keys -> consent -> ingestion -> document -> events ->
+        # crypto-shred erasure -> and the immutable AUDIT SURVIVING the erasure.
+        # If this breaks, Phase 0 is broken. Treat a failure here as a stop-ship.
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -f supabase/tests/platform_m0_thin_slice.sql
+        env:
+          PGPASSWORD: postgres
+
+      - name: Document lifecycle + purpose gate test (Platform S0.6)
+        # Proves ADR-0016 (INV-4: no processing without a lawful basis; the gate
+        # fails closed) and ADR-0017 (immutable versions, legal hold overrides
+        # deletion, crypto-shred erasure WITH the audit chain surviving).
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -f supabase/tests/platform_s0_6_document_consent.sql
+        env:
+          PGPASSWORD: postgres
+
+      - name: E2EE key ceremonies test (Platform S0.5)
+        # Proves the D7/ADR-0019 invariants: SK-1 (no plaintext key material),
+        # SK-2/SK-3 (grant/revoke/rotate), strict-vs-recoverable escrow, the
+        # Class-3 opt-in gate, crypto-shred erasure WITH audit survival, and
+        # that platform.* infrastructure is not callable by app roles.
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -f supabase/tests/platform_s0_5_key_ceremonies.sql
+        env:
+          PGPASSWORD: postgres
+
+      - name: Invitations + private-vault linking test (Platform S1.3)
+        # 15 checks: full invitation lifecycle (create/view/accept/resend/cancel),
+        # private vault provisioning, THEN THE ATTACKS: token replay, expired token,
+        # contact mismatch hijack (INV-3), cancelled invitation, resend limit,
+        # admin-cannot-invite-as-owner, member cannot invite, batch expiry, lockstep.
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -f supabase/tests/platform_s1_3_invitations.sql
+        env:
+          PGPASSWORD: postgres
+
+      - name: Onboarding + template descriptors test (Platform S1.4)
+        # 12 checks: full individual + CA E2E flows, step complete/skip,
+        # resume/abandon/restart, unknown template rejected, required step
+        # unskippable, trial eligibility, already-completed, descriptors seeded, lockstep.
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -f supabase/tests/platform_s1_4_onboarding.sql
+        env:
+          PGPASSWORD: postgres
+
+      - name: Design system + a11y test (Platform S1.5)
+        # 10 checks: themes seeded, preference cascade, lockstep.
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -f supabase/tests/platform_s1_5_design_system.sql
+        env:
+          PGPASSWORD: postgres
+
+      - name: Governance security baseline test (Platform S0.2)
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -f supabase/tests/platform_s0_2_security_baseline.sql
+        env:
+          PGPASSWORD: postgres
+
+      - name: Capability and RBAC persistence test (Platform S0.3)
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -f supabase/tests/platform_s0_3_persistence.sql
+        env:
+          PGPASSWORD: postgres
+
+      - name: Tenancy and migration runner test (Platform S0.4)
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -f supabase/tests/platform_s0_4_tenancy.sql
+        env:
+          PGPASSWORD: postgres
+
+      - name: Apply this sprint's down-migrations (reverse order)
+        working-directory: supabase/migrations_down
+        run: |
+          set -e
+          for f in \
+            20260804000000_sprint_8_fix_profiles_rls_recursion.sql \
+            20260803000001_sprint_8_bulk_consent_batching.sql \
+            20260803000000_sprint_8_fix_consent_logs_insert_bugs.sql \
+            20260802000001_sprint_8_fix_public_users_rls_bugs.sql \
+            20260802000000_sprint_8_fix_remediation_tasks_rls.sql \
+            20260801000000_sprint_8_hot_path_indexes.sql \
+            20260721000000_sprint_18_scanner_findings.sql \
+            20260715000000_sprint_9_vendors_processing.sql \
+            20260714000000_sprint_8_remediation_tasks.sql; do
+            echo "Applying down: $f"
+            PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f "$f"
+          done
+        env:
+          PGPASSWORD: postgres
+
+      - name: Re-apply the same up-migrations (round-trip check)
+        working-directory: supabase/migrations
+        run: |
+          set -e
+          for f in \
+            20260714000000_sprint_8_remediation_tasks.sql \
+            20260715000000_sprint_9_vendors_processing.sql \
+            20260721000000_sprint_18_scanner_findings.sql \
+            20260801000000_sprint_8_hot_path_indexes.sql \
+            20260802000000_sprint_8_fix_remediation_tasks_rls.sql \
+            20260802000001_sprint_8_fix_public_users_rls_bugs.sql \
+            20260803000000_sprint_8_fix_consent_logs_insert_bugs.sql \
+            20260803000001_sprint_8_bulk_consent_batching.sql \
+            20260804000000_sprint_8_fix_profiles_rls_recursion.sql; do
+            echo "Re-applying: $f"
+            PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f "$f"
+          done
+        env:
+          PGPASSWORD: postgres

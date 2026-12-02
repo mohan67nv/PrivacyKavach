@@ -10,14 +10,34 @@ export async function POST(req: Request) {
             return NextResponse.json({ error: 'Supabase URL is not configured' }, { status: 500 });
         }
 
-        // Get the content-type and boundary
-        const contentType = req.headers.get('content-type');
-        if (!contentType || !contentType.includes('multipart/form-data')) {
-            return NextResponse.json({ error: 'Invalid content type' }, { status: 400 });
-        }
+        // Parse the multipart form data
+        const formData = await req.formData();
+        const linkCode = formData.get('linkCode') as string;
 
-        // Get the raw request body as arrayBuffer / blob
-        const body = await req.arrayBuffer();
+        // Local development bypass check for testing
+        const hostname = req.headers.get('host') || '';
+        const isLocal = hostname.includes('localhost') || 
+                        hostname.includes('127.0.0.1') || 
+                        hostname.includes('[::1]') ||
+                        hostname.startsWith('192.168.') || 
+                        hostname.startsWith('10.') || 
+                        hostname.startsWith('172.');
+        
+        const isDevToken = linkCode === 'test-code' || 
+                           linkCode === 'demo-code' || 
+                           linkCode === 'test-token' || 
+                           linkCode === 'demo-token';
+
+        if (isLocal && isDevToken) {
+            // Simulate network delay
+            await new Promise(resolve => setTimeout(resolve, 1500));
+            return NextResponse.json({
+                success: true,
+                filesUploaded: 1,
+                files: ['mock_file.pdf'],
+                consentId: 'mock-consent-id-12345',
+            });
+        }
 
         // Forward to Supabase Edge Function
         const targetUrl = `${supabaseUrl}/functions/v1/process-web-upload`;
@@ -25,11 +45,10 @@ export async function POST(req: Request) {
         const response = await fetch(targetUrl, {
             method: 'POST',
             headers: {
-                'content-type': contentType,
                 'apikey': supabaseServiceKey || supabaseAnonKey || '',
                 'Authorization': `Bearer ${supabaseServiceKey || supabaseAnonKey || ''}`,
             },
-            body: body,
+            body: formData,
         });
 
         // Parse result

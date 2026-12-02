@@ -9,9 +9,15 @@
 .env.local
 .env.*.local
 .env.development
-.env.test
 .env.production
 .env.securepasswords
+# kavach-dashboard/.env.test is deliberately NOT ignored -- it only
+# contains the well-known, non-secret local Supabase CLI demo
+# credentials (same for every local Supabase instance), and CI needs it
+# committed to run Playwright E2E tests against the local stack without
+# ever touching .env.local's real production credentials. See that
+# file's own header comment.
+.env.test.local
 CREDENTIALS.md
 *.pem
 *.key
@@ -20,6 +26,18 @@ CREDENTIALS.md
 keystore.properties
 google-services.json
 GoogleService-Info.plist
+secrets/
+
+# ============================================
+# DATABASE DUMPS & BACKUPS
+# ============================================
+*.backup.gz
+*.backup
+*.dump
+*.sql.gz
+db_cluster-*
+restore_log.txt
+temp_restore.log
 
 # ============================================
 # FLUTTER / DART
@@ -34,6 +52,7 @@ kavach_app/build/
 kavach_app/*.g.dart
 kavach_app/*.freezed.dart
 kavach_app/*.gr.dart
+kavach_app/dart_define.json
 *.iml
 *.log
 
@@ -77,13 +96,31 @@ kavach-dashboard/out/
 kavach-dashboard/.vercel/
 kavach-dashboard/.turbo/
 kavach-dashboard/.cache/
+kavach-dashboard.old/
 *.tsbuildinfo
 next-env.d.ts
+
+# FR-0 fresh Surety mobile client (generated/local artifacts)
+surety_app/.dart_tool/
+surety_app/.flutter-plugins
+surety_app/.flutter-plugins-dependencies
+surety_app/.packages
+surety_app/.pub-cache/
+surety_app/.pub/
+surety_app/build/
+surety_app/dart_define.json
+surety_app/android/.gradle/
+surety_app/android/local.properties
+surety_app/android/key.properties
+surety_app/android/.cxx/
+surety_app/android/app/.cxx/
+surety_app/ios/.symlinks/
+surety_app/ios/Pods/
 
 # ============================================
 # PYTHON / FEDERATED LEARNING
 # ============================================
-fl-server/__pycache__/
+fl-server/**/__pycache__/
 fl-server/*.py[cod]
 fl-server/*$py.class
 fl-server/.Python
@@ -99,8 +136,10 @@ fl-server/build/
 fl-server/.mypy_cache/
 fl-server/.pytest_cache/
 fl-server/.hypothesis/
+fl-server/*.db
 fl-server/models/checkpoints/*.pt
 fl-server/models/checkpoints/*.tflite
+fl-server/models/checkpoints/*.npz
 !fl-server/models/checkpoints/.gitkeep
 
 # ============================================
@@ -109,6 +148,21 @@ fl-server/models/checkpoints/*.tflite
 supabase/.branches/
 supabase/.temp/
 supabase/.supabase/
+
+# ============================================
+# TERRAFORM
+# ============================================
+# Matches .terraform/ at any depth (infra/terraform/.terraform/,
+# infra/terraform/staging/.terraform/, and any future module) --
+# infra/terraform/.terraform/ alone only matched that one literal path,
+# missed the staging/ submodule added in Sprint 10.
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+crash.*.log
 
 # ============================================
 # IDE & EDITORS
@@ -162,3 +216,8 @@ lerna-debug.log*
 *.bak
 *.tmp
 *.temp
+
+# ============================================
+# GENERATED TOOL OUTPUT
+# ============================================
+graphify-out/

@@ -1,0 +1,6 @@
+# Copy to terraform.tfvars (gitignored) and fill in, or set as
+# TF_VAR_supabase_access_token / TF_VAR_project_ref environment variables
+# instead of writing the access token to a file at all.
+
+supabase_access_token = "sbp_..."   # Personal Access Token, NOT the project's anon/service-role key
+project_ref            = "your-project-ref"

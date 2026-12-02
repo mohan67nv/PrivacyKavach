@@ -1,5 +1,8 @@
 import { serve } from "https://deno.land/std@0.192.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
+import { hashPhone } from "../_shared/phone_hash.ts";
+import { parseJsonBody, ValidationError, validationErrorResponse } from "../_shared/validation.ts";
+import { viewSecureLinkSchema } from "../_shared/schemas.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -18,13 +21,7 @@ serve(async (req: Request) => {
   );
 
   try {
-    const { link_token, otp_code, phone } = await req.json();
-
-    if (!link_token) {
-      return new Response(JSON.stringify({ error: 'Missing link_token' }), {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400,
-      });
-    }
+    const { link_token, otp_code, phone } = await parseJsonBody(req, viewSecureLinkSchema);
 
     // Fetch the link record
     const { data: link, error: linkErr } = await supabase
@@ -121,20 +118,36 @@ serve(async (req: Request) => {
       })
       .eq('id', link.id);
 
-    // Log access in audit ledger
-    await supabase.from('consent_logs').insert({
+    // Log access in the consent ledger. This previously used action:
+    // 'SECURE_LINK_VIEWED' (not a value consent_logs' CHECK constraint
+    // allows) plus performed_by/metadata (neither is a real column,
+    // and data_principal_phone_hash -- NOT NULL, no default -- was
+    // never supplied at all), so this insert has always failed with no
+    // .error check catching it. 'data_accessed' is the closest real
+    // action value for a secure-link file view; device_info is the
+    // real free-form JSONB column other functions in this codebase use
+    // for this same purpose.
+    const viewerPhone = phone ?? link.recipient_phone;
+    const phoneHash = viewerPhone && link.pii_inventory?.tenant_id
+      ? await hashPhone(viewerPhone, link.pii_inventory.tenant_id)
+      : 'unknown';
+    const { error: logError } = await supabase.from('consent_logs').insert({
       tenant_id: link.pii_inventory?.tenant_id,
       pii_inventory_id: link.pii_inventory_id,
-      action: 'SECURE_LINK_VIEWED',
-      performed_by: null,
-      metadata: {
+      data_principal_phone_hash: phoneHash,
+      action: 'data_accessed',
+      consent_method: 'web',
+      device_info: {
         link_id: link.id,
         link_token,
         recipient_phone: link.recipient_phone,
-        viewer_phone: phone ?? link.recipient_phone,
+        viewer_phone: viewerPhone,
         view_number: newViews,
       }
     });
+    if (logError) {
+      console.error('Failed to log secure link view to consent_logs:', logError);
+    }
 
     return new Response(
       JSON.stringify({
@@ -148,6 +161,9 @@ serve(async (req: Request) => {
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200 }
     );
   } catch (error: any) {
+    if (error instanceof ValidationError) {
+      return validationErrorResponse(error, corsHeaders);
+    }
     return new Response(JSON.stringify({ error: error.message }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500,
     });

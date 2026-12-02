@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="430" height="932" viewBox="0 0 430 932">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F7F4EC"/><stop offset="1" stop-color="#EDF5EF"/></linearGradient>
+    <linearGradient id="hero" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#123C2B"/><stop offset="1" stop-color="#1F7551"/></linearGradient>
+    <linearGradient id="shield" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8EF0BC"/><stop offset="1" stop-color="#35B578"/></linearGradient>
+    <filter id="shadow"><feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#173A2A" flood-opacity=".10"/></filter>
+    <style>
+      .title{font:700 16px Inter,Arial;fill:#17211B}.small{font:500 10px Inter,Arial;fill:#68736C}.label{font:600 10px Inter,Arial;fill:#465149}.num{font:800 22px Inter,Arial;fill:#17211B}.white{fill:#fff}.card{fill:#FFFEFA;stroke:#E5E1D7;stroke-width:1}.chip{fill:#E3F5E9}.green{fill:#166534}
+    </style>
+  </defs>
+  <rect width="430" height="932" rx="40" fill="url(#bg)"/>
+  <rect x="10" y="10" width="410" height="912" rx="34" fill="none" stroke="#DAD5CA"/>
+  <!-- status -->
+  <text x="28" y="32" font-family="Inter,Arial" font-size="11" font-weight="700" fill="#17211B">9:41</text>
+  <circle cx="378" cy="27" r="3" fill="#17211B"/><rect x="386" y="23" width="16" height="8" rx="2" fill="none" stroke="#17211B"/><rect x="403" y="25" width="2" height="4" rx="1" fill="#17211B"/>
+  <!-- app bar -->
+  <circle cx="32" cy="62" r="17" fill="#FFFEFA" filter="url(#shadow)"/><path d="M25 57h14M25 62h14M25 67h14" stroke="#17211B" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="58" y="45" width="34" height="34" rx="11" fill="#166534"/><text x="75" y="68" text-anchor="middle" font-family="Inter,Arial" font-size="18" font-weight="800" fill="white">S</text>
+  <text x="101" y="59" class="title">Surety</text><text x="101" y="73" class="small">Your Privacy. Your Control.</text>
+  <circle cx="343" cy="62" r="17" fill="#FFFEFA"/><circle cx="343" cy="60" r="5" fill="none" stroke="#17211B" stroke-width="1.7"/><path d="M347 64l5 5" stroke="#17211B" stroke-width="1.7"/>
+  <circle cx="382" cy="62" r="17" fill="#DCEEE2"/><circle cx="382" cy="59" r="5" fill="#6E8D79"/><path d="M374 70c2-6 14-6 16 0" fill="#6E8D79"/>
+  <!-- search -->
+  <rect x="22" y="92" width="300" height="46" rx="18" fill="#FFFEFA" stroke="#E0DDD3"/><circle cx="43" cy="115" r="6" fill="none" stroke="#68736C" stroke-width="1.6"/><path d="M47 119l5 5" stroke="#68736C"/><text x="61" y="119" class="small">Search your privacy workspace</text>
+  <rect x="330" y="92" width="78" height="46" rx="17" fill="#166534"/><text x="369" y="120" text-anchor="middle" font-family="Inter,Arial" font-size="11" font-weight="700" fill="white">⌁ Scan</text>
+  <!-- hero -->
+  <rect x="22" y="153" width="386" height="190" rx="28" fill="url(#hero)" filter="url(#shadow)"/>
+  <text x="42" y="183" font-family="Inter,Arial" font-size="18" font-weight="800" fill="white">Good morning, Mohana 👋</text>
+  <text x="42" y="203" font-family="Inter,Arial" font-size="11" fill="#D7F2E3">Your privacy looks healthy today.</text>
+  <text x="42" y="219" font-family="Inter,Arial" font-size="11" fill="#D7F2E3">One consent needs your attention.</text>
+  <rect x="42" y="244" width="142" height="36" rx="14" fill="#F6FFF9"/><text x="113" y="267" text-anchor="middle" font-family="Inter,Arial" font-size="10" font-weight="700" fill="#166534">View Privacy Center →</text>
+  <rect x="42" y="293" width="160" height="31" rx="13" fill="#FFFFFF" fill-opacity=".12"/><text x="54" y="313" font-family="Inter,Arial" font-size="10" font-weight="600" fill="#D7F2E3">↗ 12% this month</text>
+  <text x="247" y="183" font-family="Inter,Arial" font-size="10" font-weight="600" fill="#C9EAD7">PRIVACY HEALTH</text>
+  <text x="246" y="230" font-family="Inter,Arial" font-size="42" font-weight="800" fill="white">88</text><text x="296" y="229" font-family="Inter,Arial" font-size="13" fill="#C9EAD7">/100</text>
+  <text x="248" y="251" font-family="Inter,Arial" font-size="12" font-weight="700" fill="#8EF0BC">Excellent</text>
+  <path d="M354 190l31 12v25c0 24-15 39-31 48-16-9-31-24-31-48v-25z" fill="url(#shield)"/><path d="M342 228l8 8 18-21" fill="none" stroke="#0B4C32" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- metrics -->
+  <text x="22" y="373" class="title">At a Glance</text><text x="377" y="373" text-anchor="end" class="small">Updated now</text>
+  <g transform="translate(22 388)"><rect width="116" height="100" rx="22" class="card"/><circle cx="25" cy="25" r="13" fill="#E6F3EA"/><text x="25" y="30" text-anchor="middle" font-size="14">▤</text><text x="16" y="58" class="num">6</text><text x="16" y="75" class="label">Documents</text><rect x="15" y="82" width="47" height="14" rx="7" class="chip"/><text x="38" y="92" text-anchor="middle" font-family="Arial" font-size="8" class="green">3 new</text></g>
+  <g transform="translate(147 388)"><rect width="116" height="100" rx="22" class="card"/><circle cx="25" cy="25" r="13" fill="#FFF1D8"/><text x="25" y="30" text-anchor="middle" font-size="14">✓</text><text x="16" y="58" class="num">2</text><text x="16" y="75" class="label">Consents</text><text x="16" y="91" font-family="Arial" font-size="8" fill="#A85F00">Action needed</text></g>
+  <g transform="translate(272 388)"><rect width="116" height="100" rx="22" class="card"/><circle cx="25" cy="25" r="13" fill="#FCE7E7"/><text x="25" y="30" text-anchor="middle" font-size="14">⌫</text><text x="16" y="58" class="num">1</text><text x="16" y="75" class="label">Deletion</text><text x="16" y="91" font-family="Arial" font-size="8" fill="#B42318">Due today</text></g>
+  <!-- activity -->
+  <text x="22" y="522" class="title">Recent Activity</text><text x="405" y="522" text-anchor="end" font-family="Arial" font-size="10" font-weight="700" class="green">View all →</text>
+  <rect x="22" y="538" width="386" height="141" rx="24" class="card" filter="url(#shadow)"/>
+  <g transform="translate(38 552)"><circle cx="18" cy="18" r="17" fill="#E6F3EA"/><text x="18" y="23" text-anchor="middle" font-size="15">▤</text><text x="48" y="14" class="label">PAN card uploaded</text><text x="48" y="30" class="small">Classified as ID proof</text><text x="330" y="20" text-anchor="end" class="small">12 min</text></g>
+  <line x1="40" y1="596" x2="391" y2="596" stroke="#E7E3D9"/>
+  <g transform="translate(38 605)"><circle cx="18" cy="18" r="17" fill="#FFF1D8"/><text x="18" y="23" text-anchor="middle" font-size="15">✓</text><text x="48" y="14" class="label">Consent needs renewal</text><text x="48" y="30" class="small">Tax document processing</text><rect x="278" y="7" width="53" height="20" rx="10" fill="#FFF1D8"/><text x="304" y="20" text-anchor="middle" font-family="Arial" font-size="8" fill="#A85F00">Review</text></g>
+  <!-- analytics -->
+  <text x="22" y="711" class="title">Privacy Insights</text>
+  <rect x="22" y="727" width="187" height="104" rx="22" class="card"/><text x="37" y="751" class="label">Privacy Trend</text><path d="M38 801C70 786 87 803 112 776S158 784 193 750" fill="none" stroke="#1F7551" stroke-width="3" stroke-linecap="round"/><text x="37" y="819" class="small">Mar 72  ·  Jul 88</text>
+  <rect x="221" y="727" width="187" height="104" rx="22" class="card"/><text x="236" y="751" class="label">Top Categories</text><circle cx="263" cy="785" r="24" fill="none" stroke="#DDECE2" stroke-width="10"/><path d="M263 761a24 24 0 0 1 22 34" fill="none" stroke="#1F7551" stroke-width="10" stroke-linecap="round"/><text x="303" y="778" class="num">128</text><text x="303" y="793" class="small">total items</text>
+  <!-- nav -->
+  <rect x="22" y="851" width="386" height="62" rx="25" fill="#FFFEFA" filter="url(#shadow)"/><g font-family="Arial" font-size="9" text-anchor="middle"><text x="65" y="892" class="green">⌂ Home</text><text x="139" y="892" class="small">▣ Inbox</text><text x="289" y="892" class="small">▢ Vault</text><text x="365" y="892" class="small">••• More</text></g><circle cx="215" cy="861" r="29" fill="#166534" stroke="#F7F4EC" stroke-width="6"/><text x="215" y="870" text-anchor="middle" font-family="Arial" font-size="27" fill="white">+</text>
+</svg>

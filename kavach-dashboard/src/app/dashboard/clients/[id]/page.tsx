@@ -149,7 +149,7 @@ export default function ClientProfilePage() {
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
-                                color: '#fff',
+                                color: colors.accentContrast,
                                 fontSize: 24,
                                 fontWeight: 600,
                             }}

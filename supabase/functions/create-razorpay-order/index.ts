@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.192.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
+import { requireAuth, UnauthorizedError } from "../_shared/auth.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -18,19 +19,7 @@ serve(async (req: Request) => {
   }
 
   try {
-    const supabase = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_ANON_KEY') ?? '',
-      { global: { headers: { Authorization: req.headers.get('Authorization')! } } }
-    );
-
-    // Verify caller
-    const { data: { user }, error: authErr } = await supabase.auth.getUser();
-    if (authErr || !user) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 401,
-      });
-    }
+    const { user_id, tenant_id } = await requireAuth(req);
 
     const { plan } = await req.json();
     const amount = PLAN_AMOUNTS[plan];
@@ -54,10 +43,11 @@ serve(async (req: Request) => {
       body: JSON.stringify({
         amount,
         currency: 'INR',
-        receipt: `kavach_${user.id.slice(0, 8)}_${Date.now()}`,
+        receipt: `kavach_${user_id.slice(0, 8)}_${Date.now()}`,
         notes: {
           plan,
-          user_id: user.id,
+          user_id,
+          tenant_id,
         },
       }),
     });
@@ -68,6 +58,20 @@ serve(async (req: Request) => {
     }
 
     const order = await orderRes.json();
+    const admin = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
+    );
+    const { error: persistError } = await admin.from('payment_orders').insert({
+      tenant_id,
+      user_id,
+      provider_order_id: order.id,
+      plan,
+      amount: order.amount,
+      currency: order.currency,
+      status: 'created',
+    });
+    if (persistError) throw new Error(`Failed to persist payment order: ${persistError.message}`);
 
     return new Response(
       JSON.stringify({
@@ -80,8 +84,9 @@ serve(async (req: Request) => {
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200 }
     );
   } catch (error: any) {
+    const status = error instanceof UnauthorizedError ? 401 : 500;
     return new Response(JSON.stringify({ error: error.message }), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status,
     });
   }
 });

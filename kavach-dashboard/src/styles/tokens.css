@@ -1,0 +1,24 @@
+/*
+ * Design tokens for the "Venruk" premium direction.
+ * --color-ink is the fixed dark-sidebar color -- it does not change with
+ * the active theme (see sidebarColors in lib/theme-context.tsx). The rest
+ * of these are reactively overwritten by ThemeProvider to track the active
+ * theme's canvas/surface/text/accent colors; the values below are just the
+ * Light-theme defaults, used before the provider mounts.
+ *
+ * Spacing already runs on an 8px grid: Tailwind's default spacing scale is
+ * a 4px base, so any even step (p-2, p-4, p-6, p-8...) already lands on it.
+ * No new spacing scale needed -- min 24px (p-6) card padding is a usage
+ * convention, not something enforceable via a single token.
+ */
+:root {
+  --color-ink: #10141A;
+  --color-canvas: #E4E4E4;
+  --color-surface: #FFFFFF;
+  --color-text: #10141A;
+  --color-text-muted: #6B7280;
+  --color-accent-blue: #83A2DB;
+  --color-accent-coral: #CE6969;
+  --radius-lg: 1rem;
+  --shadow-sm: 0 1px 2px rgba(16, 20, 26, 0.06), 0 4px 12px rgba(16, 20, 26, 0.04);
+}

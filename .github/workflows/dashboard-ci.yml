@@ -2,7 +2,13 @@ name: Dashboard Tests & Deploy
 
 on:
   push:
-    branches: [main, develop]
+    # 'develop' was never a real branch in this repo (confirmed: `git
+    # branch -a` has never had one) -- actual work happens on `dev`. This
+    # workflow had accordingly never once run against real work this
+    # entire project, only against `main`/`kavach-v1` pushes (both mostly
+    # failing) -- confirmed via `gh run list --workflow=dashboard-ci.yml`,
+    # zero runs with headBranch "dev" ever.
+    branches: [main, dev]
     paths:
       - 'kavach-dashboard/**'
   pull_request:
@@ -77,6 +83,27 @@ jobs:
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
 
   e2e:
+    # Sprint 10 Story 4: this job previously built with real
+    # secrets.SUPABASE_URL/SUPABASE_ANON_KEY and then ran
+    # `npx playwright test || echo "No Playwright tests found"` against
+    # no config and no spec files at all -- a permanent no-op that
+    # always reported success without testing anything, AND (had specs
+    # existed) would have run them against whatever real project those
+    # secrets point to, which this repo has no way to confirm isn't
+    # production. Real specs now exist (kavach-dashboard/e2e/) and
+    # playwright.config.ts enforces NODE_ENV=test, which makes Next.js
+    # use .env.test (a local-only, non-secret config) instead of
+    # .env.local/these secrets entirely -- removed the secrets-based
+    # build below on purpose, not just switched it out, so this job can
+    # never accidentally point at a real project.
+    #
+    # KNOWN GAP (see docs/Audit/KNOWN_GAPS.md, "supabase/config.toml has
+    # no [db]/[api]/project_id sections"): `supabase start` below needs
+    # that config to boot a local Supabase stack in this runner, and it
+    # doesn't have one yet -- this job is expected to fail until that's
+    # fixed. Left real and failing (not skipped, not soft-failed with
+    # `|| echo`) so the CI status honestly reflects that, rather than
+    # quietly resurrecting the old always-green no-op.
     runs-on: ubuntu-latest
     needs: test
     defaults:
@@ -99,13 +126,16 @@ jobs:
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
 
-      - name: Build application
-        run: npm run build
-        env:
-          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Start local Supabase stack
+        run: supabase start
+        working-directory: .
 
       - name: Run Playwright tests
-        run: npx playwright test || echo "No Playwright tests found"
+        run: npx playwright test
 
 

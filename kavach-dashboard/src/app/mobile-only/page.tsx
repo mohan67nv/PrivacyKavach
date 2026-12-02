@@ -16,7 +16,7 @@ export default function MobileOnlyPage() {
                 {/* Description */}
                 <p className="text-gray-400">
                     As a <strong className="text-white">Solo Business Owner</strong>, you have full access
-                    to all Kavach features through our mobile app. The web dashboard is reserved for
+                    to all Surety features through our mobile app. The web dashboard is reserved for
                     CA Partners and Enterprise accounts.
                 </p>
 
@@ -50,7 +50,7 @@ export default function MobileOnlyPage() {
                 {/* Download CTA */}
                 <div className="space-y-4">
                     <p className="text-sm text-gray-500">
-                        Download the Kavach app to get started:
+                        Download the Surety app to get started:
                     </p>
                     <div className="flex justify-center gap-4">
                         <a

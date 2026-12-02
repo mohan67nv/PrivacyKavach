@@ -21,6 +21,8 @@ import {
     Eye,
     Upload,
     MessageSquare,
+    ClipboardCheck,
+    FileText,
     X
 } from 'lucide-react'
 import { useState } from 'react'
@@ -75,7 +77,7 @@ export function Sidebar({ userRole, userName = 'John Doe', userEmail }: SidebarP
                     <Shield className="h-8 w-8 flex-shrink-0 text-emerald-500" />
                     {!isCollapsed && (
                         <div>
-                            <span className="text-xl font-bold text-gray-900">Kavach</span>
+                            <span className="text-xl font-bold text-gray-900">Surety</span>
                             <span className="ml-1 text-xs font-medium text-emerald-600">Portal</span>
                         </div>
                     )}
@@ -128,14 +130,14 @@ export function Sidebar({ userRole, userName = 'John Doe', userEmail }: SidebarP
                                     <>
                                         <span className="flex-1">{item.label}</span>
                                         {item.badge && (
-                                            <span className="rounded-full bg-emerald-500 px-2 py-0.5 text-xs text-white">
+                                            <span className="rounded-full bg-emerald-500 px-2 py-0.5 text-xs text-slate-900">
                                                 {item.badge}
                                             </span>
                                         )}
                                     </>
                                 )}
                                 {isCollapsed && item.badge && (
-                                    <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-[10px] text-white">
+                                    <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-[10px] text-slate-900">
                                         {item.badge}
                                     </span>
                                 )}
@@ -200,6 +202,8 @@ function getNavigationForRole(role: string) {
             { href: '/dashboard/ca/consent', label: 'Consent', icon: FileCheck },
             { href: '/dashboard/ca/erasure', label: 'Erasure Requests', icon: Trash2 },
             { href: '/dashboard/ca/reports', label: 'Reports', icon: BarChart3 },
+            { href: '/dashboard/readiness', label: 'DPDP Readiness', icon: ClipboardCheck },
+            { href: '/dashboard/privacy-policy', label: 'Privacy Policy', icon: FileText },
             { href: '/dashboard/certificates', label: 'Certificates', icon: Award },
             { href: '/dashboard/alerts', label: 'Alerts', icon: Bell, badge: '3' },
             { href: '/dashboard/settings', label: 'Settings', icon: Settings },
@@ -227,6 +231,8 @@ function getNavigationForRole(role: string) {
             { href: '/dashboard/owner/customers', label: 'My Customers', icon: Users },
             { href: '/dashboard/owner/upload', label: 'Upload to CA', icon: Upload },
             { href: '/dashboard/owner/messages', label: 'Message CA', icon: MessageSquare },
+            { href: '/dashboard/readiness', label: 'DPDP Readiness', icon: ClipboardCheck },
+            { href: '/dashboard/privacy-policy', label: 'Privacy Policy', icon: FileText },
             { href: '/dashboard/certificates', label: 'Certificates', icon: Award },
             { href: '/dashboard/settings', label: 'Settings', icon: Settings },
         ]
@@ -240,6 +246,8 @@ function getNavigationForRole(role: string) {
         { href: '/dashboard/solo/consent', label: 'Consent', icon: FileCheck },
         { href: '/dashboard/solo/erasure', label: 'Erasure Requests', icon: Trash2 },
         { href: '/dashboard/solo/reports', label: 'Reports', icon: BarChart3 },
+        { href: '/dashboard/readiness', label: 'DPDP Readiness', icon: ClipboardCheck },
+            { href: '/dashboard/privacy-policy', label: 'Privacy Policy', icon: FileText },
         { href: '/dashboard/certificates', label: 'Certificates', icon: Award },
         { href: '/dashboard/alerts', label: 'Alerts', icon: Bell, badge: '3' },
         { href: '/dashboard/settings', label: 'Settings', icon: Settings },
