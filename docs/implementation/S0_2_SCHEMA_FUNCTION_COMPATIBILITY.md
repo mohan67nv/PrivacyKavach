@@ -2,7 +2,7 @@
 
 **Status:** ACTIVE INVENTORY · **Owner:** Migration / Foundation · **Date:** 2026-07-12
 
-The repository currently contains **68** Supabase Edge Function entry points, including the S0.2 `newsletter-subscribe` replacement and S0.3 manifest/mutation/preference APIs. S0.2 establishes the security/dependency baseline and fail-closed admission rule; S0.4 owns full dependency-ordered workspace porting and live contract removal.
+The repository currently contains **69** Supabase Edge Function entry points, including the S0.2 `newsletter-subscribe` replacement and S0.3 manifest/mutation/preference APIs. S0.2 establishes the security/dependency baseline and fail-closed admission rule; S0.4 owns full dependency-ordered workspace porting and live contract removal.
 
 | Domain | Representative functions | Primary current data/RPC dependencies | Auth class | Frozen engine | Status |
 |---|---|---|---|---|---|

@@ -98,7 +98,7 @@ export function HeroGreeting({ name, subtitle, primaryLabel, primaryHref, summar
                     {isMeridian && (
                         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 10.5, fontWeight: 600, color: textMuted, letterSpacing: 0.2 }}>
                             <ShieldCheck className="h-3 w-3" aria-hidden />
-                            AES-256 · Zero-Knowledge · DPDP 2023
+                            AES-256 · Client-Side Encrypted · DPDP 2023
                         </div>
                     )}
                 </div>
