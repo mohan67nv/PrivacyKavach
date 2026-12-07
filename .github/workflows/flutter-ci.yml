@@ -9,18 +9,18 @@ on:
     # zero runs with headBranch "dev" ever.
     branches: [main, dev]
     paths:
-      - 'kavach_app/**'
+      - 'surety_app/**'
   pull_request:
     branches: [main]
     paths:
-      - 'kavach_app/**'
+      - 'surety_app/**'
 
 jobs:
   test:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: kavach_app
+        working-directory: surety_app
 
     steps:
       - uses: actions/checkout@v4
@@ -61,14 +61,14 @@ jobs:
       - name: Check coverage
         uses: VeryGoodOpenSource/very_good_coverage@v3
         with:
-          path: kavach_app/coverage/lcov.info
+          path: surety_app/coverage/lcov.info
           min_coverage: 0
 
       - name: Upload coverage to Codecov
         if: github.event_name == 'push'
         uses: codecov/codecov-action@v3
         with:
-          file: kavach_app/coverage/lcov.info
+          file: surety_app/coverage/lcov.info
           flags: flutter
           name: kavach-flutter
 
@@ -77,7 +77,7 @@ jobs:
     needs: test
     defaults:
       run:
-        working-directory: kavach_app
+        working-directory: surety_app
 
     steps:
       - uses: actions/checkout@v4
@@ -111,7 +111,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     defaults:
       run:
-        working-directory: kavach_app
+        working-directory: surety_app
 
     steps:
       - uses: actions/checkout@v4
@@ -144,5 +144,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: release-apk
-          path: kavach_app/build/app/outputs/flutter-apk/app-release.apk
+          path: surety_app/build/app/outputs/flutter-apk/app-release.apk
           retention-days: 14
