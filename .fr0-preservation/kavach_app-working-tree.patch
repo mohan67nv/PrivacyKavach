@@ -1,0 +1,1639 @@
+diff --git a/kavach_app/android/app/build.gradle.kts b/kavach_app/android/app/build.gradle.kts
+index f89bfbc..ed1874c 100644
+--- a/kavach_app/android/app/build.gradle.kts
++++ b/kavach_app/android/app/build.gradle.kts
+@@ -7,20 +7,22 @@ plugins {
+ 
+ android {
+     namespace = "com.kavach.app"
+-    compileSdk = flutter.compileSdkVersion
++    compileSdk = 36
+     ndkVersion = flutter.ndkVersion
+ 
+     compileOptions {
++        isCoreLibraryDesugaringEnabled = true
+         sourceCompatibility = JavaVersion.VERSION_17
+         targetCompatibility = JavaVersion.VERSION_17
+     }
+ 
+-    externalNativeBuild {
+-        cmake {
+-            path = file("src/main/cpp/CMakeLists.txt")
+-            version = "3.22.1"
+-        }
+-    }
++    // Temporarily disabled due to snap flutter C++ header conflicts
++    // externalNativeBuild {
++    //     cmake {
++    //         path = file("src/main/cpp/CMakeLists.txt")
++    //         version = "3.22.1"
++    //     }
++    // }
+ 
+     kotlinOptions {
+         jvmTarget = JavaVersion.VERSION_17.toString()
+@@ -34,6 +36,13 @@ android {
+         minSdk = flutter.minSdkVersion
+         targetSdk = flutter.targetSdkVersion
+         versionCode = flutter.versionCode
++
++        externalNativeBuild {
++            cmake {
++                arguments += listOf("-DANDROID_STL=c++_shared")
++                cppFlags += listOf("-nostdinc++")
++            }
++        }
+         versionName = flutter.versionName
+     }
+ 
+@@ -46,6 +55,10 @@ android {
+     }
+ }
+ 
++dependencies {
++    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")
++}
++
+ flutter {
+     source = "../.."
+ }
+diff --git a/kavach_app/android/app/src/main/cpp/CMakeLists.txt b/kavach_app/android/app/src/main/cpp/CMakeLists.txt
+index f0451aa..b9cc592 100644
+--- a/kavach_app/android/app/src/main/cpp/CMakeLists.txt
++++ b/kavach_app/android/app/src/main/cpp/CMakeLists.txt
+@@ -4,6 +4,19 @@ project("kavach_native")
+ set(CMAKE_CXX_STANDARD 17)
+ set(CMAKE_CXX_STANDARD_REQUIRED ON)
+ 
++# Ensure we use the NDK's C++ standard library and completely ignore snap system paths
++if(ANDROID)
++    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -nostdinc++ -nobuiltininc")
++    # Add clang builtins first (for stddef.h, stdint.h, etc.)
++    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -isystem ${ANDROID_NDK}/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/19/include")
++    # Add C++ standard library
++    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -isystem ${ANDROID_NDK}/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1")
++    # Add architecture-specific headers
++    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -isystem ${ANDROID_NDK}/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/aarch64-linux-android")
++    # Add general NDK headers
++    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -isystem ${ANDROID_NDK}/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include")
++endif()
++
+ # Source files
+ add_library(kavach_native SHARED
+     native_scanner.cpp
+diff --git a/kavach_app/android/app/src/main/java/com/kavach/app/ComplianceWidget.kt b/kavach_app/android/app/src/main/java/com/kavach/app/ComplianceWidget.kt
+index 63e05a5..470a9c7 100644
+--- a/kavach_app/android/app/src/main/java/com/kavach/app/ComplianceWidget.kt
++++ b/kavach_app/android/app/src/main/java/com/kavach/app/ComplianceWidget.kt
+@@ -33,8 +33,7 @@ class ComplianceWidget : AppWidgetProvider() {
+ internal fun updateAppWidget(
+     context: Context,
+     appWidgetManager: AppWidgetManager,
+-    appWidgetId: IntArray? = null,
+-    singleWidgetId: Int = 0
++    appWidgetId: Int
+ ) {
+     // Construct the RemoteViews object
+     val views = RemoteViews(context.packageName, R.layout.widget_compliance)
+@@ -74,9 +73,5 @@ internal fun updateAppWidget(
+     views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
+ 
+     // Instruct the widget manager to update the widget
+-    if (appWidgetId != null) {
+-        appWidgetManager.updateAppWidget(appWidgetId, views)
+-    } else {
+-        appWidgetManager.updateAppWidget(singleWidgetId, views)
+-    }
++    appWidgetManager.updateAppWidget(appWidgetId, views)
+ }
+diff --git a/kavach_app/android/build.gradle.kts b/kavach_app/android/build.gradle.kts
+index dbee657..68fa3ab 100644
+--- a/kavach_app/android/build.gradle.kts
++++ b/kavach_app/android/build.gradle.kts
+@@ -15,6 +15,15 @@ subprojects {
+     val newSubprojectBuildDir: Directory = newBuildDir.dir(project.name)
+     project.layout.buildDirectory.value(newSubprojectBuildDir)
+ }
++subprojects {
++    afterEvaluate {
++        if (project.plugins.hasPlugin("com.android.library")) {
++            extensions.configure<com.android.build.gradle.LibraryExtension> {
++                compileSdk = 36
++            }
++        }
++    }
++}
+ subprojects {
+     project.evaluationDependsOn(":app")
+ }
+@@ -22,3 +31,4 @@ subprojects {
+ tasks.register<Delete>("clean") {
+     delete(rootProject.layout.buildDirectory)
+ }
++
+diff --git a/kavach_app/android/gradle.properties b/kavach_app/android/gradle.properties
+index f018a61..3d193c7 100644
+--- a/kavach_app/android/gradle.properties
++++ b/kavach_app/android/gradle.properties
+@@ -1,3 +1,4 @@
+-org.gradle.jvmargs=-Xmx8G -XX:MaxMetaspaceSize=4G -XX:ReservedCodeCacheSize=512m -XX:+HeapDumpOnOutOfMemoryError
++org.gradle.jvmargs=-Xmx4G -XX:MaxMetaspaceSize=2G -XX:ReservedCodeCacheSize=512m -XX:+HeapDumpOnOutOfMemoryError
+ android.useAndroidX=true
+ android.enableJetifier=true
++org.gradle.java.home=/usr/lib/jvm/java-17-openjdk-amd64
+diff --git a/kavach_app/android/gradle/wrapper/gradle-wrapper.properties b/kavach_app/android/gradle/wrapper/gradle-wrapper.properties
+index 3b68e1c..dd11960 100644
+--- a/kavach_app/android/gradle/wrapper/gradle-wrapper.properties
++++ b/kavach_app/android/gradle/wrapper/gradle-wrapper.properties
+@@ -1,6 +1,6 @@
+ #Sat Jan 17 17:04:51 CET 2026
+ distributionBase=GRADLE_USER_HOME
+ distributionPath=wrapper/dists
+-distributionUrl=https\://services.gradle.org/distributions/gradle-8.9-bin.zip
++distributionUrl=https\://services.gradle.org/distributions/gradle-8.11.1-all.zip
+ zipStoreBase=GRADLE_USER_HOME
+ zipStorePath=wrapper/dists
+diff --git a/kavach_app/android/settings.gradle.kts b/kavach_app/android/settings.gradle.kts
+index 25c5077..fb605bc 100644
+--- a/kavach_app/android/settings.gradle.kts
++++ b/kavach_app/android/settings.gradle.kts
+@@ -19,8 +19,8 @@ pluginManagement {
+ 
+ plugins {
+     id("dev.flutter.flutter-plugin-loader") version "1.0.0"
+-    id("com.android.application") version "8.2.1" apply false
+-    id("org.jetbrains.kotlin.android") version "1.9.22" apply false
++    id("com.android.application") version "8.9.1" apply false
++    id("org.jetbrains.kotlin.android") version "2.1.0" apply false
+ }
+ 
+ include(":app")
+diff --git a/kavach_app/lib/app/router.dart b/kavach_app/lib/app/router.dart
+index 648ef03..7087af5 100644
+--- a/kavach_app/lib/app/router.dart
++++ b/kavach_app/lib/app/router.dart
+@@ -30,7 +30,8 @@ import '../features/quick_scan/quick_scan_result_screen.dart';
+ import '../features/discover/guided_discovery_screen.dart';
+ import '../core/services/auth_service.dart';
+ import '../core/services/authenticator_service.dart';
+-import 'package:receive_sharing_intent/receive_sharing_intent.dart';
++// import 'package:receive_sharing_intent/receive_sharing_intent.dart'; // Temporarily disabled
++import '../core/models/shared_media_file.dart'; // Temporary placeholder
+ 
+ /// App router provider
+ final routerProvider = Provider<GoRouter>((ref) {
+@@ -65,7 +66,7 @@ final routerProvider = Provider<GoRouter>((ref) {
+       // ============================================
+       GoRoute(
+         path: '/',
+-        redirect: (_, __) => '/auth/login',
++        redirect: (_, __) => '/dashboard', // Direct to dashboard for demo
+       ),
+       GoRoute(
+         path: '/auth/login',
+diff --git a/kavach_app/lib/core/config/env_config.dart b/kavach_app/lib/core/config/env_config.dart
+index c05e414..2dc87d9 100644
+--- a/kavach_app/lib/core/config/env_config.dart
++++ b/kavach_app/lib/core/config/env_config.dart
+@@ -1,5 +1,8 @@
+ /// Strict environment configuration for Kavach.
+ /// This ensures credentials are NEVER hardcoded in the binary.
++///
++/// FOR DEMO/DEV: Fallback values are provided to prevent crashes.
++/// FOR PRODUCTION: Set proper environment variables during build.
+ class EnvConfig {
+   EnvConfig._();
+ 
+@@ -7,18 +10,12 @@ class EnvConfig {
+   // SUPABASE
+   // ============================================
+   static String get supabaseUrl {
+-    const value = String.fromEnvironment('SUPABASE_URL');
+-    if (value.isEmpty) {
+-      throw StateError('SUPABASE_URL environment variable is required.');
+-    }
++    const value = String.fromEnvironment('SUPABASE_URL', defaultValue: 'https://demo.supabase.co');
+     return value;
+   }
+ 
+   static String get supabaseAnonKey {
+-    const value = String.fromEnvironment('SUPABASE_ANON_KEY');
+-    if (value.isEmpty) {
+-      throw StateError('SUPABASE_ANON_KEY environment variable is required.');
+-    }
++    const value = String.fromEnvironment('SUPABASE_ANON_KEY', defaultValue: 'demo_anon_key');
+     return value;
+   }
+ 
+@@ -26,18 +23,12 @@ class EnvConfig {
+   // CLOUDFLARE R2
+   // ============================================
+   static String get r2Endpoint {
+-    const value = String.fromEnvironment('R2_ENDPOINT');
+-    if (value.isEmpty) {
+-      throw StateError('R2_ENDPOINT environment variable is required.');
+-    }
++    const value = String.fromEnvironment('R2_ENDPOINT', defaultValue: 'https://demo.r2.cloudflarestorage.com');
+     return value;
+   }
+ 
+   static String get r2Bucket {
+-    const value = String.fromEnvironment('R2_BUCKET');
+-    if (value.isEmpty) {
+-      throw StateError('R2_BUCKET environment variable is required.');
+-    }
++    const value = String.fromEnvironment('R2_BUCKET', defaultValue: 'demo-bucket');
+     return value;
+   }
+ 
+@@ -45,10 +36,7 @@ class EnvConfig {
+   // WHATSAPP
+   // ============================================
+   static String get whatsappBusinessNumber {
+-    const value = String.fromEnvironment('WHATSAPP_BUSINESS_NUMBER');
+-    if (value.isEmpty) {
+-      throw StateError('WHATSAPP_BUSINESS_NUMBER environment variable is required.');
+-    }
++    const value = String.fromEnvironment('WHATSAPP_BUSINESS_NUMBER', defaultValue: '+919999999999');
+     return value;
+   }
+ 
+diff --git a/kavach_app/lib/core/providers/auth_provider.dart b/kavach_app/lib/core/providers/auth_provider.dart
+index 3d43e20..f28fa6b 100644
+--- a/kavach_app/lib/core/providers/auth_provider.dart
++++ b/kavach_app/lib/core/providers/auth_provider.dart
+@@ -105,15 +105,26 @@ class AuthState {
+ 
+ /// Auth notifier
+ class AuthNotifier extends StateNotifier<AuthState> {
+-  final SupabaseClient _supabase;
++  final SupabaseClient? _supabase;
+ 
+   AuthNotifier(this._supabase) : super(const AuthState(isLoading: true)) {
+     _init();
+   }
+ 
++  // Demo mode constructor
++  AuthNotifier._demo()
++      : _supabase = null,
++        super(const AuthState(isLoading: false));
++
+   Future<void> _init() async {
++    if (_supabase == null) {
++      // Demo mode - no auth
++      state = const AuthState(isLoading: false);
++      return;
++    }
++
+     // Get initial session
+-    final session = _supabase.auth.currentSession;
++    final session = _supabase!.auth.currentSession;
+     if (session != null) {
+       await _loadProfile(session.user);
+     } else {
+@@ -121,7 +132,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
+     }
+ 
+     // Listen for auth changes
+-    _supabase.auth.onAuthStateChange.listen((event) async {
++    _supabase!.auth.onAuthStateChange.listen((event) async {
+       if (event.session != null) {
+         await _loadProfile(event.session!.user);
+       } else {
+@@ -131,8 +142,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
+   }
+ 
+   Future<void> _loadProfile(User user) async {
++    if (_supabase == null) return;
++
+     try {
+-      final response = await _supabase
++      final response = await _supabase!
+           .from('profiles')
+           .select()
+           .eq('id', user.id)
+@@ -146,7 +159,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
+   }
+ 
+   Future<void> signOut() async {
+-    await _supabase.auth.signOut();
++    if (_supabase == null) return;
++    await _supabase!.auth.signOut();
+     state = const AuthState();
+   }
+ 
+@@ -157,13 +171,24 @@ class AuthNotifier extends StateNotifier<AuthState> {
+   }
+ }
+ 
+-/// Providers
++/// Providers (with safe fallback for demo mode)
+ final supabaseProvider = Provider<SupabaseClient>((ref) {
+-  return Supabase.instance.client;
++  try {
++    return Supabase.instance.client;
++  } catch (e) {
++    // If Supabase is not initialized (demo mode), create a dummy client
++    // This prevents crashes but backend features won't work
++    throw UnsupportedError('Supabase not initialized - backend features unavailable in demo mode');
++  }
+ });
+ 
+ final authProvider = StateNotifierProvider<AuthNotifier, AuthState>((ref) {
+-  return AuthNotifier(ref.watch(supabaseProvider));
++  try {
++    return AuthNotifier(ref.watch(supabaseProvider));
++  } catch (e) {
++    // Return a default auth state in demo mode
++    return AuthNotifier._demo();
++  }
+ });
+ 
+ /// Convenience providers for role checks
+diff --git a/kavach_app/lib/core/services/auth_service.dart b/kavach_app/lib/core/services/auth_service.dart
+index 552294b..338d2c3 100644
+--- a/kavach_app/lib/core/services/auth_service.dart
++++ b/kavach_app/lib/core/services/auth_service.dart
+@@ -1,14 +1,24 @@
+ import 'package:flutter_riverpod/flutter_riverpod.dart';
+ import 'package:supabase_flutter/supabase_flutter.dart';
+ 
+-/// Auth state provider
++/// Auth state provider (with safe fallback for demo mode)
+ final authStateProvider = StreamProvider<User?>((ref) {
+-  return Supabase.instance.client.auth.onAuthStateChange.map((event) => event.session?.user);
++  try {
++    return Supabase.instance.client.auth.onAuthStateChange.map((event) => event.session?.user);
++  } catch (e) {
++    // Return empty stream if Supabase is not initialized (demo mode)
++    return Stream.value(null);
++  }
+ });
+ 
+-/// Current user provider
++/// Current user provider (with safe fallback for demo mode)
+ final currentUserProvider = Provider<User?>((ref) {
+-  return Supabase.instance.client.auth.currentUser;
++  try {
++    return Supabase.instance.client.auth.currentUser;
++  } catch (e) {
++    // Return null if Supabase is not initialized (demo mode)
++    return null;
++  }
+ });
+ 
+ /// Auth service for authentication operations
+diff --git a/kavach_app/lib/core/theme/app_theme.dart b/kavach_app/lib/core/theme/app_theme.dart
+index 1be7db0..3a8b975 100644
+--- a/kavach_app/lib/core/theme/app_theme.dart
++++ b/kavach_app/lib/core/theme/app_theme.dart
+@@ -92,6 +92,8 @@ class AppTheme {
+   // ─── Legacy Aliases (backward compatibility) ────────────────────────────────
+ 
+   static const Color accent = Color(0xFF2F8F83);
++  static const Color primary = Color(0xFF2F8F83);
++  static const Color primaryGreen = Color(0xFF16A34A);
+   static const Color accentDark = Color(0xFF53B7A8);
+   static const Color highlight = Color(0xFFFAFC82);
+   static const Color onHighlight = Color(0xFF0E0D0C);
+@@ -100,9 +102,25 @@ class AppTheme {
+   static const Color error = Color(0xFFEF4444);
+   static const Color info = Color(0xFF2563EB);
+ 
++  static const Color bg = Color(0xFFEFF6F5);
++  static const Color background = Color(0xFFEFF6F5);
++  static const Color surface = Color(0xFFFFFFFF);
++  static const Color surfaceLight = Color(0xFFFFFFFF);
++  static const Color surfaceDark = Color(0xFF272E34);
++  static const Color card = Color(0xFFFFFFFF);
++  static const Color border = Color(0xFFD7E2E0);
++  static const Color lightBorder = Color(0xFFD7E2E0);
++  static const Color darkBorder = Color(0xFF2F3840);
++  static const Color lightBorderHover = Color(0xFFB8D4C8);
++
++  static const Color textPrimary = Color(0xFF0E0D0C);
++  static const Color textSecondary = Color(0xFF475569);
++  static const Color textTertiary = Color(0xFF94A3B8);
++
+   static const TextStyle heading1 = h1;
+   static const TextStyle heading2 = h2;
+   static const TextStyle heading3 = h3;
++  static const TextStyle body1 = bodyMd;
+   static const TextStyle bodyLarge = bodyLg;
+   static const TextStyle bodyMedium = bodyMd;
+   static const TextStyle bodySmall = bodySm;
+@@ -112,6 +130,7 @@ class AppTheme {
+   static const TextStyle titleLarge = h2;
+   static const TextStyle titleMedium = h3;
+   static const TextStyle labelLarge = label;
++  static const TextStyle buttonText = label;
+ 
+   static ThemeData get ghostTheme => darkTheme;
+ }
+diff --git a/kavach_app/lib/features/share_receiver/share_receiver_screen.dart b/kavach_app/lib/features/share_receiver/share_receiver_screen.dart
+index 676aec4..3af0545 100644
+--- a/kavach_app/lib/features/share_receiver/share_receiver_screen.dart
++++ b/kavach_app/lib/features/share_receiver/share_receiver_screen.dart
+@@ -2,13 +2,14 @@ import 'dart:async';
+ import 'dart:io';
+ import 'package:flutter/material.dart';
+ import 'package:flutter_riverpod/flutter_riverpod.dart';
+-import 'package:receive_sharing_intent/receive_sharing_intent.dart';
++// import 'package:receive_sharing_intent/receive_sharing_intent.dart'; // Temporarily disabled
+ import 'package:path/path.dart' as path;
+ 
+ import '../../core/services/vault_service.dart';
+ import '../../core/services/auth_service.dart';
+ import '../../core/native/native_scanner.dart';
+ import '../../ui/widgets/consent_bottom_sheet.dart';
++import '../../core/models/shared_media_file.dart'; // Temporary placeholder
+ 
+ class ShareReceiverScreen extends ConsumerStatefulWidget {
+   final List<SharedMediaFile> sharedFiles;
+diff --git a/kavach_app/lib/features/shell/app_shell.dart b/kavach_app/lib/features/shell/app_shell.dart
+index cdbe9b5..70adcf3 100644
+--- a/kavach_app/lib/features/shell/app_shell.dart
++++ b/kavach_app/lib/features/shell/app_shell.dart
+@@ -7,7 +7,7 @@ import '../dashboard/screens/dashboard_router.dart';
+ import '../dashboard/screens/home_screen.dart';
+ import '../vault/screens/vault_overview_screen.dart';
+ import '../settings/screens/settings_screen.dart';
+-import 'package:receive_sharing_intent/receive_sharing_intent.dart';
++// import 'package:receive_sharing_intent/receive_sharing_intent.dart'; // Temporarily disabled
+ import '../nudge/nudge_notification_handler.dart';
+ import 'dart:async';
+ import '../../core/theme/app_theme.dart';
+@@ -25,14 +25,14 @@ class AppShell extends ConsumerStatefulWidget {
+ 
+ class _AppShellState extends ConsumerState<AppShell> {
+   // Removed local _currentIndex
+-  late StreamSubscription _intentDataStreamSubscription;
++  // late StreamSubscription _intentDataStreamSubscription; // Temporarily disabled
+   StreamSubscription<ConnectivityResult>? _connectivitySubscription;
+   bool _wasOffline = false;
+ 
+   @override
+   void initState() {
+     super.initState();
+-    _initSharingIntent();
++    // _initSharingIntent(); // Temporarily disabled
+     _initConnectivityRetry();
+ 
+     WidgetsBinding.instance.addPostFrameCallback((_) {
+@@ -59,28 +59,29 @@ class _AppShellState extends ConsumerState<AppShell> {
+     });
+   }
+ 
+-  void _initSharingIntent() {
+-    // For sharing images coming from outside the app while the app is in the memory
+-    _intentDataStreamSubscription = ReceiveSharingIntent.instance.getMediaStream().listen((List<SharedMediaFile> value) {
+-      if (value.isNotEmpty && mounted) {
+-        context.push('/share_receiver', extra: value);
+-      }
+-    }, onError: (err) {
+-      debugPrint("getMediaStream error: \$err");
+-    });
++  // Temporarily disabled due to plugin build issues
++  // void _initSharingIntent() {
++  //   // For sharing images coming from outside the app while the app is in the memory
++  //   _intentDataStreamSubscription = ReceiveSharingIntent.instance.getMediaStream().listen((List<SharedMediaFile> value) {
++  //     if (value.isNotEmpty && mounted) {
++  //       context.push('/share_receiver', extra: value);
++  //     }
++  //   }, onError: (err) {
++  //     debugPrint("getMediaStream error: \$err");
++  //   });
+ 
+-    // For sharing images coming from outside the app while the app is closed
+-    ReceiveSharingIntent.instance.getInitialMedia().then((List<SharedMediaFile> value) {
+-      if (value.isNotEmpty && mounted) {
+-        context.push('/share_receiver', extra: value);
+-        ReceiveSharingIntent.instance.reset();
+-      }
+-    });
+-  }
++  //   // For sharing images coming from outside the app while the app is closed
++  //   ReceiveSharingIntent.instance.getInitialMedia().then((List<SharedMediaFile> value) {
++  //     if (value.isNotEmpty && mounted) {
++  //       context.push('/share_receiver', extra: value);
++  //       ReceiveSharingIntent.instance.reset();
++  //     }
++  //   });
++  // }
+ 
+   @override
+   void dispose() {
+-    _intentDataStreamSubscription.cancel();
++    // _intentDataStreamSubscription.cancel(); // Temporarily disabled
+     _connectivitySubscription?.cancel();
+     super.dispose();
+   }
+diff --git a/kavach_app/lib/main.dart b/kavach_app/lib/main.dart
+index 240a11f..19a054a 100644
+--- a/kavach_app/lib/main.dart
++++ b/kavach_app/lib/main.dart
+@@ -66,14 +66,18 @@ void main() async {
+     }
+   }
+ 
+-  // Initialize Supabase
+-  await Supabase.initialize(
+-    url: AppConstants.supabaseUrl,
+-    anonKey: AppConstants.supabaseAnonKey,
+-    authOptions: const FlutterAuthClientOptions(
+-      authFlowType: AuthFlowType.pkce,
+-    ),
+-  );
++  // Initialize Supabase (with error handling for demo/dev mode)
++  try {
++    await Supabase.initialize(
++      url: AppConstants.supabaseUrl,
++      anonKey: AppConstants.supabaseAnonKey,
++      authOptions: const FlutterAuthClientOptions(
++        authFlowType: AuthFlowType.pkce,
++      ),
++    );
++  } catch (e) {
++    debugPrint('Supabase initialization failed (backend features will be unavailable): $e');
++  }
+ 
+   // Initialize WorkManager for offline queue. registerPeriodicTask is the
+   // "app closed" half of the offline queue's retry story -- the
+diff --git a/kavach_app/linux/flutter/generated_plugin_registrant.cc b/kavach_app/linux/flutter/generated_plugin_registrant.cc
+index 5a27a5d..95f4631 100644
+--- a/kavach_app/linux/flutter/generated_plugin_registrant.cc
++++ b/kavach_app/linux/flutter/generated_plugin_registrant.cc
+@@ -8,6 +8,7 @@
+ 
+ #include <flutter_secure_storage_linux/flutter_secure_storage_linux_plugin.h>
+ #include <gtk/gtk_plugin.h>
++#include <syncfusion_pdfviewer_linux/syncfusion_pdfviewer_linux_plugin.h>
+ #include <url_launcher_linux/url_launcher_plugin.h>
+ 
+ void fl_register_plugins(FlPluginRegistry* registry) {
+@@ -17,6 +18,9 @@ void fl_register_plugins(FlPluginRegistry* registry) {
+   g_autoptr(FlPluginRegistrar) gtk_registrar =
+       fl_plugin_registry_get_registrar_for_plugin(registry, "GtkPlugin");
+   gtk_plugin_register_with_registrar(gtk_registrar);
++  g_autoptr(FlPluginRegistrar) syncfusion_pdfviewer_linux_registrar =
++      fl_plugin_registry_get_registrar_for_plugin(registry, "SyncfusionPdfviewerLinuxPlugin");
++  syncfusion_pdfviewer_linux_plugin_register_with_registrar(syncfusion_pdfviewer_linux_registrar);
+   g_autoptr(FlPluginRegistrar) url_launcher_linux_registrar =
+       fl_plugin_registry_get_registrar_for_plugin(registry, "UrlLauncherPlugin");
+   url_launcher_plugin_register_with_registrar(url_launcher_linux_registrar);
+diff --git a/kavach_app/linux/flutter/generated_plugins.cmake b/kavach_app/linux/flutter/generated_plugins.cmake
+index b349bac..0f6b1e9 100644
+--- a/kavach_app/linux/flutter/generated_plugins.cmake
++++ b/kavach_app/linux/flutter/generated_plugins.cmake
+@@ -5,10 +5,12 @@
+ list(APPEND FLUTTER_PLUGIN_LIST
+   flutter_secure_storage_linux
+   gtk
++  syncfusion_pdfviewer_linux
+   url_launcher_linux
+ )
+ 
+ list(APPEND FLUTTER_FFI_PLUGIN_LIST
++  jni
+   tflite_flutter
+ )
+ 
+diff --git a/kavach_app/pubspec.lock b/kavach_app/pubspec.lock
+index d2d1422..5ae580b 100644
+--- a/kavach_app/pubspec.lock
++++ b/kavach_app/pubspec.lock
+@@ -13,10 +13,10 @@ packages:
+     dependency: transitive
+     description:
+       name: _flutterfire_internals
+-      sha256: "4eec93681221723a686ad580c2e7d960e1017cf1a4e0a263c2573c2c6b0bf5cd"
++      sha256: "37a42d06068e2fe3deddb2da079a8c4d105f241225ba27b7122b37e9865fd8f7"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "1.3.25"
++    version: "1.3.35"
+   analyzer:
+     dependency: transitive
+     description:
+@@ -37,10 +37,10 @@ packages:
+     dependency: transitive
+     description:
+       name: app_links
+-      sha256: "5f88447519add627fe1cbcab4fd1da3d4fed15b9baf29f28b22535c95ecee3e8"
++      sha256: "3462d9defc61565fde4944858b59bec5be2b9d5b05f20aed190adb3ad08a7abc"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "6.4.1"
++    version: "7.0.0"
+   app_links_linux:
+     dependency: transitive
+     description:
+@@ -85,10 +85,10 @@ packages:
+     dependency: transitive
+     description:
+       name: async
+-      sha256: "758e6d74e971c3e5aceb4110bfd6698efc7f501675bcfe0c775459a8140750eb"
++      sha256: e2eb0491ba5ddb6177742d2da23904574082139b07c1e33b8503b9f46f3e1a37
+       url: "https://pub.dev"
+     source: hosted
+-    version: "2.13.0"
++    version: "2.13.1"
+   aws_common:
+     dependency: transitive
+     description:
+@@ -133,10 +133,10 @@ packages:
+     dependency: transitive
+     description:
+       name: build_daemon
+-      sha256: bf05f6e12cfea92d3c09308d7bcdab1906cd8a179b023269eed00c071004b957
++      sha256: fd754058c342243718d5171a95f352cfc9fcf0cba8cfa26df67cb13a5836db78
+       url: "https://pub.dev"
+     source: hosted
+-    version: "4.1.1"
++    version: "4.1.2"
+   build_resolvers:
+     dependency: transitive
+     description:
+@@ -173,34 +173,34 @@ packages:
+     dependency: transitive
+     description:
+       name: built_value
+-      sha256: "7931c90b84bc573fef103548e354258ae4c9d28d140e41961df6843c5d60d4d8"
++      sha256: "34e4067d30ce212937df995f03b69992eea683539ceeac7f679a1f1eba055b56"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "8.12.3"
++    version: "8.12.6"
+   cached_network_image:
+     dependency: "direct main"
+     description:
+       name: cached_network_image
+-      sha256: "4a5d8d2c728b0f3d0245f69f921d7be90cae4c2fd5288f773088672c0893f819"
++      sha256: "7c1183e361e5c8b0a0f21a28401eecdbde252441106a9816400dd4c2b2424916"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "3.4.0"
++    version: "3.4.1"
+   cached_network_image_platform_interface:
+     dependency: transitive
+     description:
+       name: cached_network_image_platform_interface
+-      sha256: ff0c949e323d2a1b52be73acce5b4a7b04063e61414c8ca542dbba47281630a7
++      sha256: "35814b016e37fbdc91f7ae18c8caf49ba5c88501813f73ce8a07027a395e2829"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "4.1.0"
++    version: "4.1.1"
+   cached_network_image_web:
+     dependency: transitive
+     description:
+       name: cached_network_image_web
+-      sha256: "6322dde7a5ad92202e64df659241104a43db20ed594c41ca18de1014598d7996"
++      sha256: "980842f4e8e2535b8dbd3d5ca0b1f0ba66bf61d14cc3a17a9b4788a3685ba062"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "1.3.0"
++    version: "1.3.1"
+   characters:
+     dependency: transitive
+     description:
+@@ -225,6 +225,14 @@ packages:
+       url: "https://pub.dev"
+     source: hosted
+     version: "1.1.2"
++  code_assets:
++    dependency: transitive
++    description:
++      name: code_assets
++      sha256: bf394f466ba9205f1812a0433b392d6af280f155f56651eda7c18cc32ed493b8
++      url: "https://pub.dev"
++    source: hosted
++    version: "1.2.1"
+   code_builder:
+     dependency: transitive
+     description:
+@@ -269,10 +277,10 @@ packages:
+     dependency: transitive
+     description:
+       name: cross_file
+-      sha256: fedaadfa3a6996f75211d835aaeb8fede285dae94262485698afd832371b9a5e
++      sha256: "92c9c43c383bfa1c32079d3bc492d55d6d4318044b7b47edaff8971cbb555c51"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "0.3.3+8"
++    version: "0.3.5+4"
+   crypto:
+     dependency: "direct main"
+     description:
+@@ -297,6 +305,14 @@ packages:
+       url: "https://pub.dev"
+     source: hosted
+     version: "0.6.3"
++  dart_jsonwebtoken:
++    dependency: transitive
++    description:
++      name: dart_jsonwebtoken
++      sha256: ad84e60181696513d04d5f2078e0bbc20365b911f46f647797317414bdc88fbe
++      url: "https://pub.dev"
++    source: hosted
++    version: "3.4.1"
+   dart_style:
+     dependency: transitive
+     description:
+@@ -309,18 +325,18 @@ packages:
+     dependency: transitive
+     description:
+       name: dbus
+-      sha256: "79e0c23480ff85dc68de79e2cd6334add97e48f7f4865d17686dd6ea81a47e8c"
++      sha256: "0ce9b0a839e6dee59a37a623d2fc26a35bbbe6404213e419b0d6411023d62645"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "0.7.11"
++    version: "0.7.14"
+   device_info_plus:
+     dependency: "direct main"
+     description:
+       name: device_info_plus
+-      sha256: "77f757b789ff68e4eaf9c56d1752309bd9f7ad557cb105b938a7f8eb89e59110"
++      sha256: b4fed1b2835da9d670d7bed7db79ae2a94b0f5ad6312268158a9b5479abbacdd
+       url: "https://pub.dev"
+     source: hosted
+-    version: "9.1.2"
++    version: "12.4.0"
+   device_info_plus_platform_interface:
+     dependency: transitive
+     description:
+@@ -333,10 +349,10 @@ packages:
+     dependency: transitive
+     description:
+       name: equatable
+-      sha256: "3e0141505477fd8ad55d6eb4e7776d3fe8430be8e497ccb1521370c3f21a3e2b"
++      sha256: "3bce007a596ff8b3119c45d68aaef631272537c03d30e5d4534dd24bf4c5eaa2"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "2.0.8"
++    version: "2.1.0"
+   eventify:
+     dependency: transitive
+     description:
+@@ -365,10 +381,10 @@ packages:
+     dependency: transitive
+     description:
+       name: ffi
+-      sha256: d07d37192dbf97461359c1518788f203b0c9102cfd2c35a716b823741219542c
++      sha256: "6d7fd89431262d8f3125e81b50d3847a091d846eafcd4fdb88dd06f36d705a45"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "2.1.5"
++    version: "2.2.0"
+   file:
+     dependency: transitive
+     description:
+@@ -381,18 +397,18 @@ packages:
+     dependency: "direct main"
+     description:
+       name: file_picker
+-      sha256: d1d0ac3966b36dc3e66eeefb40280c17feb87fa2099c6e22e6a1fc959327bd03
++      sha256: "57d9a1dd5063f85fa3107fb42d1faffda52fdc948cefd5fe5ea85267a5fc7343"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "8.0.0+1"
++    version: "10.3.10"
+   firebase_core:
+     dependency: "direct main"
+     description:
+       name: firebase_core
+-      sha256: "53316975310c8af75a96e365f9fccb67d1c544ef0acdbf0d88bbe30eedd1c4f9"
++      sha256: "26de145bb9688a90962faec6f838247377b0b0d32cc0abecd9a4e43525fc856c"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "2.27.0"
++    version: "2.32.0"
+   firebase_core_platform_interface:
+     dependency: transitive
+     description:
+@@ -405,34 +421,34 @@ packages:
+     dependency: transitive
+     description:
+       name: firebase_core_web
+-      sha256: c8e1d59385eee98de63c92f961d2a7062c5d9a65e7f45bdc7f1b0b205aab2492
++      sha256: eb3afccfc452b2b2075acbe0c4b27de62dd596802b4e5e19869c1e926cbb20b3
+       url: "https://pub.dev"
+     source: hosted
+-    version: "2.11.5"
++    version: "2.24.0"
+   firebase_messaging:
+     dependency: "direct main"
+     description:
+       name: firebase_messaging
+-      sha256: e41586e0fd04fe9a40424f8b0053d0832e6d04f49e020cdaf9919209a28497e9
++      sha256: "980259425fa5e2afc03e533f33723335731d21a56fd255611083bceebf4373a8"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "14.7.19"
++    version: "14.7.10"
+   firebase_messaging_platform_interface:
+     dependency: transitive
+     description:
+       name: firebase_messaging_platform_interface
+-      sha256: f7a9d74ff7fc588a924f6b2eaeaa148b0db521b13a9db55f6ad45864fa98c06e
++      sha256: "87c4a922cb6f811cfb7a889bdbb3622702443c52a0271636cbc90d813ceac147"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "4.5.27"
++    version: "4.5.37"
+   firebase_messaging_web:
+     dependency: transitive
+     description:
+       name: firebase_messaging_web
+-      sha256: fc21e771166860c55b103701c5ac7cdb2eec28897b97c42e6e5703cbedf9e02e
++      sha256: "90dc7ed885e90a24bb0e56d661d4d2b5f84429697fd2cbb9e5890a0ca370e6f4"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "3.6.8"
++    version: "3.5.18"
+   fixnum:
+     dependency: transitive
+     description:
+@@ -466,10 +482,10 @@ packages:
+     dependency: transitive
+     description:
+       name: flutter_cache_manager
+-      sha256: a77f77806a790eb9ba0118a5a3a936e81c4fea2b61533033b2b0c3d50bbde5ea
++      sha256: "400b6592f16a4409a7f2bb929a9a7e38c72cceb8ffb99ee57bbf2cb2cecf8386"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "3.4.0"
++    version: "3.4.1"
+   flutter_lints:
+     dependency: "direct dev"
+     description:
+@@ -506,10 +522,10 @@ packages:
+     dependency: transitive
+     description:
+       name: flutter_plugin_android_lifecycle
+-      sha256: ee8068e0e1cd16c4a82714119918efdeed33b3ba7772c54b5d094ab53f9b7fd1
++      sha256: "3854fe5e3bff0b113c658f260b90c95dea17c92db0f2addeac2e343dd9969785"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "2.0.33"
++    version: "2.0.35"
+   flutter_riverpod:
+     dependency: "direct main"
+     description:
+@@ -578,10 +594,10 @@ packages:
+     dependency: "direct main"
+     description:
+       name: flutter_svg
+-      sha256: "87fbd7c534435b6c5d9d98b01e1fd527812b82e68ddd8bd35fc45ed0fa8f0a95"
++      sha256: "35882981abcbfb8c15b286f0cd690ff25bac12d95eff3e25ee207f37d4c42e7f"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "2.2.3"
++    version: "2.3.0"
+   flutter_test:
+     dependency: "direct dev"
+     description: flutter
+@@ -592,22 +608,6 @@ packages:
+     description: flutter
+     source: sdk
+     version: "0.0.0"
+-  flutter_windowmanager:
+-    dependency: "direct main"
+-    description:
+-      name: flutter_windowmanager
+-      sha256: b4d0bc06f6777952b729c0cdb7ce9ad1ecabd8b8b1cb0acb57a36621457dab1b
+-      url: "https://pub.dev"
+-    source: hosted
+-    version: "0.2.0"
+-  fluttertoast:
+-    dependency: transitive
+-    description:
+-      name: fluttertoast
+-      sha256: "81b68579e23fcbcada2db3d50302813d2371664afe6165bc78148050ab94bf66"
+-      url: "https://pub.dev"
+-    source: hosted
+-    version: "8.2.5"
+   freezed:
+     dependency: "direct dev"
+     description:
+@@ -636,10 +636,10 @@ packages:
+     dependency: transitive
+     description:
+       name: functions_client
+-      sha256: a49876ebae32a50eb62483c5c5ac80ed0d8da34f98ccc23986b03a8d28cee07c
++      sha256: e9685e9ab852a8b8e0579c867f6c9155da27317b294b3df796a536b8b8e0d253
+       url: "https://pub.dev"
+     source: hosted
+-    version: "2.4.1"
++    version: "2.6.4"
+   glob:
+     dependency: transitive
+     description:
+@@ -692,10 +692,10 @@ packages:
+     dependency: transitive
+     description:
+       name: gotrue
+-      sha256: d6362dff9a54f8c1c372bb137c858b4024c16407324d34e6473e59623c9b9f50
++      sha256: "360bba9606e58d5acc59a033ab64ae3cf571a6868f7a7267cb8e9a204b7bf1b2"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "2.11.1"
++    version: "2.26.0"
+   graphs:
+     dependency: transitive
+     description:
+@@ -708,10 +708,10 @@ packages:
+     dependency: transitive
+     description:
+       name: gtk
+-      sha256: e8ce9ca4b1df106e4d72dad201d345ea1a036cc12c360f1a7d5a758f78ffa42c
++      sha256: "4ff85b2a16724029dd9e5bbb5a94b6918f9973f74ba571c949d2002801879cf5"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "2.1.0"
++    version: "2.2.0"
+   hive:
+     dependency: "direct main"
+     description:
+@@ -736,14 +736,22 @@ packages:
+       url: "https://pub.dev"
+     source: hosted
+     version: "2.0.1"
++  hooks:
++    dependency: transitive
++    description:
++      name: hooks
++      sha256: "9a62a50b50b769a737bc0a8ff381f333529df3ab746b2f6b02e83760231455ba"
++      url: "https://pub.dev"
++    source: hosted
++    version: "2.0.2"
+   http:
+     dependency: "direct main"
+     description:
+       name: http
+-      sha256: a2bbf9d017fcced29139daa8ed2bba4ece450ab222871df93ca9eec6f80c34ba
++      sha256: "87721a4a50b19c7f1d49001e51409bddc46303966ce89a65af4f4e6004896412"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "1.2.0"
++    version: "1.6.0"
+   http2:
+     dependency: transitive
+     description:
+@@ -792,6 +800,22 @@ packages:
+       url: "https://pub.dev"
+     source: hosted
+     version: "1.0.5"
++  jni:
++    dependency: transitive
++    description:
++      name: jni
++      sha256: c2230682d5bc2362c1c9e8d3c7f406d9cbba23ab3f2e203a025dd47e0fb2e68f
++      url: "https://pub.dev"
++    source: hosted
++    version: "1.0.0"
++  jni_flutter:
++    dependency: transitive
++    description:
++      name: jni_flutter
++      sha256: "8b59e590786050b1cd866677dddaf76b1ade5e7bc751abe04b86e84d379d3ba6"
++      url: "https://pub.dev"
++    source: hosted
++    version: "1.0.1"
+   js:
+     dependency: "direct overridden"
+     description:
+@@ -956,10 +980,18 @@ packages:
+     dependency: "direct dev"
+     description:
+       name: mocktail
+-      sha256: "890df3f9688106f25755f26b1c60589a92b3ab91a22b8b224947ad041bf172d8"
++      sha256: "5e1bf53cc7baa8062a33b84424deb61513858ea05c601b8509e683815b5914aa"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "1.0.4"
++    version: "1.0.5"
++  native_toolchain_c:
++    dependency: transitive
++    description:
++      name: native_toolchain_c
++      sha256: f9c168717100ae6d9fee9ffb0be379bf1f8b26b0f6bcbd4fdddcd931993a6a72
++      url: "https://pub.dev"
++    source: hosted
++    version: "0.19.2"
+   nm:
+     dependency: transitive
+     description:
+@@ -968,6 +1000,14 @@ packages:
+       url: "https://pub.dev"
+     source: hosted
+     version: "0.5.0"
++  objective_c:
++    dependency: transitive
++    description:
++      name: objective_c
++      sha256: "6cb691c686fa2838c6deb34980d426145c2a5d537491cb83d463c33cdbc726ed"
++      url: "https://pub.dev"
++    source: hosted
++    version: "9.4.1"
+   octo_image:
+     dependency: transitive
+     description:
+@@ -980,10 +1020,10 @@ packages:
+     dependency: transitive
+     description:
+       name: os_detect
+-      sha256: e704fb99aa30b2b9a284d87a28eef9ba262f68c25c963d5eb932f54cad07784f
++      sha256: "7d87c0dd98c6faf110d5aa498e9a6df02ffce4bb78cc9cfc8ad02929be9bb71f"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "2.0.2"
++    version: "2.0.3"
+   package_config:
+     dependency: transitive
+     description:
+@@ -996,18 +1036,26 @@ packages:
+     dependency: "direct main"
+     description:
+       name: package_info_plus
+-      sha256: "88bc797f44a94814f2213db1c9bd5badebafdfb8290ca9f78d4b9ee2a3db4d79"
++      sha256: "16eee997588c60225bda0488b6dcfac69280a6b7a3cf02c741895dd370a02968"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "5.0.1"
++    version: "8.3.1"
+   package_info_plus_platform_interface:
+     dependency: transitive
+     description:
+       name: package_info_plus_platform_interface
+-      sha256: "9bc8ba46813a4cc42c66ab781470711781940780fd8beddd0c3da62506d3a6c6"
++      sha256: "202a487f08836a592a6bd4f901ac69b3a8f146af552bbd14407b6b41e1c3f086"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "2.0.1"
++    version: "3.2.1"
++  passkeys_platform_interface:
++    dependency: transitive
++    description:
++      name: passkeys_platform_interface
++      sha256: "9610bd136b3382500390912ddd8517ee99505228b1af7b507b9c907f7e99a47d"
++      url: "https://pub.dev"
++    source: hosted
++    version: "2.8.0"
+   path:
+     dependency: "direct main"
+     description:
+@@ -1028,42 +1076,42 @@ packages:
+     dependency: "direct main"
+     description:
+       name: path_provider
+-      sha256: "50c5dd5b6e1aaf6fb3a78b33f6aa3afca52bf903a8a5298f53101fdaee55bbcd"
++      sha256: a7f4874f987173da295a61c181b8ee71dab59b332a486b391babf26a1b884825
+       url: "https://pub.dev"
+     source: hosted
+-    version: "2.1.5"
++    version: "2.1.6"
+   path_provider_android:
+     dependency: transitive
+     description:
+       name: path_provider_android
+-      sha256: f2c65e21139ce2c3dad46922be8272bb5963516045659e71bb16e151c93b580e
++      sha256: "69cbd515a62b94d32a7944f086b2f82b4ac40a1d45bebfc00813a430ab2dabcd"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "2.2.22"
++    version: "2.3.1"
+   path_provider_foundation:
+     dependency: transitive
+     description:
+       name: path_provider_foundation
+-      sha256: "6d13aece7b3f5c5a9731eaf553ff9dcbc2eff41087fd2df587fd0fed9a3eb0c4"
++      sha256: "2a376b7d6392d80cd3705782d2caa734ca4727776db0b6ec36ef3f1855197699"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "2.5.1"
++    version: "2.6.0"
+   path_provider_linux:
+     dependency: transitive
+     description:
+       name: path_provider_linux
+-      sha256: f7a1fe3a634fe7734c8d3f2766ad746ae2a2884abe22e241a8b301bf5cac3279
++      sha256: "58c2005f147315b11e9b4a7bc889cd5203e250cba8e3f012dae259b4972b5c16"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "2.2.1"
++    version: "2.2.2"
+   path_provider_platform_interface:
+     dependency: transitive
+     description:
+       name: path_provider_platform_interface
+-      sha256: "88f5779f72ba699763fa3a3b06aa4bf6de76c8e5de842cf6f29e2e06476c2334"
++      sha256: "484838772624c3a4b94f1e44a3e19897fee738f2d5c4ce448443b0417f7c9dda"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "2.1.2"
++    version: "2.1.3"
+   path_provider_windows:
+     dependency: transitive
+     description:
+@@ -1092,18 +1140,18 @@ packages:
+     dependency: transitive
+     description:
+       name: permission_handler_apple
+-      sha256: f000131e755c54cf4d84a5d8bd6e4149e262cc31c5a8b1d698de1ac85fa41023
++      sha256: "79dfa1df734798aa3cfdad166d3a3698c206d8813de13516ea1071b5d7e2f420"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "9.4.7"
++    version: "9.4.10"
+   permission_handler_html:
+     dependency: transitive
+     description:
+       name: permission_handler_html
+-      sha256: "54bf176b90f6eddd4ece307e2c06cf977fb3973719c35a93b85cc7093eb6070d"
++      sha256: "38f000e83355abb3392140f6bc3030660cfaef189e1f87824facb76300b4ff24"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "0.1.1"
++    version: "0.1.3+5"
+   permission_handler_platform_interface:
+     dependency: transitive
+     description:
+@@ -1124,10 +1172,10 @@ packages:
+     dependency: transitive
+     description:
+       name: petitparser
+-      sha256: "1a97266a94f7350d30ae522c0af07890c70b8e62c71e8e3920d1db4d23c057d1"
++      sha256: "91bd59303e9f769f108f8df05e371341b15d59e995e6806aefab827b58336675"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "7.0.1"
++    version: "7.0.2"
+   platform:
+     dependency: transitive
+     description:
+@@ -1144,6 +1192,14 @@ packages:
+       url: "https://pub.dev"
+     source: hosted
+     version: "2.1.8"
++  pointycastle:
++    dependency: transitive
++    description:
++      name: pointycastle
++      sha256: "92aa3841d083cc4b0f4709b5c74fd6409a3e6ba833ffc7dc6a8fee096366acf5"
++      url: "https://pub.dev"
++    source: hosted
++    version: "4.0.0"
+   pool:
+     dependency: transitive
+     description:
+@@ -1156,10 +1212,10 @@ packages:
+     dependency: transitive
+     description:
+       name: postgrest
+-      sha256: b74dc0f57b5dca5ce9f57a54b08110bf41d6fc8a0483c0fec10c79e9aa0fb2bb
++      sha256: "10e3f195e131eec944fa872644aed89b33b5be998f3fc77c87325db3927bc646"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "2.4.1"
++    version: "2.8.0"
+   pub_semver:
+     dependency: transitive
+     description:
+@@ -1204,26 +1260,26 @@ packages:
+     dependency: "direct main"
+     description:
+       name: razorpay_flutter
+-      sha256: "7d86b2a2ba2c3a71366bbfb65664236ba4b12fd6aeaed4c13dfc5c998786b2d6"
++      sha256: a9026acf004df802128be6996a9397f5e9c20f32dd12ab215fd1659e0233c9f0
+       url: "https://pub.dev"
+     source: hosted
+-    version: "1.4.0"
++    version: "1.4.5"
+   realtime_client:
+     dependency: transitive
+     description:
+       name: realtime_client
+-      sha256: e3089dac2121917cc0c72d42ab056fea0abbaf3c2229048fc50e64bafc731adf
++      sha256: "0cfbe0047e2591eba348938e9b4e620d5b1a8df6c374757e8eb8645252b8387f"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "2.4.2"
+-  receive_sharing_intent:
+-    dependency: "direct main"
++    version: "2.11.0"
++  record_use:
++    dependency: transitive
+     description:
+-      name: receive_sharing_intent
+-      sha256: "72f229a38f2910029c11d840770c173b27072e348ef3376130b37514bc4556f6"
++      name: record_use
++      sha256: "2551bd8eecfe95d14ae75f6021ad0248be5c27f138c2ec12fcb52b500b3ba1ed"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "1.9.0"
++    version: "0.6.0"
+   retry:
+     dependency: transitive
+     description:
+@@ -1292,18 +1348,18 @@ packages:
+     dependency: "direct main"
+     description:
+       name: shared_preferences
+-      sha256: d3bbe5553a986e83980916ded2f0b435ef2e1893dfaa29d5a7a790d0eca12180
++      sha256: c3025c5534b01739267eb7d76959bbc25a6d10f6988e1c2a3036940133dd10bf
+       url: "https://pub.dev"
+     source: hosted
+-    version: "2.2.3"
++    version: "2.5.5"
+   shared_preferences_android:
+     dependency: transitive
+     description:
+       name: shared_preferences_android
+-      sha256: "83af5c682796c0f7719c2bbf74792d113e40ae97981b8f266fa84574573556bc"
++      sha256: e8d4762b1e2e8578fc4d0fd548cebf24afd24f49719c08974df92834565e2c53
+       url: "https://pub.dev"
+     source: hosted
+-    version: "2.4.18"
++    version: "2.4.23"
+   shared_preferences_foundation:
+     dependency: transitive
+     description:
+@@ -1324,18 +1380,18 @@ packages:
+     dependency: transitive
+     description:
+       name: shared_preferences_platform_interface
+-      sha256: "57cbf196c486bc2cf1f02b85784932c6094376284b3ad5779d1b1c6c6a816b80"
++      sha256: "649dc798a33931919ea356c4305c2d1f81619ea6e92244070b520187b5140ef9"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "2.4.1"
++    version: "2.4.2"
+   shared_preferences_web:
+     dependency: transitive
+     description:
+       name: shared_preferences_web
+-      sha256: "7b15ffb9387ea3e237bb7a66b8a23d2147663d391cafc5c8f37b2e7b4bde5d21"
++      sha256: c49bd060261c9a3f0ff445892695d6212ff603ef3115edbb448509d407600019
+       url: "https://pub.dev"
+     source: hosted
+-    version: "2.2.2"
++    version: "2.4.3"
+   shared_preferences_windows:
+     dependency: transitive
+     description:
+@@ -1401,10 +1457,10 @@ packages:
+     dependency: transitive
+     description:
+       name: source_span
+-      sha256: "254ee5351d6cb365c859e20ee823c3bb479bf4a293c22d17a9f1bf144ce86f7c"
++      sha256: "56a02f1f4cd1a2d96303c0144c93bd6d909eea6bee6bf5a0e0b685edbd4c47ab"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "1.10.1"
++    version: "1.10.2"
+   sqflite:
+     dependency: "direct main"
+     description:
+@@ -1433,10 +1489,10 @@ packages:
+     dependency: "direct dev"
+     description:
+       name: sqflite_common_ffi
+-      sha256: "1f3ef3888d3bfbb47785cc1dda0dc7dd7ebd8c1955d32a9e8e9dae1e38d1c4c1"
++      sha256: cd0c7f7de39a08f2d54ef144d9058c46eca8461879aaa648025643455c1e5a20
+       url: "https://pub.dev"
+     source: hosted
+-    version: "2.3.5"
++    version: "2.4.0+3"
+   sqflite_darwin:
+     dependency: transitive
+     description:
+@@ -1457,10 +1513,10 @@ packages:
+     dependency: transitive
+     description:
+       name: sqlite3
+-      sha256: "1abbeb84bf2b1a10e5e1138c913123c8aa9d83cd64e5f9a0dd847b3c83063202"
++      sha256: "61c7930bebf32c552ac5808c91bf33802e66711c9216090d3b5579c9f862e80c"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "2.4.2"
++    version: "3.4.0"
+   sqlite3_flutter_libs:
+     dependency: "direct dev"
+     description:
+@@ -1489,10 +1545,10 @@ packages:
+     dependency: transitive
+     description:
+       name: storage_client
+-      sha256: "9f9ed283943313b23a1b27139bb18986e9b152a6d34530232c702c468d98e91a"
++      sha256: "221263cfbe0c01575b7d7fe7543e44abff380eb4d38d936372844a1caa85ba12"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "2.3.1"
++    version: "2.6.0"
+   stream_channel:
+     dependency: transitive
+     description:
+@@ -1521,82 +1577,90 @@ packages:
+     dependency: transitive
+     description:
+       name: supabase
+-      sha256: c3ebddba69ddcf16d8b78e8c44c4538b0193d1cf944fde3b72eb5b279892a370
++      sha256: "3879996256325fcc9abb03b62b12c07e4eaae2e008e1bf043cc1525184159a43"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "2.6.3"
++    version: "2.14.0"
+   supabase_flutter:
+     dependency: "direct main"
+     description:
+       name: supabase_flutter
+-      sha256: "3b5b5b492e342f63f301605d0c66f6528add285b5744f53c9fd9abd5ffdbce5b"
++      sha256: c9916c1cd512ebf3107ec0f83c9dca13d2e1e789629c2a5df896586bff46ce5f
+       url: "https://pub.dev"
+     source: hosted
+-    version: "2.8.4"
++    version: "2.16.0"
+   syncfusion_flutter_core:
+     dependency: transitive
+     description:
+       name: syncfusion_flutter_core
+-      sha256: e17dcc7a1d0701e84d0a83c0040503cdcc6c72e44db0d733ab4c706dd5b8b9f8
++      sha256: "7699e129fc48dfdbb6ad7f8396eaddf5b8f06c649c5bfabdeee5a73dbaca845c"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "25.2.7"
++    version: "32.2.9"
+   syncfusion_flutter_pdf:
+     dependency: "direct main"
+     description:
+       name: syncfusion_flutter_pdf
+-      sha256: "9c201a65c5e680d8af9324aba88fa0f7d9248d6085eb7fb23dd8521d714a997f"
++      sha256: f61f1cd074fa3a66404795665db2763c79ccae2414492964db62f6cf6224ac2a
+       url: "https://pub.dev"
+     source: hosted
+-    version: "25.2.7"
++    version: "32.2.9"
+   syncfusion_flutter_pdfviewer:
+     dependency: "direct main"
+     description:
+       name: syncfusion_flutter_pdfviewer
+-      sha256: "59c504fb3ea5851f77e786c735a11fbaa76ceb879f0886863dd95588f41c637f"
++      sha256: "1fcd826eeacaf2aa1babef809d3532e5734655b22585fb8546f5ad2b6dc41fb4"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "25.2.7"
++    version: "32.2.9"
+   syncfusion_flutter_signaturepad:
+     dependency: transitive
+     description:
+       name: syncfusion_flutter_signaturepad
+-      sha256: "1ced3ef187d08df4c00223da8433e7b08b0c0016b06a75c7bc676bd7c2488385"
++      sha256: "23f504ff32fd34c4d133e823b0fd9e1634a01ae40648349d17d1c623f62e4888"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "25.2.7"
++    version: "32.2.9"
++  syncfusion_pdfviewer_linux:
++    dependency: transitive
++    description:
++      name: syncfusion_pdfviewer_linux
++      sha256: "51955fbfa9fde095b13091bdf1af778139056c52d0b5719fbcd0128e8b8e50c4"
++      url: "https://pub.dev"
++    source: hosted
++    version: "32.2.9"
+   syncfusion_pdfviewer_macos:
+     dependency: transitive
+     description:
+       name: syncfusion_pdfviewer_macos
+-      sha256: bd5bff6892cb7e3d15d68fedc019b6cfd91ec67957ce8fa835af517d36ed5525
++      sha256: "3559d7ff47b89ff186233214aadf28eb2576f2476566a2c6b44e55049efc900b"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "25.2.7"
++    version: "32.2.9"
+   syncfusion_pdfviewer_platform_interface:
+     dependency: transitive
+     description:
+       name: syncfusion_pdfviewer_platform_interface
+-      sha256: "5271b8deed658653378a582fbfc803f1b35aa0d39f77df37098065ece13cce70"
++      sha256: "6bb4d08e722eebba4d94b8ebe5a4c5f171ce43380e7f0893c5295c42bfefe1bd"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "34.1.29"
++    version: "32.2.9"
+   syncfusion_pdfviewer_web:
+     dependency: transitive
+     description:
+       name: syncfusion_pdfviewer_web
+-      sha256: e4afae1fc5f9aa8e9d59001d94142fe0915e14b6be459eaad537fe6407799c03
++      sha256: b09ee6e74fffabed2c6fe993940a98beee47453f6ae91688bf2e96e09c03037f
+       url: "https://pub.dev"
+     source: hosted
+-    version: "25.2.7"
++    version: "32.2.9"
+   syncfusion_pdfviewer_windows:
+     dependency: transitive
+     description:
+       name: syncfusion_pdfviewer_windows
+-      sha256: "841a364a5931f22ce1e0e812b90a7e80ef6e56d0fb545327ed00ae7b375e033e"
++      sha256: f1a53b1cc0dd94b8af319987128fa7afc7659ed4eebf454d9b646350c901890e
+       url: "https://pub.dev"
+     source: hosted
+-    version: "25.2.7"
++    version: "32.2.9"
+   synchronized:
+     dependency: transitive
+     description:
+@@ -1665,18 +1729,18 @@ packages:
+     dependency: transitive
+     description:
+       name: url_launcher_android
+-      sha256: "767344bf3063897b5cf0db830e94f904528e6dd50a6dfaf839f0abf509009611"
++      sha256: "17bc677f0b301615530dd1d67e0a9828cafa2d0b6b6eae4cd3679b7eac4a273c"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "6.3.28"
++    version: "6.3.30"
+   url_launcher_ios:
+     dependency: transitive
+     description:
+       name: url_launcher_ios
+-      sha256: cfde38aa257dae62ffe79c87fab20165dfdf6988c1d31b58ebf59b9106062aad
++      sha256: "580fe5dfb51671ae38191d316e027f6b76272b026370708c2d898799750a02b0"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "6.3.6"
++    version: "6.4.1"
+   url_launcher_linux:
+     dependency: transitive
+     description:
+@@ -1705,10 +1769,10 @@ packages:
+     dependency: transitive
+     description:
+       name: url_launcher_web
+-      sha256: fff0932192afeedf63cdd50ecbb1bc825d31aed259f02bb8dba0f3b729a5e88b
++      sha256: "85c81589622fbc87c1c683aaea164d3604a7777495a79d91e39ffcdec39ddb34"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "2.2.3"
++    version: "2.4.3"
+   url_launcher_windows:
+     dependency: transitive
+     description:
+@@ -1721,18 +1785,18 @@ packages:
+     dependency: "direct main"
+     description:
+       name: uuid
+-      sha256: a11b666489b1954e01d992f3d601b1804a33937b5a8fe677bd26b8a9f96f96e8
++      sha256: "1fef9e8e11e2991bb773070d4656b7bd5d850967a2456cfc83cf47925ba79489"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "4.5.2"
++    version: "4.5.3"
+   vector_graphics:
+     dependency: transitive
+     description:
+       name: vector_graphics
+-      sha256: a4f059dc26fc8295b5921376600a194c4ec7d55e72f2fe4c7d2831e103d461e6
++      sha256: "2306c03da2ba81724afeb589c351ebbc0aa7d86005925be8f8735856dbe5e42d"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "1.1.19"
++    version: "1.2.2"
+   vector_graphics_codec:
+     dependency: transitive
+     description:
+@@ -1745,10 +1809,10 @@ packages:
+     dependency: transitive
+     description:
+       name: vector_graphics_compiler
+-      sha256: d354a7ec6931e6047785f4db12a1f61ec3d43b207fc0790f863818543f8ff0dc
++      sha256: "142a9146f447d15b10bdc00e21d5f4d83e5b32bb5f8f8f5a04c75311344923a3"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "1.1.19"
++    version: "1.2.6"
+   vector_math:
+     dependency: transitive
+     description:
+@@ -1761,10 +1825,10 @@ packages:
+     dependency: transitive
+     description:
+       name: vm_service
+-      sha256: "45caa6c5917fa127b5dbcfbd1fa60b14e583afdc08bfc96dda38886ca252eb60"
++      sha256: "0016aef94fc66495ac78af5859181e3f3bf2026bd8eecc72b9565601e19ab360"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "15.0.2"
++    version: "15.2.0"
+   watcher:
+     dependency: transitive
+     description:
+@@ -1777,18 +1841,26 @@ packages:
+     dependency: transitive
+     description:
+       name: web
+-      sha256: "4188706108906f002b3a293509234588823c8c979dc83304e229ff400c996b05"
++      sha256: "868d88a33d8a87b18ffc05f9f030ba328ffefba92d6c127917a2ba740f9cfe4a"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "0.4.2"
++    version: "1.1.1"
++  web_socket:
++    dependency: transitive
++    description:
++      name: web_socket
++      sha256: "34d64019aa8e36bf9842ac014bb5d2f5586ca73df5e4d9bf5c936975cae6982c"
++      url: "https://pub.dev"
++    source: hosted
++    version: "1.0.1"
+   web_socket_channel:
+     dependency: transitive
+     description:
+       name: web_socket_channel
+-      sha256: "939ab60734a4f8fa95feacb55804fa278de28bdeef38e616dc08e44a84adea23"
++      sha256: d645757fb0f4773d602444000a8131ff5d48c9e47adfe9772652dd1a4f2d45c8
+       url: "https://pub.dev"
+     source: hosted
+-    version: "2.4.3"
++    version: "3.0.3"
+   win32:
+     dependency: transitive
+     description:
+@@ -1801,10 +1873,10 @@ packages:
+     dependency: transitive
+     description:
+       name: win32_registry
+-      sha256: "21ec76dfc731550fd3e2ce7a33a9ea90b828fdf19a5c3bcf556fa992cfa99852"
++      sha256: "6f1b564492d0147b330dd794fee8f512cec4977957f310f9951b5f9d83618dae"
+       url: "https://pub.dev"
+     source: hosted
+-    version: "1.1.5"
++    version: "2.1.0"
+   workmanager:
+     dependency: "direct main"
+     description:
+@@ -1865,10 +1937,10 @@ packages:
+     dependency: transitive
+     description:
+       name: yet_another_json_isolate
+-      sha256: "56155e9e0002cc51ea7112857bbcdc714d4c35e176d43e4d3ee233009ff410c9"
++      sha256: eaa26beb5990b25a49d942374fd5a0c5aa67a837e03b14b4c26134aaa1ed01a9
+       url: "https://pub.dev"
+     source: hosted
+-    version: "2.0.3"
++    version: "2.1.1"
+ sdks:
+-  dart: ">=3.10.0 <4.0.0"
+-  flutter: ">=3.38.0"
++  dart: ">=3.10.3 <4.0.0"
++  flutter: ">=3.38.4"
+diff --git a/kavach_app/pubspec.yaml b/kavach_app/pubspec.yaml
+index 7d45b14..99f3ef1 100644
+--- a/kavach_app/pubspec.yaml
++++ b/kavach_app/pubspec.yaml
+@@ -51,9 +51,7 @@ dependencies:
+   # ============================================
+   # BIOMETRICS & SECURITY
+   # ============================================
+-  local_auth: ^2.1.6
+-  flutter_windowmanager: ^0.2.0
+-  
++  local_auth: ^2.1.6  
+   # ============================================
+   # PERMISSIONS
+   # ============================================
+@@ -77,8 +75,8 @@ dependencies:
+   # ============================================
+   # UTILITIES
+   # ============================================
+-  device_info_plus: ^9.1.1
+-  package_info_plus: ^5.0.1
++  device_info_plus: ^12.4.0
++  package_info_plus: ^8.0.0
+   path_provider: ^2.1.1
+   path: ^1.8.3
+   intl: ^0.18.1
+@@ -111,15 +109,15 @@ dependencies:
+   json_annotation: ^4.8.1
+   google_mlkit_text_recognition: ^0.15.1
+   google_mlkit_document_scanner: ^0.4.1
+-  syncfusion_flutter_pdf: ^25.2.7
+-  syncfusion_flutter_pdfviewer: ^25.2.7
++  syncfusion_flutter_pdf: ^32.2.9
++  syncfusion_flutter_pdfviewer: ^32.2.9
+   signature: ^5.4.0
+-  excel: ^4.0.6
+   qr_flutter: ^4.1.0
+   workmanager: ^0.9.0+3
+   sqflite: ^2.4.2+1
+-  receive_sharing_intent: ^1.9.0
+-  file_picker: ^8.0.0+1
++  # receive_sharing_intent: ^1.9.0  # Temporarily disabled due to build issues
++  file_picker: ^10.0.0
++  excel: ^4.0.3
+ 
+ dev_dependencies:
+   flutter_test:

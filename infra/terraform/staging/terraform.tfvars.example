@@ -1,0 +1,6 @@
+# Copy to terraform.tfvars (gitignored) and fill in, or set as
+# TF_VAR_* environment variables instead of writing secrets to a file.
+
+supabase_access_token      = "sbp_..."          # Same Personal Access Token as ../terraform.tfvars.example
+staging_organization_id    = "your-org-id"      # Settings > General in the Supabase dashboard, or `supabase orgs list`
+staging_database_password  = "generate-a-real-random-secret-here"

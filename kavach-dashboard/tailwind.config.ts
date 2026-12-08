@@ -94,10 +94,16 @@ const config: Config = {
             },
             fontFamily: {
                 sans: ['Inter', 'system-ui', 'sans-serif'],
+                // Display face for headings only -- General Sans (Fontshare)
+                // is the free fallback since no licensed Lufga file exists
+                // in the project.
+                display: ['General Sans', 'ui-sans-serif', 'system-ui', 'sans-serif'],
             },
             boxShadow: {
                 'soft': '0 1px 3px rgba(0, 0, 0, 0.04)',
-                'card': '0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04)',
+                // Ink-tinted per the Venruk design tokens (--shadow-sm) --
+                // subtle, low-opacity, no heavy borders.
+                'card': '0 1px 2px rgba(16, 20, 26, 0.06), 0 4px 12px rgba(16, 20, 26, 0.04)',
                 'card-hover': '0 4px 12px rgba(0, 0, 0, 0.08)',
                 'dropdown': '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
                 'modal': '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',

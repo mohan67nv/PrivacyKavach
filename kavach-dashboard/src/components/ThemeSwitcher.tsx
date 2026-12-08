@@ -1,19 +1,21 @@
 'use client'
 
 import React, { useState } from 'react'
-import { useTheme } from '@/lib/theme-context'
-import { Sun, Moon, Monitor, Ghost, Check } from 'lucide-react'
+import { useTheme, type Theme } from '@/lib/theme-context'
+import { Sun, Moon, Monitor, Ghost, Check, Briefcase, Sunrise } from 'lucide-react'
 
 export function ThemeSwitcher() {
     const { theme, setTheme, colors } = useTheme()
     const [isOpen, setIsOpen] = useState(false)
 
-    const themes = [
+    const themes: { id: Theme; name: string; icon: typeof Sun }[] = [
         { id: 'light', name: 'Light', icon: Sun },
         { id: 'dark', name: 'Dark', icon: Moon },
         { id: 'ghost', name: 'Ghost', icon: Ghost },
+        { id: 'executive_paper', name: 'Executive', icon: Briefcase },
+        { id: 'meridian', name: 'Meridian', icon: Sunrise },
         { id: 'system', name: 'System', icon: Monitor },
-    ] as const
+    ]
 
     return (
         <div className="relative">
@@ -30,6 +32,8 @@ export function ThemeSwitcher() {
                 {theme === 'light' && <Sun className="w-4 h-4" />}
                 {theme === 'dark' && <Moon className="w-4 h-4" />}
                 {theme === 'ghost' && <Ghost className="w-4 h-4" />}
+                {theme === 'executive_paper' && <Briefcase className="w-4 h-4" />}
+                {theme === 'meridian' && <Sunrise className="w-4 h-4" />}
                 {theme === 'system' && <Monitor className="w-4 h-4" />}
             </button>
 
@@ -40,7 +44,7 @@ export function ThemeSwitcher() {
                         onClick={() => setIsOpen(false)}
                     />
                     <div
-                        className="absolute right-0 top-full mt-2 w-36 rounded-lg shadow-xl border z-50 overflow-hidden"
+                        className="absolute right-0 top-full mt-2 w-40 rounded-lg shadow-xl border z-50 overflow-hidden"
                         style={{
                             backgroundColor: colors.surface,
                             borderColor: colors.border

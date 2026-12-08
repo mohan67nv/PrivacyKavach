@@ -12,7 +12,7 @@ interface TwoFactorLoginProps {
 /**
  * TwoFactorLogin Component
  * 
- * Shows a waiting screen while user approves login on their Kavach app.
+ * Shows a waiting screen while user approves login on their Surety app.
  * 
  * Flow:
  * 1. Dashboard creates challenge in authenticator_sessions
@@ -84,7 +84,7 @@ export function TwoFactorLogin({ userId, onSuccess, onCancel }: TwoFactorLoginPr
                     userId,
                     sessionType: 'web_login',
                     contextTitle: 'Dashboard Login',
-                    contextDescription: 'Someone is trying to login to the Kavach Dashboard',
+                    contextDescription: 'Someone is trying to login to the Surety Dashboard',
                 }),
             })
 
@@ -136,7 +136,7 @@ export function TwoFactorLogin({ userId, onSuccess, onCancel }: TwoFactorLoginPr
                     </h2>
 
                     <p className="mt-2 text-gray-600">
-                        {status === 'pending' && 'Open your Kavach app and approve this login request'}
+                        {status === 'pending' && 'Open your Surety app and approve this login request'}
                         {status === 'approved' && 'Redirecting to dashboard...'}
                         {status === 'denied' && 'The login request was denied on your device'}
                         {status === 'expired' && 'The login request has expired'}
@@ -190,7 +190,7 @@ export function TwoFactorLogin({ userId, onSuccess, onCancel }: TwoFactorLoginPr
                                 <div>
                                     <p className="font-medium text-gray-900">Check your phone</p>
                                     <p className="text-sm text-gray-600">
-                                        You should receive a notification on your Kavach app
+                                        You should receive a notification on your Surety app
                                     </p>
                                 </div>
                             </div>
@@ -256,7 +256,7 @@ export function TwoFactorLogin({ userId, onSuccess, onCancel }: TwoFactorLoginPr
 
                 {/* Footer note */}
                 <p className="mt-6 text-center text-xs text-gray-500">
-                    Don't have the Kavach app?{' '}
+                    Don't have the Surety app?{' '}
                     <a href="#" className="text-blue-600 hover:underline">
                         Download it here
                     </a>

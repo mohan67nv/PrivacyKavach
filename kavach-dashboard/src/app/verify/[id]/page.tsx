@@ -289,7 +289,7 @@ export default function VerifyPage() {
                         Verified by Kavach Privacy Technologies Pvt. Ltd.
                     </p>
                     <p className="text-xs text-gray-600">
-                        © 2026 Kavach™ • DPDP Act 2026 Compliant • Patent Pending
+                        © 2026 Surety™ • DPDP Act 2026 Compliant • Patent Pending
                     </p>
                 </div>
             </div>

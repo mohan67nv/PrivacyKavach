@@ -24,19 +24,17 @@ import {
   GitBranch,
   Terminal,
   Github,
-  Twitter,
-  Linkedin,
   Play,
   AlertTriangle,
   Building,
   GraduationCap,
   Code,
-  FileText,
-  Heart
+  FileText
 } from 'lucide-react'
 import { useTheme } from '@/lib/theme-context'
 import { ThemeSwitcher } from '@/components/ThemeSwitcher'
-import KavachLogo from '@/components/KavachLogo'
+import SuretyLogo from '@/components/SuretyLogo'
+import { Footer } from '@/components/layout/footer'
 
 export default function HomeDesign2() {
   const { colors, isDark } = useTheme()
@@ -72,7 +70,7 @@ export default function HomeDesign2() {
           <div className="flex items-center gap-8">
             {/* Logo */}
             <Link href="/" className="flex items-center gap-2">
-              <KavachLogo size="sm" />
+              <SuretyLogo size="sm" />
             </Link>
 
             {/* Nav Links */}
@@ -113,7 +111,7 @@ export default function HomeDesign2() {
               className="px-3 py-1.5 text-[13px] font-medium rounded-md transition-all"
               style={{
                 backgroundColor: colors.accent,
-                color: colors.bg
+                color: colors.accentContrast
               }}
             >
               Start your project
@@ -140,7 +138,7 @@ export default function HomeDesign2() {
               >
                 <span
                   className="px-1.5 py-0.5 rounded text-[10px] font-medium"
-                  style={{ backgroundColor: colors.accent, color: colors.bg }}
+                  style={{ backgroundColor: colors.accent, color: colors.accentContrast }}
                 >
                   NEW
                 </span>
@@ -185,7 +183,7 @@ export default function HomeDesign2() {
                 <Link
                   href="/register"
                   className="flex items-center gap-2 px-5 py-2.5 rounded-md text-[14px] font-medium transition-all hover:opacity-90"
-                  style={{ backgroundColor: colors.accent, color: colors.bg }}
+                  style={{ backgroundColor: colors.accent, color: colors.accentContrast }}
                 >
                   Start your project
                 </Link>
@@ -206,11 +204,11 @@ export default function HomeDesign2() {
               <div className="flex items-center gap-4">
                 <div className="flex items-center gap-2">
                   <Shield className="w-4 h-4" style={{ color: colors.accent }} />
-                  <span className="text-[12px]" style={{ color: colors.textMuted }}>DPDP Compliant</span>
+                  <span className="text-[12px]" style={{ color: colors.textMuted }}>DPDP Workflow Support</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Lock className="w-4 h-4" style={{ color: colors.accent }} />
-                  <span className="text-[12px]" style={{ color: colors.textMuted }}>Bank-Grade Security</span>
+                  <span className="text-[12px]" style={{ color: colors.textMuted }}>Documented Security Controls</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Server className="w-4 h-4" style={{ color: colors.accent }} />
@@ -256,7 +254,7 @@ export default function HomeDesign2() {
                         >
                           <Shield className="w-3.5 h-3.5 text-white" />
                         </div>
-                        <span className="text-[13px] font-semibold" style={{ color: colors.textPrimary }}>Kavach</span>
+                        <span className="text-[13px] font-semibold" style={{ color: colors.textPrimary }}>Surety</span>
                       </div>
                       <span className="text-[9px] px-2 py-0.5 rounded-full" style={{ backgroundColor: `${colors.accent}20`, color: colors.accent }}>Protected</span>
                     </div>
@@ -390,7 +388,7 @@ export default function HomeDesign2() {
                 className="flex-1 mx-8 px-3 py-1 rounded text-[11px] text-center"
                 style={{ backgroundColor: colors.surfaceAlt, color: colors.textMuted }}
               >
-                kavach.app/dashboard
+                surety.app/dashboard
               </div>
             </div>
 
@@ -514,14 +512,14 @@ export default function HomeDesign2() {
               {
                 icon: Lock,
                 title: 'Encrypted Vault',
-                desc: 'ChaCha20-Poly1305 encryption at rest and transit. Bank-level security for sensitive documents.',
+                desc: 'Documents scanned via the Surety app are encrypted on-device with ChaCha20-Poly1305 before upload. All transfers use TLS in transit.',
                 color: '#60a5fa',
                 link: '/docs/vault'
               },
               {
                 icon: FileCheck,
                 title: 'Consent Management',
-                desc: 'WhatsApp-based consent collection in 22 Indian languages. DPDP compliant artifacts.',
+                desc: 'WhatsApp-based consent collection with versioned, auditable artifacts.',
                 color: '#f59e0b',
                 link: '/docs/consent'
               },
@@ -619,7 +617,7 @@ export default function HomeDesign2() {
                 </div>
                 <div>
                   <h3 className="text-[15px] font-medium" style={{ color: colors.textPrimary }}>
-                    Kavach Mobile
+                    Surety Mobile
                   </h3>
                   <p className="text-[12px]" style={{ color: colors.textMuted }}>
                     For staff devices
@@ -684,7 +682,7 @@ export default function HomeDesign2() {
                 </div>
                 <div>
                   <h3 className="text-[15px] font-medium" style={{ color: colors.textPrimary }}>
-                    Kavach Dashboard
+                    Surety Dashboard
                   </h3>
                   <p className="text-[12px]" style={{ color: colors.textMuted }}>
                     For owners, CAs, enterprise
@@ -713,7 +711,7 @@ export default function HomeDesign2() {
                 className="block w-full py-2.5 rounded-md text-[12px] font-medium text-center transition-all"
                 style={{
                   backgroundColor: colors.accent,
-                  color: colors.bg
+                  color: colors.accentContrast
                 }}
               >
                 Access Dashboard
@@ -781,7 +779,7 @@ export default function HomeDesign2() {
               >
                 {plan.popular && (
                   <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2">
-                    <span className="px-3 py-1 rounded-full text-[10px] font-bold tracking-wider" style={{ backgroundColor: colors.accent, color: colors.bg }}>
+                    <span className="px-3 py-1 rounded-full text-[10px] font-bold tracking-wider" style={{ backgroundColor: colors.accent, color: colors.accentContrast }}>
                       MOST POPULAR
                     </span>
                   </div>
@@ -834,7 +832,7 @@ export default function HomeDesign2() {
                 </div>
                 <h3 className="text-xl font-semibold text-white mb-4">Chartered Accountant Partner Program</h3>
                 <p className="text-gray-300 text-sm leading-relaxed mb-6">
-                  Help your clients achieve DPDP compliance while growing your advisory revenue. Kavach offers a specialized multi-tenant dashboard built specifically for CA firms.
+                  Help your clients achieve DPDP compliance while growing your advisory revenue. Surety offers a specialized multi-tenant dashboard built specifically for CA firms.
                 </p>
                 <ul className="space-y-3 mb-8">
                   <li className="flex items-center gap-2 text-sm text-gray-200">
@@ -863,7 +861,7 @@ export default function HomeDesign2() {
                 Compliance as a Service
               </h2>
               <p className="text-[14px] leading-relaxed mb-6" style={{ color: colors.textSecondary }}>
-                As a Chartered Accountant or Compliance Consultant, your clients look to you for guidance on the DPDP Act. With Kavach, you can offer them a turnkey solution.
+                As a Chartered Accountant or Compliance Consultant, your clients look to you for guidance on the DPDP Act. With Surety, you can offer them a turnkey solution.
               </p>
               <p className="text-[14px] leading-relaxed" style={{ color: colors.textSecondary }}>
                 Monitor their compliance score in real-time, generate required documentation, and ensure they don't face ruinous fines. Turn a regulatory burden into a value-added service.
@@ -885,7 +883,7 @@ export default function HomeDesign2() {
                 Build privacy into your workflow
               </h2>
               <p className="text-[14px] leading-relaxed mb-6" style={{ color: colors.textSecondary }}>
-                SDKs, plugins, and APIs for seamless integration. Connect Kavach with Tally, hospital management systems,
+                SDKs, plugins, and APIs for seamless integration. Connect Surety with Tally, hospital management systems,
                 school ERPs, and custom applications. Enable compliant data sharing across your entire ecosystem.
               </p>
 
@@ -906,12 +904,12 @@ export default function HomeDesign2() {
                 <Link
                   href="/docs"
                   className="flex items-center gap-2 px-4 py-2 rounded-md text-[13px] font-medium transition-all"
-                  style={{ backgroundColor: colors.accent, color: colors.bg }}
+                  style={{ backgroundColor: colors.accent, color: colors.accentContrast }}
                 >
                   Read the docs
                 </Link>
                 <Link
-                  href="https://github.com/kavach"
+                  href="https://github.com/surety"
                   className="flex items-center gap-2 px-4 py-2 rounded-md text-[13px] transition-colors"
                   style={{ border: `1px solid ${colors.border}`, color: colors.textSecondary }}
                 >
@@ -939,18 +937,18 @@ export default function HomeDesign2() {
                   <div className="w-3 h-3 rounded-full bg-yellow-500/20 text-yellow-500 flex items-center justify-center text-[8px]">●</div>
                   <div className="w-3 h-3 rounded-full bg-green-500/20 text-green-500 flex items-center justify-center text-[8px]">●</div>
                 </div>
-                <span className="text-[10px] opacity-50 font-mono">kavach-integration.js</span>
+                <span className="text-[10px] opacity-50 font-mono">surety-integration.js</span>
               </div>
 
               {/* Code Snippet */}
               <div className="p-4 overflow-x-auto">
                 <pre className="text-[11px] font-mono leading-relaxed">
-                  <div style={{ color: colors.textMuted }}>{`// Initialize Kavach Client`}</div>
+                  <div style={{ color: colors.textMuted }}>{`// Initialize Surety Client`}</div>
                   <div style={{ color: colors.textPrimary }}>
-                    <span style={{ color: colors.accent }}>const</span> kavach = <span style={{ color: colors.accent }}>new</span> KavachClient({'{'}
+                    <span style={{ color: colors.accent }}>const</span> surety = <span style={{ color: colors.accent }}>new</span> SuretyClient({'{'}
                   </div>
                   <div style={{ paddingLeft: '20px', color: colors.textPrimary }}>
-                    apiKey: <span style={{ color: '#a5b4fc' }}>'kavach_live_...'</span>,
+                    apiKey: <span style={{ color: '#a5b4fc' }}>'surety_live_...'</span>,
                   </div>
                   <div style={{ paddingLeft: '20px', color: colors.textPrimary }}>
                     environment: <span style={{ color: '#a5b4fc' }}>'production'</span>
@@ -959,7 +957,7 @@ export default function HomeDesign2() {
                   <br />
                   <div style={{ color: colors.textMuted }}>{`// Vault sensitive documents`}</div>
                   <div style={{ color: colors.textPrimary }}>
-                    <span style={{ color: colors.accent }}>await</span> kavach.vault.store({'{'}
+                    <span style={{ color: colors.accent }}>await</span> surety.vault.store({'{'}
                   </div>
                   <div style={{ paddingLeft: '20px', color: colors.textPrimary }}>
                     file: document,
@@ -980,12 +978,12 @@ export default function HomeDesign2() {
                 style={{ borderColor: colors.border, backgroundColor: colors.surfaceAlt }}
               >
                 <div className="flex items-center gap-3 mb-2">
-                  <div className="w-8 h-8 rounded bg-green-600 flex items-center justify-center text-white font-bold text-xs">
+                  <div className="w-8 h-8 rounded bg-green-600 flex items-center justify-center text-slate-900 font-bold text-xs">
                     T
                   </div>
                   <div>
                     <p className="text-[12px] font-medium" style={{ color: colors.textPrimary }}>Tally Prime Integration</p>
-                    <p className="text-[10px]" style={{ color: colors.textMuted }}>Auto-sync invoices to Kavach Vault</p>
+                    <p className="text-[10px]" style={{ color: colors.textMuted }}>Auto-sync invoices to Surety Vault</p>
                   </div>
                   <div className="ml-auto">
                     <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-green-500/10 text-green-500 text-[10px] font-medium">
@@ -1020,7 +1018,7 @@ export default function HomeDesign2() {
           <div className="grid md:grid-cols-3 gap-4">
             {[
               {
-                quote: "Kavach made DPDP compliance simple. We were audit-ready in 2 weeks.",
+                quote: "Surety made DPDP compliance simple. We were audit-ready in 2 weeks.",
                 author: "Dr. Vinay Gupta",
                 role: "CTO, Gupta Healthcare",
               },
@@ -1076,7 +1074,7 @@ export default function HomeDesign2() {
             <Link
               href="/register"
               className="flex items-center gap-2 px-5 py-2.5 rounded-md text-[14px] font-medium transition-all hover:opacity-90"
-              style={{ backgroundColor: colors.accent, color: colors.bg }}
+              style={{ backgroundColor: colors.accent, color: colors.accentContrast }}
             >
               Start your project
             </Link>
@@ -1092,108 +1090,7 @@ export default function HomeDesign2() {
       </section>
 
       {/* Footer */}
-      <footer
-        className="border-t px-4 py-12"
-        style={{ borderColor: colors.border, backgroundColor: colors.bg }}
-      >
-        <div className="mx-auto max-w-[1200px]">
-          <div className="grid grid-cols-1 md:grid-cols-8 gap-8 mb-12">
-            {/* Logo Column */}
-            <div className="md:col-span-3">
-              <div className="flex items-center gap-2 mb-4">
-                <div
-                  className="w-7 h-7 rounded-md flex items-center justify-center"
-                  style={{ backgroundColor: colors.accent }}
-                >
-                  <Shield className="h-4 w-4 text-white" />
-                </div>
-                <span className="font-semibold text-[14px]" style={{ color: colors.textPrimary }}>
-                  Kavach
-                </span>
-              </div>
-              <p className="text-[13px] leading-relaxed mb-4" style={{ color: colors.textMuted }}>
-                India's first DPDP 2026 compliant privacy platform for businesses.
-              </p>
-              <div className="flex gap-3">
-                {[Twitter, Github, Linkedin].map((Icon, i) => (
-                  <a
-                    key={i}
-                    href="#"
-                    className="w-8 h-8 rounded-md flex items-center justify-center transition-colors"
-                    style={{
-                      backgroundColor: colors.surfaceAlt,
-                      color: colors.textMuted
-                    }}
-                  >
-                    <Icon className="w-4 h-4" />
-                  </a>
-                ))}
-              </div>
-            </div>
-
-            {/* Link Columns */}
-            {[
-              {
-                title: 'Legal',
-                links: ['Privacy Policy', 'Terms of Service', 'Grievance Redressal', 'Data Principal Rights']
-              },
-              {
-                title: 'Resources',
-                links: ['Trust Center', 'SLA', 'FAQ', 'Pricing']
-              },
-              {
-                title: 'Developers',
-                links: ['Documentation', 'API Reference', 'Guides', 'Examples', 'Changelog']
-              },
-              {
-                title: 'Product',
-                links: ['Database', 'Auth', 'Storage', 'Edge Functions', 'Realtime']
-              },
-              {
-                title: 'Company',
-                links: ['About Kavach', 'Impressum', 'Contact Us', 'Partners', 'Careers', 'Blog']
-              },
-            ].map((section, i) => (
-              <div key={i}>
-                <h4
-                  className="text-[12px] font-medium uppercase tracking-wider mb-4"
-                  style={{ color: colors.textPrimary }}
-                >
-                  {section.title}
-                </h4>
-                <ul className="space-y-2">
-                  {section.links.map((link, j) => (
-                    <li key={j}>
-                      <Link
-                        href={`/${link.toLowerCase().replace(/ /g, '-')}`}
-                        className="text-[13px] transition-colors hover:underline"
-                        style={{ color: colors.textMuted }}
-                      >
-                        {link}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-
-          {/* Bottom Bar */}
-          <div
-            className="pt-8 border-t flex flex-col md:flex-row items-center justify-between gap-4"
-            style={{ borderColor: colors.border }}
-          >
-            <p className="text-[12px]" style={{ color: colors.textMuted }}>
-              © 2026 Kavach Privacy Technologies Pvt. Ltd.
-            </p>
-            <div className="flex items-center gap-2">
-              <p className="text-[12px] flex items-center gap-1.5" style={{ color: colors.textMuted }}>
-                Made with <Heart className="w-3 h-3 text-red-500 fill-red-500" /> in Hassan, KA, India.
-              </p>
-            </div>
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </main>
   )
 }

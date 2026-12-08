@@ -1,0 +1,20 @@
+# Gitleaks configuration — extends the default ruleset.
+# https://github.com/gitleaks/gitleaks#configuration
+
+title = "PrivacyKavach gitleaks config"
+
+# ── Allowlist (false-positive fingerprints) ──────────────────────────────────
+# Each fingerprint is: <commit>:<file>:<rule>:<line>
+# `targetS3Key` is a variable holding an S3 *object* path (e.g.
+# "tenants/<id>/docs/<uuid>.pdf"), NOT a secret. The generic-api-key rule
+# trips on the substring "Key" in the variable name.
+
+[allowlist]
+description = "False positives — S3 object-key variable names, not secrets"
+
+fingerprints = [
+  "a43150ad5214c80b4cc0e369801d8475a9e9d9e4:supabase/functions/get-vault-file/index.ts:generic-api-key:75",
+  "a43150ad5214c80b4cc0e369801d8475a9e9d9e4:supabase/functions/get-vault-file/index.ts:generic-api-key:78",
+  "a43150ad5214c80b4cc0e369801d8475a9e9d9e4:supabase/functions/get-vault-file/index.ts:generic-api-key:109",
+  "a43150ad5214c80b4cc0e369801d8475a9e9d9e4:supabase/functions/get-vault-file/index.ts:generic-api-key:113",
+]

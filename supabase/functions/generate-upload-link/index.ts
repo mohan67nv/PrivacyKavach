@@ -2,7 +2,8 @@
 // Creates shareable upload links for non-Kavach app clients
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { sendFCMNotification } from '../_shared/fcm.ts'
+import { requireAuth, UnauthorizedError } from '../_shared/auth.ts'
 
 const corsHeaders = {
     'Access-Control-Allow-Origin': '*',
@@ -19,7 +20,17 @@ interface GenerateLinkRequest {
     expiresInDays?: number
     maxUploads?: number
     consentText?: string
+    // Onboarding/signature portal, as opposed to the default plain-upload
+    // portal -- see docs/archive/working_diagram.md for the original design.
+    portalType?: 'upload' | 'onboard'
+    requiresSignature?: boolean
+    requiredDocs?: string[]
 }
+
+const VALID_DOCUMENT_TYPES = [
+    'aadhaar', 'pan', 'passport', 'voter_id', 'driving_license',
+    'bank_statement', 'medical_report', 'bulk_pii_list', 'other',
+]
 
 serve(async (req) => {
     // Handle CORS preflight
@@ -28,24 +39,13 @@ serve(async (req) => {
     }
 
     try {
-        // Get Supabase client with user's JWT
-        const supabaseClient = createClient(
-            Deno.env.get('SUPABASE_URL') ?? '',
-            Deno.env.get('SUPABASE_ANON_KEY') ?? '',
-            { global: { headers: { Authorization: req.headers.get('Authorization')! } } }
-        )
-
-        // Verify user is authenticated
-        const { data: { user }, error: authError } = await supabaseClient.auth.getUser()
-        if (authError || !user) {
-            throw new Error('Unauthorized')
-        }
+        const { authClient: supabaseClient, user_id, tenant_id } = await requireAuth(req)
 
         // Get user profile to check permissions
         const { data: profile } = await supabaseClient
             .from('profiles')
-            .select('id, tenant_id, user_type, full_name')
-            .eq('id', user.id)
+            .select('user_type, full_name')
+            .eq('id', user_id)
             .single()
 
         if (!profile) {
@@ -71,6 +71,12 @@ serve(async (req) => {
             throw new Error('Invalid phone number format')
         }
 
+        const portalType = body.portalType === 'onboard' ? 'onboard' : 'upload'
+        const requiresSignature = portalType === 'onboard' ? !!body.requiresSignature : false
+        const requiredDocs = portalType === 'onboard' && Array.isArray(body.requiredDocs)
+            ? body.requiredDocs.filter((d) => VALID_DOCUMENT_TYPES.includes(d))
+            : []
+
         // Generate unique link code
         const linkCode = generateLinkCode(body.clientName)
 
@@ -81,14 +87,16 @@ serve(async (req) => {
         const expiresAt = new Date()
         expiresAt.setDate(expiresAt.getDate() + (body.expiresInDays || 7))
 
+        const fullUrl = `https://kavach.in/${portalType === 'onboard' ? 'onboard' : 'u'}/${linkCode}`
+
         // Create upload link record
         const { data: linkData, error: insertError } = await supabaseClient
             .from('upload_links')
             .insert({
                 link_code: linkCode,
-                full_url: `https://kavach.in/u/${linkCode}`,
-                created_by: user.id,
-                tenant_id: profile.tenant_id,
+                full_url: fullUrl,
+                created_by: user_id,
+                tenant_id,
                 client_name: body.clientName,
                 client_phone: normalizedPhone,
                 client_email: body.clientEmail,
@@ -99,6 +107,9 @@ serve(async (req) => {
                 max_uploads: body.maxUploads || 10,
                 consent_text: body.consentText || defaultConsentText,
                 status: 'active',
+                portal_type: portalType,
+                requires_signature: requiresSignature,
+                required_docs: requiredDocs,
             })
             .select()
             .single()
@@ -108,18 +119,24 @@ serve(async (req) => {
             throw new Error('Failed to create upload link')
         }
 
-        // Log to audit ledger
-        await logToAuditLedger(supabaseClient, {
-            actorId: user.id,
-            actorType: profile.user_type,
-            actionType: 'CLIENT_ADDED',
-            tenantId: profile.tenant_id,
-            targetPhone: normalizedPhone,
-            targetMetadata: {
-                link_code: linkCode,
-                purpose: body.purposeCode,
-            },
+        // Log to audit ledger via the real log_to_audit_ledger() RPC (see
+        // note on the removed local helper below -- this function used to
+        // hand-roll its own hash chain without scoping the "previous hash"
+        // lookup by tenant_id, which could corrupt/cross-pollinate the
+        // chain across tenants under concurrent link creation).
+        const { error: auditError } = await supabaseClient.rpc('log_to_audit_ledger', {
+            p_actor_id: user_id,
+            p_actor_type: profile.user_type,
+            p_action_type: 'CLIENT_ADDED',
+            p_target_type: 'consent',
+            p_target_id: null,
+            p_target_phone: normalizedPhone,
+            p_target_metadata: { link_code: linkCode, purpose: body.purposeCode },
+            p_tenant_id: tenant_id,
         })
+        if (auditError) {
+            console.error('log_to_audit_ledger failed:', auditError)
+        }
 
         // Check if there is an active profile with this phone number and has Surety app installed
         const { data: clientProfile } = await supabaseClient
@@ -150,17 +167,19 @@ serve(async (req) => {
             JSON.stringify({
                 success: true,
                 linkCode,
-                fullUrl: `https://kavach.in/u/${linkCode}`,
+                fullUrl,
                 expiresAt: expiresAt.toISOString(),
                 maxUploads: body.maxUploads || 10,
+                portalType,
             }),
             { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         )
     } catch (error) {
         console.error('Error:', error)
+        const status = error instanceof UnauthorizedError ? 401 : 400
         return new Response(
             JSON.stringify({ error: error.message }),
-            { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+            { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         )
     }
 })
@@ -212,59 +231,6 @@ function getDefaultConsentText(purposeCode: string, clientName: string): string 
     return texts[purposeCode] || `I, ${clientName}, consent to the collection and processing of my documents for ${purposeCode} purposes under DPDP Act 2023.`
 }
 
-/**
- * Log action to audit ledger
- */
-async function logToAuditLedger(
-    supabase: any,
-    params: {
-        actorId: string
-        actorType: string
-        actionType: string
-        tenantId: string
-        targetPhone?: string
-        targetMetadata?: Record<string, any>
-    }
-) {
-    // Get previous hash
-    const { data: lastLog } = await supabase
-        .from('audit_ledger')
-        .select('current_hash')
-        .order('sequence_number', { ascending: false })
-        .limit(1)
-        .single()
-
-    const previousHash = lastLog?.current_hash || 'GENESIS_BLOCK'
-
-    // Calculate current hash
-    const hashData = JSON.stringify({
-        actor_id: params.actorId,
-        action_type: params.actionType,
-        timestamp: new Date().toISOString(),
-        previous_hash: previousHash,
-    })
-
-    const encoder = new TextEncoder()
-    const data = encoder.encode(hashData)
-    const hashBuffer = await crypto.subtle.digest('SHA-256', data)
-    const hashArray = Array.from(new Uint8Array(hashBuffer))
-    const currentHash = hashArray.map(b => b.toString(16).padStart(2, '0')).join('')
-
-    await supabase.from('audit_ledger').insert({
-        actor_id: params.actorId,
-        actor_type: params.actorType,
-        action_type: params.actionType,
-        device_type: 'web_portal',
-        timestamp: new Date().toISOString(),
-        target_type: 'consent',
-        target_phone: params.targetPhone,
-        target_metadata: params.targetMetadata,
-        previous_hash: previousHash,
-        current_hash: currentHash,
-        tenant_id: params.tenantId,
-        action_status: 'success',
-    })
-}
 
 /**
  * Send notification to client about upload link
@@ -274,39 +240,3 @@ async function sendLinkNotification(phone: string, linkCode: string, clientName:
     console.log(`Sending link notification to ${phone}: ${linkCode}`)
 }
 
-/**
- * Send FCM push notification (Scenario A)
- */
-async function sendFCMNotification(fcmToken: string, payload: { title: string; body: string; [key: string]: string }) {
-    const fcmServerKey = Deno.env.get('FCM_SERVER_KEY')
-    if (!fcmServerKey) {
-        console.log('FCM_SERVER_KEY not configured, skipping push')
-        return { success: false, error: 'FCM not configured' }
-    }
-
-    try {
-        const response = await fetch('https://fcm.googleapis.com/fcm/send', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `key=${fcmServerKey}`,
-            },
-            body: JSON.stringify({
-                to: fcmToken,
-                notification: {
-                    title: payload.title,
-                    body: payload.body,
-                    sound: 'default',
-                },
-                data: payload,
-            }),
-        });
-
-        const result = await response.json();
-        console.log('FCM response:', result);
-        return { success: response.ok, result };
-    } catch (error) {
-        console.error('FCM error:', error);
-        return { success: false, error: String(error) };
-    }
-}

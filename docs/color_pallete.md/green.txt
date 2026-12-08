@@ -1,0 +1,685 @@
+This is the **Executive Paper (Green Edition)** of Surety. It communicates **trust, sustainability, calmness, health, and safety**. If your audience includes hospitals, schools, NGOs, or government, this palette works exceptionally well. However, if your long-term goal is to build a global privacy and security platform, I would still rank Cyber Teal above Green because teal has stronger associations with technology and digital trust.
+
+That said, here's a complete design system for this Green theme.
+
+---
+
+# Surety Design System v2.0
+
+## Executive Paper – Green Edition
+
+---
+
+# Brand Identity
+
+**Design Language**
+
+Apple Human Interface Guidelines
++
+Google Material 3 Expressive
++
+Linear
++
+Stripe Dashboard
++
+Notion
+
+Feeling
+
+> Calm • Trustworthy • Secure • Human • Minimal • Premium
+
+---
+
+# Primary Brand Color
+
+Forest Green
+
+```
+#3E8E41
+```
+
+Hover
+
+```
+#2E7D32
+```
+
+Pressed
+
+```
+#1B5E20
+```
+
+---
+
+# Secondary
+
+Fresh Leaf
+
+```
+#81C784
+```
+
+---
+
+# Accent
+
+Mint
+
+```
+#4CAF50
+```
+
+---
+
+# Hero Gradient
+
+```
+#FFFFFF
+
+↓
+
+#F6FCF5
+
+↓
+
+#EDF7EA
+```
+
+---
+
+# Background
+
+Main
+
+```
+#F8FAF8
+```
+
+Section
+
+```
+#F4F7F3
+```
+
+Card
+
+```
+#FFFFFF
+```
+
+Soft Panel
+
+```
+#F6F9F5
+```
+
+---
+
+# Typography
+
+Primary
+
+```
+#111827
+```
+
+Secondary
+
+```
+#4B5563
+```
+
+Muted
+
+```
+#6B7280
+```
+
+Disabled
+
+```
+#94A3B8
+```
+
+Divider
+
+```
+#E5E7EB
+```
+
+Border
+
+```
+#E8ECEB
+```
+
+---
+
+# Hero Card
+
+Background
+
+```
+linear-gradient(
+135deg,
+
+#FFFFFF,
+
+#F9FCF7,
+
+#EEF8EA
+)
+```
+
+Border
+
+```
+#E4F0E2
+```
+
+Radius
+
+```
+32px
+```
+
+Shadow
+
+```
+0 15px 45px rgba(45,75,45,.08)
+```
+
+---
+
+# Cards
+
+Background
+
+```
+#FFFFFF
+```
+
+Border
+
+```
+#EDF2EE
+```
+
+Radius
+
+```
+24px
+```
+
+Shadow
+
+```
+0 8px 28px rgba(45,75,45,.05)
+```
+
+Hover
+
+```
+0 18px 40px rgba(45,75,45,.09)
+```
+
+---
+
+# Search Bar
+
+Background
+
+```
+#FFFFFF
+```
+
+Border
+
+```
+#E7ECE9
+```
+
+Shadow
+
+```
+0 4px 20px rgba(0,0,0,.04)
+```
+
+Placeholder
+
+```
+#94A3B8
+```
+
+Focus Border
+
+```
+#4CAF50
+```
+
+---
+
+# Primary Button
+
+Background
+
+```
+#3E8E41
+```
+
+Text
+
+White
+
+Hover
+
+```
+#2E7D32
+```
+
+Shadow
+
+```
+0 12px 24px rgba(62,142,65,.25)
+```
+
+---
+
+# Secondary Button
+
+Background
+
+```
+#EDF8EE
+```
+
+Text
+
+```
+#2E7D32
+```
+
+Border
+
+```
+#CDE8D1
+```
+
+---
+
+# Navigation
+
+Background
+
+White
+
+Border Top
+
+```
+#E7ECEB
+```
+
+Active
+
+```
+#3E8E41
+```
+
+Inactive
+
+```
+#64748B
+```
+
+FAB
+
+```
+#4CAF50
+```
+
+Shadow
+
+```
+0 15px 35px rgba(76,175,80,.35)
+```
+
+---
+
+# Privacy Score
+
+Ring
+
+```
+#3E8E41
+```
+
+Gradient
+
+```
+#3E8E41
+
+↓
+
+#81C784
+```
+
+Track
+
+```
+#E8F3E8
+```
+
+---
+
+# Charts
+
+Line
+
+```
+#3E8E41
+```
+
+Gradient Fill
+
+```
+rgba(129,199,132,.28)
+
+↓
+
+transparent
+```
+
+Grid
+
+```
+#E7ECEB
+```
+
+---
+
+# Status Colors
+
+## Success
+
+Primary
+
+```
+#4CAF50
+```
+
+Background
+
+```
+#EDF8EE
+```
+
+Text
+
+```
+#2E7D32
+```
+
+---
+
+## Info
+
+```
+#26C6DA
+```
+
+Background
+
+```
+#E8FAFD
+```
+
+---
+
+## Warning
+
+```
+#FF9800
+```
+
+Background
+
+```
+#FFF7E8
+```
+
+---
+
+## Danger
+
+```
+#F44336
+```
+
+Background
+
+```
+#FFF1F0
+```
+
+---
+
+# Icons
+
+Documents
+
+```
+#3E8E41
+```
+
+Consent
+
+```
+#2E7D32
+```
+
+Deletion
+
+```
+#F97316
+```
+
+Share
+
+```
+#43A047
+```
+
+Reminder
+
+```
+#4CAF50
+```
+
+Upload
+
+```
+#26A69A
+```
+
+---
+
+# Notification Badges
+
+New
+
+Background
+
+```
+#EDF8EE
+```
+
+Pending
+
+```
+#F0F9F0
+```
+
+Warning
+
+```
+#FFF8E7
+```
+
+Review
+
+```
+#EEF7F2
+```
+
+Overdue
+
+```
+#FFF1F1
+```
+
+---
+
+# Shadows
+
+Level 1
+
+```
+0 2px 8px rgba(0,0,0,.03)
+```
+
+Level 2
+
+```
+0 8px 20px rgba(0,0,0,.05)
+```
+
+Level 3
+
+```
+0 16px 40px rgba(0,0,0,.08)
+```
+
+Hero
+
+```
+0 25px 60px rgba(0,0,0,.10)
+```
+
+---
+
+# Border Radius
+
+Hero
+
+```
+32px
+```
+
+Cards
+
+```
+24px
+```
+
+Buttons
+
+```
+18px
+```
+
+Input
+
+```
+20px
+```
+
+Bottom Navigation
+
+```
+28px
+```
+
+---
+
+# Spacing System
+
+```
+4
+8
+12
+16
+20
+24
+32
+40
+48
+64
+```
+
+---
+
+# Typography
+
+Display
+
+```
+36
+Bold
+```
+
+Heading
+
+```
+28
+Bold
+```
+
+Section
+
+```
+22
+SemiBold
+```
+
+Body
+
+```
+16
+Medium
+```
+
+Caption
+
+```
+14
+Regular
+```
+
+Small
+
+```
+12
+Regular
+```
+
+---
+
+# Motion Design
+
+Everything should feel subtle and premium:
+
+* Cards gently lift **4–6 px** with a slightly stronger shadow on hover or press.
+* Buttons scale to **98%** on tap and spring back smoothly.
+* Charts animate their lines over **600–800 ms** when loading.
+* The privacy score ring animates from **0% to the current score**.
+* The hero illustration has a slow floating animation (2–4 px) with a soft ambient glow that gently pulses.
+* Notification badges use a subtle pulse only when there are new items.
+* Page transitions use a **250–300 ms** fade and slide, avoiding flashy effects.
+
+### Overall UX
+
+This theme feels like a **premium executive workspace**. It emphasizes readability, calmness, and professionalism. It's particularly well suited for accountants, legal professionals, healthcare providers, educational institutions, and business users who spend long periods working with documents.
+
+For a consumer-focused privacy product, I would still recommend making this one of your available themes while using the Cyber Teal palette as the default brand identity. The green edition is excellent as an alternative or accessibility-focused theme, whereas Cyber Teal better conveys modern digital security and technology.
+

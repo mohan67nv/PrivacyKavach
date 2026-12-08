@@ -2,20 +2,25 @@ name: Flutter Tests
 
 on:
   push:
-    branches: [main, develop]
+    # 'develop' was never a real branch in this repo -- actual work
+    # happens on `dev`. This workflow had accordingly never once run
+    # against real work, only against `main`/`kavach-v1` pushes (mostly
+    # failing) -- confirmed via `gh run list --workflow=flutter-ci.yml`,
+    # zero runs with headBranch "dev" ever.
+    branches: [main, dev]
     paths:
-      - 'kavach_app/**'
+      - 'surety_app/**'
   pull_request:
     branches: [main]
     paths:
-      - 'kavach_app/**'
+      - 'surety_app/**'
 
 jobs:
   test:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: kavach_app
+        working-directory: surety_app
 
     steps:
       - uses: actions/checkout@v4
@@ -27,14 +32,22 @@ jobs:
           channel: 'stable'
           cache: true
 
+      # test/core/services/upload_queue_service_test.dart uses
+      # sqflite_common_ffi, which dlopen()s "libsqlite3.so" (the
+      # unversioned dev symlink) -- not present on ubuntu-latest by
+      # default (only the runtime libsqlite3-0 package is, providing
+      # libsqlite3.so.0). Without this, those tests fail with
+      # "Failed to load dynamic library 'libsqlite3.so'" regardless of
+      # whether the code under test is correct. Confirmed locally against
+      # the same missing-symlink error, fixed by installing this package.
+      - name: Install libsqlite3-dev (for sqflite_common_ffi tests)
+        run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+
       - name: Clean
         run: flutter clean
 
       - name: Get dependencies
         run: flutter pub get
-
-      - name: Generate code (Freezed, JSON, etc.)
-        run: dart run build_runner build --delete-conflicting-outputs
 
       - name: Run analyzer
         run: flutter analyze --fatal-warnings
@@ -45,14 +58,14 @@ jobs:
       - name: Check coverage
         uses: VeryGoodOpenSource/very_good_coverage@v3
         with:
-          path: kavach_app/coverage/lcov.info
+          path: surety_app/coverage/lcov.info
           min_coverage: 0
 
       - name: Upload coverage to Codecov
         if: github.event_name == 'push'
         uses: codecov/codecov-action@v3
         with:
-          file: kavach_app/coverage/lcov.info
+          file: surety_app/coverage/lcov.info
           flags: flutter
           name: kavach-flutter
 
@@ -61,7 +74,7 @@ jobs:
     needs: test
     defaults:
       run:
-        working-directory: kavach_app
+        working-directory: surety_app
 
     steps:
       - uses: actions/checkout@v4
@@ -95,7 +108,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     defaults:
       run:
-        working-directory: kavach_app
+        working-directory: surety_app
 
     steps:
       - uses: actions/checkout@v4
@@ -128,5 +141,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: release-apk
-          path: kavach_app/build/app/outputs/flutter-apk/app-release.apk
+          path: surety_app/build/app/outputs/flutter-apk/app-release.apk
           retention-days: 14

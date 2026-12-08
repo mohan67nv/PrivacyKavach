@@ -118,7 +118,7 @@ export default function SecureLinkViewerPage({ params }: { params: { linkId: str
           <div className="text-5xl mb-4">🔒</div>
           <h1 className="text-xl font-bold text-white mb-2">Link Unavailable</h1>
           <p className="text-gray-400 text-sm">{errorMessage || 'This link has expired or been deactivated.'}</p>
-          <div className="mt-6 text-xs text-gray-600">Shared via Kavach · DPDP Compliant</div>
+          <div className="mt-6 text-xs text-gray-600">Shared via Surety · Audited secure-sharing workflow</div>
         </div>
       </div>
     );
@@ -153,7 +153,7 @@ export default function SecureLinkViewerPage({ params }: { params: { linkId: str
             <button
               onClick={handleVerifyOtp}
               disabled={otp.length < 4 || otpLoading}
-              className="w-full py-3 bg-teal-600 hover:bg-teal-500 text-white font-bold rounded-xl transition-colors disabled:opacity-40"
+              className="w-full py-3 bg-teal-600 hover:bg-teal-500 text-slate-900 font-bold rounded-xl transition-colors disabled:opacity-40"
             >
               {otpLoading ? 'Verifying...' : 'Verify & View Document'}
             </button>
@@ -167,7 +167,7 @@ export default function SecureLinkViewerPage({ params }: { params: { linkId: str
             </button>
           </div>
 
-          <div className="mt-6 text-center text-xs text-gray-600">🔒 Secured by Kavach · DPDP Compliant</div>
+          <div className="mt-6 text-center text-xs text-gray-600">🔒 Secured by Surety · Access is logged</div>
         </div>
       </div>
     );
@@ -182,7 +182,7 @@ export default function SecureLinkViewerPage({ params }: { params: { linkId: str
             <span className="text-lg">🛡️</span>
             <div>
               <p className="text-white font-semibold text-sm">{documentType.toUpperCase()}</p>
-              <p className="text-gray-500 text-xs">Kavach Secure View</p>
+              <p className="text-gray-500 text-xs">Surety Secure View</p>
             </div>
           </div>
           <div className="text-right">
@@ -218,7 +218,7 @@ export default function SecureLinkViewerPage({ params }: { params: { linkId: str
                     letterSpacing: '0.1em',
                   }}
                 >
-                  {watermarkPhone} · Kavach Secure · DPDP Compliant · {watermarkPhone} · Kavach ·
+                  {watermarkPhone} · Surety Secure · Audited Access · {watermarkPhone} · Surety ·
                 </div>
               ))}
             </div>
@@ -228,7 +228,7 @@ export default function SecureLinkViewerPage({ params }: { params: { linkId: str
         {/* Footer */}
         <div className="bg-gray-900 border-t border-gray-800 px-4 py-3 text-center">
           <p className="text-gray-600 text-xs">
-            ✅ This document was shared via <strong className="text-teal-500">Kavach</strong> — DPDP Act Compliant Secure Share
+            ✅ This document was shared via <strong className="text-teal-500">Surety</strong> — DPDP Act Compliant Secure Share
           </p>
         </div>
       </div>

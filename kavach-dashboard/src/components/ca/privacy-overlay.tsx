@@ -30,7 +30,7 @@ export function PrivacyOverlay({
                 <button
                     onClick={onRequestAccess}
                     disabled={requesting}
-                    className="flex items-center gap-2 rounded-lg bg-primary-500 px-6 py-3 font-medium text-white transition hover:bg-primary-600 disabled:opacity-50"
+                    className="flex items-center gap-2 rounded-lg bg-primary-500 px-6 py-3 font-medium text-slate-900 transition hover:bg-primary-600 disabled:opacity-50"
                 >
                     {requesting ? (
                         <>

@@ -4,63 +4,135 @@ import { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { 
-    Shield, LayoutDashboard, Users, FileStack, Settings, Bell, 
+    Shield, LayoutDashboard, Users, FileStack, Settings, Bell,
     ChevronDown, LogOut, User, Moon, Sun, Monitor, Palette,
     Menu, X, ChevronLeft, ChevronRight, Link as LinkIcon,
-    FileCheck, Trash2, BarChart3, Award, Eye, Upload, MessageSquare
+    FileCheck, Trash2, BarChart3, Award, Eye, Upload, MessageSquare,
+    Briefcase, Sunrise
 } from 'lucide-react'
-import { useTheme, type Theme } from '@/lib/theme-context'
+import { useTheme, sidebarColors, meridianSidebarColors, type Theme } from '@/lib/theme-context'
+import { createClient } from '@/lib/supabase/client'
+import SessionIdleGuard, { KEEP_SIGNED_IN_STORAGE_KEY } from '@/components/SessionIdleGuard'
+import { SkipLink } from '@/components/a11y/SkipLink'
 
-// Role types - matches V2 spec
+// Role types - matches V2 spec (profiles.user_type, auto-synced from
+// profiles.role by the sync_user_type trigger in 015_v2_schema_upgrades.sql)
 type UserRole = 'ca' | 'staff' | 'business_owner' | 'solo'
+
+const roleLabels: Record<UserRole, string> = {
+    ca: 'CA Partner',
+    staff: 'Staff Member',
+    business_owner: 'Business Owner',
+    solo: 'Solo Owner',
+}
 
 export default function PortalLayout({
     children,
 }: {
     children: React.ReactNode
 }) {
-    const { theme, setTheme, colors } = useTheme()
+    const { theme, setTheme, colors, isDark } = useTheme()
     const pathname = usePathname()
     const router = useRouter()
-    
+    const supabase = createClient()
+
+    // The dark-ink rail only reads well against a light canvas -- in the
+    // Dark theme itself (canvas already near-black) it looked odd, so Dark
+    // keeps its original sidebar treatment (plain surface/border colors)
+    // while every other theme gets the ink rail. Meridian is the deliberate
+    // exception: its design calls for a white rail with a soft sage active
+    // pill and dark text (see meridianSidebarColors), not the ink rail.
+    const isMeridian = theme === 'meridian'
+    const sidebar = isDark
+        ? {
+            bg: colors.surface,
+            border: colors.border,
+            logoText: colors.textPrimary,
+            subtleText: colors.textMuted,
+            collapseIcon: colors.textSecondary,
+            inactiveText: colors.textSecondary,
+            inactiveIcon: colors.textMuted,
+            activeText: colors.textPrimary,
+            navActiveBg: colors.surfaceAlt,
+            roleBoxBg: colors.surfaceAlt,
+        }
+        : isMeridian
+        ? {
+            bg: meridianSidebarColors.bg,
+            border: meridianSidebarColors.border,
+            logoText: meridianSidebarColors.textActive,
+            subtleText: meridianSidebarColors.textMuted,
+            collapseIcon: meridianSidebarColors.textMuted,
+            inactiveText: meridianSidebarColors.inactiveText,
+            inactiveIcon: meridianSidebarColors.inactiveIcon,
+            activeText: meridianSidebarColors.textActive,
+            navActiveBg: meridianSidebarColors.activePill,
+            roleBoxBg: meridianSidebarColors.roleBoxBg,
+        }
+        : {
+            bg: sidebarColors.bg,
+            border: sidebarColors.border,
+            logoText: sidebarColors.textActive,
+            subtleText: sidebarColors.textMuted,
+            collapseIcon: sidebarColors.textMuted,
+            inactiveText: sidebarColors.textMuted,
+            inactiveIcon: sidebarColors.textMuted,
+            activeText: sidebarColors.textActive,
+            navActiveBg: `${colors.accent}29`,
+            roleBoxBg: 'rgba(255, 255, 255, 0.06)',
+        }
+
+    const handleSignOut = async () => {
+        localStorage.removeItem(KEEP_SIGNED_IN_STORAGE_KEY)
+        await supabase.auth.signOut()
+        router.push('/login')
+    }
+
     // Sidebar state
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-    
+
     // Profile dropdown state
     const [profileOpen, setProfileOpen] = useState(false)
     const profileRef = useRef<HTMLDivElement>(null)
-    
-    // Demo role switcher - persisted in localStorage
-    const [userRole, setUserRole] = useState<UserRole>('ca')
-    
-    // Load saved role from localStorage
+
+    // Real signed-in profile -- this used to be a demo role switcher with
+    // four hardcoded fake identities (Anil Sharma/Priya Patel/Rajesh Kumar/
+    // Amit Singh) persisted in localStorage. user_type is auto-synced from
+    // profiles.role by a DB trigger (sync_user_type in
+    // 015_v2_schema_upgrades.sql) and already matches this file's UserRole
+    // type exactly ('ca' | 'staff' | 'business_owner' | 'solo').
+    const [profile, setProfile] = useState<{ name: string; label: string; email: string; role: UserRole } | null>(null)
+
     useEffect(() => {
-        if (typeof window !== 'undefined') {
-            const savedRole = localStorage.getItem('kavach-demo-role') as UserRole | null
-            if (savedRole && ['ca', 'staff', 'business_owner', 'solo'].includes(savedRole)) {
-                setUserRole(savedRole)
+        let cancelled = false
+        async function loadProfile() {
+            const { data: { user } } = await supabase.auth.getUser()
+            if (!user) {
+                router.push('/login')
+                return
             }
+            const { data } = await supabase
+                .from('profiles')
+                .select('full_name, email, user_type')
+                .eq('id', user.id)
+                .single()
+            if (cancelled) return
+            const role = (data?.user_type as UserRole) || 'solo'
+            setProfile({
+                name: data?.full_name || user.email || 'Surety User',
+                email: data?.email || user.email || '',
+                role,
+                label: roleLabels[role],
+            })
         }
+        loadProfile()
+        return () => { cancelled = true }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
-    
-    // Save role when it changes
-    const handleRoleChange = (newRole: UserRole) => {
-        setUserRole(newRole)
-        if (typeof window !== 'undefined') {
-            localStorage.setItem('kavach-demo-role', newRole)
-        }
-        // Navigate to the role's default dashboard
-        const roleDefaultPaths: Record<UserRole, string> = {
-            ca: '/dashboard/ca',
-            staff: '/dashboard/staff',
-            business_owner: '/dashboard/owner',
-            solo: '/dashboard/solo',
-        }
-        router.push(roleDefaultPaths[newRole])
-        setProfileOpen(false)
-    }
-    
+
+    const userRole = profile?.role || 'solo'
+
     // Close profile dropdown on outside click
     useEffect(() => {
         function handleClickOutside(event: MouseEvent) {
@@ -73,20 +145,15 @@ export default function PortalLayout({
         return () => document.removeEventListener('mousedown', handleClickOutside)
     }, [])
 
-    const roleNames: Record<UserRole, { name: string; label: string; email: string }> = {
-        ca: { name: 'Anil Sharma', label: 'CA Partner', email: 'anil.sharma@kavach.in' },
-        staff: { name: 'Priya Patel', label: 'Staff Member', email: 'priya.patel@kavach.in' },
-        business_owner: { name: 'Rajesh Kumar', label: 'Business Owner', email: 'rajesh@business.in' },
-        solo: { name: 'Amit Singh', label: 'Solo Owner', email: 'amit@solo.in' },
-    }
-    
-    const currentUser = roleNames[userRole]
+    const currentUser = profile || { name: 'Loading...', email: '', label: roleLabels[userRole] }
     const navigation = getNavigationForRole(userRole)
 
     const themeOptions: { value: Theme; label: string; icon: React.ReactNode }[] = [
         { value: 'dark', label: 'Dark', icon: <Moon className="h-3.5 w-3.5" /> },
         { value: 'light', label: 'Light', icon: <Sun className="h-3.5 w-3.5" /> },
         { value: 'ghost', label: 'Ghost White', icon: <Palette className="h-3.5 w-3.5" /> },
+        { value: 'executive_paper', label: 'Executive', icon: <Briefcase className="h-3.5 w-3.5" /> },
+        { value: 'meridian', label: 'Meridian', icon: <Sunrise className="h-3.5 w-3.5" /> },
         { value: 'system', label: 'System', icon: <Monitor className="h-3.5 w-3.5" /> },
     ]
 
@@ -94,12 +161,14 @@ export default function PortalLayout({
 
     return (
         <div style={{ backgroundColor: colors.bg, minHeight: '100vh' }}>
+            <SessionIdleGuard />
+            <SkipLink />
             {/* Fixed Sidebar */}
             <aside
                 style={{
                     width: sidebarWidth,
-                    backgroundColor: colors.surface,
-                    borderRight: `1px solid ${colors.border}`,
+                    backgroundColor: sidebar.bg,
+                    borderRight: `1px solid ${sidebar.border}`,
                     position: 'fixed',
                     top: 0,
                     left: 0,
@@ -110,9 +179,9 @@ export default function PortalLayout({
                 className={`hidden lg:flex flex-col`}
             >
                 {/* Logo */}
-                <div 
-                    style={{ 
-                        borderBottom: `1px solid ${colors.border}`,
+                <div
+                    style={{
+                        borderBottom: `1px solid ${sidebar.border}`,
                         height: 45,
                     }}
                     className={`flex items-center ${sidebarCollapsed ? 'justify-center px-2' : 'px-4 gap-2.5'}`}
@@ -120,10 +189,10 @@ export default function PortalLayout({
                     <Shield style={{ color: colors.accent }} className="h-5 w-5 flex-shrink-0" />
                     {!sidebarCollapsed && (
                         <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.1 }}>
-                            <span style={{ color: colors.textPrimary, fontSize: 14, fontWeight: 600 }}>
-                                Kavach
+                            <span style={{ color: sidebar.logoText, fontSize: 14, fontWeight: 600 }} className="font-display">
+                                Surety
                             </span>
-                            <span style={{ color: colors.textMuted, fontSize: 9, letterSpacing: 0.5 }}>
+                            <span style={{ color: sidebar.subtleText, fontSize: 9, letterSpacing: 0.5 }}>
                                 PORTAL
                             </span>
                         </div>
@@ -137,16 +206,16 @@ export default function PortalLayout({
                         position: 'absolute',
                         right: -12,
                         top: 56,
-                        backgroundColor: colors.surface,
-                        border: `1px solid ${colors.border}`,
+                        backgroundColor: sidebar.bg,
+                        border: `1px solid ${sidebar.border}`,
                         borderRadius: 9999,
                         padding: 4,
-                        color: colors.textSecondary,
+                        color: sidebar.collapseIcon,
                     }}
                     className="hover:opacity-80 transition-opacity"
                 >
-                    {sidebarCollapsed ? 
-                        <ChevronRight className="h-3.5 w-3.5" /> : 
+                    {sidebarCollapsed ?
+                        <ChevronRight className="h-3.5 w-3.5" /> :
                         <ChevronLeft className="h-3.5 w-3.5" />
                     }
                 </button>
@@ -161,8 +230,8 @@ export default function PortalLayout({
                                 href={item.href}
                                 title={sidebarCollapsed ? item.label : undefined}
                                 style={{
-                                    backgroundColor: isActive ? colors.surfaceAlt : 'transparent',
-                                    color: isActive ? colors.textPrimary : colors.textSecondary,
+                                    backgroundColor: isActive ? sidebar.navActiveBg : 'transparent',
+                                    color: isActive ? sidebar.activeText : sidebar.inactiveText,
                                     borderRadius: 6,
                                     padding: sidebarCollapsed ? '8px' : '8px 10px',
                                     fontSize: 13,
@@ -173,16 +242,16 @@ export default function PortalLayout({
                                 }}
                                 className="hover:opacity-80 transition-opacity relative"
                             >
-                                <item.icon 
-                                    style={{ color: isActive ? colors.accent : colors.textMuted }} 
-                                    className="h-4 w-4 flex-shrink-0" 
+                                <item.icon
+                                    style={{ color: isActive ? colors.accent : sidebar.inactiveIcon }}
+                                    className="h-4 w-4 flex-shrink-0"
                                 />
                                 {!sidebarCollapsed && <span>{item.label}</span>}
                                 {item.badge && !sidebarCollapsed && (
                                     <span 
                                         style={{ 
                                             backgroundColor: colors.accent, 
-                                            color: '#fff',
+                                            color: colors.accentContrast,
                                             fontSize: 10,
                                             padding: '2px 6px',
                                             borderRadius: 9999,
@@ -196,7 +265,7 @@ export default function PortalLayout({
                                     <span 
                                         style={{ 
                                             backgroundColor: colors.accent, 
-                                            color: '#fff',
+                                            color: colors.accentContrast,
                                             fontSize: 9,
                                             width: 16,
                                             height: 16,
@@ -219,23 +288,23 @@ export default function PortalLayout({
 
                 {/* Role indicator at bottom */}
                 {!sidebarCollapsed && (
-                    <div 
-                        style={{ 
-                            borderTop: `1px solid ${colors.border}`,
+                    <div
+                        style={{
+                            borderTop: `1px solid ${sidebar.border}`,
                             padding: 12,
                         }}
                     >
-                        <div 
-                            style={{ 
-                                backgroundColor: colors.surfaceAlt,
+                        <div
+                            style={{
+                                backgroundColor: sidebar.roleBoxBg,
                                 borderRadius: 6,
                                 padding: '8px 10px',
                             }}
                         >
-                            <span style={{ fontSize: 10, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                            <span style={{ fontSize: 10, color: sidebar.subtleText, textTransform: 'uppercase', letterSpacing: 0.5 }}>
                                 Role
                             </span>
-                            <p style={{ fontSize: 12, color: colors.textPrimary, marginTop: 2 }}>
+                            <p style={{ fontSize: 12, color: sidebar.activeText, marginTop: 2 }}>
                                 {currentUser.label}
                             </p>
                         </div>
@@ -277,7 +346,7 @@ export default function PortalLayout({
             <aside
                 style={{
                     width: 280,
-                    backgroundColor: colors.surface,
+                    backgroundColor: sidebar.bg,
                     position: 'fixed',
                     top: 0,
                     left: 0,
@@ -289,19 +358,19 @@ export default function PortalLayout({
                 className="lg:hidden flex flex-col"
             >
                 {/* Mobile Logo */}
-                <div 
-                    style={{ 
-                        borderBottom: `1px solid ${colors.border}`,
+                <div
+                    style={{
+                        borderBottom: `1px solid ${sidebar.border}`,
                         height: 56,
                     }}
                     className="flex items-center px-4 gap-2.5"
                 >
                     <Shield style={{ color: colors.accent }} className="h-6 w-6" />
                     <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.1 }}>
-                        <span style={{ color: colors.textPrimary, fontSize: 16, fontWeight: 600 }}>
-                            Kavach
+                        <span style={{ color: sidebar.logoText, fontSize: 16, fontWeight: 600 }} className="font-display">
+                            Surety
                         </span>
-                        <span style={{ color: colors.textMuted, fontSize: 10, letterSpacing: 0.5 }}>
+                        <span style={{ color: sidebar.subtleText, fontSize: 10, letterSpacing: 0.5 }}>
                             PORTAL
                         </span>
                     </div>
@@ -317,8 +386,8 @@ export default function PortalLayout({
                                 href={item.href}
                                 onClick={() => setMobileMenuOpen(false)}
                                 style={{
-                                    backgroundColor: isActive ? colors.surfaceAlt : 'transparent',
-                                    color: isActive ? colors.textPrimary : colors.textSecondary,
+                                    backgroundColor: isActive ? sidebar.navActiveBg : 'transparent',
+                                    color: isActive ? sidebar.activeText : sidebar.inactiveText,
                                     borderRadius: 8,
                                     padding: '10px 12px',
                                     fontSize: 14,
@@ -328,9 +397,9 @@ export default function PortalLayout({
                                 }}
                                 className="hover:opacity-80"
                             >
-                                <item.icon 
-                                    style={{ color: isActive ? colors.accent : colors.textMuted }} 
-                                    className="h-5 w-5" 
+                                <item.icon
+                                    style={{ color: isActive ? colors.accent : sidebar.inactiveIcon }}
+                                    className="h-5 w-5"
                                 />
                                 <span>{item.label}</span>
                             </Link>
@@ -421,7 +490,7 @@ export default function PortalLayout({
                                         display: 'flex',
                                         alignItems: 'center',
                                         justifyContent: 'center',
-                                        color: '#fff',
+                                        color: colors.accentContrast,
                                         fontSize: 10,
                                         fontWeight: 600,
                                     }}
@@ -496,36 +565,6 @@ export default function PortalLayout({
                                         </div>
                                     </div>
 
-                                    {/* Demo Role Switcher */}
-                                    <div style={{ padding: 8, borderBottom: `1px solid ${colors.border}` }}>
-                                        <p style={{ fontSize: 10, color: colors.textMuted, padding: '4px 8px', textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                                            Switch Role (Demo)
-                                        </p>
-                                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4, marginTop: 4 }}>
-                                            {(['ca', 'staff', 'business_owner', 'solo'] as UserRole[]).map((role) => (
-                                                <button
-                                                    key={role}
-                                                    onClick={() => handleRoleChange(role)}
-                                                    className="hover:opacity-80 transition-all"
-                                                    style={{
-                                                        backgroundColor: userRole === role ? `${colors.accent}15` : 'transparent',
-                                                        border: userRole === role ? `2px solid ${colors.accent}` : `1px solid ${colors.border}`,
-                                                        borderRadius: 6,
-                                                        padding: '8px 10px',
-                                                        fontSize: 11,
-                                                        color: userRole === role ? colors.accent : colors.textSecondary,
-                                                        display: 'flex',
-                                                        alignItems: 'center',
-                                                        gap: 6,
-                                                        cursor: 'pointer',
-                                                    }}
-                                                >
-                                                    {roleNames[role].label}
-                                                </button>
-                                            ))}
-                                        </div>
-                                    </div>
-
                                     {/* Actions */}
                                     <div style={{ padding: 8 }}>
                                         <button
@@ -579,8 +618,8 @@ export default function PortalLayout({
                                         <div style={{ height: 1, backgroundColor: colors.border, margin: '4px 0' }} />
                                         <button
                                             onClick={() => {
-                                                /* TODO: Sign out */
-                                                router.push('/login')
+                                                setProfileOpen(false)
+                                                handleSignOut()
                                             }}
                                             className="hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
                                             style={{
@@ -610,7 +649,7 @@ export default function PortalLayout({
                 </header>
 
                 {/* Page content */}
-                <main style={{ padding: 24 }}>
+                <main id="main-content" style={{ padding: 24 }}>
                     {children}
                 </main>
             </div>
@@ -650,7 +689,7 @@ export default function PortalLayout({
                                     display: 'flex',
                                     alignItems: 'center',
                                     justifyContent: 'center',
-                                    color: '#fff',
+                                    color: colors.accentContrast,
                                     fontSize: 11,
                                     fontWeight: 600,
                                 }}
@@ -663,7 +702,7 @@ export default function PortalLayout({
                 </header>
 
                 {/* Mobile Page content */}
-                <main style={{ padding: 16 }}>
+                <main id="main-content-mobile" style={{ padding: 16 }}>
                     {children}
                 </main>
             </div>

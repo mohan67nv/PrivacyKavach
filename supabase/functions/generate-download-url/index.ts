@@ -1,7 +1,7 @@
 import { serve } from "https://deno.land/std@0.177.0/http/server.ts"
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.38.4"
 import { S3Client, GetObjectCommand } from "https://esm.sh/@aws-sdk/client-s3@3.454.0"
 import { getSignedUrl } from "https://esm.sh/@aws-sdk/s3-request-presigner@3.454.0"
+import { requireAuth, UnauthorizedError } from "../_shared/auth.ts"
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -14,20 +14,7 @@ serve(async (req) => {
   }
 
   try {
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!
-    const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY')!
-    const supabaseClient = createClient(supabaseUrl, supabaseAnonKey, {
-      global: { headers: { Authorization: req.headers.get('Authorization')! } }
-    })
-
-    // Validate user session
-    const { data: { user }, error: userError } = await supabaseClient.auth.getUser()
-    if (userError || !user) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      })
-    }
+    const { user_id, tenant_id } = await requireAuth(req)
 
     const { s3Key } = await req.json()
     if (!s3Key) {
@@ -37,9 +24,10 @@ serve(async (req) => {
       })
     }
 
-    // Security Check: Ensure the user is only requesting files within their tenant path
-    const tenantId = user.id
-    if (!s3Key.startsWith(`${tenantId}/`)) {
+    // New objects are tenant-owned. The user prefix remains read-only compatibility
+    // for objects created before the S0.2 namespace correction.
+    const allowedPrefixes = [`${tenant_id}/`, `${user_id}/`]
+    if (!allowedPrefixes.some((prefix) => s3Key.startsWith(prefix))) {
       return new Response(JSON.stringify({ error: 'Unauthorized access to this file' }), {
         status: 403,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -72,8 +60,9 @@ serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })
   } catch (error) {
+    const status = error instanceof UnauthorizedError ? 401 : 500
     return new Response(JSON.stringify({ error: error.message }), {
-      status: 500,
+      status,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })
   }

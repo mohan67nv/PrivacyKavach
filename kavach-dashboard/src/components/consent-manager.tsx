@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from 'react'
 import { X, Cookie, Shield, ChevronDown, Check } from 'lucide-react'
 import { useTheme } from '@/lib/theme-context'
-import { createClient } from '@/lib/supabase/client'
 
 type ConsentCategory = 'essential' | 'functional' | 'analytics' | 'marketing'
 
@@ -64,29 +63,6 @@ export function ConsentManager() {
         localStorage.setItem('kavach_consent_timestamp', new Date().toISOString())
         setIsVisible(false)
         setShowPreferences(false)
-
-        await saveToSupabase(preferences)
-    }
-
-    const saveToSupabase = async (preferences: ConsentState) => {
-        try {
-            let visitorId = localStorage.getItem('kavach_visitor_id')
-            if (!visitorId) {
-                // Use built-in crypto API
-                visitorId = crypto.randomUUID()
-                localStorage.setItem('kavach_visitor_id', visitorId)
-            }
-
-            const supabase = createClient()
-            await supabase.from('consent_logs').insert({
-                visitor_id: visitorId,
-                preferences: preferences,
-                user_agent: navigator.userAgent,
-                // ip_hash handled by edge function or ignored for now if not critical
-            })
-        } catch (error) {
-            console.error('Failed to log consent:', error)
-        }
     }
 
     if (!isVisible) return null
@@ -136,7 +112,7 @@ export function ConsentManager() {
                                     <button
                                         onClick={handleAcceptAll}
                                         className="flex-1 px-4 py-2 rounded-lg text-sm font-medium transition-opacity hover:opacity-90"
-                                        style={{ backgroundColor: colors.accent, color: colors.bg }}
+                                        style={{ backgroundColor: colors.accent, color: colors.accentContrast }}
                                     >
                                         Accept All
                                     </button>
@@ -256,7 +232,7 @@ export function ConsentManager() {
                                 <button
                                     onClick={handleSavePreferences}
                                     className="flex-1 px-4 py-2 rounded-lg text-sm font-medium transition-opacity hover:opacity-90"
-                                    style={{ backgroundColor: colors.accent, color: colors.bg }}
+                                    style={{ backgroundColor: colors.accent, color: colors.accentContrast }}
                                 >
                                     Save Preferences
                                 </button>

@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.192.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
+import { requireAuth, UnauthorizedError } from "../_shared/auth.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -19,32 +19,7 @@ serve(async (req: Request) => {
   }
 
   try {
-    const supabase = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_ANON_KEY') ?? '',
-      { global: { headers: { Authorization: req.headers.get('Authorization')! } } }
-    );
-
-    // Verify caller is authenticated
-    const { data: { user }, error: authErr } = await supabase.auth.getUser();
-    if (authErr || !user) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 401,
-      });
-    }
-
-    // Get caller's profile → tenant_id
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('id, tenant_id')
-      .eq('id', user.id)
-      .single();
-
-    if (!profile?.tenant_id) {
-      return new Response(JSON.stringify({ error: 'No tenant found for user' }), {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 403,
-      });
-    }
+    const { authClient: supabase, user_id, tenant_id } = await requireAuth(req);
 
     const { pii_inventory_id, recipient_phone, expiry = '24h', max_views = 1, requires_otp = true } = await req.json();
 
@@ -59,7 +34,7 @@ serve(async (req: Request) => {
       .from('pii_inventory')
       .select('id, document_type')
       .eq('id', pii_inventory_id)
-      .eq('tenant_id', profile.tenant_id)
+      .eq('tenant_id', tenant_id)
       .single();
 
     if (!doc) {
@@ -77,8 +52,8 @@ serve(async (req: Request) => {
       .from('secure_links')
       .insert({
         pii_inventory_id,
-        tenant_id: profile.tenant_id,
-        created_by: profile.id,
+        tenant_id,
+        created_by: user_id,
         recipient_phone,
         expires_at: expiresAt,
         max_views,
@@ -91,10 +66,10 @@ serve(async (req: Request) => {
 
     // Log the data sharing event in consent_logs
     await supabase.from('consent_logs').insert({
-      tenant_id: profile.tenant_id,
+      tenant_id,
       pii_inventory_id,
       action: 'SHARED',
-      performed_by: user.id,
+      performed_by: user_id,
       metadata: {
         link_id: link.id,
         recipient_phone,
@@ -117,8 +92,9 @@ serve(async (req: Request) => {
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200 }
     );
   } catch (error: any) {
+    const status = error instanceof UnauthorizedError ? 401 : 500;
     return new Response(JSON.stringify({ error: error.message }), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status,
     });
   }
 });

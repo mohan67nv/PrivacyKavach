@@ -202,7 +202,7 @@ export default function MobileSignaturePage({ params }: { params: { session_id: 
 
     if (status === 'success') {
         return (
-            <div className="min-h-screen bg-emerald-500 text-white flex flex-col items-center justify-center p-6 text-center">
+            <div className="min-h-screen bg-emerald-500 text-slate-900 flex flex-col items-center justify-center p-6 text-center">
                 <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="bg-white text-emerald-500 rounded-full p-4 mb-6 shadow-xl">
                     <CheckCircle2 className="w-16 h-16" />
                 </motion.div>
@@ -322,7 +322,7 @@ export default function MobileSignaturePage({ params }: { params: { session_id: 
                             onClick={handleSend}
                             className={`flex-[2] flex justify-center items-center gap-2 py-4 rounded-xl font-bold text-lg shadow-md transition-all ${
                                 hasContent && status !== 'sending'
-                                    ? 'bg-primary-600 text-white hover:bg-primary-700 shadow-glow-primary' 
+                                    ? 'bg-primary-600 text-slate-900 hover:bg-primary-700 shadow-glow-primary' 
                                     : 'bg-gray-200 text-gray-400 cursor-not-allowed'
                             }`}
                         >
