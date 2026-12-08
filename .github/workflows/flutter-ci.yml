@@ -49,9 +49,6 @@ jobs:
       - name: Get dependencies
         run: flutter pub get
 
-      - name: Generate code (Freezed, JSON, etc.)
-        run: dart run build_runner build --delete-conflicting-outputs
-
       - name: Run analyzer
         run: flutter analyze --fatal-warnings
 
