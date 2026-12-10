@@ -19,7 +19,7 @@ interface OverviewCardProps {
     style?: React.CSSProperties
 }
 
-export function OverviewCard({ title, action, children, padding = 16, ariaLabel, style }: OverviewCardProps) {
+export function OverviewCard({ title, action, children, padding = 10, ariaLabel, style }: OverviewCardProps) {
     const { colors, isDark } = useTheme()
     return (
         <section
@@ -27,7 +27,7 @@ export function OverviewCard({ title, action, children, padding = 16, ariaLabel,
             style={{
                 backgroundColor: colors.surface,
                 border: `1px solid ${colors.border}`,
-                borderRadius: 18,
+                borderRadius: 12,
                 padding,
                 // Soft ink-tinted elevation reads on light canvases; on dark
                 // themes the low opacity keeps it from muddying the surface.
@@ -53,7 +53,7 @@ export function OverviewCard({ title, action, children, padding = 16, ariaLabel,
                         alignItems: 'center',
                         justifyContent: 'space-between',
                         gap: 12,
-                        marginBottom: 12,
+                        marginBottom: 8,
                     }}
                 >
                     {title && (

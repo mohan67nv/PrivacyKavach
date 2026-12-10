@@ -45,12 +45,12 @@ export function ClientChannelsCard({ appClients, webClients, manageHref }: Clien
                     return (
                         <li
                             key={row.key}
-                            style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 4px' }}
+                            style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 4px' }}
                         >
                             <span
                                 style={{
-                                    width: 32,
-                                    height: 32,
+                                    width: 26,
+                                    height: 26,
                                     borderRadius: 999,
                                     backgroundColor: colors.surfaceAlt,
                                     color: colors.textSecondary,
@@ -60,7 +60,7 @@ export function ClientChannelsCard({ appClients, webClients, manageHref }: Clien
                                     flexShrink: 0,
                                 }}
                             >
-                                <Icon className="h-4 w-4" aria-hidden />
+                                <Icon className="h-3.5 w-3.5" aria-hidden />
                             </span>
                             <span style={{ flex: 1, minWidth: 0 }}>
                                 <span style={{ display: 'block', fontSize: 13, fontWeight: 500, color: colors.textPrimary }}>

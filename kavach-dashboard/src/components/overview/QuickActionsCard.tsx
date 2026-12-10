@@ -33,7 +33,7 @@ export function QuickActionsCard({ actions, addHref }: QuickActionsCardProps) {
 
     return (
         <OverviewCard title="Quick Actions" action={<CardLink label="Add Client" onClick={() => router.push(addHref)} />}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
                 {actions.map((action) => {
                     const Icon = action.icon
                     return (
@@ -44,9 +44,9 @@ export function QuickActionsCard({ actions, addHref }: QuickActionsCardProps) {
                             style={{
                                 display: 'flex',
                                 alignItems: 'center',
-                                gap: 10,
-                                padding: '12px 12px',
-                                borderRadius: 12,
+                                gap: 6,
+                                padding: '8px 10px',
+                                borderRadius: 8,
                                 border: `1px solid ${colors.border}`,
                                 backgroundColor: colors.surface,
                                 cursor: 'pointer',
@@ -55,7 +55,7 @@ export function QuickActionsCard({ actions, addHref }: QuickActionsCardProps) {
                             className="hover:opacity-90 transition-opacity focus-visible:ring-2"
                         >
                             <Icon className="h-4 w-4" style={{ color: colors.accent, flexShrink: 0 }} aria-hidden />
-                            <span style={{ fontSize: 12.5, fontWeight: 500, color: colors.textPrimary }}>{action.label}</span>
+                            <span style={{ fontSize: 12, fontWeight: 500, color: colors.textPrimary }}>{action.label}</span>
                         </button>
                     )
                 })}

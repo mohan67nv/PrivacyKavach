@@ -82,61 +82,69 @@ export default function SoloDashboardPage() {
         const supabase = createClient()
 
         async function load() {
-            const { data: userData } = await supabase.auth.getUser()
-            const user = userData?.user
-            if (!user) {
+            try {
+                const { data: userData, error } = await supabase.auth.getUser()
+                if (error && error.name !== 'AuthSessionMissingError') {
+                    console.warn('Auth check error in solo dashboard:', error.message)
+                }
+
+                const user = userData?.user
+                if (!user) {
+                    return
+                }
+
+                const { data: profile } = await supabase
+                    .from('profiles')
+                    .select('tenant_id')
+                    .eq('id', user.id)
+                    .single()
+
+                const tenantId = profile?.tenant_id
+                if (!tenantId) {
+                    return
+                }
+
+                const [
+                    tenantRes,
+                    totalDocsRes,
+                    grantedRes,
+                    pendingRes,
+                    erasureRes,
+                    allPhonesRes,
+                    activityRes,
+                ] = await Promise.all([
+                    supabase.from('tenants').select('compliance_score').eq('id', tenantId).single(),
+                    supabase.from('pii_inventory').select('id', { count: 'exact', head: true }).eq('tenant_id', tenantId).is('deleted_at', null),
+                    supabase.from('pii_inventory').select('id', { count: 'exact', head: true }).eq('tenant_id', tenantId).is('deleted_at', null).eq('consent_status', 'granted'),
+                    supabase.from('pii_inventory').select('id', { count: 'exact', head: true }).eq('tenant_id', tenantId).is('deleted_at', null).eq('consent_status', 'pending'),
+                    supabase.from('rights_requests').select('id', { count: 'exact', head: true }).eq('tenant_id', tenantId).eq('right_type', 'erasure').not('status', 'in', '(completed,rejected)'),
+                    supabase.from('pii_inventory').select('data_principal_phone').eq('tenant_id', tenantId).is('deleted_at', null),
+                    supabase.from('consent_logs').select('action, created_at').eq('tenant_id', tenantId).order('created_at', { ascending: false }).limit(6),
+                ])
+
+                setTenantId(tenantId)
+                setComplianceScore(Number(tenantRes.data?.compliance_score) || 0)
+                setStats({
+                    totalDocuments: totalDocsRes.count || 0,
+                    consentsCollected: grantedRes.count || 0,
+                    pendingConsents: pendingRes.count || 0,
+                    customers: new Set((allPhonesRes.data || []).map((r: any) => r.data_principal_phone).filter(Boolean)).size,
+                    erasureRequests: erasureRes.count || 0,
+                })
+                setRecentActivity(
+                    (activityRes.data || []).map((row: any, i: number) => ({
+                        id: String(i),
+                        description: ACTION_LABEL[row.action] || row.action,
+                        time: timeAgo(row.created_at),
+                        icon: ACTION_ICON[row.action] || 'ℹ️',
+                    }))
+                )
+            } catch (err: any) {
+                if (err?.name === 'AbortError' || err?.message?.includes('aborted')) return
+                console.error('Solo dashboard load error:', err)
+            } finally {
                 setLoading(false)
-                return
             }
-
-            const { data: profile } = await supabase
-                .from('profiles')
-                .select('tenant_id')
-                .eq('id', user.id)
-                .single()
-
-            const tenantId = profile?.tenant_id
-            if (!tenantId) {
-                setLoading(false)
-                return
-            }
-
-            const [
-                tenantRes,
-                totalDocsRes,
-                grantedRes,
-                pendingRes,
-                erasureRes,
-                allPhonesRes,
-                activityRes,
-            ] = await Promise.all([
-                supabase.from('tenants').select('compliance_score').eq('id', tenantId).single(),
-                supabase.from('pii_inventory').select('id', { count: 'exact', head: true }).eq('tenant_id', tenantId).is('deleted_at', null),
-                supabase.from('pii_inventory').select('id', { count: 'exact', head: true }).eq('tenant_id', tenantId).is('deleted_at', null).eq('consent_status', 'granted'),
-                supabase.from('pii_inventory').select('id', { count: 'exact', head: true }).eq('tenant_id', tenantId).is('deleted_at', null).eq('consent_status', 'pending'),
-                supabase.from('rights_requests').select('id', { count: 'exact', head: true }).eq('tenant_id', tenantId).eq('right_type', 'erasure').not('status', 'in', '(completed,rejected)'),
-                supabase.from('pii_inventory').select('data_principal_phone').eq('tenant_id', tenantId).is('deleted_at', null),
-                supabase.from('consent_logs').select('action, created_at').eq('tenant_id', tenantId).order('created_at', { ascending: false }).limit(6),
-            ])
-
-            setTenantId(tenantId)
-            setComplianceScore(Number(tenantRes.data?.compliance_score) || 0)
-            setStats({
-                totalDocuments: totalDocsRes.count || 0,
-                consentsCollected: grantedRes.count || 0,
-                pendingConsents: pendingRes.count || 0,
-                customers: new Set((allPhonesRes.data || []).map((r: any) => r.data_principal_phone).filter(Boolean)).size,
-                erasureRequests: erasureRes.count || 0,
-            })
-            setRecentActivity(
-                (activityRes.data || []).map((row: any, i: number) => ({
-                    id: String(i),
-                    description: ACTION_LABEL[row.action] || row.action,
-                    time: timeAgo(row.created_at),
-                    icon: ACTION_ICON[row.action] || 'ℹ️',
-                }))
-            )
-            setLoading(false)
         }
 
         load()

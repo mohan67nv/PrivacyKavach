@@ -6,7 +6,8 @@
 // than fabricate a trend, the right side shows real contributing metrics and
 // a clearly-labeled note that trend history is not tracked yet.
 
-import { TrendingUp } from 'lucide-react'
+import { useRouter } from 'next/navigation'
+import { TrendingUp, ArrowRight, ShieldCheck } from 'lucide-react'
 import { useTheme } from '@/lib/theme-context'
 import { OverviewCard } from './OverviewCard'
 import { SemiGauge } from './charts'
@@ -16,12 +17,16 @@ interface SuretyScoreCardProps {
     /** Real trailing-period change in points, or null when unknown (default). */
     trend?: number | null
     contributors: { label: string; value: string | number }[]
+    greetingName?: string
+    greetingSubtitle?: string
+    greetingPrimaryLabel?: string
+    greetingPrimaryHref?: string
 }
 
 // Kept modest on purpose: a big gauge was what forced this card (and its
 // row-neighbor Needs Attention, which now matches its height) to be much
 // taller than everything else on the page.
-const GAUGE_SIZE = 168
+const GAUGE_SIZE = 150
 
 function scoreTier(score: number, colors: { success: string; accent: string; warning: string; error: string }) {
     if (score >= 90) return { label: 'Excellent', color: colors.success }
@@ -30,17 +35,62 @@ function scoreTier(score: number, colors: { success: string; accent: string; war
     return { label: 'Needs Attention', color: colors.error }
 }
 
-export function SuretyScoreCard({ score, trend = null, contributors }: SuretyScoreCardProps) {
+function greetingFor(date: Date): string {
+    const h = date.getHours()
+    if (h < 12) return 'Good morning'
+    if (h < 17) return 'Good afternoon'
+    return 'Good evening'
+}
+
+export function SuretyScoreCard({ score, trend = null, contributors, greetingName, greetingSubtitle, greetingPrimaryLabel, greetingPrimaryHref }: SuretyScoreCardProps) {
     const { colors } = useTheme()
+    const router = useRouter()
     const tier = scoreTier(score, colors)
+    const firstName = greetingName ? (greetingName.split(' ')[0] || greetingName) : ''
 
     return (
         <OverviewCard ariaLabel="Surety compliance score">
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20, alignItems: 'center' }}>
+            {greetingName && (
+                <div style={{ marginBottom: 12 }}>
+                    <h1 style={{ fontSize: 20, fontWeight: 700, color: colors.textPrimary, letterSpacing: -0.4 }}>
+                        {greetingFor(new Date())}, {firstName} <span aria-hidden>👋</span>
+                    </h1>
+                    <p style={{ fontSize: 12, color: colors.textSecondary, marginTop: 4, maxWidth: 480, lineHeight: 1.4 }}>
+                        {greetingSubtitle}
+                    </p>
+                    {greetingPrimaryLabel && greetingPrimaryHref && (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 10, flexWrap: 'wrap' }}>
+                            <button
+                                type="button"
+                                onClick={() => router.push(greetingPrimaryHref)}
+                                style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: 7,
+                                    backgroundColor: colors.accent,
+                                    color: colors.accentContrast,
+                                    border: 'none',
+                                    borderRadius: 9,
+                                    padding: '8px 14px',
+                                    fontSize: 12.5,
+                                    fontWeight: 600,
+                                    cursor: 'pointer',
+                                }}
+                                className="hover:opacity-90 transition-opacity focus-visible:ring-2"
+                            >
+                                {greetingPrimaryLabel}
+                                <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                            </button>
+                        </div>
+                    )}
+                </div>
+            )}
+            
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
                 {/* Gauge side -- fixed-width column, centered as a unit so the
                     arc and the overlaid number never drift apart regardless
                     of how wide the surrounding flex item is. */}
-                <div style={{ flex: '0 0 auto', width: GAUGE_SIZE, margin: '0 auto' }}>
+                <div style={{ flex: '0 0 auto', width: Math.max(GAUGE_SIZE, 150), margin: '0 auto', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                     <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, justifyContent: 'center' }}>
                         <span style={{ fontSize: 13, fontWeight: 600, color: colors.textPrimary }}>Surety Score</span>
                         {trend !== null && (
@@ -109,7 +159,7 @@ export function SuretyScoreCard({ score, trend = null, contributors }: SuretySco
 
                 {/* Contributors side (real data in place of a fabricated trend line) */}
                 <div style={{ flex: '1 1 240px', minWidth: 220 }}>
-                    <div style={{ display: 'grid', gridTemplateColumns: `repeat(${contributors.length}, 1fr)`, gap: 10 }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
                         {contributors.map((c) => (
                             <div
                                 key={c.label}
@@ -119,12 +169,12 @@ export function SuretyScoreCard({ score, trend = null, contributors }: SuretySco
                                     padding: '10px 12px',
                                 }}
                             >
-                                <p style={{ fontSize: 19, fontWeight: 700, color: colors.textPrimary }}>{c.value}</p>
-                                <p style={{ fontSize: 10.5, color: colors.textSecondary, marginTop: 1 }}>{c.label}</p>
+                                <p style={{ fontSize: 18, fontWeight: 700, color: colors.textPrimary }}>{c.value}</p>
+                                <p style={{ fontSize: 11, color: colors.textSecondary, marginTop: 1 }}>{c.label}</p>
                             </div>
                         ))}
                     </div>
-                    <p style={{ fontSize: 10.5, color: colors.textMuted, marginTop: 8, lineHeight: 1.4 }}>
+                    <p style={{ fontSize: 10.5, color: colors.textMuted, marginTop: 6, lineHeight: 1.4 }}>
                         30-day trend charting begins once enough score history is recorded.
                     </p>
                 </div>

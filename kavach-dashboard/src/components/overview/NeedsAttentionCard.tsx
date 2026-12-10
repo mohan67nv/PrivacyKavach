@@ -17,15 +17,15 @@ export interface AttentionItem {
     href: string
 }
 
-export function NeedsAttentionCard({ items }: { items: AttentionItem[] }) {
+export function NeedsAttentionCard({ items, noWrapper = false }: { items: AttentionItem[], noWrapper?: boolean }) {
     const { colors } = useTheme()
     const router = useRouter()
 
     const toneColor = (tone: AttentionItem['tone']) =>
         tone === 'warning' ? colors.warning : tone === 'error' ? colors.error : colors.accent
 
-    return (
-        <OverviewCard title="Needs Attention">
+    const content = (
+        <>
             {items.length === 0 ? (
                 <p style={{ fontSize: 13, color: colors.textSecondary }}>You&apos;re all caught up — nothing needs action.</p>
             ) : (
@@ -34,7 +34,7 @@ export function NeedsAttentionCard({ items }: { items: AttentionItem[] }) {
                         const Icon = item.icon
                         const color = toneColor(item.tone)
                         return (
-                            <li key={item.label} style={{ borderTop: i > 0 ? `1px solid ${colors.border}` : 'none' }}>
+                            <li key={item.label} style={{ borderTop: i > 0 && !noWrapper ? `1px solid ${colors.border}` : 'none', marginTop: noWrapper ? 8 : 0 }}>
                                 <button
                                     type="button"
                                     onClick={() => router.push(item.href)}
@@ -42,11 +42,11 @@ export function NeedsAttentionCard({ items }: { items: AttentionItem[] }) {
                                         width: '100%',
                                         display: 'flex',
                                         alignItems: 'center',
-                                        gap: 12,
-                                        padding: '9px 4px',
-                                        border: 'none',
+                                        gap: 8,
+                                        padding: noWrapper ? '8px' : '6px 4px',
+                                        border: noWrapper ? `1px solid ${colors.border}` : 'none',
                                         borderRadius: 10,
-                                        backgroundColor: 'transparent',
+                                        backgroundColor: noWrapper ? colors.surfaceAlt : 'transparent',
                                         cursor: 'pointer',
                                         textAlign: 'left',
                                     }}
@@ -54,8 +54,8 @@ export function NeedsAttentionCard({ items }: { items: AttentionItem[] }) {
                                 >
                                     <span
                                         style={{
-                                            width: 32,
-                                            height: 32,
+                                            width: 24,
+                                            height: 24,
                                             borderRadius: 999,
                                             backgroundColor: `${color}1A`,
                                             color,
@@ -65,21 +65,36 @@ export function NeedsAttentionCard({ items }: { items: AttentionItem[] }) {
                                             flexShrink: 0,
                                         }}
                                     >
-                                        <Icon className="h-4 w-4" aria-hidden />
+                                        <Icon className="h-3.5 w-3.5" aria-hidden />
                                     </span>
                                     <span style={{ flex: 1, minWidth: 0 }}>
-                                        <span style={{ fontSize: 13, color: colors.textPrimary, fontWeight: 500 }}>
+                                        <span style={{ fontSize: 12.5, color: colors.textPrimary, fontWeight: 500 }}>
                                             {item.label}
                                         </span>
                                     </span>
-                                    <span style={{ fontSize: 15, fontWeight: 700, color }}>{item.count}</span>
-                                    <ChevronRight className="h-4 w-4" style={{ color: colors.textMuted }} aria-hidden />
+                                    <span style={{ fontSize: 14, fontWeight: 700, color }}>{item.count}</span>
+                                    <ChevronRight className="h-3.5 w-3.5" style={{ color: colors.textMuted }} aria-hidden />
                                 </button>
                             </li>
                         )
                     })}
                 </ul>
             )}
+        </>
+    )
+
+    if (noWrapper) {
+        return (
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
+                <h2 style={{ fontSize: 16, fontWeight: 700, color: colors.textPrimary, marginBottom: 12, marginLeft: 4 }}>Needs Attention</h2>
+                {content}
+            </div>
+        )
+    }
+
+    return (
+        <OverviewCard title="Needs Attention">
+            {content}
         </OverviewCard>
     )
 }

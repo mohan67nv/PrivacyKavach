@@ -28,9 +28,7 @@ import { ClientChannelsCard } from '@/components/overview/ClientChannelsCard'
 import { QuickActionsCard } from '@/components/overview/QuickActionsCard'
 import { DataDeletionCard } from '@/components/overview/DataDeletionCard'
 import { RecentActivityCard } from '@/components/overview/RecentActivityCard'
-import { ComplianceInsightsCard } from '@/components/overview/ComplianceInsightsCard'
 import { UpcomingComplianceCard } from '@/components/overview/UpcomingComplianceCard'
-import { AICopilotCard } from '@/components/overview/AICopilotCard'
 import { VaultSearchBar } from '@/components/overview/VaultSearchBar'
 import { OverviewCard } from '@/components/overview/OverviewCard'
 
@@ -55,41 +53,26 @@ export default function CADashboardPage() {
 
     return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <HeroGreeting
-                name={name}
-                subtitle="Here's the DPDP compliance picture across your client portfolio."
-                primaryLabel="Open Compliance Center"
-                primaryHref="/dashboard/readiness"
-                summaryHref="/dashboard/certificates"
-                stats={[
-                    { icon: Building2, value: STATS.activeClients, label: 'Active Clients' },
-                    { icon: TrendingUp, value: `${STATS.avgCompliance}%`, label: 'Compliance' },
-                    { icon: AlertTriangle, value: STATS.totalPending, label: 'Pending' },
-                    { icon: Trash2, value: STATS.erasureOpen, label: 'Open Erasure' },
-                ]}
-            />
-
-            {/* Card grid -- 12-col on large screens, collapsing gracefully.
-                Row-neighbors are meant to match height (Needs Attention <->
-                Surety Score, Quick Actions <-> Client Channels <-> Data
-                Deletion): default grid stretch + OverviewCard's height:100%
-                now does that. Each card's own content was sized in the
-                previous pass so stretch no longer leaves dead space (Recent
-                Activity is narrower + compact, Compliance Insights uses
-                auto-fit columns to fill its wider slot). Kept tight (gap-3,
-                trimmed card padding) so the top rows -- Score/Needs
-                Attention, Client Channels/Quick Actions/Data Deletion -- fit
-                on a laptop screen without scrolling. */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-3">
+            {/* Unified Top Section & Card Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-2">
                 <div className="lg:col-span-8">
                     <SuretyScoreCard
+                        greetingName={name}
+                        greetingSubtitle="Here's the DPDP compliance picture across your client portfolio."
+                        greetingPrimaryLabel="Open Compliance Center"
+                        greetingPrimaryHref="/dashboard/readiness"
                         score={STATS.avgCompliance}
                         contributors={[
+                            { label: 'Active Clients', value: STATS.activeClients },
+                            { label: 'Compliance', value: `${STATS.avgCompliance}%` },
+                            { label: 'Pending', value: STATS.totalPending },
+                            { label: 'Open Erasure', value: STATS.erasureOpen },
                             { label: 'Consents captured', value: STATS.totalConsents },
                             { label: 'Documents vaulted', value: STATS.totalVaulted },
                         ]}
                     />
                 </div>
+
                 <div className="lg:col-span-4">
                     <NeedsAttentionCard
                         items={[
@@ -187,35 +170,11 @@ export default function CADashboardPage() {
                             },
                         ]}
                     />
-                </div>
-                <div className="lg:col-span-8">
-                    <ComplianceInsightsCard
-                        cells={[
-                            { value: STATS.totalConsents, label: 'Consents captured', tone: 'accent' },
-                            { value: STATS.totalVaulted, label: 'Documents vaulted', tone: 'default' },
-                            {
-                                value: `${STATS.avgCompliance}%`,
-                                label: 'Avg compliance',
-                                ratio: STATS.avgCompliance,
-                                tone: 'accent',
-                            },
-                            {
-                                value: `${STATS.appClients}/${STATS.activeClients}`,
-                                label: 'On Surety App',
-                                ratio: (STATS.appClients / Math.max(1, STATS.activeClients)) * 100,
-                                tone: 'default',
-                            },
-                            { value: STATS.totalPending, label: 'Pending review', tone: 'warning' },
-                            { value: STATS.activeClients, label: 'Active clients', tone: 'default' },
-                        ]}
-                    />
-                </div>
-
-                <div className="lg:col-span-4">
+                </div>                <div className="lg:col-span-4">
                     <UpcomingComplianceCard />
                 </div>
                 <div className="lg:col-span-8">
-                    <AICopilotCard copilotHref="/dashboard/copilot" />
+                    {/* Intentionally left blank, or can be filled with something else later. */}
                 </div>
 
                 {/* Kept as requested: the CA-Partner data-access section. */}
