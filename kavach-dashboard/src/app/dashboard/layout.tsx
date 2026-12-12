@@ -8,12 +8,13 @@ import {
     ChevronDown, LogOut, User, Moon, Sun, Monitor, Palette,
     Menu, X, ChevronLeft, ChevronRight, Link as LinkIcon,
     FileCheck, Trash2, BarChart3, Award, Eye, Upload, MessageSquare,
-    Briefcase, Sunrise
+    Briefcase, Sunrise, Sparkles
 } from 'lucide-react'
 import { useTheme, sidebarColors, meridianSidebarColors, type Theme } from '@/lib/theme-context'
 import { createClient } from '@/lib/supabase/client'
 import SessionIdleGuard, { KEEP_SIGNED_IN_STORAGE_KEY } from '@/components/SessionIdleGuard'
 import { SkipLink } from '@/components/a11y/SkipLink'
+import { AskSuretySidebar } from '@/components/layout/AskSuretySidebar'
 
 // Role types - matches V2 spec (profiles.user_type, auto-synced from
 // profiles.role by the sync_user_type trigger in 015_v2_schema_upgrades.sql)
@@ -91,6 +92,7 @@ export default function PortalLayout({
     // Sidebar state
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+    const [askSuretyOpen, setAskSuretyOpen] = useState(false)
 
     // Profile dropdown state
     const [profileOpen, setProfileOpen] = useState(false)
@@ -107,24 +109,46 @@ export default function PortalLayout({
     useEffect(() => {
         let cancelled = false
         async function loadProfile() {
-            const { data: { user } } = await supabase.auth.getUser()
-            if (!user) {
-                router.push('/login')
-                return
+            try {
+                const { data: { user }, error } = await supabase.auth.getUser()
+                
+                if (error && error.name !== 'AuthSessionMissingError') {
+                    console.warn('Auth check error:', error.message)
+                }
+
+                if (!user) {
+                    if (process.env.NODE_ENV === 'development') {
+                        setProfile({
+                            name: 'Developer Mode',
+                            email: 'dev@localhost',
+                            role: 'ca',
+                            label: 'CA Partner (Dev Mode)',
+                        })
+                        return
+                    }
+                    if (!cancelled) router.push('/login')
+                    return
+                }
+
+                const { data } = await supabase
+                    .from('profiles')
+                    .select('full_name, email, user_type')
+                    .eq('id', user.id)
+                    .single()
+
+                if (cancelled) return
+                const role = (data?.user_type as UserRole) || 'solo'
+                setProfile({
+                    name: data?.full_name || user.email || 'Surety User',
+                    email: data?.email || user.email || '',
+                    role,
+                    label: roleLabels[role],
+                })
+            } catch (err: any) {
+                // Supabase locks.js can throw AbortError in React StrictMode
+                if (err?.name === 'AbortError' || err?.message?.includes('aborted')) return
+                console.error('Profile load error:', err)
             }
-            const { data } = await supabase
-                .from('profiles')
-                .select('full_name, email, user_type')
-                .eq('id', user.id)
-                .single()
-            if (cancelled) return
-            const role = (data?.user_type as UserRole) || 'solo'
-            setProfile({
-                name: data?.full_name || user.email || 'Surety User',
-                email: data?.email || user.email || '',
-                role,
-                label: roleLabels[role],
-            })
         }
         loadProfile()
         return () => { cancelled = true }
@@ -464,6 +488,26 @@ export default function PortalLayout({
                             />
                         </button>
 
+                        {/* Ask Surety Button */}
+                        <button
+                            onClick={() => setAskSuretyOpen(true)}
+                            style={{
+                                backgroundColor: colors.surfaceAlt,
+                                border: `1px solid ${colors.border}`,
+                                borderRadius: 6,
+                                padding: '6px 10px',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 6,
+                            }}
+                            className="hover:opacity-80 transition-opacity"
+                        >
+                            <Sparkles style={{ color: colors.accent }} className="h-4 w-4" />
+                            <span style={{ fontSize: 12, fontWeight: 500, color: colors.textPrimary }}>
+                                Ask AI
+                            </span>
+                        </button>
+
                         {/* Profile Dropdown */}
                         <div ref={profileRef} style={{ position: 'relative' }}>
                             <button
@@ -649,7 +693,11 @@ export default function PortalLayout({
                 </header>
 
                 {/* Page content */}
-                <main id="main-content" style={{ padding: 24 }}>
+                <main id="main-content" style={{ 
+                    padding: 24,
+                    marginRight: askSuretyOpen ? 384 : 0,
+                    transition: 'margin-right 0.3s ease-in-out',
+                }}>
                     {children}
                 </main>
             </div>
@@ -706,6 +754,12 @@ export default function PortalLayout({
                     {children}
                 </main>
             </div>
+
+            {/* Global Slide-out Copilot Sidebar */}
+            <AskSuretySidebar 
+                isOpen={askSuretyOpen} 
+                onClose={() => setAskSuretyOpen(false)} 
+            />
         </div>
     )
 }
