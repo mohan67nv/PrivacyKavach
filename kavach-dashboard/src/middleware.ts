@@ -70,6 +70,11 @@ export async function middleware(request: NextRequest) {
     )
 
     if (requiresAuth && !session) {
+        // [DEV BYPASS] Allow local UI development without hitting Supabase edge functions/SMS
+        if (process.env.NODE_ENV === 'development') {
+            return NextResponse.next()
+        }
+
         // Redirect to login
         const loginUrl = new URL('/login', request.url)
         loginUrl.searchParams.set('redirect', pathname)
@@ -96,7 +101,7 @@ export async function middleware(request: NextRequest) {
         }
 
         // Solo owners should not access web dashboard at all
-        if (userRole === 'solo_owner' && pathname.startsWith('/dashboard')) {
+        if (userRole === 'solo' && pathname.startsWith('/dashboard')) {
             // Redirect to mobile-only notice or landing
             return NextResponse.redirect(new URL('/mobile-only', request.url))
         }

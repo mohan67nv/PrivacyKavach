@@ -124,4 +124,15 @@ FR-1 should proceed in this order:
 
 The dashboard should remain unchanged during the initial mobile creation, except for shared token compatibility work explicitly included in FR-1.
 
+
 **Required decision:** explicitly approve the FR-0 evidence checkpoint and authorize deletion of kavach_app plus creation of `surety_app`.
+
+What's still open (all logged, none hidden): 
+biometric/remote-wipe UI (needs device-key work), 
+role/group template CRUD, CSV bulk import, 
+invitation deep-links, template-specific role seeding — and 
+Dashboard UI for all of FR-2 hasn't been started at all. 
+Natural next steps are FR-3 (shells/navigation/Settings) or 
+dashboard parity for FR-2 — your call.Edge Function returned a non-2xx status codeEdge Function returned a non-2xx status code
+340723
+Edge Function returned a non-2xx status code
