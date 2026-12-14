@@ -155,7 +155,7 @@ The current app is still the original Kavach/PrivacyKavach from January 2026 wit
 
 ## What Actually Got Done
 
-Looking at git history (commit 47a65d0):
+Looking at git history (commit 557457a):
 
 ### ✅ Backend/Infrastructure:
 - DigiLocker integration (backend)

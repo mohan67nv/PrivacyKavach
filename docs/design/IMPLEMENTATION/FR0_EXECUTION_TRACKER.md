@@ -2,7 +2,7 @@
 
 **As of:** 2026-07-15  
 **Scope version:** `IMPLEMENTATION_MASTER_PLAN.md` v2.0 + approved frontend recovery plan  
-**Baseline commit:** `47a65d0b9e4ce4167ce591f6b92dbbaba4d0b442` (`dev`)  
+**Baseline commit:** `557457aa5d2e1d507be6c7cf22132ecb70670ad8` (`dev`)  
 **Working tree:** Dirty before FR-0; pre-existing mobile changes and untracked design/audit files are not represented by the baseline Git tag.
 
 ## Tracking method
@@ -201,7 +201,7 @@ Until these four actions pass, authentication is engineering-complete locally bu
 
 - `https://www.privacykavach.com/onboard/text-token` currently renders the public upload/signature portal without login. Public access itself is intentional: the unguessable, scoped, expiring token is the credential.
 - `text-token` is not a known development token and should render an invalid/expired state unless it is a real active database token.
-- The current `dev` branch no longer contains `/onboard/[token]`; it was deleted in commit `bc6659a`. The final historical implementation before deletion did call `/api/upload-link/{token}` and rejected invalid tokens.
+- The current `dev` branch no longer contains `/onboard/[token]`; it was deleted in commit `92600e7`. The final historical implementation before deletion did call `/api/upload-link/{token}` and rejected invalid tokens.
 - Therefore production is serving a stale/different revision or different validation behavior. Do not claim this route fixed from current source.
 
 Required authorized deployment actions:
