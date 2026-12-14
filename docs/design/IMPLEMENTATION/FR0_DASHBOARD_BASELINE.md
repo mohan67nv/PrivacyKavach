@@ -4,7 +4,7 @@
 **Active source:** `kavach-dashboard/`  
 **Local reference:** `kavach-dashboard.old/`  
 **Branch:** `dev`  
-**Baseline commit:** `47a65d0b9e4ce4167ce591f6b92dbbaba4d0b442`  
+**Baseline commit:** `557457aa5d2e1d507be6c7cf22132ecb70670ad8`  
 **Annotated tag:** `fr0-dashboard-baseline-20260715`
 
 ## Working-tree warning
