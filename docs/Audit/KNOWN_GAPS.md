@@ -484,7 +484,7 @@ the fix in the relevant commit instead of leaving a stale entry here).
   menu entirely (or gate it behind a real internal/dev-only flag if it's
   still useful for QA).
 - **Discovered:** 2026-07-09, while wiring the real `signOut()` call into
-  this same file's Sign Out button (commit `6659e7a`).
+  this same file's Sign Out button (commit `707d9c7`).
 - **Status:** Open.
 
 ---
@@ -573,7 +573,7 @@ the fix in the relevant commit instead of leaving a stale entry here).
   had these files on disk and applied to the local Supabase Docker Postgres
   instance, but they were never `git add`'d/committed in any prior sprint.
   Each sprint's commit only staged the specific new migration file(s) that
-  sprint's story added (e.g. `099050d` only added the Sprint 8 hot-path
+  sprint's story added (e.g. `b2d4780` only added the Sprint 8 hot-path
   index file), so files created as groundwork/scaffolding between named
   sprint stories were silently left out of every commit.
 - **Why it matters:** A migration file that isn't in git can't be tested by
@@ -1491,7 +1491,7 @@ the fix in the relevant commit instead of leaving a stale entry here).
 ## CI's "Supabase Migration Tests" workflow silently broken since Sprint 12 merged -- found verifying Phase 5 Story 5.3
 
 - **Where:** `.github/workflows/supabase-migration-tests.yml`, "Apply full up-migration chain" step; `supabase/migrations/20260810000000_sprint_12_agent_human_approval_gate.sql`, lines 32-45.
-- **What was wrong:** That migration seeds a system service account by inserting into `auth.users` using an `email_confirmed_at` column. That's correct against a real Supabase target (hosted or `supabase start`, both of which run GoTrue's own schema migrations on top of the base image) -- but `public.ecr.aws/supabase/postgres:15.6.1.115`, the raw Postgres image CI tests against, ships an older GoTrue `auth.users` schema that only has `confirmed_at` (a plain column in this older schema; in the modern schema `confirmed_at` becomes a GENERATED column derived from `email_confirmed_at`/`phone_confirmed_at`). Every CI run of this workflow since the Sprint 12 commit merged (`b74038a`, 2026-07-10) failed at this exact step with `column "email_confirmed_at" of relation "users" does not exist` -- confirmed both by reproducing it locally against the identical image tag and by pulling the actual failed CI run logs (`gh run view`), which fail at the same "Apply full up-migration chain" step. Two pushes went out with this red: the Sprint 12 commit itself and the subsequent Phase 1 v1-readiness commit (`bc6659a`) -- neither was caught because Secret Scan (the other required check) still passed, and nothing in this session's workflow checked CI status on every push.
+- **What was wrong:** That migration seeds a system service account by inserting into `auth.users` using an `email_confirmed_at` column. That's correct against a real Supabase target (hosted or `supabase start`, both of which run GoTrue's own schema migrations on top of the base image) -- but `public.ecr.aws/supabase/postgres:15.6.1.115`, the raw Postgres image CI tests against, ships an older GoTrue `auth.users` schema that only has `confirmed_at` (a plain column in this older schema; in the modern schema `confirmed_at` becomes a GENERATED column derived from `email_confirmed_at`/`phone_confirmed_at`). Every CI run of this workflow since the Sprint 12 commit merged (`6898144`, 2026-07-10) failed at this exact step with `column "email_confirmed_at" of relation "users" does not exist` -- confirmed both by reproducing it locally against the identical image tag and by pulling the actual failed CI run logs (`gh run view`), which fail at the same "Apply full up-migration chain" step. Two pushes went out with this red: the Sprint 12 commit itself and the subsequent Phase 1 v1-readiness commit (`92600e7`) -- neither was caught because Secret Scan (the other required check) still passed, and nothing in this session's workflow checked CI status on every push.
 - **Why it matters:** This is a raw-image test-harness gap, not a bug in the migration itself (which is correct for every real deployment target) -- same category as the already-documented pgmq extension-unavailability skip in this same workflow. But left unfixed, it meant the migration-chain regression test (round-trip up/down migrations, the tenant-isolation fuzz suite, the Sprint 12 human-approval-gate test) hadn't actually run at all for two commits, silently losing the safety net those tests exist for.
 - **Fix:** Added a "Shim auth.users to modern GoTrue schema" step before "Apply full up-migration chain" that runs `ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS email_confirmed_at timestamptz;` -- brings this raw image's `auth.users` in line with what a real Supabase deployment target already has, without touching the migration itself. Verified live: full chain (all non-pgmq migrations), the 90-check tenant-isolation fuzz suite, and the down/up round-trip all pass clean against a fresh container with this shim applied.
 - **Discovered:** 2026-07-11, verifying Phase 5 Story 5.3's grants script against a from-scratch migration replay -- the chain wouldn't even complete far enough to test the grants question until this was found and fixed.

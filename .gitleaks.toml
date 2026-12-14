@@ -13,8 +13,8 @@ title = "PrivacyKavach gitleaks config"
 description = "False positives — S3 object-key variable names, not secrets"
 
 fingerprints = [
-  "a43150ad5214c80b4cc0e369801d8475a9e9d9e4:supabase/functions/get-vault-file/index.ts:generic-api-key:75",
-  "a43150ad5214c80b4cc0e369801d8475a9e9d9e4:supabase/functions/get-vault-file/index.ts:generic-api-key:78",
-  "a43150ad5214c80b4cc0e369801d8475a9e9d9e4:supabase/functions/get-vault-file/index.ts:generic-api-key:109",
-  "a43150ad5214c80b4cc0e369801d8475a9e9d9e4:supabase/functions/get-vault-file/index.ts:generic-api-key:113",
+  "a6c7075b44ab2d2a6525758305748ed9a37d0c76:supabase/functions/get-vault-file/index.ts:generic-api-key:75",
+  "a6c7075b44ab2d2a6525758305748ed9a37d0c76:supabase/functions/get-vault-file/index.ts:generic-api-key:78",
+  "a6c7075b44ab2d2a6525758305748ed9a37d0c76:supabase/functions/get-vault-file/index.ts:generic-api-key:109",
+  "a6c7075b44ab2d2a6525758305748ed9a37d0c76:supabase/functions/get-vault-file/index.ts:generic-api-key:113",
 ]

@@ -33,7 +33,7 @@ Created:
 Preservation controls:
 
 - Git tag: `fr0-dashboard-baseline-20260715`
-- Baseline commit: `47a65d0b9e4ce4167ce591f6b92dbbaba4d0b442`
+- Baseline commit: `557457aa5d2e1d507be6c7cf22132ecb70670ad8`
 - Filtered local backup: kavach-dashboard.old — 7 MB
 - Backup is ignored by Git.
 - Dependencies, builds, caches, test outputs, and .env.local were excluded.

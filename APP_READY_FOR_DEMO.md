@@ -11,14 +11,14 @@
 ### Installation Details
 - **Install Time**: 2026-07-15 16:16:02 (Fresh install, NOT old January build)
 - **APK Built**: 2026-07-15 16:15:27 (Minutes before installation)
-- **Latest Commit**: 47a65d0 - DigiLocker integration from today (04:08)
+- **Latest Commit**: 557457a - DigiLocker integration from today (04:08)
 - **Size**: 217MB
 
 ### ✅ All Recent Features Included
 
 The app on your phone NOW includes:
 
-#### Today's Changes (Commit 47a65d0)
+#### Today's Changes (Commit 557457a)
 - ✅ **DigiLocker Integration** - OAuth flow, document import
 - ✅ **Auto-Redaction Service** - Automatic PII redaction
 - ✅ **Updated UI** - DigiLocker connection screen
